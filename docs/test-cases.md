@@ -882,13 +882,14 @@ Total.
 - drawer (Forever): the ammo slot gets an arrow of this addon's own, opening right
 - drawer (Forever): the ammo arrow wears the open art while the picker is open
 
-### test_ammo_picker.lua (18)
+### test_ammo_picker.lua (19)
 
 - ammo picker: the list is the carried ammo the ranged weapon fires, one entry a type, counts summed
 - ammo picker: a bow lists arrows, best item level first; no ranged weapon lists every type
 - ammo picker: a pick is dropped on the ammo slot from its bag, the cursor left empty
 - ammo picker: in combat lockdown nothing is picked up and the player is told
 - ammo picker: the ammo slot's arrow opens the picker, not Blizzard's flyout, and closes it again
+- ammo picker: the arrow still opens the picker with the empty-slot flyout row off
 - ammo picker: a picked button equips that ammo and closes the picker
 - ammo picker: clicking the empty ammo slot opens the picker
 - ammo picker: no carried ammo opens nothing and says so
@@ -1992,7 +1993,7 @@ Total.
 | test_secrets_states.lua | 6 |
 | test_quickslots.lua | 21 |
 | test_drawer.lua | 35 |
-| test_ammo_picker.lua | 18 |
+| test_ammo_picker.lua | 19 |
 | test_equip_bracket.lua | 33 |
 | test_tooltips.lua | 23 |
 | test_stack.lua | 27 |
@@ -2041,4 +2042,4 @@ Total.
 | test_lizard_sighted.lua | 8 |
 | test_prose.lua | 15 |
 | Skipped | 1 |
-| **Total** | **1691** |
+| **Total** | **1692** |

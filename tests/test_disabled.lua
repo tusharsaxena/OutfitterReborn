@@ -4,8 +4,10 @@
 -- THE SCENE. One whole login (T.load: OnEnable resumes every module in NS.LIFECYCLE_MODULES), the
 -- first zone-in seeded through the real LoadPass, an outfit with an IN_DUNGEON trigger worn in a
 -- 5-man, the outfit bar and the docked window on screen, the slot checkboxes showing its selection,
--- the first-run skin picker up, the Outfits broker hovered once (its secure click overlay built, so
--- its combat-start registration is in R_on), and the States poll, the bar and the Dock driver armed. Nothing is a
+-- the Outfits broker hovered once (its secure click overlay built, so its combat-start registration
+-- is in R_on), and the States poll, the bar and the Dock driver armed. The first-run skin picker is not
+-- up at login (tests/run.lua holds its show while the login timers fire); it is on screen only where
+-- displays() opens it through NS.RunSkinVerb(). Nothing is a
 -- stand-in: the latch (core/LifecycleSetup.lua), the bus record (core/Bus.lua), the dispatcher
 -- (settings/Slash.lua), the launcher and the binding buttons (core/LauncherSetup.lua), the skin
 -- picker (core/SkinSetup.lua) and every module stand down and up for real. The Outfitter cases at
@@ -216,7 +218,7 @@ test("Disabled 2+3 (combat): a held secure write and a held picker start go at s
     -- red under: drop `NS.SecureQueue.Clear()` from standDown in core/LifecycleSetup.lua (the queue's
     -- PLAYER_REGEN_ENABLED survives), or drop NS.HideSkinPicker() (the picker's one-shot survives).
     local inst, NS, M = scene()
-    NS.HideSkinPicker()                     -- the login's picker closed, so a start can be held
+    NS.HideSkinPicker()                     -- a guard: no picker is up (run.lua held the login's), so a start can be held
     local locked = true
     M.InCombatLockdown = function() return locked end
     local wrote = 0

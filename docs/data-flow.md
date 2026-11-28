@@ -97,8 +97,8 @@ NS.Equip.Batch(function()  NS.Stack.Wear / Remove (layer, byTrigger)  end) â—„â”
   allocates nothing (file-scope slots and trampolines), since the 0.5 s States poll opens one twice a
   second for the whole session ([`performance.md`](performance.md#measured-costs)).
 - **Executing.** `E.Update` waits out death, casting, combat and a 1.5 s throttle (combat with the
-  combat flag up waits on `PLAYER_REGEN_ENABLED`, whose batch asks again; only lockdown without the
-  flag retries on the timer), compiles
+  combat flag up waits on `PLAYER_REGEN_ENABLED`, whose batch asks again; only lockdown or
+  MaybeInCombat without the combat flag retries on the timer), compiles
   the stack into one wanted item per slot, diffs it against the inventory cache into an ordered change
   list, and executes it with the equip sounds muted (`equip.muteSounds`) and the cursor always cleared.
 - **The Outfits broker** (`modules/Broker.lua`) is one more reader of the stack: it redraws its text

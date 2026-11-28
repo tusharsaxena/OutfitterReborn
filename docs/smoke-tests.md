@@ -786,7 +786,7 @@ Retail (T-5.2 also on Forever if convenient).
 
 | # | Do | See | Result |
 |---|---|---|---|
-| T-5.1 | Settings → Profiles → Reset Profile, confirm, then `/reload`. Run `/or diag` | No Lua error. The profile is back at its defaults, every outfit is kept, and `/or diag` still shows `schema stored=2` | |
+| T-5.1 | Settings → Profiles → Reset Profile, confirm, then `/reload`. Run `/or diagnostics` | No Lua error. The profile is back at its defaults, every outfit is kept, and `/or diagnostics` still shows `schema stored=2` | |
 | T-5.2 | With the debug console closed: close the bank and run `/or missing`. Open the bank with every outfit's items present and run `/or missing`. Then make one outfit miss an item (bank it, or move it away) and run `/or missing` again | Bank closed: the refusal (*You must have your bank open ...*) in chat, the console stays closed. Nothing missing: the one *No items are missing* line in chat, the console stays closed. Something missing: the report opens in the debug console, with one chat pointer | |
 
 ### 30.6 S1.5: the skin picker previews in test mode (OR-13)

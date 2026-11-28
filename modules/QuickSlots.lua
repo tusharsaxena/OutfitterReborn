@@ -715,14 +715,16 @@ end
 -- ── the lifecycle ─────────────────────────────────────────────────────────────────────────────
 
 -- Forever: the ammo slot's own arrow, made once (see "The ammo slot" above). Hidden until the drawer
--- shows the arrows; its click toggles the ammo picker.
+-- shows the arrows; its click toggles the ammo picker. The arrow is the drawer's, so its click reads the
+-- stand-down latch alone, as drawerWanted does, and not `quickSlots.enabled` (the flyout's lists and
+-- clicks): with that row off the drawer still shows the arrow, and the arrow still opens the picker.
 local function ammoArrow()
     local ammo = _G.CharacterAmmoSlot
     if not FOREVER_DRAWER or type(ammo) ~= "table" then return nil end
     if not rawget(ammo, "popoutButton") then
         local pop = CreateFrame("Button", "OutfitterRebornAmmoPopout", ammo)
         pop:Hide()
-        pop:SetScript("OnClick", function() if active() then QS.Ammo.Toggle() end end)
+        pop:SetScript("OnClick", function() if not NS.IsStoodDown() then QS.Ammo.Toggle() end end)
         rawset(ammo, "popoutButton", pop)
     end
     return ammo

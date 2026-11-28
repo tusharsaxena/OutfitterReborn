@@ -224,7 +224,7 @@ local function waitOutCombat(PS, now)
     st.lastUpdate = now
     local flagged = PS.InCombat()
     PS.SetMaybeInCombat(false)
-    if not flagged then scheduleUpdate() end   -- lockdown without the combat flag: no edge will ask
+    if not flagged then scheduleUpdate() end   -- lockdown or MaybeInCombat without the flag: no edge will ask
 end
 
 -- In order; the first whose pred holds decides. "wait" returns with the update still wanted (the

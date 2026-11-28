@@ -20,9 +20,11 @@ level and parent on the outfit window (events-frames-taint-§2).
 
 - **Nothing is written into a Blizzard frame or table** (skinning-§7). The fork's
   `PaperDollSidebarTabs` nudge, `CharacterLevelText:Hide()` and `StackSplitFrame:Hide()` are gone, and
-  the flyout's function replacement became `hooksecurefunc`. One accepted exception: the equipment
-  flyout's rim tint, `DEV-SKIN-FLYOUT-TINT` (below, and the register in
-  [ARCHITECTURE.md](ARCHITECTURE.md#documented-deviations)).
+  the flyout's function replacement became `hooksecurefunc`. Two accepted exceptions, both in the
+  register in [ARCHITECTURE.md](ARCHITECTURE.md#documented-deviations): the equipment flyout's rim
+  tint, `DEV-SKIN-FLYOUT-TINT` (below), and the quick slots' click-to-open and locked-flyout hide,
+  which call Blizzard's flyout handlers from addon code, so those handlers write the flyout's lock,
+  button and item locations tainted, `DEV-TAINT-QS-CLICK` (below).
 - **Hooks are post-hooks**: `hooksecurefunc`, `HookScript` and `TooltipDataProcessor` post-calls,
   never a replaced function. None can be unhooked, so every hook body checks `NS.IsStoodDown()` first.
 - **Prefixed names.** Frames are `OutfitterReborn*` and popups `OUTFITTERREBORN_*`, so a legacy
@@ -212,7 +214,10 @@ Dock's regen call `DrawerSync`, which puts Blizzard's arrows, anchors and art ba
 gone. The stand-down calls it through `NS.SecureQueue` (`quickslots.drawer`): out of lockdown it runs
 at once, and in lockdown it waits for `PLAYER_REGEN_ENABLED` on the queue the stand-down keeps, since
 Dock's regen and the doll hooks are down with the addon. While stood down the Forever ammo arrow's
-click and `Ammo.Open` refuse, so the picker registers nothing. No Blizzard function is replaced and no Blizzard table is written.
+click and `Ammo.Open` refuse, so the picker registers nothing. No Blizzard function is replaced, and
+the drawer's own writes touch no Blizzard table; the exception is the `EquipmentFlyout_Hide` that
+`showArrows` calls on a locked flyout, whose OnHide writes the lock and the button tainted
+(`DEV-TAINT-QS-CLICK`, above).
 
 ### Opening the character sheet on WoW Forever
 

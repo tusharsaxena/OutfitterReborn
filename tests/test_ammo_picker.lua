@@ -160,6 +160,17 @@ test("ammo picker: the ammo slot's arrow opens the picker, not Blizzard's flyout
     assertFalse(picker(M):IsShown(), "a second click closes it")
 end)
 
+test("ammo picker: the arrow still opens the picker with the empty-slot flyout row off", function()
+    if not FOREVER then T.skip(FOREVER_ONLY) end
+    -- red under: the arrow's OnClick gated on active() (modules/QuickSlots.lua), which also reads
+    -- quickSlots.enabled: the drawer still shows the arrow with that row off, and its click did nothing.
+    local NS, M = ammoInstance(hunterBags(nil))
+    assertTrue(NS.SetByPath("quickSlots.enabled", false))
+    rawget(M.CharacterAmmoSlot, "popoutButton"):__fire("OnClick")
+    assertEqual(M.__popoutClicks, 0, "Blizzard's flyout is never asked")
+    assertTrue(NS.QuickSlots.Ammo.IsOpen(), "the arrow opened no picker with quickSlots.enabled off")
+end)
+
 test("ammo picker: a picked button equips that ammo and closes the picker", function()
     if not FOREVER then T.skip(FOREVER_ONLY) end
     local _, M = ammoInstance(hunterBags("bow_ranged"))

@@ -39,10 +39,3 @@ The two passes overlap on one defect: review F-003 is the same defect as audit O
   `../WowAddonStandards` checkout is at a local v2.122.2 that is not on origin; that is noted for
   the owner and left untouched.
 - **D6:** no version bump, and no regeneration of `docs/automated-tests/` (that happens at release).
-</content>
-</invoke>
-<invoke name="Bash">
-<parameter name="command">cd /mnt/d/Profile/Users/Tushar/Documents/GIT/OutfitterReborn; sed -i 's/(items A1 to A7, decisions D1 to D6)/(items A1 to A7, decisions D1 to D6)/' docs/superpowers/plans/2026-11-29-audit-review.md; head -3 docs/superpowers/plans/2026-11-29-audit-review.md; git add docs/audits/2026-11-29 docs/reviews/2026-11-29 docs/superpowers/specs/2026-11-29-audit-review-design.md docs/superpowers/plans/2026-11-29-audit-review.md && git commit -q -m "AR-0: the 2026-11-29 audit and review bundles, the remediation design and plan
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01JV4dmM9SNyhxRYCPvN2iNh" && git log --oneline -1 && git push -q -u origin fix/2026-11-29-audit-review 2>&1 | tail -2

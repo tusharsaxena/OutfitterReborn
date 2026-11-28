@@ -29,7 +29,7 @@ and the README badge in the same commit.
 | AR-5 | A5 (F-004, F-005, F-006) | modules/Equip.lua, tests/test_equip_bracket.lua, core/Database.lua, modules/Bank.lua, modules/Commands.lua | C-4, C-5, C-6 in place | done |
 | AR-6 | A6 (OR-08, OR-11, OR-12, OR-14) | .pkgmeta, tests/test_packaging.lua, docs/ARCHITECTURE.md, docs/data-flow.md, docs/window-chrome.md, docs/forever-quirks.md | hub ≤ ~400 lines; doc map reconciles | done |
 | AR-7 | A7 (docs sync, inventory, smoke) | docs/*, README.md | docs match code; one consolidated smoke section | done |
-| AR-8 | final verification | — | independent re-review of the branch diff clean; gate green; pushed | todo |
+| AR-8 | final verification | — | independent re-review of the branch diff clean; gate green; pushed | done |
 
 Milestone pushes: after AR-3 (code fixes for the review), after AR-6, after AR-8.
 
@@ -37,10 +37,3 @@ Milestone pushes: after AR-3 (code fixes for the review), after AR-6, after AR-8
 
 Merge to `master` (`--no-ff`), push, then delete the branch (local and origin) and any worktrees
 or stashes this run created.
-</content>
-</invoke>
-<invoke name="Bash">
-<parameter name="command">cd /mnt/d/Profile/Users/Tushar/Documents/GIT/OutfitterReborn; git add docs/audits/2026-11-29 docs/reviews/2026-11-29 docs/superpowers/specs/2026-11-29-audit-review-design.md docs/superpowers/plans/2026-11-29-audit-review.md && git commit -q -m "AR-0: the 2026-11-29 audit and review bundles, the remediation design and plan
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01JV4dmM9SNyhxRYCPvN2iNh" && git log --oneline -1
