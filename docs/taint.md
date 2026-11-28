@@ -78,7 +78,8 @@ never moves Blizzard's or another addon's tabs.
 
 ### The equipment flyout (the quick slots and the outward drawer)
 
-`modules/QuickSlots.lua` meets Blizzard's equipment flyout through post-hooks only: `HookScript`
+`modules/QuickSlots.lua` meets Blizzard's equipment flyout through post-hooks, and calls two of its
+handlers from them (the click-to-open and the locked-flyout hide, below): `HookScript`
 PostClick on the paper doll's 18 slot buttons (`Character<Slot>`) and `hooksecurefunc` on the globals
 `EquipmentFlyout_UpdateItems`, `EquipmentFlyoutPopoutButton_SetReversed`,
 `EquipmentFlyoutPopoutButton_HideAll` and (Forever) `EquipmentFlyoutPopoutButton_RefreshVisualState`
@@ -97,6 +98,36 @@ function is hooked: the `EquipmentFlyout_UpdateItems` post-hook reads the shown 
 works the order out in its own table (`QS.FlyoutOrder`), hides a button whose item is already worn
 and anchors the rest to Blizzard's grid cells (`QS.ArrangeFlyout`). A position and a shown flag
 carry no taint into a click, so it also runs in combat. The order is per page.
+
+**The click-to-open and the locked-flyout hide are not untainted (review 2026-11-29 F-001; kept by
+owner ruling 2026-11-29, tracked in
+[tusharsaxena/OutfitterReborn#4](https://github.com/tusharsaxena/OutfitterReborn/issues/4); the
+accepted deviation `DEV-TAINT-QS-CLICK` in [ARCHITECTURE.md](ARCHITECTURE.md) -> Documented
+deviations).** The slot buttons' `HookScript` PostClick body (`postClick`) opens the flyout on an
+empty slot or with an item on the cursor by calling `EquipmentFlyoutPopoutButton_OnClick`, and closes
+an open one with it or with `EquipmentFlyout_Hide`; the drawer's `showArrows` calls
+`EquipmentFlyout_Hide` on a locked flyout before it hides that arrow. A hook body runs with this
+addon's taint, and so does every Blizzard function it calls, so these writes are tainted
+(wow-ui-source@ab5cb85:Interface/AddOns/Blizzard_FrameXML/EquipmentFlyout.lua):
+
+- `EquipmentFlyoutPopoutButton_OnClick` writes `self.flyoutLocked` (:623, :627) and calls
+  `EquipmentFlyout_Show`, which writes `flyout.button = itemButton` (:167);
+- `EquipmentFlyout_UpdateItems` writes `button.id` (:282) and `button.location` (:286);
+- `EquipmentFlyout_OnHide` writes `popoutButton.flyoutLocked = false` and `self.button = nil`
+  (:101-104).
+
+Blizzard's own readers keep them tainted afterwards (`EquipmentFlyout_OnUpdate` reads `flyoutLocked`
+every frame, :80-81; `EquipmentFlyout_OnEvent` re-shows from `self.button`, :109-117). In combat a pick
+from that flyout reads the tainted `self.location` and `self.id` in `PaperDollFrameItemFlyoutButton_OnClick`
+(wow-ui-source@ab5cb85:Interface/AddOns/Blizzard_UIPanels_Game/Mainline/PaperDollFrame.lua:2043-2048)
+and goes on to `EquipmentManager_RunAction` and `PickupInventoryItem`, which the client can block as
+`ADDON_ACTION_BLOCKED` blamed on this addon: the FLY-TAINT-01 symptom by another route. `postClick`
+reads no `InCombatLockdown()`, and an open out of combat leaves the lock tainted on that slot's arrow
+for the session. The kit models no taint (`tests/test_quickslots.lua` replaces the handler with a
+recorder), so only the client can confirm it: smoke T-1 of the 2026-11-29 review. Workaround: open
+the flyout with the slot's own arrow (a player click runs Blizzard's handler untainted), not a slot
+click. The compliant fix the review proposes (remove the forced open and close, C-1) removes a
+documented feature, so it waits on #4.
 
 **The flyout's rim tint** (smoke round 3 E1, the accepted deviation `DEV-SKIN-FLYOUT-TINT`,
 skinning-§7; owner ruling 2026-11-05). It is the one place this addon colors a Blizzard frame.
@@ -135,7 +166,8 @@ shows"; 2026-11-05 G3). On Retail:
   `button.popoutButton`, weapons included, **per button with Show and Hide**, and never calls
   `ShowAll` or `HideAll`, which write `flyoutLocked` from this context. When the window goes it hides
   them again, unless the Equipment Manager pane is shown (those arrows are Blizzard's); a locked
-  flyout is closed through `EquipmentFlyout_Hide` first, so none outlives its arrow. Alpha is never
+  flyout is closed through `EquipmentFlyout_Hide` first, so none outlives its arrow (that call runs
+  tainted, `DEV-TAINT-QS-CLICK`, above). Alpha is never
   touched, so EllesmereUI's *Hide Slot Flyout Arrows* keeps working.
 - **The `HideAll` post-hook** shows them again while the window still wants them (leaving the
   Equipment Manager tab with the window open). It only shows arrows; it never reopens a flyout.

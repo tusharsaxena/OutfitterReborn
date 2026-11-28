@@ -33,6 +33,21 @@ open issues (§14); a row here leaves when its check passes or its owner rules.
   will not remove it after one, because "did equip" is runtime state.
 - **Rename no longer emits worn and removed events** (O16); no trigger relies on them.
 
+## Accepted risks
+
+- **A quick-slot click can leave the slot's flyout tainted for combat** (review 2026-11-29 F-001,
+  kept by owner ruling 2026-11-29, tracked in
+  [tusharsaxena/OutfitterReborn#4](https://github.com/tusharsaxena/OutfitterReborn/issues/4); the
+  accepted deviation `DEV-TAINT-QS-CLICK` in [ARCHITECTURE.md](ARCHITECTURE.md#documented-deviations)).
+  Clicking an empty character-sheet slot, or a slot with an item on the cursor, opens Blizzard's
+  equipment flyout from this addon's code, so the flyout's lock and item locations are written
+  tainted ([taint.md](taint.md)). A later pick from that slot's flyout in combat (a weapon swap) can
+  then fail with "Interface action failed because of an AddOn" (`ADDON_ACTION_BLOCKED` on
+  `PickupInventoryItem`, blamed on Outfitter Reborn). **Workaround:** open the flyout with the slot's
+  arrow (shown beside every slot while the drawer is on), not a slot click, before swapping in
+  combat; a `/reload` clears taint already left. Smoke T-1 of the 2026-11-29 review is the client
+  check.
+
 ## The character sheet and its hosts
 
 What the round of 2026-11-05 accepted rather than fixed (smoke round 2 design G2, G3); each is a row

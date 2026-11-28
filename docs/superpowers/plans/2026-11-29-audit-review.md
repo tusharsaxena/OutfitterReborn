@@ -22,7 +22,7 @@ and the README badge in the same commit.
 | Id | Item | Files | Done when | Status |
 |----|------|-------|-----------|--------|
 | AR-0 | bundles, design, plan | docs/audits/2026-11-29, docs/reviews/2026-11-29, docs/superpowers/ | committed | done |
-| AR-1 | A1 (F-001 kept, #4) | modules/QuickSlots.lua (comments only), docs/taint.md, docs/ARCHITECTURE.md (deviation row), docs/known-limitations.md | the false claims are gone; the row cites #4 | todo |
+| AR-1 | A1 (F-001 kept, #4) | modules/QuickSlots.lua (comments only), docs/taint.md, docs/ARCHITECTURE.md (deviation row), docs/known-limitations.md | the false claims are gone; the row cites #4 | done |
 | AR-2 | A2 (OR-10/a/b/c, F-003) | modules/Broker.lua, tests/test_disabled.lua | the overlay is in `R_on` and gone after disable; red-under proven | todo |
 | AR-3 | A3 (F-002) | modules/QuickSlots.lua, modules/QuickSlots_Ammo.lua, tests/test_disabled.lua, docs/taint.md | lockdown stand-down puts the drawer back at regen; the ammo arrow refuses while down | todo |
 | AR-4 | A4 (OR-13) | core/SkinSetup.lua, tests/test_skinsetup.lua | the picker enters and restores test mode on every close route | todo |

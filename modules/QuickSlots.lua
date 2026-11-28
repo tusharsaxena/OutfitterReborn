@@ -22,6 +22,17 @@ local _, NS = ...
 -- grid in that order. A position and a shown flag carry no taint into a click. The order is per page
 -- (Blizzard pages its own list before the hook sees it).
 --
+-- THE CLICK-TO-OPEN AND THE LOCKED-FLYOUT HIDE ARE TAINTED (review 2026-11-29 F-001; kept by owner
+-- ruling 2026-11-29, tracked in tusharsaxena/OutfitterReborn#4; the accepted deviation
+-- DEV-TAINT-QS-CLICK, docs/ARCHITECTURE.md -> Documented deviations). postClick (a HookScript body)
+-- calls EquipmentFlyoutPopoutButton_OnClick and EquipmentFlyout_Hide, and showArrows calls
+-- EquipmentFlyout_Hide, so Blizzard's flyout handlers run with this addon's taint and write
+-- `flyoutLocked`, `flyout.button`, `button.id` and `button.location` tainted
+-- (wow-ui-source@ab5cb85:Interface/AddOns/Blizzard_FrameXML/EquipmentFlyout.lua:627, :167, :282,
+-- :286, :101-104). A later in-combat pick from that slot's flyout can then be blocked
+-- (ADDON_ACTION_BLOCKED on PickupInventoryItem). Opening the flyout with the slot's own arrow, a
+-- player click, runs Blizzard's handler untainted. Smoke T-1 is the client check.
+--
 -- BUILT ONCE, ON THE FIRST STAND-UP (Resume, which the login's OnEnable runs; design §5.12). The hooks
 -- cannot be removed, so a stand-down leaves them installed and every body reads the gate first: the
 -- latch, then the profile's `quickSlots.enabled` (H26). QuickSlots owns no events or timers; its one
@@ -208,9 +219,11 @@ end
 
 -- The popout's own click handler toggles on its flyoutLocked: locked, it unlocks, hides the flyout
 -- and turns the arrow back; unlocked, it locks, shows the flyout and reverses the arrow. Every open
--- and every close of a locked flyout goes through it, so Blizzard keeps its own state and this file
--- writes none of it. A bare EquipmentFlyout_Hide leaves the lock set, and the next click on the slot
--- would then only unlock it.
+-- and every close of a locked flyout goes through it, so the lock and the arrow stay consistent. A
+-- bare EquipmentFlyout_Hide leaves the lock set, and the next click on the slot would then only
+-- unlock it. Called from this HookScript body, the handler runs with this addon's taint, so the
+-- `flyoutLocked`, `flyout.button` and `button.location` it writes are tainted (see the header,
+-- F-001; kept by owner ruling, #4 and DEV-TAINT-QS-CLICK).
 local function postClick(button)
     if not active() then return end
     if slotOf[button] == "AmmoSlot" then return QS.Ammo.SlotClick(button) end
@@ -510,6 +523,8 @@ local function equipmentPaneShown()
 end
 -- Every slot's own arrow shown, or hidden with a locked flyout on it closed first (its OnHide clears
 -- the lock). Per button, never ShowAll/HideAll. Hides nothing while the Equipment Manager pane shows.
+-- That EquipmentFlyout_Hide runs from addon code, so its OnHide's lock and button writes are tainted
+-- (the header's F-001 paragraph; DEV-TAINT-QS-CLICK).
 local function showArrows(want)
     if not want and equipmentPaneShown() then return end
     for button in pairs(slotOf) do
