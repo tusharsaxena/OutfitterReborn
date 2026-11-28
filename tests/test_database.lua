@@ -122,7 +122,7 @@ test("database: step 2 drops the retired window.foreverdb from every stored prof
     assertEqual(inst.NS.db.global.schemaVersion, 2)
 end)
 
-test("database: a profile reset re-runs the steps over the reset profile, and keeps db.char", function()
+test("database: a profile reset gives the defaults at the current shape, and keeps db.char", function()
     local inst = T.load()
     local NS = inst.NS
     NS.db.char.outfits.o1 = { id = "o1", name = "Kept" }

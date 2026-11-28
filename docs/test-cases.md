@@ -58,7 +58,7 @@ Total.
 - database: a char step walks every stored character, logged in or not
 - database: a step already stamped never runs again
 - database: step 2 drops the retired window.foreverdb from every stored profile (ISF-OR-01)
-- database: a profile reset re-runs the steps over the reset profile, and keeps db.char
+- database: a profile reset gives the defaults at the current shape, and keeps db.char
 - database: nothing reads the legacy gOutfitter_* SavedVariables (R4)
 - database: the settings root answers global.* under db.global and the rest under db.profile
 - database: the outfit root answers outfit.* and trigger.* for a known id
@@ -332,7 +332,7 @@ Total.
 - slash: `iteminfo` reports the link's fields through the secret-safe reader
 - slash: each report verb writes to the console with logging off, reveals it and points once
 - slash: a refusal or a one-line answer inside a report verb stays in chat and writes nothing
-- slash: `missing` keys its chat answer on the none-missing line, not on a one-line report
+- slash: `missing` keys its chat answer on the report's none flag, not on a one-line report
 - slash: library absent, a report verb streams its lines to chat with no pointer
 - slash: `bar show|hide|toggle` writes bar.shown through the CLI; no word toggles
 - slash: `test` flips test mode
@@ -903,7 +903,7 @@ Total.
 - ammo picker: it hangs off the arrow as Blizzard's flyout does, the glow on the slot at its size
 - ammo picker: its rim takes the flyout's tint while the window shows, and gets its own back
 
-### test_equip_bracket.lua (32)
+### test_equip_bracket.lua (33)
 
 - equip bracket: NS.Equip is published with the bracket and no public Begin/End
 - equip bracket: Batch hands fn every argument, a nil hole included
@@ -920,8 +920,9 @@ Total.
 - equip bracket: nothing wanted, nothing compiled
 - equip bracket: dead defers with the update kept; coming back asks again
 - equip bracket: a cast defers, unless a trigger may interrupt it
-- equip bracket: combat, MaybeInCombat or lockdown keep it wanted and retry
+- equip bracket: combat, MaybeInCombat or lockdown keep it wanted; only the flagless ones retry
 - equip bracket: leaving combat flushes the queued update through PlayerState's batch
+- equip bracket: a fight holds one gate walk; REGEN_ENABLED, not a timer, asks again
 - equip bracket: the 1.5 s throttle schedules at max(0.05, 1.5 - elapsed)
 - equip bracket: DelayUntil holds the update until its time
 - equip bracket: SetUpdateDelay keeps the legacy start + delay - 1.5 rule
@@ -1992,7 +1993,7 @@ Total.
 | test_quickslots.lua | 21 |
 | test_drawer.lua | 35 |
 | test_ammo_picker.lua | 18 |
-| test_equip_bracket.lua | 32 |
+| test_equip_bracket.lua | 33 |
 | test_tooltips.lua | 23 |
 | test_stack.lua | 27 |
 | test_em_sync.lua | 27 |
@@ -2040,4 +2041,4 @@ Total.
 | test_lizard_sighted.lua | 8 |
 | test_prose.lua | 15 |
 | Skipped | 1 |
-| **Total** | **1690** |
+| **Total** | **1691** |

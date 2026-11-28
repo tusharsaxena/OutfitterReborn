@@ -239,12 +239,15 @@ test("bank: MissingReport lists every outfit's missing items after the intro, or
     local L = NS.L
     local O = NS.Outfits
     O.Create("Fine", { HeadSlot = snap(NS, "head_plate", M), LegsSlot = snap(NS, "legs_plate", M) })
-    local lines = Bank.MissingReport()
+    local lines, _, none = Bank.MissingReport()
     assertEqual(#lines, 1)
     -- red under: a banked item reported as missing.
     assertEqual(lines[1], L["No items are missing"])
+    -- red under: MissingReport not flagging the none-missing answer (Commands.Missing routes on it).
+    assertEqual(none, true, "the none-missing report is flagged")
     O.Create("Ghost", { HeadSlot = { id = 424242, name = "Ghostly Hood" }, ChestSlot = { id = 0 } })
-    lines = Bank.MissingReport()
+    lines, _, none = Bank.MissingReport()
+    assertNil(none, "a report with missing items is not flagged")
     assertEqual(#lines, 2)
     assertEqual(lines[1], L["Missing items (an item used by several outfits is listed once per outfit)."])
     assertEqual(lines[2], "Ghostly Hood")

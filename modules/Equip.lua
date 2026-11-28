@@ -216,12 +216,15 @@ local function inCombat(PS)
     return PS.InCombat() or PS.MaybeInCombat() or Compat.InCombatLockdown()
 end
 
--- Combat keeps the update wanted and retries after the throttle (OutfitterEquipment.lua:897-907):
--- automated swaps have been refused in combat since 3.3.
+-- Combat keeps the update wanted (OutfitterEquipment.lua:897-907): automated swaps have been refused
+-- in combat since 3.3. With the combat flag up it waits on PLAYER_REGEN_ENABLED, whose empty Batch
+-- (modules/PlayerState.lua) asks again; only a lockdown or a MaybeInCombat without the flag, the
+-- boundary where no edge from PlayerState is guaranteed (events-frames-taint-§2), retries on the timer.
 local function waitOutCombat(PS, now)
     st.lastUpdate = now
+    local flagged = PS.InCombat()
     PS.SetMaybeInCombat(false)
-    scheduleUpdate()
+    if not flagged then scheduleUpdate() end   -- lockdown without the combat flag: no edge will ask
 end
 
 -- In order; the first whose pred holds decides. "wait" returns with the update still wanted (the

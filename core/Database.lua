@@ -32,8 +32,8 @@ function NS.OnProfileChanged(event, _db, key)
     -- The first-run skin picker goes down first, then the new profile's skin (core/SkinSetup.lua).
     if NS.HideSkinPicker then NS.HideSkinPicker() end
     if NS.ApplySkinChoice then NS.ApplySkinChoice() end
-    -- A reset profile starts from the defaults: its steps run again over it.
-    if event == "OnProfileReset" then NS:RunMigrations() end
+    -- A reset profile is the defaults, always at the current shape: no step to run. The runner's
+    -- stamp is account-wide (db.global), so a step could not run here anyway (savedvariables-§1).
     if NS.SyncEnabledHold then NS.SyncEnabledHold() end
     if NS.MaybeShowSkinPicker then NS.MaybeShowSkinPicker() end
     -- Announced through core/Bus.lua (§2.3: this file is PROFILE_CHANGED's one sender).
