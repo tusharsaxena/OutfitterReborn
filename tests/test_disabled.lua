@@ -4,7 +4,8 @@
 -- THE SCENE. One whole login (T.load: OnEnable resumes every module in NS.LIFECYCLE_MODULES), the
 -- first zone-in seeded through the real LoadPass, an outfit with an IN_DUNGEON trigger worn in a
 -- 5-man, the outfit bar and the docked window on screen, the slot checkboxes showing its selection,
--- the first-run skin picker up, and the States poll, the bar and the Dock driver armed. Nothing is a
+-- the first-run skin picker up, the Outfits broker hovered once (its secure click overlay built, so
+-- its combat-start registration is in R_on), and the States poll, the bar and the Dock driver armed. Nothing is a
 -- stand-in: the latch (core/LifecycleSetup.lua), the bus record (core/Bus.lua), the dispatcher
 -- (settings/Slash.lua), the launcher and the binding buttons (core/LauncherSetup.lua), the skin
 -- picker (core/SkinSetup.lua) and every module stand down and up for real. The Outfitter cases at
@@ -104,6 +105,8 @@ local function scene(opts)
     local inst = T.load({ libFiles = opts.libFiles, mutate = function(M)
         installPaint(M)
         M.__gear:load("geared")
+        -- The micro button the broker's secure click targets: without it no overlay is built.
+        M.CharacterMicroButton = M.CreateFrame("Button", "CharacterMicroButton", M.UIParent)
         if opts.mutate then opts.mutate(M) end
     end })
     local NS, M = inst.NS, inst.mocks
@@ -120,6 +123,45 @@ local function scene(opts)
     M.OutfitterRebornWindow:__fire("OnShow")
     NS.Stack.Select(S.outfit)
     settle(M)
+    -- Hover the Outfits broker on a laid-out display while up: the secure click overlay is built and
+    -- registers PLAYER_REGEN_DISABLED (modules/Broker.lua, armOverlay), and the hover menu stays up
+    -- with its watcher's OnUpdate running, so the stand-down must take all three down. The menu is a
+    -- stand-in the library's CloseMenu hides (the kit's Hide fires no OnHide, so the real popup would
+    -- keep its GLOBAL_MOUSE_DOWN); S.brokerMenu is it.
+    local display = M.CreateFrame("Button", nil, M.UIParent)
+    rawset(display, "GetLeft", function() return 100 end)
+    rawset(display, "GetBottom", function() return 700 end)
+    rawset(display, "GetWidth", function() return 80 end)
+    rawset(display, "GetHeight", function() return 20 end)
+    -- A degraded load (no library) draws on the client's MenuUtil: no menu frame, so no watcher.
+    local W = M.LibStub("LibKa0s-Widgets-1.0", true) or {}
+    local menu, realContext, realClose = { shown = false }, W.ContextMenu, W.CloseMenu
+    function menu:IsShown() return self.shown end
+    function menu.IsMouseOver() return true end
+    if realContext then
+        W.ContextMenu = function() menu.shown = true; return menu end
+        W.CloseMenu = function(...) menu.shown = false; return realClose(...) end
+    end
+    local function watchers()
+        local out = {}
+        for _, f in ipairs(M.__shownFrames()) do
+            if f.__scripts and f.__scripts.OnUpdate and f.__parent == M.UIParent and not f.__name then out[f] = true end
+        end
+        return out
+    end
+    local had = watchers()
+    M.CharacterFrame:Hide()
+    M.LibStub("LibDataBroker-1.1"):GetDataObjectByName("OutfitterRebornOutfits").OnEnter(display)
+    M.CharacterFrame:Show()
+    for f in pairs(watchers()) do
+        if not had[f] then S.brokerWatcher = f end
+    end
+    assertTrue(M.OutfitterRebornBrokerClick ~= nil, "the broker hover built no secure click overlay")
+    if realContext then
+        W.ContextMenu = realContext
+        assertTrue(menu.shown, "the broker hover opened no menu")
+    end
+    S.brokerMenu = menu
     M.__watchSv("OutfitterRebornPerfDB")
     M.__resetSvWrites()
     M.__resetPrinted()
@@ -153,9 +195,17 @@ test("Disabled 2+3: disabling through the write seam leaves NO registration behi
     -- red under: drop the module walk from standDown in core/LifecycleSetup.lua (PlayerState, States,
     -- Inventory and the binder's targets keep their events), or NS.BusStandDown() (every module's
     -- bus receiver stays registered).
+    -- red under: Broker.Suspend without the overlay's UnregisterEvent (modules/Broker.lua: the
+    -- secure click keeps OutfitterRebornBrokerClick|frame|PLAYER_REGEN_DISABLED while disabled).
     local inst, NS = scene()
     local before = regKeys(inst)
     assertTrue(#before > 0)
+    local overlay = inst.mocks.OutfitterRebornBrokerClick
+    local armed = false
+    for _, r in ipairs(inst.mocks.__registrations()) do
+        if r.target == overlay and r.event == "PLAYER_REGEN_DISABLED" then armed = true end
+    end
+    assertTrue(armed, "the broker overlay's registration is not in R_on; step 3 cannot cover it")
     assertTrue(NS.SetByPath("enabled", false))
     assertTrue(NS.IsDisabled() and NS.IsStoodDown(), "the write did not take the disabled hold")
     local after = regKeys(inst)
@@ -223,7 +273,12 @@ end
 test("Disabled 4: no timer, ticker or OnUpdate is left armed, and none re-arms", function()
     -- red under: an empty States.Suspend in modules/States.lua (its repeating poll stays armed), or an
     -- empty Dock.Suspend in modules/Dock.lua (the driver's OnUpdate survives).
-    local _, NS, M = scene()
+    -- red under: Broker.Suspend without stopWatch() (modules/Broker.lua: the hover watcher's OnUpdate
+    -- keeps ticking under the broker's hover menu while disabled).
+    local _, NS, M, S = scene()
+    local watcher = S.brokerWatcher
+    assertTrue(watcher ~= nil and watcher.__scripts.OnUpdate ~= nil,
+        "the broker's hover watcher is not running; nothing below can fail")
     assertTrue(#M.__timers() >= 2, "the fixture needs the States poll and the Dock driver armed")
     assertTrue(NS.SetByPath("enabled", false))
     local live = M.__timers()
@@ -232,6 +287,8 @@ test("Disabled 4: no timer, ticker or OnUpdate is left armed, and none re-arms",
     assertEqual(#M.__timers(), 0, "something re-armed itself while disabled")
     assertEqual(#M.__printed(), 0, "a canceled timer printed")
     assertEqual(M.OutfitterRebornDockDriver.__scripts.OnUpdate, nil, "the Dock driver's OnUpdate survived")
+    assertEqual(watcher.__scripts.OnUpdate, nil, "the broker's hover watcher's OnUpdate survived")
+    assertFalse(S.brokerMenu.shown, "the broker's hover menu stayed up")
 end)
 
 test("Disabled 4 (combat): the skin notice's combat retry is canceled at stand-down and writes nothing", function()
@@ -588,6 +645,8 @@ local function holds(inst, target)
 end
 
 test("Disabled 9: re-enabling restores the set FROM CURRENT STATE, not a snapshot", function()
+    -- red under: Broker.Resume without armOverlay() (modules/Broker.lua: the broker overlay's
+    -- PLAYER_REGEN_DISABLED, in R_on since scene() hovered the broker, does not come back).
     local inst, NS, M, S = scene()
     local on = table.concat(regKeys(inst), ",")
     assertTrue(NS.SetByPath("enabled", false))
