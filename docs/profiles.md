@@ -33,11 +33,10 @@ and character.
 (`core/Database.lua`), in this order:
 
 1. Hide the first-run skin picker, then apply the new profile's skin.
-2. On a reset only: run the migrations again over the reset profile.
-3. Re-take the enabled hold (`NS.SyncEnabledHold`), so a profile with the addon disabled stands it
+2. Re-take the enabled hold (`NS.SyncEnabledHold`), so a profile with the addon disabled stands it
    down.
-4. Show the skin picker if the profile has never seen it.
-5. Send `PROFILE_CHANGED (key)`. Every other reaction rides this message, because a switch writes no
+3. Show the skin picker if the profile has never seen it.
+4. Send `PROFILE_CHANGED (key)`. Every other reaction rides this message, because a switch writes no
    row and so sends no `SETTINGS_CHANGED`: the bar rebuilds and re-anchors from the new profile's
    `windows.bar` at its scale and alpha, the trigger binder re-reads `auto.enabled` and binds or
    unbinds the triggers, the outfit window redraws its sections and marks, and the sheet button, the

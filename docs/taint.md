@@ -124,7 +124,7 @@ and goes on to `EquipmentManager_RunAction` and `PickupInventoryItem`, which the
 `ADDON_ACTION_BLOCKED` blamed on this addon: the FLY-TAINT-01 symptom by another route. `postClick`
 reads no `InCombatLockdown()`, and an open out of combat leaves the lock tainted on that slot's arrow
 for the session. The kit models no taint (`tests/test_quickslots.lua` replaces the handler with a
-recorder), so only the client can confirm it: smoke T-1 of the 2026-11-29 review. Workaround: open
+recorder), so only the client can confirm it: smoke T-1 of the 2026-11-29 review ([smoke-tests.md](smoke-tests.md) §30.1). Workaround: open
 the flyout with the slot's own arrow (a player click runs Blizzard's handler untainted), not a slot
 click. The compliant fix the review proposes (remove the forced open and close, C-1) removes a
 documented feature, so it waits on #4.
@@ -149,7 +149,7 @@ let-go flyout is never written again:
 - **Another host opens the flyout** (Item Upgrade, Item Interaction, Runeforge): the
   `EquipmentFlyout_UpdateItems` post-hook runs before that flyout shows (wow-ui-source@297d7aa:Interface/AddOns/Blizzard_FrameXML/EquipmentFlyout.lua:226-228)
   and finds a slot that is not the sheet's.
-- **The stand-down**: `QS.Suspend` calls `DrawerSync`, and `tintWanted` reads `NS.IsStoodDown()`.
+- **The stand-down**: `QS.Suspend` runs `DrawerSync` through `NS.SecureQueue` (`quickslots.drawer`), and `tintWanted` reads `NS.IsStoodDown()`.
 - **A skin with no `win.border`**: `tintRim` restores instead of tinting.
 
 A skin change re-tints through `NS.Skin.OnLooksChanged(QS.TintSync)`. Nothing is written in combat
@@ -234,7 +234,8 @@ restricted.
   player's own click runs Blizzard's `ToggleCharacter` untainted.
 - Its PostClick, which is addon code, then opens the window or the settings.
 - It hides when the pointer leaves it, at `PLAYER_REGEN_DISABLED`, and at the stand-down (queued
-  past lockdown).
+  past lockdown). The stand-down also drops that registration at once, closes a hover menu of ours
+  and stops the hover watcher's OnUpdate; the stand-up registers it again.
 - Its attributes and position are written only out of lockdown.
 
 ### Combat-gated acts

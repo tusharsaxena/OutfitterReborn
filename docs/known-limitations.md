@@ -46,7 +46,7 @@ open issues (§14); a row here leaves when its check passes or its owner rules.
   `PickupInventoryItem`, blamed on Outfitter Reborn). **Workaround:** open the flyout with the slot's
   arrow (shown beside every slot while the drawer is on), not a slot click, before swapping in
   combat; a `/reload` clears taint already left. Smoke T-1 of the 2026-11-29 review is the client
-  check.
+  check ([smoke-tests.md](smoke-tests.md) §30.1).
 
 ## The character sheet and its hosts
 

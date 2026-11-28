@@ -16,7 +16,8 @@ debug console. Section 25 is the skin-defaults run (LibKa0s v1.108.0, 2026-11-20
 tooltip lines that now follow the skin. Section 26 is the owner's feedback batch of 2026-11-24, and
 section 27 its round 2: a menu's selected entry reads apart (LibKa0s v1.113.0). Section 28 is the
 ForeverDB adoption (LibKa0s v1.114.0, 2026-11-25): an outfit tooltip's missing items on WoW Forever,
-retired by section 29 (ISF-OR-01, 2026-11-25), where this addon stops reading ForeverDB.
+retired by section 29 (ISF-OR-01, 2026-11-25), where this addon stops reading ForeverDB. Section 30
+is the 2026-11-29 audit and review remediation, one batched pass the owner runs before its merge.
 
 ## Sign-off
 
@@ -718,3 +719,124 @@ the bags. Run AMMO-1 to AMMO-3 on the stock sheet, on ChonkyCharacterSheet and o
 | AMMO-4 | Ammo slot empty: click the slot itself, not the arrow. Then click the arrow twice. | The slot click opens the panel. The arrow's first click closes it, the second opens it again. | |
 | AMMO-5 | Open the panel; pull a target dummy. In combat, click the arrow. | Entering combat closes the panel. In combat the arrow prints *Ammo can't be changed in combat* and opens nothing. No `ADDON_ACTION_BLOCKED` naming OutfitterReborn. | |
 | AMMO-6 | Open the panel, then open another slot's flyout; open it again and close the character sheet; bank or sell all your ammo and click the arrow. | Another slot's flyout closes the panel, and so does closing the sheet. With no ammo carried the arrow prints *No ammo in your bags*; with only the worn kind carried, *No other ammo in your bags*. | |
+
+## 30. Audit and review remediation (2026-11-29)
+
+The in-client checks of the 2026-11-29 run: the review's smoke steps
+(`docs/reviews/2026-11-29/03_SMOKE_TESTS.md`, T-1 to T-5, the regression and taint passes) and the
+audit's skin-picker step (`docs/audits/2026-11-29/05_EXECUTION_PLAN.md`, S1.5), batched into one pass
+by the [remediation design](superpowers/specs/2026-11-29-audit-review-design.md) (D2). The owner runs it
+before the merge go-ahead. Unrun: the builder never marks a step passed.
+
+Pre-flight, for every row:
+
+- Retail 12.1.5 (`## Interface: 120105`) and WoW Forever 1.60.1 (`16001`); each row says which client
+  it needs.
+- A character with two weapons worn and another weapon in the bags. On Forever, a hunter with a bow or
+  gun, two kinds of ammo in the bags and a quiver.
+- `/console scriptErrors 1` and `/console taintLog 1`. To start a clean taint log, `/reload` and delete
+  `Logs/taint.log` from the client folder first. BugSack and BugGrabber installed to see blocked
+  actions (or watch for the red *Interface action failed because of an AddOn* text).
+- Defaults: `/or resetall`, confirm, `/reload`. `quickSlots.enabled` and `window.drawer` are on.
+- A target dummy for combat (any capital city's training dummies).
+
+### 30.1 T-1: the quick-slot click-to-open (F-001, `DEV-TAINT-QS-CLICK`), Retail
+
+Click-to-open is **kept** by owner ruling (design D1; tracked in
+[#4](https://github.com/tusharsaxena/OutfitterReborn/issues/4)), so the review's fix is not applied and
+this row expects no fix. It confirms the tracked risk: its result is the re-check trigger of
+`DEV-TAINT-QS-CLICK` ([ARCHITECTURE.md](ARCHITECTURE.md#documented-deviations)). Record whether the
+block reproduces.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| T-1a (repro) | Retail, default settings. Open the character sheet (`C`) and take the off-hand off so its slot is empty. Left-click the empty off-hand slot (the flyout opens: click-to-open). Click away to close it. Hit the dummy until in combat. Click the off-hand slot's **arrow** and pick a weapon from the flyout | Record what happens. *Interface action failed because of an AddOn*, BugSack's `ADDON_ACTION_BLOCKED` on `PickupInventoryItem` blaming OutfitterReborn, or a `taint.log` line naming `flyoutLocked` or `location` tainted by OutfitterReborn confirms the block, which trips the deviation's re-check (note it here and on #4). An equip with none of those is a non-reproduction this session, not a pass of the fix | |
+| T-1b (workaround) | `/reload` (or a session with no slot click yet). Open the sheet, open the off-hand flyout with its **arrow** only, enter combat and pick a weapon from it | The weapon equips. No blocked action, no BugSack entry, no OutfitterReborn line in `taint.log` | |
+
+### 30.2 T-2: a stand-down in combat puts the drawer back after combat (F-002)
+
+| # | Do | See | Result |
+|---|---|---|---|
+| T-2a (Retail) | The paper doll open, `window.drawer` on. Enter combat with the dummy; in combat type `/or disable`. Leave combat (stop attacking until the combat icon clears) | The arrows stay out for the length of combat. When combat ends every slot arrow hides and the left column goes back to Blizzard's anchor and art (unmirrored). No Lua error | |
+| T-2b (Forever) | The same setup, with the ammo slot's arrow visible. Enter combat, `/or disable`, leave combat. With the addon still disabled, click where the ammo arrow was (or the ammo slot's arrow if it shows) | After combat every arrow is back at Blizzard's anchor and art and the ammo arrow is hidden. The click opens no picker, prints nothing and equips no ammo; `/or diagnostics` → registrations lists no ammo-picker events | |
+| T-2c (Retail, then Forever) | The same setup. Enter combat, `/or disable`, then `/or enable` in the same combat; let combat end. Then close the sheet, reopen it | After combat the drawer is outward again, matching the enabled state at that point (not put back). Reopening the sheet keeps it outward. No Lua error | |
+
+### 30.3 T-3: the broker overlay drops its combat registration (F-003, OR-10)
+
+Retail, with an LDB display (Titan Panel, ChocolateBar or similar) showing *Ka0s Outfitter Reborn:
+Outfits*.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| T-3a | Hover the Outfits broker until its menu opens, then move away. Type `/or disable`. Type `/run local f=OutfitterRebornBrokerClick print(f:IsEventRegistered("PLAYER_REGEN_DISABLED"))` | It prints `false` | |
+| T-3b | Type `/or enable`, hover the broker again, then enter and leave combat. Run the `/run` line of T-3a again out of combat | The overlay hides when combat starts (hovering in combat gives no secure click). Leaving combat raises no error, a hover after combat works, and the `/run` line prints `true` | |
+| T-3c | Hover the broker so its menu is open. Leaving the pointer on the display, press Enter and type `/or disable`, so the menu is still open when the command runs. Then move the pointer off the display | The menu closes at once, and it does not reopen or flicker when the pointer leaves the display. `/or enable` afterwards: a hover opens it normally | |
+
+### 30.4 T-4: the combat wait (F-004)
+
+Retail. An outfit with the *In combat* trigger off, plus any outfit you can wear by key.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| T-4 | `/or debug` on. Enter combat. Press the outfit's key binding (or `/or wear <name>`, or let a trigger ask). Wait 10 s in combat, run `/or zone`, then leave combat | No swap and no error in combat. The debug log does not walk the equip gates again every 1.5 s while in combat, and `/or zone` shows `update wanted: true` with no repeating *Next equipment update* countdown. The swap happens right after combat ends (`PLAYER_REGEN_ENABLED`), within about 1.5 s | |
+
+### 30.5 T-5: the profile reset and `/or missing` (F-005, F-006)
+
+Retail (T-5.2 also on Forever if convenient).
+
+| # | Do | See | Result |
+|---|---|---|---|
+| T-5.1 | Settings → Profiles → Reset Profile, confirm, then `/reload`. Run `/or diag` | No Lua error. The profile is back at its defaults, every outfit is kept, and `/or diag` still shows `schema stored=2` | |
+| T-5.2 | With the debug console closed: close the bank and run `/or missing`. Open the bank with every outfit's items present and run `/or missing`. Then make one outfit miss an item (bank it, or move it away) and run `/or missing` again | Bank closed: the refusal (*You must have your bank open ...*) in chat, the console stays closed. Nothing missing: the one *No items are missing* line in chat, the console stays closed. Something missing: the report opens in the debug console, with one chat pointer | |
+
+### 30.6 S1.5: the skin picker previews in test mode (OR-13)
+
+Retail (Forever too if convenient).
+
+| # | Do | See | Result |
+|---|---|---|---|
+| S1.5a | With the outfit bar and the outfit window hidden and test mode off, run `/or skin` | The bar and the window fill with sample outfits under the test strip, wearing the picked skin | |
+| S1.5b | In the open picker, click the eye twice | The first click turns test mode off (the samples go), the second turns it on again | |
+| S1.5c | Close the picker with Apply; run `/or skin` again and close it with the X; again, and close it with Escape (one close per showing) | Each close puts things back as they were before the picker opened: the bar and window hidden, test mode off | |
+| S1.5d | `/or test` (test mode on) first, then `/or skin`, then close the picker | Test mode stays on after the close | |
+| S1.5e | Settings → Reset all (or `/or resetall`), confirm | The first-run picker comes back with test mode on; closing it turns test mode off (new: `spec.preview` also runs on a profile event's showing) | |
+| S1.5f | Enter combat and run `/or skin` | Refused by the library's own line; nothing opens and test mode does not change | |
+
+### 30.7 Regression
+
+| # | Do | See | Result |
+|---|---|---|---|
+| R-1 | `/reload` | No Lua error; the login prints only the normal lines | |
+| R-2 | A fresh character (no SavedVariables row) logs in | The defaults populate, and the skin picker appears once, about 2 s after login | |
+| R-3 | With BugSack open, watch `ADDON_LOADED` → `PLAYER_LOGIN` → `PLAYER_ENTERING_WORLD` | Nothing is reported | |
+| R-4 | Wear an outfit from the window, the bar, a key binding and `/or wear`; let the swap triggers fire (mount, fishing) | Each one swaps | |
+| R-5 | Enter and leave combat with the outfit window open | The window hides for combat and comes back after | |
+| R-6 | Switch profiles, then switch back | The bar and the window follow | |
+| R-7 | Open each settings page (General, Outfit Bar, Outfit Window, Profiles) and toggle every checkbox once; then Defaults | Each toggle takes effect, and Defaults restores it | |
+| R-8 | `/or disable`, then type `/or`, `/or config` and `/or help`; then `/or wear X`; then `/or enable` | The first three answer; `/or wear X` refuses with one line | |
+| R-9 | With several Ka0s addons loaded, type each one's root slash command; open Settings → AddOns | Each command reaches its own addon; each addon and each of its pages appears exactly once | |
+
+### 30.8 Taint
+
+T-1 (30.1) is the taint repro. After the full pass:
+
+| # | Do | See | Result |
+|---|---|---|---|
+| TAINT-1 | Retail: open the Equipment Manager pane, close it, and enter combat. Open a flyout through its arrow and swap a weapon | No blocked action, and no OutfitterReborn line in `taint.log` | |
+
+### 30.9 Sign-off
+
+| ID | Tested? | Pass/Fail | Notes |
+|---|---|---|---|
+| T-1 (F-001, confirm the tracked risk; record whether it reproduces) | | | |
+| T-2 (F-002) | | | |
+| T-3 (F-003, OR-10) | | | |
+| T-4 (F-004) | | | |
+| T-5.1 (F-005) | | | |
+| T-5.2 (F-006) | | | |
+| S1.5 (OR-13) | | | |
+| Regression | | | |
+| Taint | | | |
+
+Not in this pass: AR-6 (OR-08, OR-11, OR-12, OR-14) changed only docs, packaging config and comments.
+When the release zip is built, the owner can check that `.pytest_cache` is not in it.
