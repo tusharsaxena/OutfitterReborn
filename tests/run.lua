@@ -85,7 +85,14 @@ local function loadInstance(opts)
         if opts.enable ~= false then
             settleSkinLogin(mocks)                   -- PLAYER_LOGIN, to the skin's retry frame
             AceAddon:EnableAddon(NS)                 -- OnEnable
+            -- The login's first-run picker (an unseen profile) would enter test mode at its show
+            -- (skinning-§10, spec.preview), building the window and filling the bar before any case
+            -- runs: its timer fires with the show held, so every instance logs in off test mode with
+            -- skin.pickerSeen false. tests/test_skinsetup.lua drives the picker and pins its preview.
+            local show = NS.MaybeShowSkinPicker
+            NS.MaybeShowSkinPicker = function() end
             if mocks.__fireTimers then mocks.__fireTimers() end
+            NS.MaybeShowSkinPicker = show
         end
     end
     return { NS = NS, mocks = mocks }
