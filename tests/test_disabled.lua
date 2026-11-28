@@ -844,12 +844,77 @@ test("Disabled (Outfitter): the outward drawer goes back to Blizzard's at stand-
     local _, NS, M = scene({ mutate = function(M) M.__slotButtons.HeadSlot.popoutButton = arrow end })
     assertEqual(arrow.pts[1] and arrow.pts[1][1], "RIGHT", "the open window did not turn the drawer outward")
     assertTrue(NS.SetByPath("enabled", false))
-    -- red under: drop the QuickSlots.DrawerSync() call from QuickSlots.Suspend.
+    -- red under: drop the queued QuickSlots.DrawerSync from QuickSlots.Suspend.
     assertEqual(arrow.pts[1] and arrow.pts[1][1], "LEFT", "the stand-down left the arrow outward")
     assertFalse(arrow.shown, "the stand-down left the arrow shown")
     M.OutfitterRebornWindow:__fire("OnShow")
     assertEqual(#arrow.pts, 1)
     assertEqual(arrow.pts[1][1], "LEFT", "a window show while down turned the drawer outward")
+end)
+
+test("Disabled (Outfitter): a stand-down in lockdown puts the drawer back when lockdown lifts", function()
+    -- red under: the bare QuickSlots.DrawerSync() in QuickSlots.Suspend (modules/QuickSlots.lua: in
+    -- lockdown it writes nothing, and Dock's regen and the doll hooks are down with the addon, so
+    -- nothing retries it; review F-002). Forever, the ammo arrow: red under the active() gate dropped
+    -- from its OnClick together with the NS.IsStoodDown() guard in Ammo.Open
+    -- (modules/QuickSlots_Ammo.lua), and the direct Open under that guard alone.
+    -- The head slot's arrow on Retail (the recorder of the case above), the ammo slot's own arrow on
+    -- Forever, which carries ammo so the picker has something to list.
+    local arrow = { pts = {}, shown = false }
+    function arrow:ClearAllPoints() self.pts = {} end
+    function arrow:SetPoint(...) self.pts[#self.pts + 1] = { ... } end
+    function arrow:Show() self.shown = true end
+    function arrow:Hide() self.shown = false end
+    function arrow:IsShown() return self.shown end
+    local inst, NS, M = scene({ mutate = function(M)
+        if not FOREVER then
+            M.__slotButtons.HeadSlot.popoutButton = arrow
+            return
+        end
+        M.CharacterAmmoSlot = M.CreateFrame("Button", "CharacterAmmoSlot", M.PaperDollItemsFrame)
+        rawset(M.CharacterAmmoSlot, "GetID", function() return 0 end)
+        M.__gear:load("geared", { bags = {
+            [0] = { items = { [1] = "greatsword", [2] = "ring_unique_a", [3] = "boe_legs",
+                              [4] = "hearthstone", [5] = "chest_hero", [6] = { key = "ammo_bullet", count = 200 } } },
+            [1] = { bag = "bag_backpack16", items = { [1] = "warbound_cloak" } },
+        } })
+    end })
+    if FOREVER then arrow = rawget(M.CharacterAmmoSlot, "popoutButton") end
+    local Ammo = NS.QuickSlots.Ammo
+    if FOREVER then
+        arrow:__fire("OnClick")
+        assertTrue(Ammo.IsOpen(), "the ammo arrow opened no picker standing up; its silence below proves nothing")
+        arrow:__fire("OnClick")
+        assertFalse(Ammo.IsOpen())
+    end
+    assertTrue(arrow:IsShown(), "the open doll did not show the drawer's arrow")
+    if not FOREVER then assertEqual(arrow.pts[1] and arrow.pts[1][1], "RIGHT", "the drawer is not outward") end
+
+    -- 1. Down in lockdown: nothing is written yet.
+    local locked = true
+    M.InCombatLockdown = function() return locked end
+    assertTrue(NS.SetByPath("enabled", false))
+    assertTrue(NS.IsStoodDown(), "the write did not take the disabled hold")
+    assertTrue(arrow:IsShown(), "a write in lockdown")
+    -- 2. The put-back waits on the queue the stand-down keeps (its PLAYER_REGEN_ENABLED).
+    local _, holders = eventTargets(inst)
+    assertTrue(#(holders.PLAYER_REGEN_ENABLED or {}) >= 1, "nothing waits for lockdown to lift")
+    -- 3. Lockdown lifts: Blizzard's arrow back.
+    locked = false
+    M.__fire("PLAYER_REGEN_ENABLED")
+    assertFalse(arrow:IsShown(), "the drawer's arrow is still shown once lockdown lifted")
+    if not FOREVER then
+        assertEqual(arrow.pts[1] and arrow.pts[1][1], "LEFT", "the arrow is still outward once lockdown lifted")
+    end
+    assertEqual(#regKeys(inst), 0, "still registered: " .. table.concat(regKeys(inst), ", "))
+    if not FOREVER then return end
+
+    -- 4. Forever, stood down out of lockdown: the arrow's click and a direct Open register nothing.
+    arrow:__fire("OnClick")
+    assertFalse(Ammo.IsOpen(), "the ammo arrow opened the picker while down")
+    Ammo.Open()
+    assertFalse(Ammo.IsOpen(), "Ammo.Open opened the picker while down")
+    assertEqual(#regKeys(inst), 0, "registered while down: " .. table.concat(regKeys(inst), ", "))
 end)
 
 test("Disabled (Outfitter): the LoadPass timer and the Pawn/WeightsWatcher watch are canceled", function()

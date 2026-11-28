@@ -24,7 +24,7 @@ and the README badge in the same commit.
 | AR-0 | bundles, design, plan | docs/audits/2026-11-29, docs/reviews/2026-11-29, docs/superpowers/ | committed | done |
 | AR-1 | A1 (F-001 kept, #4) | modules/QuickSlots.lua (comments only), docs/taint.md, docs/ARCHITECTURE.md (deviation row), docs/known-limitations.md | the false claims are gone; the row cites #4 | done |
 | AR-2 | A2 (OR-10/a/b/c, F-003) | modules/Broker.lua, tests/test_disabled.lua | the overlay is in `R_on` and gone after disable; red-under proven | done |
-| AR-3 | A3 (F-002) | modules/QuickSlots.lua, modules/QuickSlots_Ammo.lua, tests/test_disabled.lua, docs/taint.md | lockdown stand-down puts the drawer back at regen; the ammo arrow refuses while down | todo |
+| AR-3 | A3 (F-002) | modules/QuickSlots.lua, modules/QuickSlots_Ammo.lua, tests/test_disabled.lua, docs/taint.md | lockdown stand-down puts the drawer back at regen; the ammo arrow refuses while down | done |
 | AR-4 | A4 (OR-13) | core/SkinSetup.lua, tests/test_skinsetup.lua | the picker enters and restores test mode on every close route | todo |
 | AR-5 | A5 (F-004, F-005, F-006) | modules/Equip.lua, tests/test_equip_bracket.lua, core/Database.lua, modules/Bank.lua, modules/Commands.lua | C-4, C-5, C-6 in place | todo |
 | AR-6 | A6 (OR-08, OR-11, OR-12, OR-14) | .pkgmeta, tests/test_packaging.lua, docs/ARCHITECTURE.md, docs/data-flow.md, docs/window-chrome.md, docs/forever-quirks.md | hub ≤ ~400 lines; doc map reconciles | todo |

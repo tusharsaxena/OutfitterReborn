@@ -373,7 +373,7 @@ Total.
 - keybinds: NS.WearBoundOutfit refuses for a direct caller too
 - keybinds: one key per outfit: binding a key to a second outfit takes it off the first
 
-### test_disabled.lua (24)
+### test_disabled.lua (25)
 
 - Disabled 1: enabled, the addon registers something, arms something and shows something
 - Disabled 2+3: disabling through the write seam leaves NO registration behind
@@ -397,6 +397,7 @@ Total.
 - Disabled (Outfitter): PLAYER_EQUIPMENT_CHANGED while down leaves db.char unchanged
 - Disabled (Outfitter): the tooltip, compare, pet and PaperDoll hook bodies no-op while down
 - Disabled (Outfitter): the outward drawer goes back to Blizzard's at stand-down and stays there
+- Disabled (Outfitter): a stand-down in lockdown puts the drawer back when lockdown lifts
 - Disabled (Outfitter): the LoadPass timer and the Pawn/WeightsWatcher watch are canceled
 - Disabled (Outfitter): the stand-up rebuilds: an outfit added while down binds on resume
 
@@ -1965,7 +1966,7 @@ Total.
 | test_slash.lua | 49 |
 | test_launcher.lua | 13 |
 | test_keybinds.lua | 22 |
-| test_disabled.lua | 24 |
+| test_disabled.lua | 25 |
 | test_locale.lua | 18 |
 | test_glyphs.lua | 2 |
 | test_file_budget.lua | 2 |
@@ -2034,4 +2035,4 @@ Total.
 | test_lizard_sighted.lua | 8 |
 | test_prose.lua | 15 |
 | Skipped | 1 |
-| **Total** | **1684** |
+| **Total** | **1685** |

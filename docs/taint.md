@@ -206,10 +206,13 @@ anchored by each slot's `flyoutDirection`. The drawer never writes that field:
 
 These are Show, Hide, anchor, texcoord, atlas, size and rotation writes on the arrows,
 `buttonFrame` and the glow, none of them protected. Every one is **out of combat only** (each hook
-and `QuickSlots.DrawerSync` return in lockdown, and the regen re-syncs), and each hook reads the
-stand-down first. The doll's OnShow and OnHide, the window's (for the tint), a `window.*` write, the
-regen and the stand-down all call `DrawerSync`, which puts Blizzard's arrows, anchors and art back
-when the doll is gone. No Blizzard function is replaced and no Blizzard table is written.
+and `QuickSlots.DrawerSync` return in lockdown, and Dock's regen re-syncs), and each hook reads the
+stand-down first. The doll's OnShow and OnHide, the window's (for the tint), a `window.*` write and
+Dock's regen call `DrawerSync`, which puts Blizzard's arrows, anchors and art back when the doll is
+gone. The stand-down calls it through `NS.SecureQueue` (`quickslots.drawer`): out of lockdown it runs
+at once, and in lockdown it waits for `PLAYER_REGEN_ENABLED` on the queue the stand-down keeps, since
+Dock's regen and the doll hooks are down with the addon. While stood down the Forever ammo arrow's
+click and `Ammo.Open` refuse, so the picker registers nothing. No Blizzard function is replaced and no Blizzard table is written.
 
 ### Opening the character sheet on WoW Forever
 

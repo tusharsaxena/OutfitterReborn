@@ -77,7 +77,8 @@ local _, NS = ...
 -- Blizzard's flyoutSettings table is never written; the weapons' (vertical) flyouts and the other
 -- hosts' (Item Upgrade, Item Interaction, Runeforge) keep Blizzard's anchor; and nothing is written
 -- in combat lockdown: a doll shown or hidden in lockdown leaves the drawer as it was, and Dock's
--- PLAYER_REGEN_ENABLED syncs it. None of these frames is protected. The drawer's gate is the
+-- PLAYER_REGEN_ENABLED syncs it. A stand-down in lockdown cannot wait on Dock (its regen is down with
+-- the addon), so QS.Suspend files the put-back on NS.SecureQueue, which the stand-down keeps. None of these frames is protected. The drawer's gate is the
 -- stand-down latch, the paper doll and the Outfit Window page's `window.drawer` (smoke round 3 E11;
 -- Dock's receiver syncs a write or a profile switch), not `quickSlots.enabled`, which is the flyout's
 -- lists and clicks only. Each global hook is installed only when the client has the function.
@@ -721,7 +722,7 @@ local function ammoArrow()
     if not rawget(ammo, "popoutButton") then
         local pop = CreateFrame("Button", "OutfitterRebornAmmoPopout", ammo)
         pop:Hide()
-        pop:SetScript("OnClick", function() QS.Ammo.Toggle() end)
+        pop:SetScript("OnClick", function() if active() then QS.Ammo.Toggle() end end)
         rawset(ammo, "popoutButton", pop)
     end
     return ammo
@@ -755,7 +756,10 @@ end
 --- latch; the drawer goes back to Blizzard's.
 function QS.Suspend()
     QS.Ammo.Close()
-    QS.DrawerSync()
+    -- In lockdown DrawerSync writes nothing, and the doll hooks and Dock's regen are down with the
+    -- addon: hand the put-back to the queue the stand-down keeps (core/LifecycleSetup.lua). Out of
+    -- lockdown it runs now; queued, it re-syncs to the state at regen (performance-§6).
+    NS.SecureQueue.Run("quickslots.drawer", QS.DrawerSync)
 end
 
 --- The lifecycle's stand-up: builds the hooks the first time.

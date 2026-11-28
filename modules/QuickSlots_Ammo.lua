@@ -370,10 +370,11 @@ function Ammo.RimTextures()
 end
 
 --- Open the picker beside the ammo slot. Refused in combat lockdown and with nothing to list, each
---- with a line saying why; a no-op off WoW Forever or without the sheet's ammo slot.
+--- with a line saying why; a no-op off WoW Forever, without the sheet's ammo slot, or while the
+--- addon is stood down (it registers events, slash-commands-§7).
 function Ammo.Open()
     local slot = ammoSlot()
-    if not ON or not slot then return end
+    if not ON or not slot or NS.IsStoodDown() then return end
     if Compat.InCombatLockdown() then return NS.Print(L["Ammo can't be changed in combat"]) end
     frame = frame or build(slot)
     if not draw(frame) then return NS.Print(nothingLine()) end
