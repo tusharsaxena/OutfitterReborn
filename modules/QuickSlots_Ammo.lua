@@ -47,7 +47,7 @@ local _, NS = ...
 -- own size (Chonky resizes the ammo slot; the stock one is 27 px, Camelot/PaperDollFrame.xml:874) by
 -- the art's 50 : 40, centered on it. Its rim follows the flyout's tint while the outfit window shows
 -- (DEV-SKIN-FLYOUT-TINT; QS.TintSync reads Ammo.RimTextures). A button's tooltip is the bag item's, a
--- body tooltip placed beside the picker (NS.PlaceBodyTip; docs/ARCHITECTURE.md, *Tooltip placement*).
+-- body tooltip placed beside the picker (NS.PlaceBodyTip; docs/window-chrome.md, *Tooltip placement*).
 --
 -- CLIENT READS beyond the shared luacheck globals go through `_G` by name at call time:
 -- CharacterAmmoSlot, CursorHasItem, GameTooltip, PaperDollItemsFrame and SetItemButtonTexture /

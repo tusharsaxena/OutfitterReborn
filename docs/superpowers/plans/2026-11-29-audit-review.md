@@ -27,7 +27,7 @@ and the README badge in the same commit.
 | AR-3 | A3 (F-002) | modules/QuickSlots.lua, modules/QuickSlots_Ammo.lua, tests/test_disabled.lua, docs/taint.md | lockdown stand-down puts the drawer back at regen; the ammo arrow refuses while down | done |
 | AR-4 | A4 (OR-13) | core/SkinSetup.lua, tests/test_skinsetup.lua | the picker enters and restores test mode on every close route | done |
 | AR-5 | A5 (F-004, F-005, F-006) | modules/Equip.lua, tests/test_equip_bracket.lua, core/Database.lua, modules/Bank.lua, modules/Commands.lua | C-4, C-5, C-6 in place | done |
-| AR-6 | A6 (OR-08, OR-11, OR-12, OR-14) | .pkgmeta, tests/test_packaging.lua, docs/ARCHITECTURE.md, docs/data-flow.md, docs/window-chrome.md, docs/forever-quirks.md | hub ≤ ~400 lines; doc map reconciles | todo |
+| AR-6 | A6 (OR-08, OR-11, OR-12, OR-14) | .pkgmeta, tests/test_packaging.lua, docs/ARCHITECTURE.md, docs/data-flow.md, docs/window-chrome.md, docs/forever-quirks.md | hub ≤ ~400 lines; doc map reconciles | done |
 | AR-7 | A7 (docs sync, inventory, smoke) | docs/*, README.md | docs match code; one consolidated smoke section | todo |
 | AR-8 | final verification | — | independent re-review of the branch diff clean; gate green; pushed | todo |
 

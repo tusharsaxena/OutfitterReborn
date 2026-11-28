@@ -16,5 +16,7 @@ ignore:
   - media/logos/*.jpg   # a .jpg render of the logo, for the project page; same reason
   - media/screenshots   # the project page's screenshots (H28)
   - _dev
-  - .claude          # dev-only agent tooling (worktrees); never packaged
+  - .pytest_cache   # pytest's cache from the seed tool's cases (tools/seeds); untracked, never packaged
+  # - .claude         # agent tooling (worktrees): restore this line only while a .claude/ folder exists
+  #                   at the root; a line for an absent folder is a false claim (packaging)
   - "*.bak"

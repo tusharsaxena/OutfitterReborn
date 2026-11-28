@@ -60,8 +60,8 @@ test("packaging: every maintainer file and folder is ignored", function()
                             "tests/run.lua", "tools/legacy_capture.lua", "CLAUDE.md", "DEPENDENCIES.md",
                             "media/logos/outfitterreborn.logo.png", "media/logos/outfitterreborn.logo.jpg",
                             "media/screenshots/outfitterreborn.screenshot.01.png", "_dev/x.lua", "a.bak",
-                            -- red under: no `.claude` line in .pkgmeta (the root's agent tooling, packaging)
-                            ".claude/worktrees/x" }) do
+                            -- red under: no `.pytest_cache` line in .pkgmeta (the seed tool's cache, packaging)
+                            ".pytest_cache/v/cache/lastfailed" }) do
         assertTrue(ignored(path, list) ~= nil, path .. " would ship")
     end
 end)

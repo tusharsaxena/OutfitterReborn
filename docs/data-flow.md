@@ -2,8 +2,9 @@
 
 How Ka0s Outfitter Reborn actually works, as a pipeline (documentation-§3, Tier 1): load and enable,
 the write seam, the stand-down latch, and the core mechanic, a trigger or a click in and an equipped
-item out. It is the engineer counterpart of the README's "How outfit changes work"; the two describe one
-pipeline and must not contradict each other.
+item out, then the zones, the event subscriptions and the frame layering. It is the engineer
+counterpart of the README's "How outfit changes work"; the two describe one pipeline and must not
+contradict each other.
 
 The design behind it is `superpowers/specs/2026-11-03-design.md`, §5 and §6.
 
@@ -184,3 +185,24 @@ player-only unit event), on the owning module's own target, in its `Resume()`, a
 The icon browser (Change icon..., the library's, modules/IconBrowserSetup.lua) registers nothing: it is
 a modal whose catcher swallows outside clicks, and it closes from the window's `OnHide` and the
 stand-down.
+
+## Frame layering
+
+Every strata and level comes from `NS.Constants.LAYERS` (`core/Constants.lua`, frame-layering-§5);
+there is no strata literal anywhere. The two docked surfaces take their layer from the character
+sheet: the outfit window copies the sheet holder's strata and sits `LAYERS.LEVEL.DOCK_OVER_HOST`
+above it. The slot checkboxes take the **host strata**, the highest among `CharacterFrame` and its 18
+`Character<Slot>` buttons (ranked by `LAYERS.STRATA_ORDER`; ChonkyCharacterSheet lifts the slot
+buttons to `HIGH` under a `MEDIUM` sheet, EllesmereUI lifts the sheet itself), and one level above
+the highest frame **of that strata** under the sheet, capped at `LAYERS.LEVEL.MAX` (smoke round 2
+design G3). So they beat the item buttons and any addon drawing over them, and a high level in a
+lower strata no longer inflates theirs. While Blizzard's equipment flyout is open on a sheet slot, the
+boxes take the higher of the host strata and the flyout's (`HIGH`) and a level over it, out of lockdown only, and drop back when it closes
+(smoke round 3 E2). On WoW Forever the ammo picker is `FLYOUT` (`HIGH`), the strata of the flyout it
+stands in for. Both docked surfaces re-sync from the window's follow tick, on a level or a
+strata change, because raising the sheet changes its level. Neither ever gets a fixed strata, which
+would poke it through a window that covers the sheet (the fork's lesson, kept). The bar is `HUD`
+(its header band, test strip and labels ride its own levels; the separate drag handle is retired),
+the dialogs and the icon browser `MODAL` (the browser in a band over the dialogs), the menus `POPUP`
+(each cascading level of a menu in the same strata) and the compare tooltips `CURSOR`. The full stack
+is in the design's §7.1 and the limitations it leaves are in [`known-limitations.md`](known-limitations.md).
