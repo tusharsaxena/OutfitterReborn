@@ -769,7 +769,7 @@ test("slash: a refusal or a one-line answer inside a report verb stays in chat a
     end
 end)
 
-test("slash: `missing` keys its chat answer on the none-missing line, not on a one-line report", function()
+test("slash: `missing` keys its chat answer on the report's none flag, not on a one-line report", function()
     local NS, M = scene(nil, true)
     M.__resetPrinted()
     local D = NS.DebugLog
@@ -782,6 +782,18 @@ test("slash: `missing` keys its chat answer on the none-missing line, not on a o
     assertEqual(table.concat(body, "|"), "Ghostly Hood")
     assertTrue(D:IsShown(), "the console stayed hidden")
     assertEqual(table.concat(bare(M), "|"), pointer(NS, "missing", #body + 1))
+    -- The none-missing sentence itself, unflagged, is a report like any other (F-006).
+    -- red under: Commands.Missing comparing lines[1] with L["No items are missing"].
+    D:Clear(); D:Hide(); M.__resetPrinted()
+    NS.Bank.MissingReport = function() return { NS.L["No items are missing"] } end
+    NS.Slash.Route("missing")
+    assertTrue(D:IsShown(), "an unflagged one-line report reaches the console")
+    -- red under: Commands.Missing ignoring the flag (the flagged answer stays in chat).
+    D:Clear(); D:Hide(); M.__resetPrinted()
+    NS.Bank.MissingReport = function() return { "anything" }, nil, true end
+    NS.Slash.Route("missing")
+    assertFalse(D:IsShown(), "the flagged answer stays in chat")
+    assertEqual(table.concat(bare(M), "|"), "anything")
 end)
 
 test("slash: library absent, a report verb streams its lines to chat with no pointer", function()

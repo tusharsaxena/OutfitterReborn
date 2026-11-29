@@ -172,6 +172,7 @@ end
 --- Nil and the refusal line while the bank is closed: a banked item would read as missing.
 --- @return string[]|nil lines
 --- @return string|nil why
+--- @return boolean|nil none  true when nothing is missing (the caller routes on it, not on the text)
 function Bank.MissingReport()
     if not NS.Inventory.BankOpen() then
         return nil, L["You must have your bank open to generate a missing items report"]
@@ -188,6 +189,6 @@ function Bank.MissingReport()
             end
         end
     end
-    if #lines == 0 then lines[1] = L["No items are missing"] end
+    if #lines == 0 then return { L["No items are missing"] }, nil, true end
     return lines
 end

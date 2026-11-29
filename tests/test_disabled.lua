@@ -4,7 +4,10 @@
 -- THE SCENE. One whole login (T.load: OnEnable resumes every module in NS.LIFECYCLE_MODULES), the
 -- first zone-in seeded through the real LoadPass, an outfit with an IN_DUNGEON trigger worn in a
 -- 5-man, the outfit bar and the docked window on screen, the slot checkboxes showing its selection,
--- the first-run skin picker up, and the States poll, the bar and the Dock driver armed. Nothing is a
+-- the Outfits broker hovered once (its secure click overlay built, so its combat-start registration
+-- is in R_on), and the States poll, the bar and the Dock driver armed. The first-run skin picker is not
+-- up at login (tests/run.lua holds its show while the login timers fire); it is on screen only where
+-- displays() opens it through NS.RunSkinVerb(). Nothing is a
 -- stand-in: the latch (core/LifecycleSetup.lua), the bus record (core/Bus.lua), the dispatcher
 -- (settings/Slash.lua), the launcher and the binding buttons (core/LauncherSetup.lua), the skin
 -- picker (core/SkinSetup.lua) and every module stand down and up for real. The Outfitter cases at
@@ -104,6 +107,8 @@ local function scene(opts)
     local inst = T.load({ libFiles = opts.libFiles, mutate = function(M)
         installPaint(M)
         M.__gear:load("geared")
+        -- The micro button the broker's secure click targets: without it no overlay is built.
+        M.CharacterMicroButton = M.CreateFrame("Button", "CharacterMicroButton", M.UIParent)
         if opts.mutate then opts.mutate(M) end
     end })
     local NS, M = inst.NS, inst.mocks
@@ -120,6 +125,45 @@ local function scene(opts)
     M.OutfitterRebornWindow:__fire("OnShow")
     NS.Stack.Select(S.outfit)
     settle(M)
+    -- Hover the Outfits broker on a laid-out display while up: the secure click overlay is built and
+    -- registers PLAYER_REGEN_DISABLED (modules/Broker.lua, armOverlay), and the hover menu stays up
+    -- with its watcher's OnUpdate running, so the stand-down must take all three down. The menu is a
+    -- stand-in the library's CloseMenu hides (the kit's Hide fires no OnHide, so the real popup would
+    -- keep its GLOBAL_MOUSE_DOWN); S.brokerMenu is it.
+    local display = M.CreateFrame("Button", nil, M.UIParent)
+    rawset(display, "GetLeft", function() return 100 end)
+    rawset(display, "GetBottom", function() return 700 end)
+    rawset(display, "GetWidth", function() return 80 end)
+    rawset(display, "GetHeight", function() return 20 end)
+    -- A degraded load (no library) draws on the client's MenuUtil: no menu frame, so no watcher.
+    local W = M.LibStub("LibKa0s-Widgets-1.0", true) or {}
+    local menu, realContext, realClose = { shown = false }, W.ContextMenu, W.CloseMenu
+    function menu:IsShown() return self.shown end
+    function menu.IsMouseOver() return true end
+    if realContext then
+        W.ContextMenu = function() menu.shown = true; return menu end
+        W.CloseMenu = function(...) menu.shown = false; return realClose(...) end
+    end
+    local function watchers()
+        local out = {}
+        for _, f in ipairs(M.__shownFrames()) do
+            if f.__scripts and f.__scripts.OnUpdate and f.__parent == M.UIParent and not f.__name then out[f] = true end
+        end
+        return out
+    end
+    local had = watchers()
+    M.CharacterFrame:Hide()
+    M.LibStub("LibDataBroker-1.1"):GetDataObjectByName("OutfitterRebornOutfits").OnEnter(display)
+    M.CharacterFrame:Show()
+    for f in pairs(watchers()) do
+        if not had[f] then S.brokerWatcher = f end
+    end
+    assertTrue(M.OutfitterRebornBrokerClick ~= nil, "the broker hover built no secure click overlay")
+    if realContext then
+        W.ContextMenu = realContext
+        assertTrue(menu.shown, "the broker hover opened no menu")
+    end
+    S.brokerMenu = menu
     M.__watchSv("OutfitterRebornPerfDB")
     M.__resetSvWrites()
     M.__resetPrinted()
@@ -153,9 +197,17 @@ test("Disabled 2+3: disabling through the write seam leaves NO registration behi
     -- red under: drop the module walk from standDown in core/LifecycleSetup.lua (PlayerState, States,
     -- Inventory and the binder's targets keep their events), or NS.BusStandDown() (every module's
     -- bus receiver stays registered).
+    -- red under: Broker.Suspend without the overlay's UnregisterEvent (modules/Broker.lua: the
+    -- secure click keeps OutfitterRebornBrokerClick|frame|PLAYER_REGEN_DISABLED while disabled).
     local inst, NS = scene()
     local before = regKeys(inst)
     assertTrue(#before > 0)
+    local overlay = inst.mocks.OutfitterRebornBrokerClick
+    local armed = false
+    for _, r in ipairs(inst.mocks.__registrations()) do
+        if r.target == overlay and r.event == "PLAYER_REGEN_DISABLED" then armed = true end
+    end
+    assertTrue(armed, "the broker overlay's registration is not in R_on; step 3 cannot cover it")
     assertTrue(NS.SetByPath("enabled", false))
     assertTrue(NS.IsDisabled() and NS.IsStoodDown(), "the write did not take the disabled hold")
     local after = regKeys(inst)
@@ -166,7 +218,7 @@ test("Disabled 2+3 (combat): a held secure write and a held picker start go at s
     -- red under: drop `NS.SecureQueue.Clear()` from standDown in core/LifecycleSetup.lua (the queue's
     -- PLAYER_REGEN_ENABLED survives), or drop NS.HideSkinPicker() (the picker's one-shot survives).
     local inst, NS, M = scene()
-    NS.HideSkinPicker()                     -- the login's picker closed, so a start can be held
+    NS.HideSkinPicker()                     -- a guard: no picker is up (run.lua held the login's), so a start can be held
     local locked = true
     M.InCombatLockdown = function() return locked end
     local wrote = 0
@@ -223,7 +275,12 @@ end
 test("Disabled 4: no timer, ticker or OnUpdate is left armed, and none re-arms", function()
     -- red under: an empty States.Suspend in modules/States.lua (its repeating poll stays armed), or an
     -- empty Dock.Suspend in modules/Dock.lua (the driver's OnUpdate survives).
-    local _, NS, M = scene()
+    -- red under: Broker.Suspend without stopWatch() (modules/Broker.lua: the hover watcher's OnUpdate
+    -- keeps ticking under the broker's hover menu while disabled).
+    local _, NS, M, S = scene()
+    local watcher = S.brokerWatcher
+    assertTrue(watcher ~= nil and watcher.__scripts.OnUpdate ~= nil,
+        "the broker's hover watcher is not running; nothing below can fail")
     assertTrue(#M.__timers() >= 2, "the fixture needs the States poll and the Dock driver armed")
     assertTrue(NS.SetByPath("enabled", false))
     local live = M.__timers()
@@ -232,6 +289,8 @@ test("Disabled 4: no timer, ticker or OnUpdate is left armed, and none re-arms",
     assertEqual(#M.__timers(), 0, "something re-armed itself while disabled")
     assertEqual(#M.__printed(), 0, "a canceled timer printed")
     assertEqual(M.OutfitterRebornDockDriver.__scripts.OnUpdate, nil, "the Dock driver's OnUpdate survived")
+    assertEqual(watcher.__scripts.OnUpdate, nil, "the broker's hover watcher's OnUpdate survived")
+    assertFalse(S.brokerMenu.shown, "the broker's hover menu stayed up")
 end)
 
 test("Disabled 4 (combat): the skin notice's combat retry is canceled at stand-down and writes nothing", function()
@@ -588,6 +647,8 @@ local function holds(inst, target)
 end
 
 test("Disabled 9: re-enabling restores the set FROM CURRENT STATE, not a snapshot", function()
+    -- red under: Broker.Resume without armOverlay() (modules/Broker.lua: the broker overlay's
+    -- PLAYER_REGEN_DISABLED, in R_on since scene() hovered the broker, does not come back).
     local inst, NS, M, S = scene()
     local on = table.concat(regKeys(inst), ",")
     assertTrue(NS.SetByPath("enabled", false))
@@ -785,12 +846,77 @@ test("Disabled (Outfitter): the outward drawer goes back to Blizzard's at stand-
     local _, NS, M = scene({ mutate = function(M) M.__slotButtons.HeadSlot.popoutButton = arrow end })
     assertEqual(arrow.pts[1] and arrow.pts[1][1], "RIGHT", "the open window did not turn the drawer outward")
     assertTrue(NS.SetByPath("enabled", false))
-    -- red under: drop the QuickSlots.DrawerSync() call from QuickSlots.Suspend.
+    -- red under: drop the queued QuickSlots.DrawerSync from QuickSlots.Suspend.
     assertEqual(arrow.pts[1] and arrow.pts[1][1], "LEFT", "the stand-down left the arrow outward")
     assertFalse(arrow.shown, "the stand-down left the arrow shown")
     M.OutfitterRebornWindow:__fire("OnShow")
     assertEqual(#arrow.pts, 1)
     assertEqual(arrow.pts[1][1], "LEFT", "a window show while down turned the drawer outward")
+end)
+
+test("Disabled (Outfitter): a stand-down in lockdown puts the drawer back when lockdown lifts", function()
+    -- red under: the bare QuickSlots.DrawerSync() in QuickSlots.Suspend (modules/QuickSlots.lua: in
+    -- lockdown it writes nothing, and Dock's regen and the doll hooks are down with the addon, so
+    -- nothing retries it; review F-002). Forever, the ammo arrow: red under the active() gate dropped
+    -- from its OnClick together with the NS.IsStoodDown() guard in Ammo.Open
+    -- (modules/QuickSlots_Ammo.lua), and the direct Open under that guard alone.
+    -- The head slot's arrow on Retail (the recorder of the case above), the ammo slot's own arrow on
+    -- Forever, which carries ammo so the picker has something to list.
+    local arrow = { pts = {}, shown = false }
+    function arrow:ClearAllPoints() self.pts = {} end
+    function arrow:SetPoint(...) self.pts[#self.pts + 1] = { ... } end
+    function arrow:Show() self.shown = true end
+    function arrow:Hide() self.shown = false end
+    function arrow:IsShown() return self.shown end
+    local inst, NS, M = scene({ mutate = function(M)
+        if not FOREVER then
+            M.__slotButtons.HeadSlot.popoutButton = arrow
+            return
+        end
+        M.CharacterAmmoSlot = M.CreateFrame("Button", "CharacterAmmoSlot", M.PaperDollItemsFrame)
+        rawset(M.CharacterAmmoSlot, "GetID", function() return 0 end)
+        M.__gear:load("geared", { bags = {
+            [0] = { items = { [1] = "greatsword", [2] = "ring_unique_a", [3] = "boe_legs",
+                              [4] = "hearthstone", [5] = "chest_hero", [6] = { key = "ammo_bullet", count = 200 } } },
+            [1] = { bag = "bag_backpack16", items = { [1] = "warbound_cloak" } },
+        } })
+    end })
+    if FOREVER then arrow = rawget(M.CharacterAmmoSlot, "popoutButton") end
+    local Ammo = NS.QuickSlots.Ammo
+    if FOREVER then
+        arrow:__fire("OnClick")
+        assertTrue(Ammo.IsOpen(), "the ammo arrow opened no picker standing up; its silence below proves nothing")
+        arrow:__fire("OnClick")
+        assertFalse(Ammo.IsOpen())
+    end
+    assertTrue(arrow:IsShown(), "the open doll did not show the drawer's arrow")
+    if not FOREVER then assertEqual(arrow.pts[1] and arrow.pts[1][1], "RIGHT", "the drawer is not outward") end
+
+    -- 1. Down in lockdown: nothing is written yet.
+    local locked = true
+    M.InCombatLockdown = function() return locked end
+    assertTrue(NS.SetByPath("enabled", false))
+    assertTrue(NS.IsStoodDown(), "the write did not take the disabled hold")
+    assertTrue(arrow:IsShown(), "a write in lockdown")
+    -- 2. The put-back waits on the queue the stand-down keeps (its PLAYER_REGEN_ENABLED).
+    local _, holders = eventTargets(inst)
+    assertTrue(#(holders.PLAYER_REGEN_ENABLED or {}) >= 1, "nothing waits for lockdown to lift")
+    -- 3. Lockdown lifts: Blizzard's arrow back.
+    locked = false
+    M.__fire("PLAYER_REGEN_ENABLED")
+    assertFalse(arrow:IsShown(), "the drawer's arrow is still shown once lockdown lifted")
+    if not FOREVER then
+        assertEqual(arrow.pts[1] and arrow.pts[1][1], "LEFT", "the arrow is still outward once lockdown lifted")
+    end
+    assertEqual(#regKeys(inst), 0, "still registered: " .. table.concat(regKeys(inst), ", "))
+    if not FOREVER then return end
+
+    -- 4. Forever, stood down out of lockdown: the arrow's click and a direct Open register nothing.
+    arrow:__fire("OnClick")
+    assertFalse(Ammo.IsOpen(), "the ammo arrow opened the picker while down")
+    Ammo.Open()
+    assertFalse(Ammo.IsOpen(), "Ammo.Open opened the picker while down")
+    assertEqual(#regKeys(inst), 0, "registered while down: " .. table.concat(regKeys(inst), ", "))
 end)
 
 test("Disabled (Outfitter): the LoadPass timer and the Pawn/WeightsWatcher watch are canceled", function()

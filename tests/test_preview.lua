@@ -284,7 +284,13 @@ test("preview: Reset all and the General row's switch both end it", function()
     assertTrue(NS.FindSchemaRow("state.testMode").get() == true, "the row reads test mode")
     NS.Helpers.RestoreAllDefaults()
     settle(M)
-    -- red under: a Stop that leaves `active` set
+    -- Reset all puts skin.pickerSeen back to false, so the profile event re-shows the first-run
+    -- picker, whose show enters test mode as its preview (skinning-§10); its close puts the mode back
+    -- as the picker found it, which Reset all had ended.
+    assertTrue(NS.Preview.IsActive(), "the re-shown picker did not preview in test mode")
+    NS.HideSkinPicker()
+    settle(M)
+    -- red under: a Stop that leaves `active` set (the picker then finds it on and restores nothing)
     assertFalse(NS.Preview.IsActive(), "Reset all left test mode on")
     assertFalse(barShown(NS))
     NS.FindSchemaRow("state.testMode").set(true)

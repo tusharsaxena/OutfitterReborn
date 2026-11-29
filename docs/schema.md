@@ -79,7 +79,8 @@ Where each of the fork's keys went is the design's §3.2 table.
 ## Migrations
 
 `NS.SCHEMA_VERSION = 2`. `NS:RunMigrations()` (`core/Database.lua`) runs from `OnInitialize`, before
-anything reads `NS.db.profile`, and again over a reset profile:
+anything reads `NS.db.profile`. A reset profile is the defaults, already at the current shape, so a
+reset runs no step (the stamp is account-wide, in `db.global`):
 
 | Step | From → to | What it does |
 |---|---|---|

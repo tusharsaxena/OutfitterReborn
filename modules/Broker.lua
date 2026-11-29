@@ -218,9 +218,14 @@ end
 local HOVER_GRACE = 0.3
 local watcher, hoverFrom, hoverMenu, away
 
+-- The watcher's OnUpdate is set only while a hover menu is up: stopped, it holds no script at all
+-- (slash-commands-§7: no OnUpdate left armed, which Broker.Suspend relies on).
 local function stopWatch()
     hoverFrom, hoverMenu, away = nil, nil, 0
-    if watcher then watcher:Hide() end
+    if watcher then
+        watcher:SetScript("OnUpdate", nil)
+        watcher:Hide()
+    end
 end
 
 local function over(f)
@@ -250,10 +255,8 @@ local function onEnter(frame)
     local _, menu = NS.OpenMenu(frame, fill, { below = true })
     if type(menu) ~= "table" or type(menu.IsShown) ~= "function" then return end
     hoverFrom, hoverMenu, away = frame, menu, 0
-    if not watcher then
-        watcher = CreateFrame("Frame", nil, UIParent)
-        watcher:SetScript("OnUpdate", watchTick)
-    end
+    watcher = watcher or CreateFrame("Frame", nil, UIParent)
+    watcher:SetScript("OnUpdate", watchTick)
     watcher:Show()
 end
 
@@ -282,9 +285,16 @@ local function buildOverlay()
     o:Hide()
     o:HookScript("PostClick", function(_, button) onClick(o, button) end)
     o:SetScript("OnLeave", hideOverlay)
-    o:RegisterEvent("PLAYER_REGEN_DISABLED")
+    -- The combat-start edge hides it (events-frames-taint-§2); armOverlay registers the event.
     o:SetScript("OnEvent", function(self) self:Hide() end)
     return o
+end
+
+-- The overlay's one registration, through the pcall'd helper (events-frames-taint-§1): armed after
+-- the build and at every stand-up, dropped by Broker.Suspend (slash-commands-§7). A frame ignores the
+-- nil handler; its OnEvent script dispatches.
+local function armOverlay()
+    if overlay then NS.SafeRegisterEvent(overlay, "PLAYER_REGEN_DISABLED", nil, NS.rejectedEvents) end
 end
 
 -- The display's screen rect in UIParent's units, or nil before it is laid out.
@@ -304,7 +314,10 @@ function showOverlay(frame)
         or type(frame.GetLeft) ~= "function" then return end
     local l, b, w, h = rectOf(frame)
     if not l then return end
-    overlay = overlay or buildOverlay()
+    if not overlay then
+        overlay = buildOverlay()
+        armOverlay()
+    end
     overlay:ClearAllPoints()
     overlay:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", l, b)
     overlay:SetSize(w, h)
@@ -339,11 +352,19 @@ end
 local REDRAW_ON = { "OUTFIT_WORN", "OUTFIT_REMOVED", "STACK_CHANGED", "OUTFIT_EDITED", "OUTFIT_RENAMED",
                     "OUTFIT_DELETED" }
 
---- The stand-down (design §5.12): the bus record drops the receivers; the text goes to the brand,
---- and the secure click goes (queued past lockdown: it is a protected frame).
+--- The stand-down (design §5.12): the bus record drops the receivers; the text goes to the brand;
+--- a hover menu of ours closes and its watcher's OnUpdate stops; and the secure click goes: its
+--- combat-start registration now (UnregisterEvent is not protected), its hide queued past lockdown
+--- (it is a protected frame).
 function Broker.Suspend()
     render(true)
-    if overlay then NS.SecureQueue.Run("broker.overlay", function() overlay:Hide() end) end
+    local from = hoverFrom
+    if from ~= nil then NS.CloseMenuFrom(function(anchor) return anchor == from end) end
+    stopWatch()
+    if overlay then
+        overlay:UnregisterEvent("PLAYER_REGEN_DISABLED")
+        NS.SecureQueue.Run("broker.overlay", function() overlay:Hide() end)
+    end
 end
 
 --- The stand-up: the receivers (once per session; the bus record replays them) and the redraw.
@@ -356,5 +377,6 @@ function Broker.Resume()
             for _, key in ipairs(REDRAW_ON) do bus:RegisterMessage(NS.MSG[key], Broker.Refresh) end
         end
     end
+    armOverlay()
     render(false)
 end

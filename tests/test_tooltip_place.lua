@@ -282,7 +282,7 @@ end)
 
 -- ── the guard ─────────────────────────────────────────────────────────────────────────────────
 
--- The out-of-scope sites, closed (docs/ARCHITECTURE.md, *Tooltip placement*): the character
+-- The out-of-scope sites, closed (docs/window-chrome.md, *Tooltip placement*): the character
 -- frame's toggle button (Blizzard's frame).
 local ALLOWED = { ["modules/Dock.lua"] = 1 }
 

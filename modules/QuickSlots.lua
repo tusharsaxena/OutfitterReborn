@@ -22,6 +22,17 @@ local _, NS = ...
 -- grid in that order. A position and a shown flag carry no taint into a click. The order is per page
 -- (Blizzard pages its own list before the hook sees it).
 --
+-- THE CLICK-TO-OPEN AND THE LOCKED-FLYOUT HIDE ARE TAINTED (review 2026-11-29 F-001; kept by owner
+-- ruling 2026-11-29, tracked in tusharsaxena/OutfitterReborn#4; the accepted deviation
+-- DEV-TAINT-QS-CLICK, docs/ARCHITECTURE.md -> Documented deviations). postClick (a HookScript body)
+-- calls EquipmentFlyoutPopoutButton_OnClick and EquipmentFlyout_Hide, and showArrows calls
+-- EquipmentFlyout_Hide, so Blizzard's flyout handlers run with this addon's taint and write
+-- `flyoutLocked`, `flyout.button`, `button.id` and `button.location` tainted
+-- (wow-ui-source@ab5cb85:Interface/AddOns/Blizzard_FrameXML/EquipmentFlyout.lua:627, :167, :282,
+-- :286, :101-104). A later in-combat pick from that slot's flyout can then be blocked
+-- (ADDON_ACTION_BLOCKED on PickupInventoryItem). Opening the flyout with the slot's own arrow, a
+-- player click, runs Blizzard's handler untainted. Smoke T-1 is the client check.
+--
 -- BUILT ONCE, ON THE FIRST STAND-UP (Resume, which the login's OnEnable runs; design §5.12). The hooks
 -- cannot be removed, so a stand-down leaves them installed and every body reads the gate first: the
 -- latch, then the profile's `quickSlots.enabled` (H26). QuickSlots owns no events or timers; its one
@@ -66,7 +77,8 @@ local _, NS = ...
 -- Blizzard's flyoutSettings table is never written; the weapons' (vertical) flyouts and the other
 -- hosts' (Item Upgrade, Item Interaction, Runeforge) keep Blizzard's anchor; and nothing is written
 -- in combat lockdown: a doll shown or hidden in lockdown leaves the drawer as it was, and Dock's
--- PLAYER_REGEN_ENABLED syncs it. None of these frames is protected. The drawer's gate is the
+-- PLAYER_REGEN_ENABLED syncs it. A stand-down in lockdown cannot wait on Dock (its regen is down with
+-- the addon), so QS.Suspend files the put-back on NS.SecureQueue, which the stand-down keeps. None of these frames is protected. The drawer's gate is the
 -- stand-down latch, the paper doll and the Outfit Window page's `window.drawer` (smoke round 3 E11;
 -- Dock's receiver syncs a write or a profile switch), not `quickSlots.enabled`, which is the flyout's
 -- lists and clicks only. Each global hook is installed only when the client has the function.
@@ -208,9 +220,11 @@ end
 
 -- The popout's own click handler toggles on its flyoutLocked: locked, it unlocks, hides the flyout
 -- and turns the arrow back; unlocked, it locks, shows the flyout and reverses the arrow. Every open
--- and every close of a locked flyout goes through it, so Blizzard keeps its own state and this file
--- writes none of it. A bare EquipmentFlyout_Hide leaves the lock set, and the next click on the slot
--- would then only unlock it.
+-- and every close of a locked flyout goes through it, so the lock and the arrow stay consistent. A
+-- bare EquipmentFlyout_Hide leaves the lock set, and the next click on the slot would then only
+-- unlock it. Called from this HookScript body, the handler runs with this addon's taint, so the
+-- `flyoutLocked`, `flyout.button` and `button.location` it writes are tainted (see the header,
+-- F-001; kept by owner ruling, #4 and DEV-TAINT-QS-CLICK).
 local function postClick(button)
     if not active() then return end
     if slotOf[button] == "AmmoSlot" then return QS.Ammo.SlotClick(button) end
@@ -510,6 +524,8 @@ local function equipmentPaneShown()
 end
 -- Every slot's own arrow shown, or hidden with a locked flyout on it closed first (its OnHide clears
 -- the lock). Per button, never ShowAll/HideAll. Hides nothing while the Equipment Manager pane shows.
+-- That EquipmentFlyout_Hide runs from addon code, so its OnHide's lock and button writes are tainted
+-- (the header's F-001 paragraph; DEV-TAINT-QS-CLICK).
 local function showArrows(want)
     if not want and equipmentPaneShown() then return end
     for button in pairs(slotOf) do
@@ -699,14 +715,16 @@ end
 -- ── the lifecycle ─────────────────────────────────────────────────────────────────────────────
 
 -- Forever: the ammo slot's own arrow, made once (see "The ammo slot" above). Hidden until the drawer
--- shows the arrows; its click toggles the ammo picker.
+-- shows the arrows; its click toggles the ammo picker. The arrow is the drawer's, so its click reads the
+-- stand-down latch alone, as drawerWanted does, and not `quickSlots.enabled` (the flyout's lists and
+-- clicks): with that row off the drawer still shows the arrow, and the arrow still opens the picker.
 local function ammoArrow()
     local ammo = _G.CharacterAmmoSlot
     if not FOREVER_DRAWER or type(ammo) ~= "table" then return nil end
     if not rawget(ammo, "popoutButton") then
         local pop = CreateFrame("Button", "OutfitterRebornAmmoPopout", ammo)
         pop:Hide()
-        pop:SetScript("OnClick", function() QS.Ammo.Toggle() end)
+        pop:SetScript("OnClick", function() if not NS.IsStoodDown() then QS.Ammo.Toggle() end end)
         rawset(ammo, "popoutButton", pop)
     end
     return ammo
@@ -740,7 +758,10 @@ end
 --- latch; the drawer goes back to Blizzard's.
 function QS.Suspend()
     QS.Ammo.Close()
-    QS.DrawerSync()
+    -- In lockdown DrawerSync writes nothing, and the doll hooks and Dock's regen are down with the
+    -- addon: hand the put-back to the queue the stand-down keeps (core/LifecycleSetup.lua). Out of
+    -- lockdown it runs now; queued, it re-syncs to the state at regen (performance-§6).
+    NS.SecureQueue.Run("quickslots.drawer", QS.DrawerSync)
 end
 
 --- The lifecycle's stand-up: builds the hooks the first time.

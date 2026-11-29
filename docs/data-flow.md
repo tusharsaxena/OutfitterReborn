@@ -2,8 +2,9 @@
 
 How Ka0s Outfitter Reborn actually works, as a pipeline (documentation-§3, Tier 1): load and enable,
 the write seam, the stand-down latch, and the core mechanic, a trigger or a click in and an equipped
-item out. It is the engineer counterpart of the README's "How outfit changes work"; the two describe one
-pipeline and must not contradict each other.
+item out, then the zones, the event subscriptions and the frame layering. It is the engineer
+counterpart of the README's "How outfit changes work"; the two describe one pipeline and must not
+contradict each other.
 
 The design behind it is `superpowers/specs/2026-11-03-design.md`, §5 and §6.
 
@@ -42,7 +43,7 @@ forwards the same call to `NS.OutfitSchema`, whose announce calls `NS.Outfits.Ch
 so sends `OUTFIT_EDITED` instead ([schema.md](schema.md)).
 
 A profile switch, copy or reset runs `NS.OnProfileChanged` (`core/Database.lua`): hide the skin
-picker, apply the profile's skin, re-run the migrations over a reset profile, re-take the enabled hold,
+picker, apply the profile's skin, re-take the enabled hold (a reset runs no migration: the defaults are the current shape),
 maybe show the skin picker, then `PROFILE_CHANGED`, on which the bar re-anchors, the trigger
 binder re-reads `auto.enabled`, the window redraws its trigger marks and sections, and the dock and
 the slot checkboxes pick up the new profile's `window.*` rows ([profiles.md](profiles.md)).
@@ -95,7 +96,9 @@ NS.Equip.Batch(function()  NS.Stack.Wear / Remove (layer, byTrigger)  end) ◄�
   the fix for the fork's stuck `EquipmentUpdateCount`. With up to three arguments the bracket
   allocates nothing (file-scope slots and trampolines), since the 0.5 s States poll opens one twice a
   second for the whole session ([`performance.md`](performance.md#measured-costs)).
-- **Executing.** `E.Update` waits out death, casting, combat lockdown and a 1.5 s throttle, compiles
+- **Executing.** `E.Update` waits out death, casting, combat and a 1.5 s throttle (combat with the
+  combat flag up waits on `PLAYER_REGEN_ENABLED`, whose batch asks again; only lockdown or
+  MaybeInCombat without the combat flag retries on the timer), compiles
   the stack into one wanted item per slot, diffs it against the inventory cache into an ordered change
   list, and executes it with the equip sounds muted (`equip.muteSounds`) and the cursor always cleared.
 - **The Outfits broker** (`modules/Broker.lua`) is one more reader of the stack: it redraws its text
@@ -177,6 +180,7 @@ player-only unit event), on the owning module's own target, in its `Resume()`, a
 | `States_Zone` | `ZONE_CHANGED_NEW_AREA`, `ZONE_CHANGED`, `ZONE_CHANGED_INDOORS`, `PLAYER_ENTERING_WORLD` |
 | `Dock` | `PLAYER_REGEN_DISABLED`/`ENABLED` (the window hides for combat) |
 | `Bar` | `PET_BATTLE_OPENING_START`, `PET_BATTLE_OVER` |
+| `Broker` | `PLAYER_REGEN_DISABLED` on its secure click (`OutfitterRebornBrokerClick`), once that is built (the first hover): it hides for combat |
 | `Triggers_Binder` | Each bound trigger's descriptor events, on the outfit's own target; a `unit = "player"` descriptor's `UNIT_*` events on the binder's one unit-filtered frame |
 | `core/SecureQueue.lua` | `PLAYER_REGEN_ENABLED`, only while a protected write waits out lockdown |
 | `core/SkinSetup.lua` | `PLAYER_REGEN_ENABLED`, only while the first-run skin picker's start waits out combat |
@@ -184,3 +188,24 @@ player-only unit event), on the owning module's own target, in its `Resume()`, a
 The icon browser (Change icon..., the library's, modules/IconBrowserSetup.lua) registers nothing: it is
 a modal whose catcher swallows outside clicks, and it closes from the window's `OnHide` and the
 stand-down.
+
+## Frame layering
+
+Every strata and level comes from `NS.Constants.LAYERS` (`core/Constants.lua`, frame-layering-§5);
+there is no strata literal anywhere. The two docked surfaces take their layer from the character
+sheet: the outfit window copies the sheet holder's strata and sits `LAYERS.LEVEL.DOCK_OVER_HOST`
+above it. The slot checkboxes take the **host strata**, the highest among `CharacterFrame` and its 18
+`Character<Slot>` buttons (ranked by `LAYERS.STRATA_ORDER`; ChonkyCharacterSheet lifts the slot
+buttons to `HIGH` under a `MEDIUM` sheet, EllesmereUI lifts the sheet itself), and one level above
+the highest frame **of that strata** under the sheet, capped at `LAYERS.LEVEL.MAX` (smoke round 2
+design G3). So they beat the item buttons and any addon drawing over them, and a high level in a
+lower strata no longer inflates theirs. While Blizzard's equipment flyout is open on a sheet slot, the
+boxes take the higher of the host strata and the flyout's (`HIGH`) and a level over it, out of lockdown only, and drop back when it closes
+(smoke round 3 E2). On WoW Forever the ammo picker is `FLYOUT` (`HIGH`), the strata of the flyout it
+stands in for. Both docked surfaces re-sync from the window's follow tick, on a level or a
+strata change, because raising the sheet changes its level. Neither ever gets a fixed strata, which
+would poke it through a window that covers the sheet (the fork's lesson, kept). The bar is `HUD`
+(its header band, test strip and labels ride its own levels; the separate drag handle is retired),
+the dialogs and the icon browser `MODAL` (the browser in a band over the dialogs), the menus `POPUP`
+(each cascading level of a menu in the same strata) and the compare tooltips `CURSOR`. The full stack
+is in the design's §7.1 and the limitations it leaves are in [`known-limitations.md`](known-limitations.md).

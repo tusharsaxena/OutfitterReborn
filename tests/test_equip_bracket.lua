@@ -275,14 +275,14 @@ test("equip bracket: a cast defers, unless a trigger may interrupt it", function
     assertFalse(NS.PlayerState.InterruptCasting(), "the update cleared the interrupt flag")
 end)
 
-test("equip bracket: combat, MaybeInCombat or lockdown keep it wanted and retry", function()
+test("equip bracket: combat, MaybeInCombat or lockdown keep it wanted; only the flagless ones retry", function()
     local NS, M, E, st = scene("geared")
     local stack = fakeStack(NS, {})
     local PS = NS.PlayerState
     M.__world:setCombat(true)
     assertEqual(wanted(E, st), "combat")
     assertTrue(E.Pending())
-    assertTrue(st.timer ~= nil, "rescheduled")
+    assertNil(st.timer, "the combat flag waits on REGEN_ENABLED, no timer")
     M.__world:setCombat(false)
     M.__now = 110
     PS.SetMaybeInCombat(true)
@@ -291,7 +291,10 @@ test("equip bracket: combat, MaybeInCombat or lockdown keep it wanted and retry"
     assertFalse(PS.MaybeInCombat(), "the gate cleared MaybeInCombat")
     M.__now = 120
     M.__lockdown = true
+    local before = st.timer
     assertEqual(wanted(E, st), "combat", "the lockdown alone is enough")
+    -- red under: waitOutCombat never calling scheduleUpdate() (no edge ends a flagless lockdown).
+    assertTrue(st.timer ~= nil and st.timer ~= before, "the lockdown alone retries on the timer")
     M.__lockdown = false
     assertEqual(stack.__count("Compile"), 0, "never compiled in combat")
     M.__now = 130
@@ -317,6 +320,28 @@ test("equip bracket: leaving combat flushes the queued update through PlayerStat
     M.__fireTimers()
     assertEqual(stack.__count("Compile"), 1)
     assertFalse(E.Pending())
+end)
+
+test("equip bracket: a fight holds one gate walk; REGEN_ENABLED, not a timer, asks again", function()
+    local NS, M, E, st = scene("geared")
+    local stack = fakeStack(NS, {})
+    local update, walks = E.Update, 0
+    E.Update = function(...) walks = walks + 1; return update(...) end
+    M.__world:setCombat(true)
+    E.Request()
+    for _ = 1, 4 do   -- 5 s of the fight, every timer that is due fired each 1.25 s
+        M.__now = M.__now + 1.25
+        M.__fireTimers()
+    end
+    -- red under: waitOutCombat calling scheduleUpdate() unconditionally (a gate walk every 1.5 s).
+    assertEqual(walks, 1, "one gate walk for the whole fight")
+    assertTrue(E.Pending(), "still wanted")
+    assertNil(st.timer, "nothing re-armed in combat")
+    M.__world:setCombat(false)
+    M.__fireTimers()
+    assertEqual(stack.__count("Compile"), 1, "REGEN_ENABLED's batch asked again")
+    assertFalse(E.Pending())
+    E.Update = update
 end)
 
 test("equip bracket: the 1.5 s throttle schedules at max(0.05, 1.5 - elapsed)", function()

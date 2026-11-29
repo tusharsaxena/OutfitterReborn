@@ -348,6 +348,94 @@ test("skin seam: with the options seam, an unseen profile shows the picker and t
         "the spec reads and writes through the seam")
 end)
 
+-- ── the picker's preview (skinning-§10, spec.preview = { mode = "test", ... }) ───────────────────
+
+--- An instance with the login's picker down, test mode off and the outfit window hidden, plus a
+--- tally of every Preview.Start and Preview.Stop the picker reaches.
+local function previewScene()
+    local NS, M = setup()
+    NS.HideSkinPicker()
+    if NS.Preview.IsActive() then NS.Preview.Stop() end
+    if NS.Dock.IsShown() then NS.Dock.Hide() end
+    local calls = { start = 0, stop = 0 }
+    local start, stop = NS.Preview.Start, NS.Preview.Stop
+    NS.Preview.Start = function(...) calls.start = calls.start + 1; return start(...) end
+    NS.Preview.Stop = function(...) calls.stop = calls.stop + 1; return stop(...) end
+    return NS, M, calls
+end
+
+--- Every route that closes the picker the player sees, and NS.HideSkinPicker.
+local CLOSES = {
+    apply  = function(f) f.apply:__fire("OnClick", "LeftButton") end,
+    x      = function(f) f.close:__fire("OnClick", "LeftButton") end,
+    escape = function(f) f:Hide(); f:__fire("OnHide") end,   -- UISpecialFrames: a Hide, then OnHide
+    hide   = function(_, NS) NS.HideSkinPicker() end,
+}
+
+test("skin seam: a fresh /or skin with test mode off and the window hidden enters test mode", function()
+    -- red under: onPreview in place of spec.preview (the one-shot eye enters nothing at show).
+    local NS = previewScene()
+    assertTrue(not NS.Preview.IsActive() and not NS.Dock.IsShown(), "the fixture is not off and hidden")
+    local f = NS.RunSkinVerb()
+    assertTrue(f ~= nil and f:IsShown(), "the picker is not up")
+    assertTrue(NS.Preview.IsActive(), "the fresh show did not enter test mode")
+    CLOSES.x(f)
+end)
+
+test("skin seam: the picker's eye turns test mode off and on again", function()
+    -- red under: onPreview in place of spec.preview (the one-shot eye only ever turns it on).
+    local NS = previewScene()
+    local f = NS.RunSkinVerb()
+    assertTrue(NS.Preview.IsActive())
+    f.preview:__fire("OnClick", "LeftButton")
+    assertTrue(not NS.Preview.IsActive(), "the eye did not turn test mode off")
+    f.preview:__fire("OnClick", "LeftButton")
+    assertTrue(NS.Preview.IsActive(), "the eye did not turn test mode back on")
+    CLOSES.x(f)
+end)
+
+test("skin seam: every close route puts test mode back as it was at open", function()
+    -- red under: onPreview in place of spec.preview (no restore: test mode outlives the picker).
+    for _, route in ipairs({ "apply", "x", "escape", "hide" }) do
+        local NS = previewScene()
+        local f = NS.RunSkinVerb()
+        assertTrue(NS.Preview.IsActive(), route .. ": the show did not enter test mode")
+        CLOSES[route](f, NS)
+        assertTrue(not f:IsShown(), route .. ": the picker is still up")
+        assertTrue(not NS.Preview.IsActive(), route .. ": test mode outlived the picker")
+    end
+end)
+
+test("skin seam: a picker shown with test mode already on leaves it on at every close", function()
+    -- red under: a hand-rolled restore in place of the library's, a Preview.Stop in onClose (the
+    -- player's own /or test ended by the picker).
+    for _, route in ipairs({ "apply", "x", "escape", "hide" }) do
+        local NS, _, calls = previewScene()
+        assertTrue(NS.Preview.Start(), "the fixture's test mode did not start")
+        calls.start, calls.stop = 0, 0
+        local f = NS.RunSkinVerb()
+        CLOSES[route](f, NS)
+        assertTrue(NS.Preview.IsActive(), route .. ": the close turned the player's test mode off")
+        assertEqual(calls.stop, 0, route .. ": the picker stopped test mode")
+    end
+end)
+
+test("skin seam: a start refused in combat leaves the close nothing to undo", function()
+    -- red under: an enter that bypasses Preview.Start's combat refusal (a frame Show, or the state
+    -- set directly), which would put sample outfits up in combat.
+    local NS, M, calls = previewScene()
+    M.__world:setCombat(true)
+    local f = NS.Helpers.SkinPicker(NS.SkinPickerSpec())   -- the verb refuses in combat; the picker does not
+    assertTrue(f ~= nil and f:IsShown(), "the picker is not up")
+    assertEqual(calls.start, 1, "the fresh show did not ask Preview.Start")
+    assertTrue(not NS.Preview.IsActive(), "test mode started in combat")
+    CLOSES.x(f)
+    M.__world:setCombat(false)
+    assertTrue(not NS.Preview.IsActive(), "the close turned test mode on")
+    assertEqual(calls.start, 1, "the close asked for a start")
+    assertEqual(calls.stop, 0, "the close asked for a stop with nothing to undo")
+end)
+
 test("skin seam: a choice written through the seam is stored and worn", function()
     local NS, _, Skin = setup()
     NS.WriteSkinChoice("ka0s", "obsidian")

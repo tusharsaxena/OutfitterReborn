@@ -272,9 +272,13 @@ end
 -- stand-down, a profile event) is not the player's and writes nothing.
 --
 -- PREVIEW. A pick only previews; `set` (NS.WriteSkinChoice) runs on Apply, the gear or Apply to all,
--- and the close control and Escape put back the stored choice the library reads through `get`. The
--- eye turns test mode on (modules/Preview.lua, the path `/or test` takes), so the outfit bar shows
--- its sample outfits in the skin.
+-- and the close control and Escape put back the stored choice the library reads through `get`.
+-- `spec.preview` is the library's test-mode contract (skinning-§10, OptionsSkinPicker minor 11): a
+-- fresh show with test mode off and the outfit window hidden enters test mode (modules/Preview.lua,
+-- the Start/Stop pair `/or test` and the launcher reach), so the bar and the window wear sample
+-- outfits in the skin; the eye toggles it; every close (Apply, the close control, Escape, the gear,
+-- NS.HideSkinPicker) puts it back as it was at open. A start refused in combat moves nothing, so the
+-- close has nothing to undo; a restore refused in lockdown waits on the library's end-of-combat park.
 --
 -- QUEUED. One picker is up at a time across every Ka0s addon: while another addon's is up,
 -- O.SkinPicker queues this one and answers nil, "queued", which NS.MaybeShowSkinPicker passes on.
@@ -284,13 +288,17 @@ local pickerTarget       -- the one-shot PLAYER_REGEN_ENABLED target, while a st
 local quietClose = false -- true while NS.HideSkinPicker takes the picker down
 local noticeWaiting = false -- true while the skin notice's combat retry is armed (below)
 
---- The eye: test mode on (the outfit bar on sample outfits). Test mode already on leaves it on. A
---- refused start (combat) prints its own line.
-local function previewSkin()
-    local P = NS.Preview
-    if not P or (P.IsActive and P.IsActive()) then return end
-    if P.Start then P.Start() end
-end
+--- The picker's preview hooks (skinning-§10), built once: NS.SkinPickerSpec() runs on every show.
+--- `why` is the library's "picker" or "eye", handed to Stop as its reason for the debug line.
+local PICKER_PREVIEW = {
+    mode     = "test",
+    enter    = function() if NS.Preview then NS.Preview.Start() end end,
+    exit     = function(why) if NS.Preview then NS.Preview.Stop(why) end end,
+    isActive = function() return NS.Preview ~= nil and NS.Preview.IsActive() == true end,
+    -- The primary window (the outfit window), never the bar: with the sheet closed the bar alone
+    -- does not show the window's skin.
+    isShown  = function() return NS.Dock ~= nil and NS.Dock.IsShown() == true end,
+}
 
 --- The player's close: the picker seen, and nothing else (the library's put-back already wears the
 --- stored choice).
@@ -305,7 +313,7 @@ function NS.SkinPickerSpec()
         -- The gear's default: O.OpenOptionsPanel("general"), then O.SelectTab("general",
         -- "Appearance"), the library Skin tab's key on the General page (settings/General.lua).
         page = "general", tab = "Appearance",
-        onPreview = previewSkin, onClose = pickerClosed,
+        preview = PICKER_PREVIEW, onClose = pickerClosed,
     }
 end
 

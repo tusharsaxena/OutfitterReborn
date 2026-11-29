@@ -58,7 +58,7 @@ Total.
 - database: a char step walks every stored character, logged in or not
 - database: a step already stamped never runs again
 - database: step 2 drops the retired window.foreverdb from every stored profile (ISF-OR-01)
-- database: a profile reset re-runs the steps over the reset profile, and keeps db.char
+- database: a profile reset gives the defaults at the current shape, and keeps db.char
 - database: nothing reads the legacy gOutfitter_* SavedVariables (R4)
 - database: the settings root answers global.* under db.global and the rest under db.profile
 - database: the outfit root answers outfit.* and trigger.* for a known id
@@ -151,7 +151,7 @@ Total.
 - bus: a stand-up is refused while the latch says the addon is down
 - bus: NS.SendBus before NS.addon exists is a silent no-op
 
-### test_skinsetup.lua (22)
+### test_skinsetup.lua (27)
 
 - skin seam: the owner is the folder name, and NS.Skin is its facade
 - skin seam: the owner is registered at file load, before the profile store exists
@@ -170,6 +170,11 @@ Total.
 - skin seam: no authored file paints the character sheet or another Blizzard frame
 - skin seam: the Blizzard-frame scan is falsifiable
 - skin seam: with the options seam, an unseen profile shows the picker and the close marks it seen
+- skin seam: a fresh /or skin with test mode off and the window hidden enters test mode
+- skin seam: the picker's eye turns test mode off and on again
+- skin seam: every close route puts test mode back as it was at open
+- skin seam: a picker shown with test mode already on leaves it on at every close
+- skin seam: a start refused in combat leaves the close nothing to undo
 - skin seam: a choice written through the seam is stored and worn
 - skin seam: /or skin without the library prints the library-absent line
 - skin seam: the degraded facade answers every name the live facade carries
@@ -327,7 +332,7 @@ Total.
 - slash: `iteminfo` reports the link's fields through the secret-safe reader
 - slash: each report verb writes to the console with logging off, reveals it and points once
 - slash: a refusal or a one-line answer inside a report verb stays in chat and writes nothing
-- slash: `missing` keys its chat answer on the none-missing line, not on a one-line report
+- slash: `missing` keys its chat answer on the report's none flag, not on a one-line report
 - slash: library absent, a report verb streams its lines to chat with no pointer
 - slash: `bar show|hide|toggle` writes bar.shown through the CLI; no word toggles
 - slash: `test` flips test mode
@@ -373,7 +378,7 @@ Total.
 - keybinds: NS.WearBoundOutfit refuses for a direct caller too
 - keybinds: one key per outfit: binding a key to a second outfit takes it off the first
 
-### test_disabled.lua (24)
+### test_disabled.lua (25)
 
 - Disabled 1: enabled, the addon registers something, arms something and shows something
 - Disabled 2+3: disabling through the write seam leaves NO registration behind
@@ -397,6 +402,7 @@ Total.
 - Disabled (Outfitter): PLAYER_EQUIPMENT_CHANGED while down leaves db.char unchanged
 - Disabled (Outfitter): the tooltip, compare, pet and PaperDoll hook bodies no-op while down
 - Disabled (Outfitter): the outward drawer goes back to Blizzard's at stand-down and stays there
+- Disabled (Outfitter): a stand-down in lockdown puts the drawer back when lockdown lifts
 - Disabled (Outfitter): the LoadPass timer and the Pawn/WeightsWatcher watch are canceled
 - Disabled (Outfitter): the stand-up rebuilds: an outfit added while down binds on resume
 
@@ -876,13 +882,14 @@ Total.
 - drawer (Forever): the ammo slot gets an arrow of this addon's own, opening right
 - drawer (Forever): the ammo arrow wears the open art while the picker is open
 
-### test_ammo_picker.lua (18)
+### test_ammo_picker.lua (19)
 
 - ammo picker: the list is the carried ammo the ranged weapon fires, one entry a type, counts summed
 - ammo picker: a bow lists arrows, best item level first; no ranged weapon lists every type
 - ammo picker: a pick is dropped on the ammo slot from its bag, the cursor left empty
 - ammo picker: in combat lockdown nothing is picked up and the player is told
 - ammo picker: the ammo slot's arrow opens the picker, not Blizzard's flyout, and closes it again
+- ammo picker: the arrow still opens the picker with the empty-slot flyout row off
 - ammo picker: a picked button equips that ammo and closes the picker
 - ammo picker: clicking the empty ammo slot opens the picker
 - ammo picker: no carried ammo opens nothing and says so
@@ -897,7 +904,7 @@ Total.
 - ammo picker: it hangs off the arrow as Blizzard's flyout does, the glow on the slot at its size
 - ammo picker: its rim takes the flyout's tint while the window shows, and gets its own back
 
-### test_equip_bracket.lua (32)
+### test_equip_bracket.lua (33)
 
 - equip bracket: NS.Equip is published with the bracket and no public Begin/End
 - equip bracket: Batch hands fn every argument, a nil hole included
@@ -914,8 +921,9 @@ Total.
 - equip bracket: nothing wanted, nothing compiled
 - equip bracket: dead defers with the update kept; coming back asks again
 - equip bracket: a cast defers, unless a trigger may interrupt it
-- equip bracket: combat, MaybeInCombat or lockdown keep it wanted and retry
+- equip bracket: combat, MaybeInCombat or lockdown keep it wanted; only the flagless ones retry
 - equip bracket: leaving combat flushes the queued update through PlayerState's batch
+- equip bracket: a fight holds one gate walk; REGEN_ENABLED, not a timer, asks again
 - equip bracket: the 1.5 s throttle schedules at max(0.05, 1.5 - elapsed)
 - equip bracket: DelayUntil holds the update until its time
 - equip bracket: SetUpdateDelay keeps the legacy start + delay - 1.5 rule
@@ -1957,7 +1965,7 @@ Total.
 | test_vendor_sync.lua | 3 |
 | test_secrets.lua | 42 |
 | test_bus.lua | 12 |
-| test_skinsetup.lua | 22 |
+| test_skinsetup.lua | 27 |
 | test_surface_parity.lua | 31 |
 | test_perf_harness.lua | 19 |
 | test_schema.lua | 25 |
@@ -1965,7 +1973,7 @@ Total.
 | test_slash.lua | 49 |
 | test_launcher.lua | 13 |
 | test_keybinds.lua | 22 |
-| test_disabled.lua | 24 |
+| test_disabled.lua | 25 |
 | test_locale.lua | 18 |
 | test_glyphs.lua | 2 |
 | test_file_budget.lua | 2 |
@@ -1985,8 +1993,8 @@ Total.
 | test_secrets_states.lua | 6 |
 | test_quickslots.lua | 21 |
 | test_drawer.lua | 35 |
-| test_ammo_picker.lua | 18 |
-| test_equip_bracket.lua | 32 |
+| test_ammo_picker.lua | 19 |
+| test_equip_bracket.lua | 33 |
 | test_tooltips.lua | 23 |
 | test_stack.lua | 27 |
 | test_em_sync.lua | 27 |
@@ -2034,4 +2042,4 @@ Total.
 | test_lizard_sighted.lua | 8 |
 | test_prose.lua | 15 |
 | Skipped | 1 |
-| **Total** | **1684** |
+| **Total** | **1692** |

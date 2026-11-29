@@ -121,6 +121,10 @@ test("reset: Reset all restores every profile row, sweeps the session rows, keep
         Start = function() active = true end, Stop = function() active = false end,
         Suspend = true, Resume = true,
     })
+    -- Each profile event below re-shows the first-run picker on an unseen profile, and its preview
+    -- (skinning-§10) would reach this fake's Start and Stop: the picker is a neighbor here (design
+    -- §12), held out. tests/test_skinsetup.lua pins its preview; tests/test_preview.lua its Reset all.
+    NS.MaybeShowSkinPicker = function() end
     populate(NS)
     local before = deepCopy(NS.db.char)
     NS.db:SetProfile("Alt")
