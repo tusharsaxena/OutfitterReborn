@@ -19,3 +19,28 @@ Re-vendored under Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124
 - `KA0S_KIT_CLIENT=forever ka0s-bounded lua tests/run.lua`: 1641 passed, 0 failed, 54 skipped, 1695 total.
 - `python3 -m pytest -q tools/seeds`: 17 passed.
 - 1500-line cap: largest authored Lua file is `tests/test_dock.lua` at 996 lines.
+
+## M2: adoptions
+
+Candidates in `02_CANDIDATES.md`, rulings in `03_DECISIONS.md`, the chain in `04_EXECUTION_PLAN.md`.
+Adopted: `placeor` and `iconbrowser-lease` (RV124A-OR), `iconchooser` (IC-OR). Declined, no issue:
+`tooltipblock-hook`, `followgrowth`.
+
+### RV124A-OR: PlaceOr, HideFor and the icon browser's lease
+- `core/CoreSetup.lua`: `NS.PlaceBodyTip` places by `Tip.PlaceOr(tip, el, nil, group)` and `NS.ShowTitleTip`
+  by `Tip.PlaceOr(tip, owner, "chrome")`; `NS.HideTitleTip` hides by `Tip.HideFor`. The host's
+  PlaceBeside-then-PlaceAttached chain is retired; without the library a tooltip is still attached above
+  its element by a relative point (now answering "attached") and hidden only for its owner.
+- `modules/IconBrowserSetup.lua`: the browser is held by `IB.Lease` (no `db`, `settingsFrame = false`),
+  built on the first ask; Browser, Close, IsOpen, Suspend and Resume delegate to it. The build-once local
+  and its bookkeeping are retired. `NS.IconBrowser.Lease()` hands the lease to IC-OR's chooser row.
+- Tests: characterization of the browser across a profile switch and a settings-window hide, and of the
+  owner-only hide; new cases for a fallen-back body tooltip re-placed beside its group on Replace, the
+  chrome fallback remembered as PlaceOr, HideFor, and the lease (built on first ask, stand-down through it);
+  the parity case carries `Lease`.
+- Gate: `ka0s-bounded luacheck .` 0 warnings / 0 errors in 209 files; `lua tests/run.lua` 1649 passed,
+  0 failed, 51 skipped, 1700 total; Forever profile 1646 passed, 0 failed, 54 skipped, 1700 total;
+  `pytest tools/seeds` 17 passed; `tests/perf.lua` exit 0. `docs/test-cases.md` Total 1694 -> 1699, the
+  README badge with it.
+- Smoke: `docs/smoke-tests.md` section 31.1, SM-RV124A-OR-1 to -3.
+

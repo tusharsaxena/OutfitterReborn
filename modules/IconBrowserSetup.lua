@@ -4,8 +4,9 @@ local addonName, NS = ...
 --
 --   NS.Glyph        the stored shape of an outfit's glyph icon, for the icon model (NS.OutfitIcon, the
 --                   `outfit.icon` and `outfit.iconColor` rows, NS.Outfits.SetIcon)
---   NS.IconBrowser  the outfit menu's Change icon...: the library's browser, built once with `IB:New`
---                   (LibKa0s docs/api/IconBrowser/version-1.1.1-docs.md)
+--   NS.IconBrowser  the outfit menu's Change icon...: the library's browser, held by an `IB.Lease`
+--                   (LibKa0s docs/api/IconBrowser/version-1.3.3-docs.md, RV124A-OR), built on the
+--                   first ask
 --
 -- A GLYPH is a LibKa0s catalog icon's texture path (white on transparent, so it takes a tint), and its
 -- color six lowercase hex digits, or none. A glyph with no color draws the skin's `icon.tint`, read at
@@ -30,7 +31,10 @@ local addonName, NS = ...
 -- `valid` closes it unwritten when the outfit is gone. While open the outfit window is out of
 -- UISpecialFrames (`lift`), so Escape closes the browser only. What closes it, as Cancel: Escape, its
 -- X and Cancel, the outfit window hiding (modules/Dock.lua, Close("opener"), the sheet's close among
--- them) and the stand-down (Suspend: the library's StandDown, which also refuses an Open until Resume).
+-- them) and the stand-down (Suspend: the lease's StandDown, which also refuses an Open until Resume).
+-- The lease is handed no `db` and `settingsFrame = false`: outfits are per character, so a profile
+-- switch does not close the browser, and it opens from the outfit menu, so the settings window
+-- hiding does not either. IconBrowser.Lease() hands the lease to whatever else shares the browser.
 --
 -- DEGRADED (the library absent): no path is a glyph and only "none" is a color, so a stored glyph
 -- falls through to the next rung of the icon ladder and nothing draws tinted. The
@@ -87,7 +91,6 @@ local WINDOW_NAME = "OutfitterRebornWindow"
 local IconBrowser = {}
 NS.IconBrowser = IconBrowser
 
-local browser
 local openId   -- the outfit the open browser edits
 
 -- A host tab over `collect(add, rec)`: its icons in first-seen order, each named by what it came from.
@@ -128,23 +131,35 @@ local function equipped(add)
     for _, info in ipairs(NS.Inventory.Cache().all or {}) do add(NS.Compat.ItemIcon(info.id), info.name) end
 end
 
---- The library's browser, built on the first ask; nil without the major or the Options instance.
---- @return table|nil
-function IconBrowser.Browser()
-    if browser then return browser end
-    local helpers = NS.Helpers
-    if not (IB and IB.New and type(helpers) == "table") then return nil end
+-- The spec handed to the library (see THE BROWSER above); `helpers` is read at the first build, as
+-- the Options instance may come after this file.
+local function spec()
     local LAYERS = NS.Constants.LAYERS
-    browser = IB:New({
-        owner = addonName, title = NS.BRAND, helpers = helpers,
+    return {
+        owner = addonName, title = NS.BRAND,
+        helpers = function() local h = NS.Helpers; return type(h) == "table" and h or nil end,
         layers = { strata = LAYERS.STRATA.MODAL, level = LAYERS.LEVEL.ICON_BROWSER, popup = LAYERS.STRATA.POPUP },
         tabs = { hostTab("recommended", L["Recommended"], recommended),
                  hostTab("equipped", L["Equipped and bags"], equipped) },
         hide = { markers = true },
         print = function(line) NS.Print(line) end,
         inCombat = function() return NS.Compat.InCombatLockdown() end,
-    })
-    return browser
+        settingsFrame = false,
+    }
+end
+
+-- The lease (IconBrowser 1.3.3). The vendored copy carries it, and LibStub keeps the newest minor,
+-- so a major without Lease is treated as absent.
+local lease = IB and type(IB.Lease) == "function" and IB.Lease(spec()) or nil
+
+--- The lease over the browser, for whatever shares it; nil without the major.
+--- @return table|nil
+function IconBrowser.Lease() return lease end
+
+--- The library's browser, built on the first ask; nil without the major or the Options instance.
+--- @return table|nil
+function IconBrowser.Browser()
+    return lease and lease:Browser() or nil
 end
 
 -- What the browser opens on: the outfit's stored icon and color. An Equipment Manager outfit's is its
@@ -182,16 +197,16 @@ end
 --- Close without choosing (Escape, the window or the sheet closing, a stand-down).
 --- @param reason string|nil  for the caller's record only
 function IconBrowser.Close(reason) -- luacheck: ignore 212/reason
-    if browser then browser:Cancel() end
+    if lease then lease:Cancel() end
 end
 
-function IconBrowser.IsOpen() return browser ~= nil and browser:IsOpen() == true end
+function IconBrowser.IsOpen() return lease ~= nil and lease:IsOpen() == true end
 
 --- Stand-down: closed, and refused until the stand-up.
 function IconBrowser.Suspend()
-    if browser then browser:StandDown() end
+    if lease then lease:StandDown() end
 end
 
 function IconBrowser.Resume()
-    if browser then browser:StandUp() end
+    if lease then lease:StandUp() end
 end

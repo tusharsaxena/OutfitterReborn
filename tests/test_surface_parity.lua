@@ -192,8 +192,11 @@ test("parity: the IconBrowser seam's browser answers on both arms, the stub open
     -- members from: grep -rhoE "NS\.IconBrowser\.[A-Za-z]+" modules/ settings/ core/
     bothArms("NS.IconBrowser", function(NS) return NS.IconBrowser end,
         { Open = "function", Close = "function", IsOpen = "function", Browser = "function",
-          Suspend = "function", Resume = "function" })
+          Suspend = "function", Resume = "function", Lease = "function" })
     local l, d = pair()
+    -- red under: a stub Lease answering a table (a chooser row would lease a browser that cannot open).
+    assertNil(d.NS.IconBrowser.Lease(), "the stub answered a lease with no library")
+    assertTrue(type(l.NS.IconBrowser.Lease()) == "table", "no lease with the library")
     local id = d.NS.Outfits.Create("Pretty", {})
     -- red under: a stub Open that answers true (the menu would think a browser is up).
     assertFalse(d.NS.IconBrowser.Open(id), "the stub opened a browser with no library")

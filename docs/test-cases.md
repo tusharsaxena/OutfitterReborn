@@ -1654,7 +1654,7 @@ Total.
 - bar menu: a bar menu already dismissed is forgotten, so a later menu is not taken for it
 - bar menu: NS.CloseMenuFrom closes only what its owner claims, and answers whether it closed
 
-### test_dialogs.lua (25)
+### test_dialogs.lua (27)
 
 - dialogs: NS.Dialogs builds a MODAL, toplevel, clamped, Escape-closed frame that saves its place
 - dialogs: CloseAll closes every open dialog and its draft writes nothing
@@ -1678,6 +1678,8 @@ Total.
 - browser: Escape closes the browser only, the outfit window back in UISpecialFrames after
 - browser: deleting the outfit it edits makes Choose close it unwritten
 - browser: stood down, it cannot open
+- browser: a profile switch and the settings window hiding leave it open
+- browser: built through IB.Lease on the first ask, once, and stood down through it
 - popups: Delete all accepted in combat refuses before it closes any dialog
 - new outfit and rename: the name box takes the keys when the dialog opens
 - progress: closing the window by Escape or its X cancels the search it shows
@@ -1758,12 +1760,15 @@ Total.
 - title bar: the bar's lock mark carries its own tip, so every mark has a __tip
 - title bar: without the library the bar's degraded strip matches the library's order and offsets
 
-### test_tooltip_place.lua (14)
+### test_tooltip_place.lua (17)
 
 - tooltip place: a body tooltip opens right of the group, top level with the element, else left
 - tooltip place: the comparison side follows the side taken, and the side is remembered for its owner
 - tooltip place: a body tooltip that grows after it is placed is placed again
 - tooltip place: unreadable geometry attaches above the element, never at the cursor
+- tooltip place: a fallen-back body tooltip is placed beside the group again once it can be read
+- tooltip place: a title-bar tooltip with no readable control attaches above it
+- tooltip place: a title-bar tooltip hides only for the control that owns it, through HideFor
 - tooltip place: a category row's tooltip opens beside the outfit window
 - tooltip place: the EM mark's tooltip opens beside the outfit window, top level with the mark
 - tooltip place: an item row's tooltip opens beside the outfit window
@@ -2030,13 +2035,13 @@ Total.
 | test_window_settings.lua | 12 |
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 35 |
-| test_dialogs.lua | 25 |
+| test_dialogs.lua | 27 |
 | test_trigger_dialog.lua | 11 |
 | test_diagnostics.lua | 12 |
 | test_credits.lua | 8 |
 | test_skin.lua | 18 |
 | test_titlebar.lua | 12 |
-| test_tooltip_place.lua | 14 |
+| test_tooltip_place.lua | 17 |
 | test_missing_items.lua | 7 |
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 91 |
@@ -2048,4 +2053,4 @@ Total.
 | test_prose.lua | 15 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1694** |
+| **Total** | **1699** |

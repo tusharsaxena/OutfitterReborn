@@ -53,12 +53,13 @@ LibKa0s-Tooltip-1.0, never at the cursor and never by a corner anchor:
 | An outfit bar button (an outfit, a sample) | body | `NS.PlaceBodyTip` → `PlaceBeside` | the whole bar |
 | The outfit tooltip (`NS.OutfitTooltip.Show(id, owner, group, always)`) | body | `NS.PlaceBodyTip` → `PlaceBeside` | the group its caller passes |
 | An ammo picker button (WoW Forever): the bag item's own tooltip | body | `NS.PlaceBodyTip` → `PlaceBeside` | the ammo picker |
-| Title-bar controls: the window's and bar's marks, the bar's lock, every dialog's close | chrome | `NS.ShowTitleTip` / the library's `AttachTitleTip` → `PlaceAttached` | — |
+| Title-bar controls: the window's and bar's marks, the bar's lock, every dialog's close | chrome | `NS.ShowTitleTip` / the library's `AttachTitleTip` → `PlaceOr` as chrome (`PlaceAttached`), hidden by `HideFor` | — |
 
 `NS.PlaceBodyTip(tip, el, group)` runs after the tooltip is owned at `ANCHOR_NONE`, filled and shown:
-right of the group, else left, top level with the element (the comparison side set to match). With
-unreadable geometry it falls back to `PlaceAttached` above the element, then a plain `BOTTOM`-on-`TOP`
-attach (0, 2). The outfit window is the whole group: it has no companion panel. A plain body
+right of the group, else left, top level with the element (the comparison side set to match), by the
+Tooltip major's `PlaceOr` (minor 2, RV124A-OR). With unreadable geometry it falls back to `PlaceAttached`
+above the element, then a plain `BOTTOM`-on-`TOP` attach (0, 2), answering `"attached"`; `PlaceOr` is
+remembered as one call, so `NS.ReplaceBodyTip` runs the whole chain again. The outfit window is the whole group: it has no companion panel. A plain body
 tooltip (a sample outfit, a category's description, the EM mark) is filled by `NS.ShowBodyTip`: line 1
 in the skin's `gtip.title`, the rest in `gtip.body`, read at each show (skinning-§7). Every other line
 this addon writes on a client tooltip or frame reads a token too: the outfit tooltip, the appended

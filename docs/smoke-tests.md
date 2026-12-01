@@ -18,6 +18,7 @@ section 27 its round 2: a menu's selected entry reads apart (LibKa0s v1.113.0). 
 ForeverDB adoption (LibKa0s v1.114.0, 2026-11-25): an outfit tooltip's missing items on WoW Forever,
 retired by section 29 (ISF-OR-01, 2026-11-25), where this addon stops reading ForeverDB. Section 30
 is the 2026-11-29 audit and review remediation, one batched pass the owner runs before its merge.
+Section 31 is the LibKa0s v1.124.0 re-vendor's adoptions (2026-12-01).
 
 ## Sign-off
 
@@ -840,3 +841,22 @@ T-1 (30.1) is the taint repro. After the full pass:
 
 Not in this pass: AR-6 (OR-08, OR-11, OR-12, OR-14) changed only docs, packaging config and comments.
 When the release zip is built, the owner can check that `.pytest_cache` is not in it.
+
+## 31. LibKa0s v1.124.0 adoptions (2026-12-01)
+
+The in-client checks of the v1.124.0 re-vendor's M2 items (Ka0sAddonsCommonTasks
+`docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, bundle `docs/revendor/2026-12-01-v1.124.0/`). Retail and WoW
+Forever unless a row says which. Unrun: the builder never marks a step passed. The Result column is the
+owner's to fill.
+
+### 31.1 RV124A-OR: tooltip placement and the icon browser's lease
+
+Nothing here should look different: the title-bar and body tooltips are placed by the Tooltip major's
+`PlaceOr` and hidden by its `HideFor`, and the icon browser is held by IconBrowser's `Lease`.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| SM-RV124A-OR-1 (tooltips) | Open the outfit window and show the outfit bar. Hover the window's settings mark, then the bar's lock, settings and close marks; move straight from one mark to the next; then drag the bar to the top edge of the screen and hover its lock again | Each mark's tooltip opens just above it (below it at the top edge), never at the cursor, and goes when the pointer leaves; moving from one mark to the next shows the next mark's tooltip and never hides it. No Lua error | |
+| SM-RV124A-OR-2 (body tooltips) | Hover an outfit row, an item row (an item the client has not shown this session, so its data arrives late) and an outfit bar button; with the window near the right screen edge, hover an item row again | Each tooltip opens beside the whole window (or the whole bar), top level with the row, right of it, and left of it near the right edge; an item tooltip that grows after it opens stays beside the window and on the screen, and its compare tooltips open further out on the same side | |
+| SM-RV124A-OR-3 (icon browser) | Outfit menu > *Change icon...*: pick a glyph and a color and choose it. Open the settings window (`/or config`), then open *Change icon...* again from the outfit window and type `/run SettingsPanel:Hide()`. Then `/or disable`, try *Change icon...*, `/or enable` and try again | The choice draws on the outfit's row and bar button. The browser stays open when the settings window hides (a profile switch leaving it open is covered headlessly). `/or disable` closes it and *Change icon...* opens nothing; after `/or enable` it opens on the outfit's icon. No Lua error | |
+
