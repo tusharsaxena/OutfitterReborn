@@ -73,9 +73,9 @@ local function coordsFor(tex)
     return nil
 end
 
---- The default outfit icon, untinted (smoke round 2 design G1).
+--- The default outfit icon, untinted (smoke round 2 design G1): the player's pick (IC-OR).
 local function idleIcon()
-    return NS.Constants.DEFAULT_OUTFIT_ICON, 1, 1, 1
+    return NS.DefaultOutfitIcon(), 1, 1, 1
 end
 
 --- Write the object's text and icon. `down` is the latch's state as the caller knows it: the
@@ -349,8 +349,14 @@ end
 
 -- ── lifecycle ───────────────────────────────────────────────────────────────────────────────
 
+-- PROFILE_CHANGED: a switch writes no row, so the new profile's default icon (IC-OR) arrives here.
 local REDRAW_ON = { "OUTFIT_WORN", "OUTFIT_REMOVED", "STACK_CHANGED", "OUTFIT_EDITED", "OUTFIT_RENAMED",
-                    "OUTFIT_DELETED" }
+                    "OUTFIT_DELETED", "PROFILE_CHANGED" }
+
+-- The default outfit icon's row (IC-OR): the idle icon, and a worn outfit's that falls to it.
+local function onSettings(_, path)
+    if path == "outfits.defaultIcon" then Broker.Refresh() end
+end
 
 --- The stand-down (design §5.12): the bus record drops the receivers; the text goes to the brand;
 --- a hover menu of ours closes and its watcher's OnUpdate stops; and the secure click goes: its
@@ -375,6 +381,7 @@ function Broker.Resume()
         local bus = NS.NewBusTarget()
         if bus then
             for _, key in ipairs(REDRAW_ON) do bus:RegisterMessage(NS.MSG[key], Broker.Refresh) end
+            bus:RegisterMessage(NS.MSG.SETTINGS_CHANGED, onSettings)
         end
     end
     armOverlay()

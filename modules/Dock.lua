@@ -375,7 +375,7 @@ local function buildChonkyLook()
     button.ccsBg:SetAllPoints(button)
     button.ccsIcon = button:CreateTexture(nil, "ARTWORK")
     button.ccsIcon:SetPoint("CENTER", button, "CENTER", 0, 0)
-    button.ccsIcon:SetTexture(NS.Constants.DEFAULT_OUTFIT_ICON)
+    button.ccsIcon:SetTexture(NS.DefaultOutfitIcon())
     if type(button.CreateMaskTexture) == "function" then
         local mask = button:CreateMaskTexture()
         mask:SetTexture(CCS_MASK)
@@ -415,7 +415,7 @@ local function buildLooks()
     button.TabBg:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT", -9, -2)
     button.icon = button:CreateTexture(nil, "ARTWORK")
     button.icon:SetSize(TAB_ICON_SIZE, TAB_ICON_SIZE)
-    button.icon:SetTexture(NS.Constants.DEFAULT_OUTFIT_ICON)
+    button.icon:SetTexture(NS.DefaultOutfitIcon())
     button.icon:SetTexCoord(unpack(ICON_CROP))
     button.Hider = tabTexture("OVERLAY", 34, 19, TAB_HIDER)
     button.Hider:SetPoint("BOTTOM", button, "BOTTOM", 0, 0)
@@ -489,7 +489,7 @@ local function applyLook(look)
     elseif look == "sidetab" then
         local own = templateIcon()
         if own then
-            own:SetTexture(NS.Constants.DEFAULT_OUTFIT_ICON)
+            own:SetTexture(NS.DefaultOutfitIcon())
             -- An unsized texture draws nothing: size it as the mode tabs size theirs.
             if type(button.SetFillToInterior) == "function" then
                 button:SetFillToInterior(true)
@@ -737,7 +737,19 @@ end
 -- hides in place while the paper doll is up (a plain button, so in combat too), and the drawer follows
 -- `window.drawer` (DrawerSync writes nothing in lockdown; the regen syncs it). The gap is the follow's
 -- (corner), the list's sections and marks Window's own receiver.
+-- The default outfit icon (IC-OR) on every look's icon: the sidebar tab's, Chonky's once built, and a
+-- Forever side tab's template Icon. Repainted stood down too, so the stand-up shows the right one.
+local function paintDefaultIcon()
+    if not button then return end
+    local tex = NS.DefaultOutfitIcon()
+    button.icon:SetTexture(tex)
+    if button.ccsIcon then button.ccsIcon:SetTexture(tex) end
+    local own = placedLook == "sidetab" and templateIcon()
+    if own then own:SetTexture(tex) end
+end
+
 local function onWindowSettings()
+    paintDefaultIcon()
     if NS.IsStoodDown() then return end
     local host = BUTTON_FOLLOWS_FRAME and CharacterFrame or PaperDollFrame
     if button and host:IsVisible() == true then button:SetShown(buttonWanted()) end
@@ -745,6 +757,7 @@ local function onWindowSettings()
 end
 
 local function onSettingsChanged(_, path)
+    if path == "outfits.defaultIcon" then return paintDefaultIcon() end
     if type(path) == "string" and path:find("^window%.") then onWindowSettings() end
 end
 

@@ -209,12 +209,14 @@ declaration order:
 | `window.sections.boe` | `true` | Show Unopened |
 | `window.marks.em` | `true` | Show the Equipment Manager mark (*Outfit rows*): off, the name takes its place |
 | `window.marks.trigger` | `true` | Show the automation mark |
+| `outfits.defaultIcon` | `132724` | Default outfit icon (IC-OR): the icon an outfit with none of its own draws (NS.OutfitIcon's last rung: its window row, its bar button, a worn outfit's broker icon), the broker's idle icon and the sheet button. A FileDataID; `skipRender`, drawn by the library's `O.IconChooser` (Options minor 39) closing the tab under *Outfit rows*: the preview, *Choose icon...* and *Reset icon*, FileDataID-only (no swatch; a glyph picked in the browser is not taken), on the outfit menu's own browser lease (`NS.IconBrowser.DefaultOpener()`), whose Recommended tab then lists the default and every trigger's icon. Plural `outfits`: an `outfit.<field>` path is an outfit's own row |
 
 No row has an `onChange`, and the page draws no color, font or border block, so no FromSkin companion
 or composed group is owed. Each surface follows a `window.*` write (`SETTINGS_CHANGED`) and a profile
 switch (`PROFILE_CHANGED`) itself: modules/Dock.lua (the button, the drawer; the gap through the
 follow's corner compare), modules/SlotEnables.lua (the boxes) and modules/Window.lua (the sections and
-marks, redrawn on the follow tick).
+marks, redrawn on the follow tick). `outfits.defaultIcon` the same way: the window, the bar, the
+broker and the sheet button's icon each take its write and a profile switch.
 
 `window.marks.em` hides the mark only. The Equipment Manager store itself is not a setting: an
 outfit's gear menu carries *Save in equipment manager* directly below *Rename...*, with *On* and *Off*

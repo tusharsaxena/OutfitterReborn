@@ -25,3 +25,24 @@ Rulings from Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/00_P
   `Compare.Placement` (`modules/Tooltips_Compare.lua`), tests only right and left.
 - **`NS.IconBrowser.Lease()`** is new: it hands the lease to the chooser row IC-OR adds, so the browser stays
   one. The degraded stub answers nil (parity case).
+
+## How IC-OR landed, against the ruling
+
+- **The path is `outfits.defaultIcon`, plural.** The lead's detail named `outfit.defaultIcon`, but an
+  `outfit.<field>` path is an outfit's own row on `NS.OutfitSchema` (design §3.5, O12), and two suites
+  hold the settings instance to that (`test_schema`: no settings row starts `outfit.`; `test_slash`:
+  `list` never names one). The setting is the same profile setting the ruling asked for, one letter away
+  from the instance namespace.
+- **Where it is drawn.** Settings > Outfit Window > List, closing the tab under *Outfit rows*, as the
+  library's `O.IconChooser` (the row is `skipRender`: the flow engine would draw a number as a slider).
+  Read by `NS.DefaultOutfitIcon()` (`modules/Outfits.lua`) at each of the three sites that read
+  `C.DEFAULT_OUTFIT_ICON`: `NS.OutfitIcon`'s last rung, the broker's idle icon and the sheet button's
+  three looks. The constant stays as the schema default and the fallback for a stored value that is not a
+  FileDataID.
+- **FileDataID-only.** The sheet button and the broker crop and draw the icon untinted as item art, so a
+  glyph (which needs a color and no crop) would draw wrong there; the row passes `fileIdOnly`, so a glyph
+  chosen in the shared browser is not written.
+- **The lease is the shared one, opened for no outfit.** The row's `spec.lease` is
+  `NS.IconBrowser.DefaultOpener()`, the RV124A-OR lease behind an `Open(req)` that clears the outfit the
+  host tabs list, so Recommended lists the default and the triggers' icons rather than the last outfit's
+  wildcard and items. One browser, never a second.

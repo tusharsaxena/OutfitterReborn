@@ -57,7 +57,7 @@ test("window settings: the page holds the window's rows on two tabs, each with a
         .. "window.drawer=Character sheet,window.dockGap=Character sheet,"
         .. "window.sections.unused=List/Item sections,window.sections.warbound=List/Item sections,"
         .. "window.sections.boe=List/Item sections,window.marks.em=List/Outfit rows,"
-        .. "window.marks.trigger=List/Outfit rows")
+        .. "window.marks.trigger=List/Outfit rows,outfits.defaultIcon=List/Outfit rows")
     for _, path in ipairs(PATHS) do
         local row = NS.FindSchemaRow(path)
         assertEqual(type(row.tooltip), "string", path .. " has no tooltip")
@@ -332,4 +332,188 @@ test("window settings: the outfit row's marks follow their rows, the name taking
     row = rowOf(NS, "outfit")
     assertTrue(row.em:IsShown()); assertTrue(row.trig:IsShown())
     assertEqual(leftX(row.name), 68)
+end)
+
+-- ── the default outfit icon (IC-OR) ─────────────────────────────────────────────────────────────
+-- The icon an outfit with none of its own draws (NS.OutfitIcon's last rung), the broker's idle icon
+-- and the sheet button's icon: one value, drawn on every surface.
+
+local DEFAULT_ICON = 132724
+
+-- The broker's object (modules/Broker.lua), or nil without LibDataBroker.
+local function brokerObject(M)
+    local LDB = M.LibStub("LibDataBroker-1.1", true)
+    return LDB and LDB:GetDataObjectByName("OutfitterRebornOutfits") or nil
+end
+
+-- The sheet button's drawn icon: the template's on a Forever side tab that has one, else its own.
+local function sheetIcon(M)
+    local button = M.OutfitterRebornSheetButton
+    local own = rawget(button, "Icon")
+    if type(own) == "table" and own.GetTexture then return own:GetTexture() end
+    return button.icon:GetTexture()
+end
+
+-- An outfit with no icon of its own and nothing for Outfitter to choose: two items, no trigger.
+local function plainOutfit(NS)
+    return NS.Outfits.Create("Plain", { HeadSlot = { id = 0 }, FeetSlot = { id = 0 } })
+end
+
+local function rowFor(NS, id)
+    for _, row in ipairs(NS.WindowRows.rows) do
+        if row.entry and row.entry.kind == "outfit" and row.entry.id == id then return row end
+    end
+    return nil
+end
+
+test("default icon: with nothing chosen every surface draws 132724", function()
+    local NS, M = opened()
+    local id = plainOutfit(NS)
+    NS.Window.MarkDirty(true); NS.Window.Render()
+    assertEqual((NS.OutfitIcon(NS.Outfits.Get(id))), DEFAULT_ICON, "the icon ladder's last rung")
+    assertEqual(rowFor(NS, id).outfitArt:GetTexture(), DEFAULT_ICON, "the window row's art")
+    assertEqual(sheetIcon(M), DEFAULT_ICON, "the sheet button")
+    local obj = brokerObject(M)
+    if obj then assertEqual(obj.icon, DEFAULT_ICON, "the broker's idle icon") end
+end)
+
+test("default icon: outfits.defaultIcon is a List row under Outfit rows, a FileDataID defaulting to 132724", function()
+    local NS = T.NS
+    local row = NS.FindSchemaRow("outfits.defaultIcon")
+    -- red under: no row (the default a constant no setting reaches).
+    assertTrue(row ~= nil, "no outfits.defaultIcon row")
+    assertEqual(row.page, "window")
+    assertEqual(row.group, "List"); assertEqual(row.subgroup, "Outfit rows")
+    assertEqual(row.type, "number")
+    assertEqual(row.default, DEFAULT_ICON)
+    assertEqual(NS.defaults.profile.outfits.defaultIcon, NS.Constants.DEFAULT_OUTFIT_ICON)
+    assertEqual(row.label, "Default outfit icon")
+    assertTrue(type(row.tooltip) == "string" and #row.tooltip > 0, "no tooltip")
+    -- The chooser draws it: the flow engine would draw a number row as a slider.
+    assertEqual(row.skipRender, true)
+    assertNil(row.onChange, "each surface follows the bus, not an onChange")
+    assertEqual(NS.GetSetting("outfits.defaultIcon"), DEFAULT_ICON)
+    -- red under: a row that takes anything (a glyph path, a fraction, a negative).
+    for _, bad in ipairs({ 0, -5, 1.5, "Interface\\Icons\\INV_Chest_Cloth_17", true, 1 / 0 }) do
+        assertFalse(row.validate(bad), "accepted " .. tostring(bad))
+    end
+    assertTrue(row.validate(135349))
+end)
+
+test("default icon: a write reaches the row, the window, the sheet button and the broker; an own icon wins", function()
+    local NS, M = opened()
+    local id = plainOutfit(NS)
+    local own = NS.Outfits.Create("Own", { HeadSlot = { id = 0 }, FeetSlot = { id = 0 } })
+    NS.SetByPath("outfit.icon", 134401, own)
+    NS.Window.MarkDirty(true); NS.Window.Render()
+    assertTrue(NS.SetByPath("outfits.defaultIcon", 135349))
+    tick(M)
+    -- red under: NS.OutfitIcon returning the constant.
+    assertEqual((NS.OutfitIcon(NS.Outfits.Get(id))), 135349)
+    assertEqual((NS.OutfitIcon(nil)), 135349, "no record draws the chosen default")
+    assertEqual((NS.OutfitIcon(NS.Outfits.Get(own))), 134401, "an outfit's own icon is not the default")
+    -- red under: Window's SETTINGS_CHANGED receiver not marking the list for this path.
+    assertEqual(rowFor(NS, id).outfitArt:GetTexture(), 135349, "the open window kept the old art")
+    -- red under: the sheet button's icon set once, at build.
+    assertEqual(sheetIcon(M), 135349, "the sheet button kept the old icon")
+    local obj = brokerObject(M)
+    -- red under: the broker's idle icon reading the constant, or no receiver for the path.
+    if obj then assertEqual(obj.icon, 135349, "the broker kept the old idle icon") end
+    assertFalse(NS.SetByPath("outfits.defaultIcon", 0), "the seam took an unusable icon")
+    assertEqual(NS.GetSetting("outfits.defaultIcon"), 135349)
+end)
+
+test("default icon: a profile switch carries it, the page's Defaults puts it back, a bad stored value draws 132724", function()
+    local NS, M = opened()
+    NS.db:SetProfile("Alt")
+    NS.SetByPath("outfits.defaultIcon", 135349)
+    NS.db:SetProfile("Default")
+    -- red under: no PROFILE_CHANGED repaint on the sheet button or the broker (a switch writes no row).
+    assertEqual(sheetIcon(M), DEFAULT_ICON)
+    NS.db:SetProfile("Alt")
+    assertEqual(sheetIcon(M), 135349, "the sheet button kept the old profile's icon")
+    local obj = brokerObject(M)
+    if obj then assertEqual(obj.icon, 135349, "the broker kept the old profile's icon") end
+    for _, row in ipairs(NS.SchemaForPage("window")) do NS.ApplyDefault(row) end
+    assertEqual(NS.GetSetting("outfits.defaultIcon"), DEFAULT_ICON, "Defaults left the pick")
+    assertEqual(sheetIcon(M), DEFAULT_ICON)
+    -- A value hand-edited into the saved variables never reaches a texture.
+    NS.db.profile.outfits.defaultIcon = "junk"
+    assertEqual(NS.DefaultOutfitIcon(), DEFAULT_ICON)
+    NS.db.profile.outfits.defaultIcon = nil
+    NS.db:SetProfile("Default")
+end)
+
+-- The List tab's closing hook, run with H.IconChooser recorded: the spec it was handed.
+local function chooserSpec(NS)
+    local H = NS.Helpers
+    local hook = NS.WINDOW_PAGE.afterGroup and NS.WINDOW_PAGE.afterGroup["List"]
+    assertEqual(type(hook), "function", "nothing drawn after the List rows")
+    local real, seen = H.IconChooser, {}
+    H.IconChooser = function(ctx, spec, parent) seen[#seen + 1] = { ctx = ctx, spec = spec, parent = parent } end
+    local ok, err = pcall(hook, { refreshers = {} })
+    H.IconChooser = real
+    assertTrue(ok, tostring(err))
+    assertEqual(#seen, 1, "one chooser row")
+    return seen[1].spec, seen[1]
+end
+
+test("default icon: the List tab closes with the library's icon chooser, FileDataID-only, on the shared lease", function()
+    local NS = scene()
+    local spec, call = chooserSpec(NS)
+    -- One wide row of the page, under the Outfit rows heading (no parent).
+    assertNil(call.parent)
+    assertEqual(spec.label, "Default outfit icon")
+    assertEqual(spec.fileIdOnly, true, "a glyph or a path would reach the sheet button's crop")
+    -- red under: the instance's own lease (a second browser) instead of IconBrowserSetup's.
+    assertEqual(spec.lease, NS.IconBrowser.DefaultOpener())
+    assertTrue(type(spec.lease) == "table" and type(spec.lease.Open) == "function")
+    local default = type(spec.default) == "function" and spec.default() or spec.default
+    assertEqual(default, DEFAULT_ICON)
+    assertEqual((spec.get()), DEFAULT_ICON)
+    spec.choose(135349)
+    assertEqual(NS.GetSetting("outfits.defaultIcon"), 135349)
+    -- The row's clear: back to the default.
+    spec.choose(nil, nil)
+    assertEqual(NS.GetSetting("outfits.defaultIcon"), DEFAULT_ICON)
+end)
+
+test("default icon: the drawn row opens the shared browser on the pick, and Choose and the clear write the setting", function()
+    local NS = scene()
+    local H = NS.Helpers
+    local spec = chooserSpec(NS)
+    local h = H.IconChooser({ refreshers = {} }, spec, H.AceGUI:Create("SimpleGroup"))
+    assertEqual(h.texture, DEFAULT_ICON, "the preview")
+    assertNil(h.reason, "the row is live")
+    -- A stale outfit from the outfit menu's Change icon... must not fill Recommended.
+    assertTrue(NS.IconBrowser.Open(NS.Outfits.Create("Stale", { HeadSlot = { id = 0 } })))
+    NS.IconBrowser.Close("test")
+    assertTrue(h.Open(), "the row did not open the browser")
+    local b = NS.IconBrowser.Browser()
+    assertTrue(b:IsOpen())
+    local st = b:State()
+    assertEqual(st.tab, "recommended")
+    assertEqual(st.selected, DEFAULT_ICON, "the browser opened off the pick")
+    local rec
+    for _, t in ipairs(b.tabs) do if t.key == "recommended" then rec = t end end
+    local icons = rec.list("all")
+    -- red under: Recommended keyed on the last outfit opened (its wildcard and items).
+    assertEqual(icons[1], DEFAULT_ICON, "the default leads Recommended")
+    assertEqual(rec.name(DEFAULT_ICON), "Default outfit icon")
+    for _, v in ipairs(icons) do assertTrue(v ~= 134400, "the wildcard is an outfit's choice, not a default") end
+    b:Select(135349)
+    assertTrue(b:Choose())
+    assertEqual(NS.GetSetting("outfits.defaultIcon"), 135349)
+    assertEqual(h.texture, 135349, "the preview repainted")
+    -- A glyph is never written (FileDataID-only).
+    assertTrue(h.Open())
+    b:Select(assert(NS.Icon("ph:sword")))
+    b:Choose()
+    assertEqual(NS.GetSetting("outfits.defaultIcon"), 135349, "a glyph became the default")
+    assertTrue(h.Clear())
+    assertEqual(NS.GetSetting("outfits.defaultIcon"), DEFAULT_ICON)
+    -- Stood down, the shared lease refuses the row as it refuses the outfit menu.
+    NS.IconBrowser.Suspend()
+    assertFalse(h.Open(), "the row opened while stood down")
+    NS.IconBrowser.Resume()
 end)

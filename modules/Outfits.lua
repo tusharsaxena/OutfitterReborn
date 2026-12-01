@@ -654,10 +654,22 @@ local function chosenIcon(rec)
     return item and item.id and item.id ~= 0 and plainIcon(NS.Compat.ItemIcon(item.id)) or nil
 end
 
+--- The default outfit icon now: the profile's `outfits.defaultIcon` (IC-OR, the Outfit Window page's
+--- icon chooser) when it is a FileDataID, else C.DEFAULT_OUTFIT_ICON (no profile yet, or a value
+--- hand-edited into the saved variables). Read at each draw by NS.OutfitIcon's last rung, the broker's
+--- idle icon and the sheet button (modules/Dock.lua).
+--- @return number
+function NS.DefaultOutfitIcon()
+    local v = NS.db and NS.GetSetting("outfits.defaultIcon")
+    if type(v) == "number" and v > 0 and v < math.huge and v == math.floor(v) then return v end
+    return NS.Constants.DEFAULT_OUTFIT_ICON
+end
+
 --- An outfit's icon, the one resolver the row, the bar and the broker draw: its own (a glyph in its
---- color), then what Outfitter chooses, else the default outfit icon, the fileID 132724, in white
---- (GetOutfitTexture, OutfitterBar.lua:363-404, whose last rung was the plain icon). The default is
---- computed here and never stored.
+--- color), then what Outfitter chooses, else the default outfit icon (NS.DefaultOutfitIcon, the
+--- fileID 132724 until the player picks another), in white (GetOutfitTexture,
+--- OutfitterBar.lua:363-404, whose last rung was the plain icon). The default is computed here and
+--- never stored on the outfit.
 --- @param rec table|nil
 --- @return number|string texture, number r, number g, number b
 function NS.OutfitIcon(rec)
@@ -667,7 +679,7 @@ function NS.OutfitIcon(rec)
         tex = chosenIcon(rec)
         if tex then return tex, 1, 1, 1 end
     end
-    return NS.Constants.DEFAULT_OUTFIT_ICON, 1, 1, 1
+    return NS.DefaultOutfitIcon(), 1, 1, 1
 end
 
 local function validIcon(icon)

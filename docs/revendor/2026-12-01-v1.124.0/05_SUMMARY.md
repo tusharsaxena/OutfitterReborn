@@ -44,3 +44,18 @@ Adopted: `placeor` and `iconbrowser-lease` (RV124A-OR), `iconchooser` (IC-OR). D
   README badge with it.
 - Smoke: `docs/smoke-tests.md` section 31.1, SM-RV124A-OR-1 to -3.
 
+
+### IC-OR: the default outfit icon
+- New profile setting `outfits.defaultIcon` (default `C.DEFAULT_OUTFIT_ICON`, 132724; plural, see
+  `03_DECISIONS.md`), a `skipRender` row on Outfit Window > List under *Outfit rows*, drawn by Options
+  minor 39's `O.IconChooser` (FileDataID-only) on `NS.IconBrowser.DefaultOpener()`, the shared lease.
+- `NS.DefaultOutfitIcon()` replaces the constant at every read: `NS.OutfitIcon`'s last rung, the
+  broker's idle icon, the sheet button's tab, Chonky and side-tab icons. The window, the bar, the broker
+  and the sheet button follow its write and a profile switch.
+- Tests (`test_window_settings`): characterization of 132724 on every surface; new cases for the row,
+  its reach, a profile switch and Defaults, the chooser's spec and the drawn row over the real browser.
+- Gate: `ka0s-bounded luacheck .` 0 warnings / 0 errors in 209 files; `lua tests/run.lua` 1655 passed,
+  0 failed, 51 skipped, 1706 total; Forever profile 1652 passed, 0 failed, 54 skipped, 1706 total;
+  `pytest tools/seeds` 17 passed; `tests/perf.lua` exit 0. `docs/test-cases.md` Total 1699 -> 1705, the
+  README badge with it.
+- Smoke: `docs/smoke-tests.md` section 31.2, SM-IC-OR-1 to -5.

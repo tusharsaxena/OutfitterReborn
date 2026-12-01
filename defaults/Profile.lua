@@ -38,6 +38,10 @@ NS.defaults = {
         window     = { sheetButton = true, slotBoxes = true, drawer = true, dockGap = 0,
                        sections = { unused = true, warbound = true, boe = true },
                        marks = { em = true, trigger = true } },
+        -- The icon an outfit with none of its own draws, the broker's idle icon and the sheet
+        -- button's (IC-OR): a FileDataID, Blizzard's chest-armor art until the player picks another.
+        -- `outfits`, never `outfit`: an `outfit.<field>` path is an outfit's own row (design §3.5).
+        outfits    = { defaultIcon = NS.Constants.DEFAULT_OUTFIT_ICON },
         -- Named non-setting state (architecture-§5): the bar's dragged place, each dialog's.
         windows    = { bar = { point = "TOPLEFT", x = 200, y = -200 }, dialogs = {} },
         skin       = { source = "ka0s", skin = NS.DEFAULT_SKIN or "ka0s", ignorePanel = true, ignoreFonts = false,

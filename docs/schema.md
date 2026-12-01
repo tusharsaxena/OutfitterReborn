@@ -42,6 +42,7 @@ profile = {
   window     = { sheetButton = true, slotBoxes = true, drawer = true, dockGap = 0,         -- Outfit Window page
                  sections = { unused = true, warbound = true, boe = true },
                  marks = { em = true, trigger = true } },
+  outfits    = { defaultIcon = 132724 },                                            -- Outfit Window page (IC-OR)
   windows    = { bar = { point = "TOPLEFT", x = 200, y = -200 }, dialogs = {} },     -- named non-setting state
   skin       = { source = "ka0s", skin = "ka0s", ignorePanel = true, ignoreFonts = false,
                  font = "", texture = "", outline = "hud", pickerSeen = false },
@@ -144,8 +145,9 @@ Display tab or Master controls), each decoding into a new table, never the defau
 ```
 
 - `icon` nil is the default: `NS.OutfitIcon` computes what draws (a seeded `SPEC_<n>` outfit's spec
-  icon, the trigger's, the item rungs, else fileID 132724) and never stores it, so changing the
-  default needs no migration. The seed never writes `icon` on an Equipment Manager mirror.
+  icon, the trigger's, the item rungs, else the profile's `outfits.defaultIcon`, fileID 132724 until
+  the player picks another, IC-OR) and never stores it on the outfit, so changing the default needs no
+  migration. The seed never writes `icon` on an Equipment Manager mirror.
 - `trigger.disabled` is the one Disabled flag: the trigger is inactive, the outfit is hidden from the
   bar and dimmed in the list, and a manual wear clears it.
 - `NS.Outfits.Get` answers nil for any id not matching `^o%d+$`, so test mode's `preview:<n>`

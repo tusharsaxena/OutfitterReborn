@@ -357,9 +357,10 @@ function Win.Install()
     end
     bus:RegisterMessage(NS.MSG.STACK_CHANGED, function() Win.MarkDirty(false) end)
     -- auto.enabled dims the trigger marks; an Outfit Window row (smoke round 3 E11) changes the
-    -- sections or the marks the list draws.
+    -- sections or the marks the list draws; the default outfit icon (IC-OR) the art of a row with none.
     bus:RegisterMessage(NS.MSG.SETTINGS_CHANGED, function(_, path)
-        if path == "auto.enabled" or (type(path) == "string" and path:find("^window%.")) then
+        if path == "auto.enabled" or path == "outfits.defaultIcon"
+            or (type(path) == "string" and path:find("^window%.")) then
             Win.MarkDirty(false)
         end
     end)

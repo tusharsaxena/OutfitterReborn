@@ -34,7 +34,10 @@ local addonName, NS = ...
 -- them) and the stand-down (Suspend: the lease's StandDown, which also refuses an Open until Resume).
 -- The lease is handed no `db` and `settingsFrame = false`: outfits are per character, so a profile
 -- switch does not close the browser, and it opens from the outfit menu, so the settings window
--- hiding does not either. IconBrowser.Lease() hands the lease to whatever else shares the browser.
+-- hiding does not either. IconBrowser.Lease() hands the lease to whatever else shares the browser;
+-- IconBrowser.DefaultOpener() opens it for the default outfit icon's chooser row (IC-OR,
+-- settings/OutfitWindow.lua), where no outfit is edited: Recommended then lists the default and the
+-- triggers' icons.
 --
 -- DEGRADED (the library absent): no path is a glyph and only "none" is a color, so a stored glyph
 -- falls through to the next rung of the icon ladder and nothing draws tinted. The
@@ -99,8 +102,10 @@ local function hostTab(key, label, collect)
     local function list()
         local icons, seen = {}, {}
         names = {}
+        -- No outfit is the default outfit icon's chooser (IconBrowser.DefaultOpener); an outfit gone
+        -- since the open lists nothing.
         local rec = openId and NS.Outfits.Get(openId)
-        if not rec then return icons end
+        if openId and not rec then return icons end
         collect(function(icon, name)
             if type(icon) ~= "number" or seen[icon] then return end
             seen[icon] = true
@@ -119,10 +124,16 @@ local function hostTab(key, label, collect)
     }
 end
 
+-- An outfit's: the wildcard, its items' icons, every trigger's. The default outfit icon's (no `rec`):
+-- the addon's own default first, then every trigger's; the wildcard is an outfit's choice, not a default.
 local function recommended(add, rec)
-    add(WILDCARD, L["Outfitter chooses"])
-    for _, item in pairs(NS.Outfits.Items(rec)) do
-        if item.id and item.id ~= 0 then add(NS.Compat.ItemIcon(item.id), item.name) end
+    if rec then
+        add(WILDCARD, L["Outfitter chooses"])
+        for _, item in pairs(NS.Outfits.Items(rec)) do
+            if item.id and item.id ~= 0 then add(NS.Compat.ItemIcon(item.id), item.name) end
+        end
+    else
+        add(NS.Constants.DEFAULT_OUTFIT_ICON, L["Default outfit icon"])
     end
     for _, d in ipairs(NS.Triggers.All()) do add(d.icon, d.name) end
 end
@@ -155,6 +166,20 @@ local lease = IB and type(IB.Lease) == "function" and IB.Lease(spec()) or nil
 --- The lease over the browser, for whatever shares it; nil without the major.
 --- @return table|nil
 function IconBrowser.Lease() return lease end
+
+-- The default outfit icon's opener (IC-OR): the same lease, opened for no outfit, so Recommended
+-- lists the default's icons and not the last outfit's. The Outfit Window page's O.IconChooser row
+-- takes it as `spec.lease` (any table with Open(req)); everything else is the lease's own.
+local defaultOpener = lease and {
+    Open = function(_, req)
+        openId = nil
+        return lease:Open(req)
+    end,
+} or nil
+
+--- The opener the default outfit icon's chooser row hands the library; nil without the major.
+--- @return table|nil
+function IconBrowser.DefaultOpener() return defaultOpener end
 
 --- The library's browser, built on the first ask; nil without the major or the Options instance.
 --- @return table|nil

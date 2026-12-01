@@ -1586,7 +1586,7 @@ Total.
 - test place: test mode's end puts a bar the player had on back at its saved place
 - test place: Reset position in test mode moves the bar to its starting place, as it says
 
-### test_window_settings.lua (12)
+### test_window_settings.lua (18)
 
 - window settings: the page holds the window's rows on two tabs, each with a tooltip
 - window settings: the page's Defaults puts every row back
@@ -1600,6 +1600,12 @@ Total.
 - window settings: each item section's row keeps it in the list or leaves it out
 - window settings: a section's row redraws the open window
 - window settings: the outfit row's marks follow their rows, the name taking the EM mark's place
+- default icon: with nothing chosen every surface draws 132724
+- default icon: outfits.defaultIcon is a List row under Outfit rows, a FileDataID defaulting to 132724
+- default icon: a write reaches the row, the window, the sheet button and the broker; an own icon wins
+- default icon: a profile switch carries it, the page's Defaults puts it back, a bad stored value draws 132724
+- default icon: the List tab closes with the library's icon chooser, FileDataID-only, on the shared lease
+- default icon: the drawn row opens the shared browser on the pick, and Choose and the clear write the setting
 
 ### test_flyout_tint.lua (12)
 
@@ -2032,7 +2038,7 @@ Total.
 | test_triggers_parity.lua | 13 |
 | test_preview.lua | 36 |
 | test_preview_place.lua | 8 |
-| test_window_settings.lua | 12 |
+| test_window_settings.lua | 18 |
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 35 |
 | test_dialogs.lua | 27 |
@@ -2053,4 +2059,4 @@ Total.
 | test_prose.lua | 15 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1699** |
+| **Total** | **1705** |

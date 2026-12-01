@@ -514,7 +514,8 @@ local function onSettings(_, path)
     -- A write of the place in test mode (a drag's save, Reset position, `/or set bar.position`) is the
     -- player's own: it ends the session's place, so the bar shows where the write put it.
     if path == "bar.position" and NS.Preview.IsActive() == true then st.testPlace = false end
-    if MASTER[path] or path:find("^bar%.") then schedule() end
+    -- The default outfit icon (IC-OR) is drawn by every button whose outfit has none of its own.
+    if MASTER[path] or path:find("^bar%.") or path == "outfits.defaultIcon" then schedule() end
 end
 
 local function onPlayerState(_, key, value)

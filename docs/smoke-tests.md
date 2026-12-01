@@ -860,3 +860,17 @@ Nothing here should look different: the title-bar and body tooltips are placed b
 | SM-RV124A-OR-2 (body tooltips) | Hover an outfit row, an item row (an item the client has not shown this session, so its data arrives late) and an outfit bar button; with the window near the right screen edge, hover an item row again | Each tooltip opens beside the whole window (or the whole bar), top level with the row, right of it, and left of it near the right edge; an item tooltip that grows after it opens stays beside the window and on the screen, and its compare tooltips open further out on the same side | |
 | SM-RV124A-OR-3 (icon browser) | Outfit menu > *Change icon...*: pick a glyph and a color and choose it. Open the settings window (`/or config`), then open *Change icon...* again from the outfit window and type `/run SettingsPanel:Hide()`. Then `/or disable`, try *Change icon...*, `/or enable` and try again | The choice draws on the outfit's row and bar button. The browser stays open when the settings window hides (a profile switch leaving it open is covered headlessly). `/or disable` closes it and *Change icon...* opens nothing; after `/or enable` it opens on the outfit's icon. No Lua error | |
 
+
+### 31.2 IC-OR: the default outfit icon
+
+A new setting: Settings > Outfit Window > List, under *Outfit rows*, *Default outfit icon* (the library's
+icon chooser row). The icon it picks is what an outfit with no icon of its own shows, the broker's idle
+icon and the character sheet button's.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| SM-IC-OR-1 (the row) | Make a new empty outfit (no icon, no trigger). Open Settings > Outfit Window > List | Under *Outfit rows* the *Default outfit icon* row shows the chest-armor icon (132724), *Choose icon...* and a grayed *Reset icon*; no color swatch. Hovering each control shows its tooltip | |
+| SM-IC-OR-2 (choose) | Click *Choose icon...* (or the preview), pick a game icon on *Game icons* and Choose; with nothing worn, look at the window, the outfit bar, the Outfits broker object and the character sheet's Outfitter button | The browser opens on Recommended with the chest-armor icon selected and named *Default outfit icon*, followed by the triggers' icons (no "Outfitter chooses", no outfit's items). After Choose the preview, the empty outfit's row and bar button, the broker icon and the sheet button all show the picked icon, untinted and cropped. An outfit with its own icon keeps it | |
+| SM-IC-OR-3 (sheet looks) | With EllesmereUI or Chonky Character Sheet (Retail) or on WoW Forever's side tab, repeat SM-IC-OR-2's pick | The sheet button's icon in that look is the picked icon | |
+| SM-IC-OR-4 (glyph, reset, profiles) | Open the browser from the row, pick a glyph on *Glyphs* and Choose. Then click *Reset icon*. Then pick a game icon again, switch to another profile and back | The glyph is not taken (the row keeps the game icon). *Reset icon* puts the chest-armor icon back everywhere. The other profile shows its own default (chest armor) on every surface, and switching back shows the pick | |
+| SM-IC-OR-5 (refusals) | Enter combat and click *Choose icon...*; then out of combat `/or disable` and click it; `/or enable` | In combat the row refuses with the gray notice and opens nothing. Disabled, it opens nothing; after `/or enable` it opens. No Lua error | |
