@@ -25,13 +25,14 @@ do
         "SkinPaintNav.lua",
         "SkinEUI.lua", "SkinAce.lua",
         "Widgets.lua", "WidgetsDropdown.lua", "WidgetsDragHandle.lua", "WidgetsCopyWindow.lua",
+        "WidgetsDragPlace.lua",
         "DebugLog.lua", "DebugLogDiagnostics.lua", "DebugLogGates.lua", "DebugLogWindow.lua",
         "Slash.lua", "SlashParse.lua", "Launcher.lua",
         "Options.lua", "OptionsRegistry.lua", "OptionsWidgets.lua", "OptionsFlow.lua", "OptionsTabs.lua",
         "OptionsTabbed.lua", "OptionsCombat.lua", "OptionsCompose.lua", "OptionsComposeMaster.lua",
         "OptionsScroll.lua",
         "OptionsKeybinds.lua", "OptionsAppearance.lua", "OptionsSkinPicker.lua", "OptionsSkinPickerRows.lua",
-        "OptionsSwitch.lua", "OptionsMedia.lua",
+        "OptionsSwitch.lua", "OptionsMedia.lua", "OptionsIconChooser.lua",
         "Perf.lua", "PerfSampler.lua", "PerfCommands.lua", "PerfPanel.lua",
         "IconBrowser.lua", "IconBrowserSources.lua", "IconBrowserWindow.lua",
     }
@@ -232,6 +233,7 @@ local SUITES = {
     { name = "test_diagnostics_contract", dir = "tests/_kit/" },
     { name = "test_lizard_sighted", dir = "tests/_kit/" },
     { name = "test_prose", dir = "tests/_kit/" },
+    { name = "test_toc_paths", dir = "tests/_kit/" },
 }
 
 _G.OUTFITTERREBORN_TEST = Kit.expose{

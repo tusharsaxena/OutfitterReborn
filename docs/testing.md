@@ -57,7 +57,7 @@ places in Lua, and the kit's sighted shadow is what the complexity suite measure
 ## How the harness is built
 
 - **`tests/_kit/`** is the shared harness, vendored byte-identical from the LibKa0s tag named in root
-  `CLAUDE.md` (test kit revision 62). Never edit it; `test_vendor_sync` fails on any drift.
+  `CLAUDE.md` (test kit revision 68). Never edit it; `test_vendor_sync` fails on any drift.
 - **`tests/run.lua`** loads the vendored library in `LibKa0s.xml` order (asserting the leased majors'
   files are present) and the addon in **TOC order**
   (`Loader.tocFiles`), so the harness cannot drift from what the client loads (testing-§9). It runs
@@ -135,6 +135,7 @@ has no row here, or a row leaves its §9.3 group or order.
 | kit `test_lizard_sighted` | The complexity suite's sighted shadow |
 | kit `test_skin_values`, `test_skin_switch` | The typed-color gate and the skin switch over `tests/skin_surfaces.lua` |
 | kit `test_client_globals` | No bare call of a global a client lacks (kit revision 53); `tools/` is skipped and the allowlist is `tests/client_globals_allow.lua` |
+| kit `test_toc_paths` | Every `core\`, `modules\` or `settings\` path a root `.toc` comment names resolves to a tracked file (toc-file-§5, kit revision 68) |
 
 **Data, settings and slash**
 
