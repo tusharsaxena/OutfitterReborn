@@ -49,10 +49,10 @@ LibKa0s-Tooltip-1.0, never at the cursor and never by a corner anchor:
 
 | Element | Kind | Placed by | Group |
 |---|---|---|---|
-| An outfit window row (category, outfit, sample outfit, item) and a row's EM mark | body | `NS.PlaceBodyTip` (`core/CoreSetup.lua`) → `PlaceBeside` | the outfit window |
-| An outfit bar button (an outfit, a sample) | body | `NS.PlaceBodyTip` → `PlaceBeside` | the whole bar |
-| The outfit tooltip (`NS.OutfitTooltip.Show(id, owner, group, always)`) | body | `NS.PlaceBodyTip` → `PlaceBeside` | the group its caller passes |
-| An ammo picker button (WoW Forever): the bag item's own tooltip | body | `NS.PlaceBodyTip` → `PlaceBeside` | the ammo picker |
+| An outfit window row (category, outfit, sample outfit, item) and a row's EM mark | body | `NS.PlaceBodyTip` (`core/CoreSetup.lua`) → `PlaceOr` (body: `PlaceBeside`) | the outfit window |
+| An outfit bar button (an outfit, a sample) | body | `NS.PlaceBodyTip` → `PlaceOr` (body: `PlaceBeside`) | the whole bar |
+| The outfit tooltip (`NS.OutfitTooltip.Show(id, owner, group, always)`) | body | `NS.PlaceBodyTip` → `PlaceOr` (body: `PlaceBeside`) | the group its caller passes |
+| An ammo picker button (WoW Forever): the bag item's own tooltip | body | `NS.PlaceBodyTip` → `PlaceOr` (body: `PlaceBeside`) | the ammo picker |
 | Title-bar controls: the window's and bar's marks, the bar's lock, every dialog's close | chrome | `NS.ShowTitleTip` / the library's `AttachTitleTip` → `PlaceOr` as chrome (`PlaceAttached`), hidden by `HideFor` | — |
 
 `NS.PlaceBodyTip(tip, el, group)` runs after the tooltip is owned at `ANCHOR_NONE`, filled and shown:

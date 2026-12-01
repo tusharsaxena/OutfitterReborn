@@ -82,8 +82,9 @@ A WoW Forever install is the same junction, named `OutfitterReborn`, in the Fore
 
 **Pillow**, only for **regenerating** the logo. The four files in `media/logos/` are
 committed; `outfitterreborn.logo.128.tga` (the TOC icon, the minimap button and the launcher's
-broker icon; the sheet tab, and the Outfits broker while no outfit is worn, draw the game's own
-chest-armor icon, fileID 132724) and `outfitterreborn.logo.tga` (the settings landing page) are cut from the
+broker icon; the sheet tab, and the Outfits broker while no outfit is worn, draw the default outfit
+icon instead: the game's chest-armor art, fileID 132724, until the player picks another on the Outfit
+Window settings page) and `outfitterreborn.logo.tga` (the settings landing page) are cut from the
 2000×2000 `outfitterreborn.logo.png` with the layout-§4 recipe when the art changes. `.pkgmeta`
 keeps the `.png` and `.jpg` out of the package. **None of this group is needed to build, run or test
 the addon.**
