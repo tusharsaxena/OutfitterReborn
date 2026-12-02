@@ -17,6 +17,7 @@
 
 local T = _G.OUTFITTERREBORN_TEST
 local test, assertEqual, assertTrue, assertNil = T.test, T.assertEqual, T.assertTrue, T.assertNil
+local assertFalse = T.assertFalse
 local dockScene = dofile(T.root .. "/tests/dock_scene.lua")(T)
 local B = dofile(T.root .. "/tests/bar_scene.lua")(T)
 
@@ -145,6 +146,70 @@ test("tooltip place: unreadable geometry attaches above the element, never at th
         assertTrue(not scr.ops(tip):find("SetAnchorType", 1, true), "a comparison side was set on the fallback")
     end)
     scr.restore()
+    if not ok then error(err, 0) end
+end)
+
+-- ── RV124A-OR: the place-or-attach chain and the hide-for-owner are the Tooltip major's ──────────
+
+test("tooltip place: a fallen-back body tooltip is placed beside the group again once it can be read", function()
+    local NS, M = T.NS, T.mocks
+    local scr = dofile(T.root .. "/tests/_kit/mock_screen.lua")(M, { width = 1920, height = 1080 })
+    local ok, err = pcall(function()
+        local win = scr.frame{}
+        local row = scr.frame{ parent = win }
+        local tip = scr.tooltip{ width = 250, height = 90 }
+        tip:SetOwner(row, "ANCHOR_NONE")
+        -- red under: the host's own chain answering "above" (Tooltip 2's PlaceOr answers "attached").
+        assertEqual(NS.PlaceBodyTip(tip, row, win), "attached", "the fallback's answer")
+        win:__place(400, 300, 300, 400)
+        row:__place(400, 580, 300, 20)
+        -- red under: the host's chain, whose PlaceAttached overwrote the remembered PlaceBeside, so
+        -- Replace re-ran only the chrome rule and put the grown tooltip above the row.
+        assertEqual(NS.ReplaceBodyTip(tip), "right", "Replace did not run the whole chain again")
+        local l, _, _, t = scr.rectOf(tip)
+        assertEqual(l, 702, "the tooltip's left is the group's right edge + 2")
+        assertEqual(t, 600, "the tooltip's top is the row's top")
+    end)
+    scr.restore()
+    if not ok then error(err, 0) end
+end)
+
+test("tooltip place: a title-bar tooltip with no readable control attaches above it", function()
+    local NS, M = T.NS, T.mocks
+    local tip, btn = M.GameTooltip, M.CreateFrame("Button", nil, M.UIParent)
+    local point
+    rawset(tip, "SetPoint", function(_, p, rel, relP, x, y) point = { p, rel, relP, x, y } end)
+    local ok, err = pcall(function()
+        NS.ShowTitleTip(btn, "Words")
+        assertTrue(point ~= nil and tip:IsShown(), "nothing placed")
+        assertEqual(("%s %s %s %d %d"):format(point[1], tostring(point[2] == btn), point[3], point[4], point[5]),
+            "BOTTOM true TOP 0 2")
+        local last = rawget(tip, "__ka0sTip")
+        -- red under: the host's PlaceAttached-else-SetPoint tail (Tooltip 2's PlaceOr "chrome").
+        assertTrue(type(last) == "table" and last.kind == "PlaceOr" and last.b == "chrome",
+            "not placed by PlaceOr as chrome")
+    end)
+    rawset(tip, "SetPoint", nil)
+    tip:Hide()
+    if not ok then error(err, 0) end
+end)
+
+test("tooltip place: a title-bar tooltip hides only for the control that owns it, through HideFor", function()
+    local NS, M = T.NS, T.mocks
+    local Tip = M.LibStub("LibKa0s-Tooltip-1.0")
+    local tip, a, b = M.GameTooltip, M.CreateFrame("Button", nil, M.UIParent), M.CreateFrame("Button", nil, M.UIParent)
+    local calls, orig = 0, Tip.HideFor
+    Tip.HideFor = function(...) calls = calls + 1; return orig(...) end
+    local ok, err = pcall(function()
+        tip:SetOwner(a, "ANCHOR_NONE"); tip:Show()
+        NS.HideTitleTip(b)
+        assertTrue(tip:IsShown(), "hidden for a control that does not own it")
+        NS.HideTitleTip(a)
+        assertFalse(tip:IsShown(), "the owner's leave kept it up")
+        -- red under: the host's own IsOwned / GetOwner check in place of Tooltip 2's HideFor.
+        assertEqual(calls, 2, "not hidden through Tip.HideFor")
+    end)
+    Tip.HideFor = orig
     if not ok then error(err, 0) end
 end)
 

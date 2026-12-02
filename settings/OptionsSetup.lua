@@ -170,6 +170,14 @@ if not lib then
     -- answers nil, "absent" and NS.RunSkinVerb prints the library-absent line.
     Helpers.SkinVerb       = function() return nil, "absent" end
     Helpers.SkinNotice = function() return nil, "unavailable" end
+    -- The icon chooser row (OptionsIconChooser, Options minor 39): no row and no lease without the
+    -- library, so IconChooser and IconChooserLease answer nil, the stand-down pair do nothing and
+    -- IconChooserIsStoodDown answers false.
+    Helpers.IconChooser            = function() return nil end
+    Helpers.IconChooserLease       = function() return nil end
+    Helpers.IconChooserStandDown   = function() end
+    Helpers.IconChooserStandUp     = function() end
+    Helpers.IconChooserIsStoodDown = function() return false end
     NS.RegisterOptionsPage = function() end
     NS.CreateOptionsPanel  = function() NS.Print(MISSING) end
     NS.OpenOptionsPanel    = NS.CreateOptionsPanel

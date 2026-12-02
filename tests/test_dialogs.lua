@@ -529,6 +529,43 @@ test("browser: stood down, it cannot open", function()
     IB.Close("test")
 end)
 
+-- RV124A-OR: the seam is LibKa0s-IconBrowser-1.0's Lease (IconBrowser 1.3.3), not a build-once local.
+-- Outfits are per character, and the browser opens from the outfit menu, not the settings window.
+
+test("browser: a profile switch and the settings window hiding leave it open", function()
+    local NS, M = scene()
+    local IB = NS.IconBrowser
+    assertTrue(IB.Open(NS.Outfits.Create("Pretty", {})))
+    M.SettingsPanel:__fire("OnHide")
+    -- red under: a lease with the default settingsFrame (SettingsPanel's hide would close a browser
+    -- the outfit menu opened).
+    assertTrue(IB.IsOpen(), "the settings window hiding closed the browser")
+    NS.db:SetProfile("Alt")
+    -- red under: a lease handed NS.db (a profile change would close a per-character pick).
+    assertTrue(IB.IsOpen(), "a profile switch closed the browser")
+    NS.db:SetProfile("Default")
+    IB.Close("test")
+    assertFalse(IB.IsOpen())
+end)
+
+test("browser: built through IB.Lease on the first ask, once, and stood down through it", function()
+    local NS = scene()
+    local IB = NS.IconBrowser
+    local lease = IB.Lease()
+    -- red under: the retired build-once seam over IB:New (no lease for the chooser row to share).
+    assertTrue(type(lease) == "table" and type(lease.Built) == "function", "no lease")
+    assertFalse(lease:Built(), "the lease built the browser at load")
+    local b = IB.Browser()
+    assertTrue(b ~= nil and lease:Built(), "the first ask did not build through the lease")
+    assertTrue(IB.Browser() == b and lease:Browser() == b, "built twice, or not the lease's browser")
+    assertTrue(lease.spec.settingsFrame == false, "the lease watches the settings window")
+    assertNil(lease.spec.db, "the lease watches the profile")
+    NS.SetByPath("enabled", false)
+    assertTrue(lease:IsStoodDown(), "the stand-down did not reach the lease")
+    NS.SetByPath("enabled", true)
+    assertFalse(lease:IsStoodDown(), "the stand-up did not reach the lease")
+end)
+
 -- ── group J review fixes ──────────────────────────────────────────────────────────────────────
 
 test("popups: Delete all accepted in combat refuses before it closes any dialog", function()

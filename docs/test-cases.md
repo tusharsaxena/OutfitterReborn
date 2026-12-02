@@ -1586,7 +1586,7 @@ Total.
 - test place: test mode's end puts a bar the player had on back at its saved place
 - test place: Reset position in test mode moves the bar to its starting place, as it says
 
-### test_window_settings.lua (12)
+### test_window_settings.lua (18)
 
 - window settings: the page holds the window's rows on two tabs, each with a tooltip
 - window settings: the page's Defaults puts every row back
@@ -1600,6 +1600,12 @@ Total.
 - window settings: each item section's row keeps it in the list or leaves it out
 - window settings: a section's row redraws the open window
 - window settings: the outfit row's marks follow their rows, the name taking the EM mark's place
+- default icon: with nothing chosen every surface draws 132724
+- default icon: outfits.defaultIcon is a List row under Outfit rows, a FileDataID defaulting to 132724
+- default icon: a write reaches the row, the window, the sheet button and the broker; an own icon wins
+- default icon: a profile switch carries it, the page's Defaults puts it back, a bad stored value draws 132724
+- default icon: the List tab closes with the library's icon chooser, FileDataID-only, on the shared lease
+- default icon: the drawn row opens the shared browser on the pick, and Choose and the clear write the setting
 
 ### test_flyout_tint.lua (12)
 
@@ -1654,7 +1660,7 @@ Total.
 - bar menu: a bar menu already dismissed is forgotten, so a later menu is not taken for it
 - bar menu: NS.CloseMenuFrom closes only what its owner claims, and answers whether it closed
 
-### test_dialogs.lua (25)
+### test_dialogs.lua (27)
 
 - dialogs: NS.Dialogs builds a MODAL, toplevel, clamped, Escape-closed frame that saves its place
 - dialogs: CloseAll closes every open dialog and its draft writes nothing
@@ -1678,6 +1684,8 @@ Total.
 - browser: Escape closes the browser only, the outfit window back in UISpecialFrames after
 - browser: deleting the outfit it edits makes Choose close it unwritten
 - browser: stood down, it cannot open
+- browser: a profile switch and the settings window hiding leave it open
+- browser: built through IB.Lease on the first ask, once, and stood down through it
 - popups: Delete all accepted in combat refuses before it closes any dialog
 - new outfit and rename: the name box takes the keys when the dialog opens
 - progress: closing the window by Escape or its X cancels the search it shows
@@ -1758,12 +1766,15 @@ Total.
 - title bar: the bar's lock mark carries its own tip, so every mark has a __tip
 - title bar: without the library the bar's degraded strip matches the library's order and offsets
 
-### test_tooltip_place.lua (14)
+### test_tooltip_place.lua (17)
 
 - tooltip place: a body tooltip opens right of the group, top level with the element, else left
 - tooltip place: the comparison side follows the side taken, and the side is remembered for its owner
 - tooltip place: a body tooltip that grows after it is placed is placed again
 - tooltip place: unreadable geometry attaches above the element, never at the cursor
+- tooltip place: a fallen-back body tooltip is placed beside the group again once it can be read
+- tooltip place: a title-bar tooltip with no readable control attaches above it
+- tooltip place: a title-bar tooltip hides only for the control that owns it, through HideFor
 - tooltip place: a category row's tooltip opens beside the outfit window
 - tooltip place: the EM mark's tooltip opens beside the outfit window, top level with the mark
 - tooltip place: an item row's tooltip opens beside the outfit window
@@ -1953,6 +1964,11 @@ Total.
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
 - prose self-test: a malformed waived is a failure, not a silence
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ## Totals
 
 | Suite | Cases |
@@ -2022,16 +2038,16 @@ Total.
 | test_triggers_parity.lua | 13 |
 | test_preview.lua | 36 |
 | test_preview_place.lua | 8 |
-| test_window_settings.lua | 12 |
+| test_window_settings.lua | 18 |
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 35 |
-| test_dialogs.lua | 25 |
+| test_dialogs.lua | 27 |
 | test_trigger_dialog.lua | 11 |
 | test_diagnostics.lua | 12 |
 | test_credits.lua | 8 |
 | test_skin.lua | 18 |
 | test_titlebar.lua | 12 |
-| test_tooltip_place.lua | 14 |
+| test_tooltip_place.lua | 17 |
 | test_missing_items.lua | 7 |
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 91 |
@@ -2041,5 +2057,6 @@ Total.
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 8 |
 | test_prose.lua | 15 |
+| test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1692** |
+| **Total** | **1705** |

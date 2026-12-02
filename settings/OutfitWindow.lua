@@ -3,7 +3,7 @@ local _, NS = ...
 -- between Outfit Bar and Profiles. Everything configurable about the docked outfit window and the
 -- character-sheet surfaces it brings. Tabs: Character sheet (the sheet's button, the slot check boxes,
 -- the flyout arrows' drawer, the gap between the sheet and the window) and List (which item sections
--- the window lists, and which marks an outfit row draws).
+-- the window lists, which marks an outfit row draws, and the default outfit icon).
 --
 -- NO SECOND SWITCHES (options-ui-§15). Each row is a state no other row holds. The Master controls
 -- govern the outfit bar only (the window follows the character sheet, O14), so the window takes no
@@ -17,9 +17,22 @@ local _, NS = ...
 -- panel, `/or set` and a reset all reach it the same way: modules/Dock.lua (the sheet button, the
 -- drawer; the gap at the follow's next tick), modules/SlotEnables.lua (the boxes) and
 -- modules/Window.lua (the list's sections and marks, redrawn on the follow tick).
+--
+-- THE DEFAULT OUTFIT ICON (IC-OR) is `outfits.defaultIcon` (plural: an `outfit.<field>` path is an
+-- outfit's own row on NS.OutfitSchema, design §3.5), a profile FileDataID read by
+-- NS.DefaultOutfitIcon (modules/Outfits.lua) wherever C.DEFAULT_OUTFIT_ICON was read: the icon ladder's
+-- last rung (the window's rows, the bar's buttons, a worn outfit's broker icon), the broker's idle icon
+-- and the sheet button. The flow engine would draw a number row as a slider, so the row is
+-- `skipRender` and the List tab closes with LibKa0s-Options-1.0's O.IconChooser (Options minor 39)
+-- under the Outfit rows heading, on the outfit menu's own browser lease (NS.IconBrowser.DefaultOpener,
+-- modules/IconBrowserSetup.lua): one browser, never a second. FileDataID-only: the sheet button and the
+-- broker crop and draw it untinted as item art, so a glyph or a texture path is never written. Without
+-- the library the Options stub's IconChooser draws nothing and `/or set outfits.defaultIcon` still
+-- writes it.
 
 local L = NS.L
 local D = NS.defaults.profile.window
+local DEFAULT_ICON_PATH = "outfits.defaultIcon"
 local PAGE = "window"
 local SHEET = L["Character sheet"]
 local LIST = L["List"]
@@ -64,12 +77,45 @@ NS.RegisterSchemaRows({
       tooltip = L["Shows a lightning mark on each outfit that has a trigger, dimmed while the trigger or automatic outfit changes are off."] },
 })
 
+-- ── The default outfit icon ── (IC-OR) closes the List tab, under the Outfit rows heading.
+--- A FileDataID: a positive whole number, never NaN or infinite (IconBrowser's ValidFileId).
+local function validFileId(v)
+    return type(v) == "number" and v > 0 and v < math.huge and v == math.floor(v)
+end
+
+NS.RegisterSchemaRows({
+    { path = DEFAULT_ICON_PATH, page = PAGE, group = LIST, subgroup = ROWS, type = "number", skipRender = true,
+      label = L["Default outfit icon"], default = NS.defaults.profile.outfits.defaultIcon, validate = validFileId,
+      tooltip = L["The icon an outfit with no icon of its own shows: on its row in the window, on the outfit bar and on the Outfits data broker. The character sheet's button shows it too."] },
+})
+
+--- The List tab's closing act: the library's icon chooser row over `outfits.defaultIcon`.
+local function afterList(ctx)
+    local H = NS.Helpers
+    if type(H.IconChooser) ~= "function" then return end
+    local row = NS.FindSchemaRow(DEFAULT_ICON_PATH)
+    H.IconChooser(ctx, {
+        label      = L["Default outfit icon"],
+        tooltip    = row.tooltip,
+        get        = function() return NS.GetSetting(DEFAULT_ICON_PATH) end,
+        -- The clear (icon nil) is the row's default, through the same seam as every reset.
+        choose     = function(icon)
+            if icon == nil then return NS.ApplyDefault(row) end
+            return NS.SetByPath(DEFAULT_ICON_PATH, icon)
+        end,
+        default    = function() return row.default end,
+        fileIdOnly = true,
+        lease      = NS.IconBrowser.DefaultOpener(),
+    })
+end
+
 -- ── The page ────────────────────────────────────────────────────────────────────────────────────
 NS.WINDOW_PAGE = {
     key             = PAGE,
     title           = L["Outfit Window"],
     panelName       = "OutfitterRebornWindowPanel",
     defaultsTooltip = L["Restore every Outfit Window setting to its default."],
+    afterGroup      = { [LIST] = afterList },
 }
 
 NS.RegisterTabbedPage(NS.WINDOW_PAGE)

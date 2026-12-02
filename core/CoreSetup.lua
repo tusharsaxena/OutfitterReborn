@@ -21,10 +21,13 @@ NS.LIBKA0S_MISSING = "The LibKa0s library is missing from this installation of K
 -- LibKa0s-Widgets' HeaderButton paints its marks. The close X is Core's (NS.MakeCloseButton), which
 -- carries `close.rest` (following `icon.tint`), `close.hot` and its "Close" tooltip itself. A
 -- control's tooltip is the game tooltip owned by it, its first line in the owner's `gtip.title` and
--- an optional second line in `gtip.body`, placed by LibKa0s-Tooltip-1.0's PlaceAttached (above the
--- control, below only without room), else above it by a relative point. Resolved at call time:
--- the skin facade (core/SkinSetup.lua) and the Tooltip major load after this file, and without the
--- library the facade's Mark is a no-op and the tooltip is still placed above.
+-- an optional second line in `gtip.body`, placed by LibKa0s-Tooltip-1.0's PlaceOr as chrome
+-- (PlaceAttached: above the control, below only without room; else above it by a relative point),
+-- and hidden by its HideFor only while the control still owns it (Tooltip minor 2, RV124A-OR).
+-- Resolved at call time: the skin facade (core/SkinSetup.lua) and the Tooltip major load after this
+-- file, and without the library the facade's Mark is a no-op and the tooltip is still placed above
+-- by a relative point and hidden only for its owner, written here. The vendored Tooltip is minor 2,
+-- and LibStub keeps the newest minor, so a loaded major always has PlaceOr and HideFor.
 
 local TITLE_HOT = { token = "text.link" }
 
@@ -52,7 +55,7 @@ function NS.ShowTitleTip(owner, title, body)
     end
     tip:Show()
     local Tip = LibStub and LibStub("LibKa0s-Tooltip-1.0", true)
-    if Tip and type(Tip.PlaceAttached) == "function" and Tip.PlaceAttached(tip, owner) then return end
+    if Tip and type(Tip.PlaceOr) == "function" then Tip.PlaceOr(tip, owner, "chrome"); return end
     tip:ClearAllPoints()
     tip:SetPoint("BOTTOM", owner, "TOP", 0, 2)
 end
@@ -61,10 +64,12 @@ end
 --
 -- Every tooltip this addon places on a BODY element (an outfit window row, the EM mark in a row, an
 -- outfit bar button) is owned at ANCHOR_NONE, filled, shown, and then placed here: beside the whole
--- window group by LibKa0s-Tooltip-1.0's PlaceBeside (right of the group, else left, top level with
--- the element, comparisons on the same side). Unreadable geometry falls back to PlaceAttached above
--- the element, then to a plain attach above it by a relative point; never the cursor. Resolved at
--- call time, as ShowTitleTip resolves the major.
+-- window group by LibKa0s-Tooltip-1.0's PlaceOr as a body (PlaceBeside: right of the group, else
+-- left, top level with the element, comparisons on the same side). Unreadable geometry falls back to
+-- PlaceAttached above the element, then to a plain attach above it by a relative point; never the
+-- cursor. PlaceOr is remembered as one call, so Replace runs the whole chain again (RV124A-OR).
+-- Resolved at call time, as ShowTitleTip resolves the major; without the library only the last
+-- rung is written here, answering "attached" as PlaceOr's does.
 --
 -- THE SIDE IS REMEMBERED per tooltip (weakly keyed), with the element it was placed against, so the
 -- addon's own compare tooltips chained off an item row's tooltip open further out on the same side
@@ -77,13 +82,10 @@ local bodySides = setmetatable({}, { __mode = "k" })   -- [tip] = { el = element
 
 local function placeBody(tip, el, g)
     local Tip = LibStub and LibStub("LibKa0s-Tooltip-1.0", true)
-    local side = Tip and type(Tip.PlaceBeside) == "function" and Tip.PlaceBeside(tip, el, g) or nil
-    if side then return side end
-    side = Tip and type(Tip.PlaceAttached) == "function" and Tip.PlaceAttached(tip, el) or nil
-    if side then return side end
+    if Tip and type(Tip.PlaceOr) == "function" then return Tip.PlaceOr(tip, el, nil, g) end
     tip:ClearAllPoints()
     tip:SetPoint("BOTTOM", el, "TOP", 0, 2)
-    return "above"
+    return "attached"
 end
 
 --- Place the shown tooltip `tip`, owned by body element `el`, beside window group `group` (a frame,
@@ -91,7 +93,8 @@ end
 --- @param tip table
 --- @param el table
 --- @param group table|function|nil
---- @return string|nil side the side the tooltip took ("right", "left", "above", "below")
+--- @return string|nil side the side the tooltip took ("right", "left", "above", "below"; "attached"
+--- for the relative-point fallback)
 function NS.PlaceBodyTip(tip, el, group)
     if not (tip and el) then return nil end
     local g = group
@@ -129,7 +132,7 @@ end
 --- The side body tooltip `tip` took at its last NS.PlaceBodyTip, while it is still owned by the
 --- element it was placed against; nil for a tooltip this addon did not place (or no longer owns).
 --- @param tip table
---- @return string|nil side "right", "left", "above" or "below"
+--- @return string|nil side "right", "left", "above", "below" or "attached"
 function NS.BodyTipSide(tip)
     local rec = type(tip) == "table" and bodySides[tip]
     if not rec then return nil end
@@ -151,11 +154,13 @@ function NS.ReplaceBodyTip(tip)
     return rec.side
 end
 
---- Hide the game tooltip when `owner` holds it.
+--- Hide the game tooltip when `owner` holds it (LibKa0s-Tooltip-1.0's HideFor).
 --- @param owner table
 function NS.HideTitleTip(owner)
     local tip = GameTooltip
     if not (tip and tip.Hide) then return end
+    local Tip = LibStub and LibStub("LibKa0s-Tooltip-1.0", true)
+    if Tip and type(Tip.HideFor) == "function" then Tip.HideFor(tip, owner); return end
     if type(tip.IsOwned) == "function" and not tip:IsOwned(owner) then return end
     if type(tip.GetOwner) == "function" and tip:GetOwner() ~= owner then return end
     tip:Hide()

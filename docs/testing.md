@@ -57,7 +57,7 @@ places in Lua, and the kit's sighted shadow is what the complexity suite measure
 ## How the harness is built
 
 - **`tests/_kit/`** is the shared harness, vendored byte-identical from the LibKa0s tag named in root
-  `CLAUDE.md` (test kit revision 62). Never edit it; `test_vendor_sync` fails on any drift.
+  `CLAUDE.md` (test kit revision 68). Never edit it; `test_vendor_sync` fails on any drift.
 - **`tests/run.lua`** loads the vendored library in `LibKa0s.xml` order (asserting the leased majors'
   files are present) and the addon in **TOC order**
   (`Loader.tocFiles`), so the harness cannot drift from what the client loads (testing-§9). It runs
@@ -135,6 +135,7 @@ has no row here, or a row leaves its §9.3 group or order.
 | kit `test_lizard_sighted` | The complexity suite's sighted shadow |
 | kit `test_skin_values`, `test_skin_switch` | The typed-color gate and the skin switch over `tests/skin_surfaces.lua` |
 | kit `test_client_globals` | No bare call of a global a client lacks (kit revision 53); `tools/` is skipped and the allowlist is `tests/client_globals_allow.lua` |
+| kit `test_toc_paths` | Every `core\`, `modules\` or `settings\` path a root `.toc` comment names resolves to a tracked file (toc-file-§5, kit revision 68) |
 
 **Data, settings and slash**
 
@@ -203,7 +204,7 @@ has no row here, or a row leaves its §9.3 group or order.
 | `test_broker` | The Outfits data source: its name and type, not on the minimap, text and icon following the worn outfit, the menu's categories and visible outfits with their checks and status colors (none on the worn one, so the selected color shows), wear/remove/set-current clicks, right-click, the tooltip, a combat wear as the window's |
 | `test_preview` | Test mode: the placeholder outfits, nothing worn and nothing saved, refused and ended in combat, the ends; the window's samples, alone in the screen center or docked, its strip docked under the title band and the list pushed by the strip's own body offset (AD-88-OR), X and Escape dismissing it for the session, every row action refused but the gear's browse-only menu, New outfit off and the selection cleared |
 | `test_preview_place` | Where test mode puts its surfaces (smoke round 3 E3): the alone window centered, dragged for the session only (the drop held through Refresh, the follow and a sheet open and close, never saved, the client's user-placed flag cleared), never moved docked or in lockdown, the move stopped when combat comes; the bar just left of the window, a drag of it saved as usual, Reset position honored in the session, the saved place back when test mode ends |
-| `test_window_settings` | The Outfit Window settings page (smoke round 3 E11): its rows, tabs, tooltips and defaults, and the reach of each: the sheet button hidden and shown in place, the slot check boxes, the outward drawer, the dock's gap (never on the alone test window), the item sections and the outfit row's two marks, each following a write and a profile switch |
+| `test_window_settings` | The Outfit Window settings page (smoke round 3 E11): its rows, tabs, tooltips and defaults, and the reach of each: the sheet button hidden and shown in place, the slot check boxes, the outward drawer, the dock's gap (never on the alone test window), the item sections and the outfit row's two marks, each following a write and a profile switch; the default outfit icon (IC-OR): `outfits.defaultIcon` reaching the icon ladder, the window's rows, the sheet button and the broker, its List-tab `O.IconChooser` row on the shared browser lease (FileDataID-only, Recommended for no outfit) |
 | `test_flyout_tint` | The equipment flyout's border tint (smoke round 3 E1, deviation DEV-SKIN-FLYOUT-TINT): while the window is on screen a sheet slot's flyout rim (every background piece and the paging strip, never the slot's glow) is desaturated in the skin's `win.border`; each texture's own color and desaturation are given back exactly when the window closes, another host opens the flyout and at the stand-down; once let go the rim is not written again; a new page's pieces are tinted and restored too; a skin change re-tints; nothing is written in combat lockdown |
 | `test_quickslots` | The flyout quick slots: the sort against the legacy capture, the upgrade fallback, the specials, the guards and the latch |
 | `test_drawer` | The outward drawer, the paper doll's since Forever smoke feedback S7: every arrow shown while the doll shows, the `HideAll` post-hook, Retail's flyout level with its slot in both columns and Blizzard's point back, and WoW Forever's arrows and flyouts turned outward by F-UI's own rules (S3's flush arrow, the `RefreshVisualState` post-hook, the restore, the ammo slot's own arrow) |
