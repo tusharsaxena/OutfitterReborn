@@ -535,3 +535,20 @@ test("default icon: the drawn row opens the shared browser on the pick, and Choo
     assertFalse(h.Open(), "the row opened while stood down")
     NS.IconBrowser.Resume()
 end)
+
+test("default icon: hiding the outfit window leaves the chooser's browser open, and still closes the outfit menu's (ORB-9)", function()
+    local NS = opened()
+    local H = NS.Helpers
+    local h = H.IconChooser({ refreshers = {} }, chooserSpec(NS), H.AceGUI:Create("SimpleGroup"))
+    local b = NS.IconBrowser.Browser()
+    assertTrue(h.Open(), "the row did not open the browser")
+    NS.Dock.Close()
+    -- red under: modules/IconBrowserSetup.lua IconBrowser.Close canceling with no outfit open
+    -- (the window's OnHide took a browser the Settings chooser opened).
+    assertTrue(b:IsOpen(), "hiding the outfit window closed the chooser's browser")
+    b:Cancel()
+    NS.Dock.Open()
+    assertTrue(NS.IconBrowser.Open(NS.Outfits.Create("Hat", { HeadSlot = { id = 0 } })))
+    NS.Dock.Close()
+    assertFalse(b:IsOpen(), "hiding the outfit window left the outfit menu's browser open")
+end)

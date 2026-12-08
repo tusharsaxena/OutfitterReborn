@@ -1586,7 +1586,7 @@ Total.
 - test place: test mode's end puts a bar the player had on back at its saved place
 - test place: Reset position in test mode moves the bar to its starting place, as it says
 
-### test_window_settings.lua (19)
+### test_window_settings.lua (20)
 
 - window settings: the page holds the window's rows on two tabs, each with a tooltip
 - window settings: the page's Defaults puts every row back
@@ -1607,6 +1607,7 @@ Total.
 - default icon: a profile switch carries it, the page's Defaults puts it back, a bad stored value draws 132724
 - default icon: the List tab closes with the library's icon chooser, FileDataID-only, on the shared lease
 - default icon: the drawn row opens the shared browser on the pick, and Choose and the clear write the setting
+- default icon: hiding the outfit window leaves the chooser's browser open, and still closes the outfit menu's (ORB-9)
 
 ### test_flyout_tint.lua (12)
 
@@ -2039,7 +2040,7 @@ Total.
 | test_triggers_parity.lua | 13 |
 | test_preview.lua | 36 |
 | test_preview_place.lua | 8 |
-| test_window_settings.lua | 19 |
+| test_window_settings.lua | 20 |
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 35 |
 | test_dialogs.lua | 27 |
@@ -2060,4 +2061,4 @@ Total.
 | test_prose.lua | 15 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1706** |
+| **Total** | **1707** |
