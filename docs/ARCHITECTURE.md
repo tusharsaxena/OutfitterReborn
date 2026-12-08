@@ -11,7 +11,7 @@ the build order is
 ## Overview
 
 Ka0s Outfitter Reborn is an equipment manager for Retail (Midnight, 12.x) and WoW Forever, from one
-codebase (`## Interface: 120105, 16001`; see Per-client features below). A player builds named
+codebase (`## Interface: 120105, 16001`; the per-client features are in `module-map.md`). A player builds named
 outfits, wears them by hand from a window docked to the character sheet, from an outfit bar, from key
 bindings or from `/or`, and lets **native triggers** wear and remove them automatically: fishing,
 gathering, a battleground or arena by map, a druid form, a spec, a mount, and about seventy more
@@ -40,51 +40,17 @@ public API, four settings pages (General, Outfit Bar, Outfit Window, Profiles), 
 and six translation overlays. What it does not do yet, and what a client has still to confirm, is
 under Known Limitations.
 
-### Per-client features
-
 The addon serves Retail and WoW Forever from one codebase (clients-§1; the roster's Clients value is
-`Retail · Forever`). The client is asked in one place: `core/ClientSetup.lua` reads `NS.CLIENT` once at
-load from `NS.Compat.ClientKey()` (`LibKa0s-Compat-1.0`, clients-§3; without the library it answers
-Retail) and publishes `NS.PerClient(pair)` and `NS.ForClientRows(list)`, which the `defaults/` files and
-the modules call at **file scope** (clients-§5). Feature code never asks which client it runs on. A
-Retail-only feature is declared `clients = { "retail" }` and never built on Forever: no descriptor,
-picker entry, schema row or setting (clients-§4), so it is absent, never hidden. The owner's rulings
-D1 to D10 and the probes behind each value are in
-[`superpowers/specs/2026-11-08-forever-port-design.md`](superpowers/specs/2026-11-08-forever-port-design.md);
-a value an open probe has still to confirm is marked `-- PROBE Pn` at its site, has a smoke row in
-`smoke-tests.md` sections 14 to 18, and has an entry on the probe sheet,
-[`forever-probes.md`](forever-probes.md). Every seeded game id (aura, form, NPC, difficulty, map, skill
-line, pet, item and icon ids) is re-validated per client against that client's own wago.tools build
-by `tools/seeds/seeds.py` (clients-§10), under the contract in [`validate-seeds.md`](validate-seeds.md).
-
-| Feature | Retail | WoW Forever | Picked in |
-|---|---|---|---|
-| Equipment slots (D2) | the 18 slots | the same 18 plus `RangedSlot` (18) after the two hands; ranged, thrown and relic invtypes go there | `defaults/Items.lua` (`ID.SLOT_NAMES`), `modules/SlotEnables.lua` |
-| Ammo slot (D1) | — | not in outfits yet (needs a stack-aware equip path); the slot's arrow and empty-slot click open the addon's own ammo picker, since Blizzard's flyout lists no ammo | `modules/QuickSlots_Ammo.lua` |
-| Stats (D9) | Haste, Versatility, Mastery | spell damage, healing, attack power, MP5, hit, defense (PROBE P14) | `modules/ItemStats.lua` (`STAT_KEYS`) |
-| PvP zones (D3) | every battleground, arena and brawl row | the generic battleground row, AV, AB, WSG (PROBE P17); no brawls | `defaults/Zones.lua` (`Z.rows`, `Z.BRAWL_MAP_IDS`) |
-| Instance difficulty (D7) | Retail's groups | open world, normal dungeon (PROBE P17), 20-player raid 148 and 40-player raid 9 (PROBE P18) | `defaults/TriggerData.lua` (`DIFFICULTY_GROUPS`, `DIFFICULTY_ORDER`) |
-| Retail-only triggers (D5, D6) | the four content quests, Pet Battle, Tree of Life | absent; Quest Turn-in and Cooking's core stay | `defaults/Triggers.lua` (`clients`), `modules/Triggers.lua` (`Finalize`) |
-| Retail-only params | arena, Vashj'ir, Find Fish, Cooking's fire pets | absent | `defaults/Triggers.lua`, `modules/Triggers.lua` (`buildParams`) |
-| The Tree of Life state | `FORM_TREE` | absent | `defaults/TriggerData.lua`, `modules/States.lua` |
-| Shadowmeld (P4) | 58984 | 20580 | `defaults/TriggerData.lua` |
-| Titan's Grip | spec 2 grips | never | `modules/PlayerState.lua` (`TITANS_GRIP_SPEC`) |
-| `TARGET` names | `Name-Realm` | `First Surname` (regional names) | `Compat.UnitCharacterName` |
-| Bank containers | the character tabs (`CharacterBankTab_1..6`, 6 to 11); the warband tabs are not scanned (O19) | the character tabs (`CharacterBankTab_1..9`, 6 to 14); the keyring is not scanned, and there is no warband bank | LibKa0s-Compat `ContainerGroups().bank`, through `Compat.BankBagIDs` |
-| Sheet button (D8) | the sidebar tab row (stock, EllesmereUI, Chonky), shown with the paper doll | the last button of `CharacterFrame.ModeTabs`, a `LargeSideTabButtonTemplate` CheckButton outside Blizzard's mode switching (PROBE P27), at the strip's scale, below the last tab or right of it on Chonky's skinned row, in Chonky's skin there; shown on every CharacterFrame tab (Forever smoke feedback S1, S4) | `modules/Sheet.lua` (`Sheet.ButtonAnchor`), `modules/Dock.lua` |
-| Window under the side strip (S5) | none | widened by the strip's reach, its contents moved right of it, when the strip runs down the window's left edge; the footer's hairline still spans the whole window and only *New outfit* on it moves (FB-OR-02) | `modules/Sheet.lua` (`Sheet.StripInset`), `modules/Window.lua` (`Win.SetLeftInset`) |
-| Flyout drawer (D4, S7) | the left column's arrows moved and mirrored, flyouts re-anchored to the slot | every arrow re-anchored and turned outward by F-UI's own rules, the flyout anchored by F-UI's formula for the outward direction, flush on a slot whose `BorderFrame` is hidden (S3) | `modules/QuickSlots.lua` (`FOREVER_DRAWER`) |
-| Default skin | Ka0s Default | WoW Forever | `core/SkinSetup.lua` (`Skin:DefaultSkin()`) |
-
-Both clients take the modern APIs first: `C_PaperDollInfo.GetInventorySlotInfo` and
-`C_ChatInfo.PerformEmote`, with the bare globals behind them, and the host strata read passes the
-secret guard. The suite runs under both kit profiles (`docs/testing.md`).
+`Retail · Forever`), asking which client it runs on once at load (`core/ClientSetup.lua`) and building a
+Retail-only feature never on Forever (clients-§4). What each client gets, feature by feature, is the
+per-client feature table in [`module-map.md`](module-map.md#per-client-features).
 
 ## Module Map
 
 The TOC (`OutfitterReborn.toc`) is the load order and the authority on it: `libs → locales → core →
 defaults → modules → settings`. The full table, every file with its one job and the reason for each
-`LOAD-BEARING` line, is [`module-map.md`](module-map.md).
+`LOAD-BEARING` line, is [`module-map.md`](module-map.md), which also carries the per-client feature
+table ([Per-client features](module-map.md#per-client-features), clients-§4).
 
 In outline: `core/` holds the seams, each a lease on one `LibKa0s` major with a degrade stub
 (`core/Compat.lua` and `core/Secrets.lua` are the addon's own); `defaults/` holds pure data (the
@@ -284,7 +250,7 @@ them, and `docs/reviews/2026-09-16/` is the fork's last review, kept frozen.
 |---|---|
 | `ARCHITECTURE.md` | This file: the hub |
 | [`scope.md`](scope.md) | What the addon does, and what it deliberately leaves out |
-| [`module-map.md`](module-map.md) | Every authored file, its job, and the TOC load order with its reasons |
+| [`module-map.md`](module-map.md) | Every authored file, its job, and the TOC load order with its reasons; the per-client feature table (clients-§4) |
 | [`schema.md`](schema.md) | SavedVariables shape, defaults, migrations, the outfit and item records, named non-setting state |
 | [`settings-panel.md`](settings-panel.md) | The `Page \| Covers` table and the page → tab → row tree, mapped to schema paths |
 | [`data-flow.md`](data-flow.md) | Load and enable, the write seam, the stand-down latch, and the trigger → stack → equip pipeline |
