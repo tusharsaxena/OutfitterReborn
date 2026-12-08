@@ -1,6 +1,6 @@
 local _, NS = ...
--- core/Compat.lua — NS.Compat, the compat family's root and only file (compat.md :7, :11): every
--- version-variant client call the addon makes, and every LibKa0s-Compat-1.0 member it consumes. No
+-- core/Compat.lua — NS.Compat, the compat family's root and only file (compat, "The compat family"
+-- and "When to split"): every version-variant client call the addon makes, and every LibKa0s-Compat-1.0 member it consumes. No
 -- other file names these APIs, and the family has no other file.
 --
 -- Routed through LibKa0s-Compat-1.0 (library-stack-§7), each with its library-absent stub:
@@ -28,7 +28,7 @@ local _, NS = ...
 -- binding, uniqueness, usability, upgrade and azerite reads by location; tooltip data; pets and the
 -- two hooks; the Equipment Manager; titles; the bank; containers (and the last equipped bag, P4.5)
 -- and the cursor; Pawn; dual wield and BitAnd. One file, because the family stays under
--- the 1000-line split line (compat.md :11, design C39).
+-- the 1000-line split line (compat, "When to split"; design C39).
 --
 -- Every client global is read BARE and at CALL time, so a client (or the harness's mock) that adds an
 -- API later is seen, and a suite can take a rung away after load and watch the ladder move.
