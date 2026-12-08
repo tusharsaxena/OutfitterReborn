@@ -523,7 +523,12 @@ test("default icon: the drawn row opens the shared browser on the pick, and Choo
     assertTrue(h.Open())
     b:Select(assert(NS.Icon("ph:sword")))
     local before = #M.__printed()
+    -- Reach proof: Choose ran (true), so the no-write below is a guard holding, not a path skipped.
     assertTrue(b:Choose(), "the glyph pick closes the browser")
+    -- red under: all three guards removed together (ORB-12, mutation run 2026-12-08): the onChoose
+    -- wrapper, the row's fileIdOnly = true and its validate (settings/OutfitWindow.lua validFileId).
+    -- Any one alone holds the setting; each is pinned on its own, the wrapper by the line count
+    -- below, fileIdOnly by the chooser-spec case above, validate by the row's FileDataID case.
     assertEqual(NS.GetSetting("outfits.defaultIcon"), 135349, "a glyph became the default")
     -- red under: modules/IconBrowserSetup.lua defaultOpener.Open without the onChoose wrapper.
     assertEqual(#M.__printed() - before, 1, "one line says the glyph was not kept")
