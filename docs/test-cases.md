@@ -1026,7 +1026,7 @@ Total.
 - em: a pending save is dropped after 10 s, by a stand-down, and by a slot edit
 - em: Resume registers EQUIPMENT_SETS_CHANGED; Suspend lets it go
 
-### test_bank.lua (14)
+### test_bank.lua (15)
 
 - bank: NS.Bank is published with the §5.13 surface
 - bank: IsOpen follows the Inventory's bank frame
@@ -1040,6 +1040,7 @@ Total.
 - bank: every operation is refused while the bank is closed
 - bank: every operation is refused in combat
 - bank: an unknown outfit is refused
+- bank: a move whose body raises answers false and announces no edit (ORB-11)
 - bank: MissingReport lists every outfit's missing items after the intro, or says none are missing
 - bank: MissingReport needs the bank open
 
@@ -2017,7 +2018,7 @@ Total.
 | test_tooltips.lua | 23 |
 | test_stack.lua | 27 |
 | test_em_sync.lua | 27 |
-| test_bank.lua | 14 |
+| test_bank.lua | 15 |
 | test_optimize.lua | 30 |
 | test_triggers.lua | 22 |
 | test_trigger_binder.lua | 19 |
@@ -2062,4 +2063,4 @@ Total.
 | test_prose.lua | 15 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1708** |
+| **Total** | **1709** |

@@ -232,6 +232,19 @@ test("bank: an unknown outfit is refused", function()
     assertFalse(Bank.Withdraw("preview:1"))
 end)
 
+test("bank: a move whose body raises answers false and announces no edit (ORB-11)", function()
+    local NS, M, Bank = scene()
+    local id = NS.Outfits.Create("Lower", { LegsSlot = snap(NS, "legs_plate", M) })
+    local handled = 0
+    M.geterrorhandler = function() return function() handled = handled + 1 end end
+    local edited = hear(NS, "OUTFIT_EDITED")
+    rawset(NS.Changes, "ForMoves", function() error("boom") end)
+    -- red under: modules/Bank.lua run ignoring NS.Equip.Batch's ok (true, and an OUTFIT_EDITED).
+    assertFalse(Bank.Withdraw(id), "a raised body answered success")
+    assertEqual(#edited, 0, "a raised body announced an edit")
+    assertEqual(handled, 1, "the raise was surfaced, not swallowed")
+end)
+
 -- ── the missing-items report ──────────────────────────────────────────────────────────────────
 
 test("bank: MissingReport lists every outfit's missing items after the intro, or says none are missing", function()

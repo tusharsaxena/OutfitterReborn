@@ -65,13 +65,14 @@ local function execute(changes, toBank)
     return NS.Equip.Execute(changes, NS.Moves.EmptyBagSlots(), "withdrawFull")
 end
 
--- Refuse or run `body(rec)` inside one bracket, then announce the edit.
+-- Refuse or run `body(rec)` inside one bracket, then announce the edit. A body that raised (Batch
+-- surfaced it) answers false and announces nothing (ORB-11).
 local function run(id, body)
     local why = refusal()
     if why then return false, why end
     local rec = NS.Outfits.Get(id)
     if not rec then return false end
-    NS.Equip.Batch(body, rec)
+    if not NS.Equip.Batch(body, rec) then return false end
     NS.Outfits.Changed(id, "bank")
     return true
 end
