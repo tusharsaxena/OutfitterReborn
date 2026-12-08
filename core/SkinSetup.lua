@@ -403,16 +403,12 @@ function NS.MaybeShowSkinNotice()
             NS.MaybeShowSkinNotice()
         end
         -- On NS.addon's AceTimer, so the stand-down's CancelAllTimers takes it (slash-commands-§7: no
-        -- timer outlives /or disable). C_Timer.After only when NS.addon carries no AceTimer (never in
-        -- the shipped build, which bundles Ace3): nothing can cancel it, but the retry it fires is
-        -- gated on NS.IsStoodDown() and shows nothing while stood down.
+        -- timer outlives /or disable). There is no bare C_Timer.After fallback: nothing could cancel
+        -- it, and the shipped build always bundles Ace3; without AceTimer there is simply no retry.
         local addon = NS.addon
         if addon and addon.ScheduleTimer then
             noticeWaiting = true
             addon:ScheduleTimer(retry, NOTICE_RETRY)
-        elseif type(_G.C_Timer) == "table" and _G.C_Timer.After then
-            noticeWaiting = true
-            _G.C_Timer.After(NOTICE_RETRY, retry)
         end
     end
     return frame, why

@@ -112,8 +112,8 @@ end
 
 -- The title is shown half a second after the pick, as the legacy menu did; the menu click is the
 -- hardware event the client wants. The delay rides NS.addon's AceTimer, so the stand-down's
--- CancelAllTimers takes it (slash-commands-§7); C_Timer.After only without AceTimer, where the
--- stood-down gate below keeps it inert.
+-- CancelAllTimers takes it (slash-commands-§7); there is no bare C_Timer.After fallback (nothing could
+-- cancel it), so without AceTimer the title waits for the next stack update.
 local function setTitle(id, titleID)
     NS.Outfits.SetFlag(live(id), "titleID", titleID)
     local function show()
@@ -122,8 +122,6 @@ local function setTitle(id, titleID)
     local addon = NS.addon
     if addon and addon.ScheduleTimer then
         addon:ScheduleTimer(show, TITLE_DELAY)
-    else
-        C_Timer.After(TITLE_DELAY, show)
     end
 end
 
