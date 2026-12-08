@@ -51,8 +51,9 @@ Retail-only feature is declared `clients = { "retail" }` and never built on Fore
 picker entry, schema row or setting (clients-§4), so it is absent, never hidden. The owner's rulings
 D1 to D10 and the probes behind each value are in
 [`superpowers/specs/2026-11-08-forever-port-design.md`](superpowers/specs/2026-11-08-forever-port-design.md);
-a value an open probe has still to confirm is marked `-- PROBE Pn` at its site and has a smoke row in
-`smoke-tests.md` sections 14 to 18. Every seeded game id (aura, form, NPC, difficulty, map, skill
+a value an open probe has still to confirm is marked `-- PROBE Pn` at its site, has a smoke row in
+`smoke-tests.md` sections 14 to 18, and has an entry on the probe sheet,
+[`forever-probes.md`](forever-probes.md). Every seeded game id (aura, form, NPC, difficulty, map, skill
 line, pet, item and icon ids) is re-validated per client against that client's own wago.tools build
 by `tools/seeds/seeds.py` (clients-§10), under the contract in [`validate-seeds.md`](validate-seeds.md).
 
@@ -297,6 +298,7 @@ them, and `docs/reviews/2026-09-16/` is the fork's last review, kept frozen.
 | [`slash-dispatch.md`](slash-dispatch.md) | Present | `NS.COMMANDS` holds the reserved verbs and the outfit verbs, well past the trigger of eight or more |
 | [`midnight-quirks.md`](midnight-quirks.md) | Present | `core/Compat.lua` carries client-version workarounds of its own (the table-detector ladder, the spec ladder's stub) and the secret-value rules |
 | [`forever-quirks.md`](forever-quirks.md) | Present | The addon ships on WoW Forever (Clients `Retail · Forever`): it carries the Forever catalog (forever-quirks-§1) |
+| [`forever-probes.md`](forever-probes.md) | Present | Clients includes Forever and five Forever probes are unanswered (P14, P17, P18, P25, P27; `-- PROBE Pn` at each site) |
 | [`compat-layer.md`](compat-layer.md) | Present | `core/Compat.lua` publishes far more than the trigger's three hand-written shims ([`compat-layer.md`](compat-layer.md) has the counting grep) |
 | [`message-bus.md`](message-bus.md) | Present | 23 messages in `NS.MSG` as measured on 2026-11-06 (the trigger is more than ten) |
 | [`profiles.md`](profiles.md) | Present | A Profiles page ships in the options UI (`settings/Profiles.lua`) |

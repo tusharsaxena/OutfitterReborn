@@ -321,7 +321,9 @@ is its own spell id"; two repos, with RangeMaster `docs/forever-quirks.md` (harv
 
 ## OutfitterReborn-specific quirks
 
-A Forever behavior this addon meets is written here, with its build.
+A Forever behavior this addon meets is written here, with its build. The probes still open (a value the
+code assumes and the owner has not measured) are on the probe sheet, [`forever-probes.md`](forever-probes.md),
+not here; a probe result that contradicts its default becomes an entry below.
 
 - **The bank's containers.** `Enum.BagIndex` names nine character tabs (`CharacterBankTab_1..9`, 6 to 14),
   nine account tabs (15 to 23) and `Keyring` (-1). The addon's bank set is LibKa0s-Compat's

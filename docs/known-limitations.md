@@ -123,7 +123,8 @@ makes the addon Forever-compatible; these wait for step 2 or for an open probe.
   (probe P1) is not modeled in the mock yet.
 - **Open probes** (P14 vanilla stat keys, P17 dungeon and battleground IDs, P18 raid IDs, P25 the
   flyouts, P27 the side-tab strip's geometry): each value is coded from the inventory's best evidence,
-  marked `-- PROBE Pn` at its site, and checked by a row in `smoke-tests.md` sections 14 to 18.
+  marked `-- PROBE Pn` at its site, and checked by a row in `smoke-tests.md` sections 14 to 18. Each
+  probe's steps, safe default and the owner's `Result:` line are on [`forever-probes.md`](forever-probes.md).
 
 ## Client checks still owed
 

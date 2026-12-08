@@ -9,7 +9,8 @@ outfit bar and test mode), the owner's CP5 pass; section 13 is smoke round 3 of 
 the sheet button's icon, the bar's options, test mode's placement and menu, the Outfit Window page),
 the owner's R7 pass. Sections 14 to 18 are the WoW Forever port (2026-11-08 design): each runs on the
 Forever client unless a row says Retail, and a row tagged with a probe settles a value the build took
-from the inventory's best evidence (`-- PROBE Pn` at the code site). Section 22 is the window chrome
+from the inventory's best evidence (`-- PROBE Pn` at the code site); the open probes, their steps and
+the owner's `Result:` lines are on [`forever-probes.md`](forever-probes.md). Section 22 is the window chrome
 of the LibKa0s v1.105.0 adoption (2026-11-17): the docked test strips and the window's footer.
 Section 24 is that adoption's report verbs (2026-11-18): `missing`, `zone` and `iteminfo` in the
 debug console. Section 25 is the skin-defaults run (LibKa0s v1.108.0, 2026-11-20): the looks and the
@@ -445,7 +446,8 @@ the set once the swap lands.
 Sections 14 to 21 passed: the owner's in-game pass, 2026-11-09 ("everything looks good").
 
 On WoW Forever. Each row checks a value the build took from the inventory's best evidence where a
-probe is still open; the code site is marked `-- PROBE Pn`. Retail is unchanged by this step.
+probe is still open; the code site is marked `-- PROBE Pn`, and the probe's entry and `Result:` line are on
+[`forever-probes.md`](forever-probes.md). Retail is unchanged by this step.
 
 | # | Do | See |
 |---|---|---|
@@ -486,7 +488,7 @@ On WoW Forever, unless a row says Retail. No probe is open for this step.
 
 On WoW Forever, unless a row says Retail. Probes P25 (the flyouts) and P27 (the side-tab strip's geometry and
 template) are settled by these rows: the sizes, the gap and the template's regions are coded from the inventory's
-best evidence.
+best evidence. Each probe's reading is recorded on [`forever-probes.md`](forever-probes.md).
 
 | # | Do | See |
 |---|---|---|

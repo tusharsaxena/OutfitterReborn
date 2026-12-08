@@ -33,7 +33,7 @@ Start here, then read the docs:
 - Topic detail in `docs/` as needed (`scope.md`, `module-map.md`, `schema.md`, `settings-panel.md`,
   `data-flow.md`, `common-tasks.md`, `message-bus.md`, `slash-dispatch.md`, `profiles.md`,
   `debug.md`, `performance.md`, `smoke-tests.md`, `compat-layer.md`, `midnight-quirks.md`,
-  `forever-quirks.md`, `known-limitations.md`, `taint.md`, `window-chrome.md`).
+  `forever-quirks.md`, `forever-probes.md`, `known-limitations.md`, `taint.md`, `window-chrome.md`).
 
 Green gate before every commit: `lua tests/run.lua`, `KA0S_KIT_CLIENT=forever lua tests/run.lua` (the
 addon serves Retail and WoW Forever, so the suite runs under both kit profiles, clients-§6) and
