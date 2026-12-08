@@ -34,7 +34,7 @@ do
         "OptionsKeybinds.lua", "OptionsAppearance.lua", "OptionsSkinPicker.lua", "OptionsSkinPickerRows.lua",
         "OptionsSwitch.lua", "OptionsMedia.lua", "OptionsIconChooser.lua",
         "Perf.lua", "PerfSampler.lua", "PerfCommands.lua", "PerfPanel.lua",
-        "IconBrowser.lua", "IconBrowserSources.lua", "IconBrowserWindow.lua",
+        "IconBrowser.lua", "IconBrowserLease.lua", "IconBrowserSources.lua", "IconBrowserWindow.lua",
     }
     local present = {}
     for _, path in ipairs(LIB_FILES) do present[path:match("([^/]+)$")] = true end

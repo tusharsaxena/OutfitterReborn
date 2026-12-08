@@ -72,6 +72,9 @@ test("parity: the Options stub carries every public member of the live Helpers s
         "CLASS_COLOR_NOTE", "FONT_FLAGS", "FONT_FLAGS_SORT", "VISIBILITY_SORT", "VISIBILITY_VALUES",
         "ROW_VSPACER", "SECTION_HEADING_H", "BUTTON_PAIR_REL", "PADDING_X", "CHROME_GAP", "TAB_H",
         "BANNER_H", "PageHeader", "SubTabStrip", "AceGUI",
+        -- Options minor 40 (LIB-PCS-25): the skin notice arms through it only when it is a function;
+        -- without the library there is no skin notice to retry
+        "SkinNoticeArm",
     })
 end)
 
@@ -99,6 +102,7 @@ test("parity: the Slash stub carries the live dispatcher's surface", function()
         "BuildListLines", -- the schema CLI's listing; the stub's CliList names the missing library
         "HelpHeader",     -- the stub's PrintHelp prints its own plain header
         "Text",           -- lib.STRINGS; the stub carries no library string but the refusal format
+        "PerfHeldLine",   -- Slash minor 24: the descriptor passes no isPerfHeld; NS.StoodDownRefusal says it
     })
 end)
 

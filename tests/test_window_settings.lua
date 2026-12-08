@@ -518,21 +518,22 @@ test("default icon: the drawn row opens the shared browser on the pick, and Choo
     assertTrue(b:Choose())
     assertEqual(NS.GetSetting("outfits.defaultIcon"), 135349)
     assertEqual(h.texture, 135349, "the preview repainted")
-    -- A glyph is never written (FileDataID-only), and the browser says why in one gray line (ORB-1)
-    -- rather than closing on a silent no-write.
+    -- A glyph is never written (FileDataID-only). OptionsIconChooser 2 hands the row's fileIdOnly to
+    -- the lease in its Open request (LIB-ORB-17), so the shared browser is FileDataID-only for this
+    -- request: Choose refuses the glyph itself, says why in its reason, and stays open.
     assertTrue(h.Open())
     b:Select(assert(NS.Icon("ph:sword")))
     local before = #M.__printed()
-    -- Reach proof: Choose ran (true), so the no-write below is a guard holding, not a path skipped.
-    assertTrue(b:Choose(), "the glyph pick closes the browser")
-    -- red under: all three guards removed together (ORB-12, mutation run 2026-12-08): the onChoose
-    -- wrapper, the row's fileIdOnly = true and its validate (NS.Glyph.ValidFileId, ORB-16).
-    -- Any one alone holds the setting; each is pinned on its own, the wrapper by the line count
-    -- below, fileIdOnly by the chooser-spec case above, validate by the row's FileDataID case.
+    local ok, why = b:Choose()
+    assertFalse(ok, "a glyph was chosen")
+    assertEqual(why, "notFileId")
+    assertTrue(b:IsOpen(), "the refusal closed the browser")
+    -- red under: the row's fileIdOnly = true and its validate (NS.Glyph.ValidFileId, ORB-16) removed
+    -- together; each alone holds the setting, fileIdOnly pinned by the chooser-spec case above,
+    -- validate by the row's FileDataID case.
     assertEqual(NS.GetSetting("outfits.defaultIcon"), 135349, "a glyph became the default")
-    -- red under: modules/IconBrowserSetup.lua defaultOpener.Open without the onChoose wrapper.
-    assertEqual(#M.__printed() - before, 1, "one line says the glyph was not kept")
-    assertTrue(M.__printed()[before + 1]:find(NS.L["The default outfit icon takes a game icon; a glyph is not kept"], 1, true) ~= nil)
+    assertEqual(#M.__printed() - before, 0, "the library's refusal prints nothing")
+    b:Cancel()
     assertTrue(h.Clear())
     assertEqual(NS.GetSetting("outfits.defaultIcon"), DEFAULT_ICON)
     -- Stood down, the shared lease refuses the row as it refuses the outfit menu.

@@ -459,7 +459,11 @@ test("skin seam: the degraded facade answers every name the live facade carries"
     -- and whose Token / Color answer the host copy NS.SKIN_FALLBACK and the owner tokens' defaults.
     local live = T.load().NS
     local degraded = T.load({ libFiles = {} }).NS
-    T.assertSurfaceParity(live.Skin, degraded.Skin, "Skin facade vs host stub", {})
+    T.assertSurfaceParity(live.Skin, degraded.Skin, "Skin facade vs host stub", {
+        -- Skin minor 19 (LIB-TC-35): the facade's Escape wraps text; this addon draws escapes through
+        -- NS.SkinEscape, a bare prefix, and never reads the facade's Escape
+        "Escape",
+    })
     assertEqual(degraded.Skin.owner, OWNER)
     local r, g, b = degraded.SkinColor("of.outfit.banked")
     assertTrue(near(r, 0.25) and near(g, 0.2) and near(b, 1.0), "an owner token's default")
