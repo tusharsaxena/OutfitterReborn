@@ -24,7 +24,8 @@ local _, NS = ...
 --
 -- THE CLICK-TO-OPEN AND THE LOCKED-FLYOUT HIDE ARE TAINTED (review 2026-11-29 F-001; kept by owner
 -- ruling 2026-11-29, tracked in tusharsaxena/OutfitterReborn#4; the accepted deviation
--- DEV-TAINT-QS-CLICK, docs/ARCHITECTURE.md -> Documented deviations). postClick (a HookScript body)
+-- DEV-TAINT-QS-CLICK, docs/ARCHITECTURE.md -> Documented deviations, against events-frames-taint-§10,
+-- anti-pattern #131). postClick (a HookScript body)
 -- calls EquipmentFlyoutPopoutButton_OnClick and EquipmentFlyout_Hide, and showArrows calls
 -- EquipmentFlyout_Hide, so Blizzard's flyout handlers run with this addon's taint and write
 -- `flyoutLocked`, `flyout.button`, `button.id` and `button.location` tainted
@@ -224,7 +225,7 @@ end
 -- bare EquipmentFlyout_Hide leaves the lock set, and the next click on the slot would then only
 -- unlock it. Called from this HookScript body, the handler runs with this addon's taint, so the
 -- `flyoutLocked`, `flyout.button` and `button.location` it writes are tainted (see the header,
--- F-001; kept by owner ruling, #4 and DEV-TAINT-QS-CLICK).
+-- F-001; kept by owner ruling, #4 and DEV-TAINT-QS-CLICK, against events-frames-taint-§10).
 local function postClick(button)
     if not active() then return end
     if slotOf[button] == "AmmoSlot" then return QS.Ammo.SlotClick(button) end

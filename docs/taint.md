@@ -24,7 +24,8 @@ level and parent on the outfit window (events-frames-taint-§2).
   register in [ARCHITECTURE.md](ARCHITECTURE.md#documented-deviations): the equipment flyout's rim
   tint, `DEV-SKIN-FLYOUT-TINT` (below), and the quick slots' click-to-open and locked-flyout hide,
   which call Blizzard's flyout handlers from addon code, so those handlers write the flyout's lock,
-  button and item locations tainted, `DEV-TAINT-QS-CLICK` (below).
+  button and item locations tainted, `DEV-TAINT-QS-CLICK` (below; events-frames-taint-§10, anti-pattern
+  #131).
 - **Hooks are post-hooks**: `hooksecurefunc`, `HookScript` and `TooltipDataProcessor` post-calls,
   never a replaced function. None can be unhooked, so every hook body checks `NS.IsStoodDown()` first.
 - **Prefixed names.** Frames are `OutfitterReborn*` and popups `OUTFITTERREBORN_*`, so a legacy
@@ -105,7 +106,7 @@ carry no taint into a click, so it also runs in combat. The order is per page.
 owner ruling 2026-11-29, tracked in
 [tusharsaxena/OutfitterReborn#4](https://github.com/tusharsaxena/OutfitterReborn/issues/4); the
 accepted deviation `DEV-TAINT-QS-CLICK` in [ARCHITECTURE.md](ARCHITECTURE.md) -> Documented
-deviations).** The slot buttons' `HookScript` PostClick body (`postClick`) opens the flyout on an
+deviations, against events-frames-taint-§10 and anti-pattern #131).** The slot buttons' `HookScript` PostClick body (`postClick`) opens the flyout on an
 empty slot or with an item on the cursor by calling `EquipmentFlyoutPopoutButton_OnClick`, and closes
 an open one with it or with `EquipmentFlyout_Hide`; the drawer's `showArrows` calls
 `EquipmentFlyout_Hide` on a locked flyout before it hides that arrow. A hook body runs with this
