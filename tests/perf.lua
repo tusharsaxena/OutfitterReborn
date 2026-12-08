@@ -35,7 +35,11 @@
 -- for every game event it fires, so each of the six adds 896 bytes to an equipPlan step. Both were
 -- re-pinned again 2026-11-05 (equipPlan 235856, ceiling 240000; triggerFanout 107675, ceiling 109500)
 -- when the Outfit Window settings (modules/Dock.lua, modules/SlotEnables.lua) added four more: the
--- same recorder cost, 4 x 896 a step, gone to the byte with those four lines out. zoneFlips (149134) and triggerFanout
+-- same recorder cost, 4 x 896 a step, gone to the byte with those four lines out. Both were re-pinned
+-- DOWN 2026-12-08 (equipPlan 132279.9, ceiling 135000; triggerFanout 61715.2, ceiling 63000) at the
+-- LibKa0s v1.129.0 re-vendor: kit revision 72's M.__fire walks only the fired event's registrations
+-- (LIB-ORB-3), so the per-registration survey is gone and an unrelated subscriber costs a step
+-- nothing (ORB-3). zoneFlips (149134) and triggerFanout
 -- (119534) were re-measured when the Equip bracket stopped allocating: each zone flip and each binding
 -- dispatch runs through E.Batch, so the old vararg table and two xpcall closures were in every call. The figures are large because a step
 -- is a whole path on the real addon (an equipment update builds its change list and moves items
@@ -70,9 +74,9 @@ local ITERS = { equipPlan = 500, zoneFlips = 50, triggerFanout = 100, tooltips =
 
 -- Per scenario: the bytes/iter ceiling and the bracket notes/iter it is pinned at.
 local BYTE_CEILING = {
-    equipPlanCaptureOff = 240000, equipPlanCaptureOn = 240000,      -- re-pinned 2026-11-05: the recorder's survey (header)
+    equipPlanCaptureOff = 135000, equipPlanCaptureOn = 135000,      -- re-pinned 2026-12-08: kit 72's M.__fire (header)
     zoneFlipsCaptureOff = 120500, zoneFlipsCaptureOn = 120500,         -- red under: run()'s vararg table and xpcall closures
-    triggerFanoutCaptureOff = 109500, triggerFanoutCaptureOn = 109500, -- red under: the same; re-pinned 2026-11-05 (header)
+    triggerFanoutCaptureOff = 63000, triggerFanoutCaptureOn = 63000,   -- red under: the same; re-pinned 2026-12-08 (header)
     tooltipsCaptureOff = 141000, tooltipsCaptureOn = 141000, tooltipsAbsent = 141000,
     gaGenerationCaptureOff = 478000, gaGenerationCaptureOn = 478000,
     dockIdleCaptureOff = 200, dockIdleCaptureOn = 200,         -- red under: reverting C-01's st.touched gate, or run()'s vararg table

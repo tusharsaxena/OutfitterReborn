@@ -121,6 +121,18 @@ attributed. Both stay under their ceilings, with 2352.1 bytes of headroom agains
 against 109500, so about two more bus registrations put `equipPlan` over its ceiling and call for the
 next re-measure (review 2026-12-08 F-009, ORB-14).
 
+**Re-pinned down 2026-12-08: `equipPlan` 240000 → 135000 and `triggerFanout` 109500 → 63000.**
+The LibKa0s v1.129.0 re-vendor brought test kit revision 72, whose `M.__fire` walks only the fired
+event's own registrations instead of building `M.__registrations()` on every fire (LibKa0s
+LIB-ORB-3, from this addon's review 2026-12-08 U-001, item ORB-3). The recorder cost the three
+entries above describe is gone: `equipPlan` fell from 237647.9 to 132279.9 bytes a step and
+`triggerFanout` from 108091.2 to 61715.2, in both halves of each pair, and a bus registration no
+longer costs a step anything. The other scenarios did not move (`zoneFlips` 118019.8, `tooltips`
+138493.6, `gaGeneration` 468126.7, `dockIdle` 192.3, each within a byte or two of bundle
+`20261106-010454`), which is the cross-check that the drop is the recorder's and not the addon's.
+Each new ceiling is about 2% over its figure, as before; `triggerFanout`'s red-under (the old vararg
+table and closures, about 14.8 KB a step) now clears it by a wide margin.
+
 ## Measured costs
 
 **ForeverDB: nothing.** This addon never loads or reads ForeverDB (ISF-OR-01, 2026-11-25; from
