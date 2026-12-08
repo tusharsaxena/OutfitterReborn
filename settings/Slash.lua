@@ -27,8 +27,8 @@ end
 -- (slash-commands-§2); `diagnostics` has no alias of any kind. The outfit verbs (design §4.3.2) follow
 -- `version`; their handlers are modules/Commands.lua's, reached at call time.
 --
--- Declined SHOULD (standalone-windows :52): `show` and `hide` exist, but there is no window-toggle verb,
--- because `toggle` has been the outfit verb in players' macros since before this fork (C35;
+-- Declined SHOULD (standalone-windows, "The Ka0s window edge"): `show` and `hide` exist, but there
+-- is no window-toggle verb, because `toggle` has been the outfit verb in players' macros since before this fork (C35;
 -- docs/slash-dispatch.md; a row in docs/ARCHITECTURE.md's deviation register). The old verbs map as
 -- design §4.3.2's table says: `sound` and `errors` are `/or set equip.muteSounds|equip.showErrors`,
 -- `reset bar` is `/or reset bar.position`, the old `reset` is `deleteall`, the old automation

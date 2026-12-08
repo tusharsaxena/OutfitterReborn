@@ -294,9 +294,9 @@ test("Disabled 4: no timer, ticker or OnUpdate is left armed, and none re-arms",
 end)
 
 test("Disabled 4 (combat): the skin notice's combat retry is canceled at stand-down and writes nothing", function()
-    -- red under: arm the retry in NS.MaybeShowSkinNotice (core/SkinSetup.lua) with the bare
-    -- `_G.C_Timer.After(NOTICE_RETRY, ...)` (no stand-down can cancel it: it stays armed, then fires
-    -- into the notice's "claimed" branch and writes db.global.skinNotice while disabled)
+    -- red under: NOTICE_OPTS.schedule in core/SkinSetup.lua dropped, so O.SkinNoticeArm arms its default
+    -- C_Timer.NewTimer (the stand-down's CancelAllTimers cannot take it: it stays armed; the library's
+    -- stood-down guard is then the only thing between its fire and a db.global.skinNotice write)
     local inst, NS, M = scene()
     local Options = inst.mocks.LibStub("LibKa0s-Options-1.0")
     NS.HideSkinPicker()
@@ -318,8 +318,8 @@ test("Disabled 4 (combat): the skin notice's combat retry is canceled at stand-d
     M.__fireTimers()
     assertEqual(#M.__svWrites(), 0, "a retry wrote SavedVariables while disabled")
     assertEqual(#M.__printed(), 0, "a canceled retry printed")
-    -- red under: drop the stood-down `noticeWaiting = false` from NS.HideSkinPicker (the canceled
-    -- retry's flag stays up, so the next stand-up never asks again)
+    -- red under: drop the stood-down `notice.Cancel()` from NS.HideSkinPicker (the canceled retry's
+    -- handle stays Pending, so the next stand-up never asks again; mutation run 2026-12-08)
     assertTrue(NS.SetByPath("enabled", true))
     NS.db.global.skinNotice = nil
     Options.__noticeClaimed = nil

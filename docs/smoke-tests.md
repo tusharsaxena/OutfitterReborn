@@ -9,7 +9,8 @@ outfit bar and test mode), the owner's CP5 pass; section 13 is smoke round 3 of 
 the sheet button's icon, the bar's options, test mode's placement and menu, the Outfit Window page),
 the owner's R7 pass. Sections 14 to 18 are the WoW Forever port (2026-11-08 design): each runs on the
 Forever client unless a row says Retail, and a row tagged with a probe settles a value the build took
-from the inventory's best evidence (`-- PROBE Pn` at the code site). Section 22 is the window chrome
+from the inventory's best evidence (`-- PROBE Pn` at the code site); the open probes, their steps and
+the owner's `Result:` lines are on [`forever-probes.md`](forever-probes.md). Section 22 is the window chrome
 of the LibKa0s v1.105.0 adoption (2026-11-17): the docked test strips and the window's footer.
 Section 24 is that adoption's report verbs (2026-11-18): `missing`, `zone` and `iteminfo` in the
 debug console. Section 25 is the skin-defaults run (LibKa0s v1.108.0, 2026-11-20): the looks and the
@@ -445,7 +446,8 @@ the set once the swap lands.
 Sections 14 to 21 passed: the owner's in-game pass, 2026-11-09 ("everything looks good").
 
 On WoW Forever. Each row checks a value the build took from the inventory's best evidence where a
-probe is still open; the code site is marked `-- PROBE Pn`. Retail is unchanged by this step.
+probe is still open; the code site is marked `-- PROBE Pn`, and the probe's entry and `Result:` line are on
+[`forever-probes.md`](forever-probes.md). Retail is unchanged by this step.
 
 | # | Do | See |
 |---|---|---|
@@ -486,7 +488,7 @@ On WoW Forever, unless a row says Retail. No probe is open for this step.
 
 On WoW Forever, unless a row says Retail. Probes P25 (the flyouts) and P27 (the side-tab strip's geometry and
 template) are settled by these rows: the sizes, the gap and the template's regions are coded from the inventory's
-best evidence.
+best evidence. Each probe's reading is recorded on [`forever-probes.md`](forever-probes.md).
 
 | # | Do | See |
 |---|---|---|
@@ -872,5 +874,6 @@ icon and the character sheet button's.
 | SM-IC-OR-1 (the row) | Make a new empty outfit (no icon, no trigger). Open Settings > Outfit Window > List | Under *Outfit rows* the *Default outfit icon* row shows the chest-armor icon (132724), *Choose icon...* and a grayed *Reset icon*; no color swatch. Hovering each control shows its tooltip | |
 | SM-IC-OR-2 (choose) | Click *Choose icon...* (or the preview), pick a game icon on *Game icons* and Choose; with nothing worn, look at the window, the outfit bar, the Outfits broker object and the character sheet's Outfitter button | The browser opens on Recommended with the chest-armor icon selected and named *Default outfit icon*, followed by the triggers' icons (no "Outfitter chooses", no outfit's items). After Choose the preview, the empty outfit's row and bar button, the broker icon and the sheet button all show the picked icon, untinted and cropped. An outfit with its own icon keeps it | |
 | SM-IC-OR-3 (sheet looks) | With EllesmereUI or Chonky Character Sheet (Retail) or on WoW Forever's side tab, repeat SM-IC-OR-2's pick | The sheet button's icon in that look is the picked icon | |
-| SM-IC-OR-4 (glyph, reset, profiles) | Open the browser from the row, pick a glyph on *Glyphs* and Choose. Then click *Reset icon*. Then pick a game icon again, switch to another profile and back | The glyph is not taken (the row keeps the game icon). *Reset icon* puts the chest-armor icon back everywhere. The other profile shows its own default (chest armor) on every surface, and switching back shows the pick | |
+| SM-IC-OR-4 (no glyph, reset, profiles) | Open the browser from the row and look at its tabs. Close it, open the outfit menu's *Change icon...* on any outfit and look again. Then click the row's *Reset icon*. Then pick a game icon again, switch to another profile and back | From the row the browser offers no *Glyphs* and no *Markers* tab, so no glyph can be picked (ORB-17, LibKa0s v1.129.0); from the outfit menu the same browser has both tabs back. *Reset icon* puts the chest-armor icon back everywhere. The other profile shows its own default (chest armor) on every surface, and switching back shows the pick | |
 | SM-IC-OR-5 (refusals) | Enter combat and click *Choose icon...*; then out of combat `/or disable` and click it; `/or enable` | In combat the row refuses with the gray notice and opens nothing. Disabled, it opens nothing; after `/or enable` it opens. No Lua error | |
+| SM-IC-OR-6 (window close, ORB-9) | With the outfit window open on the character sheet, open Settings > Outfit Window > List and click *Choose icon...*; then press `C` to close the character sheet. Then open the outfit window again, open the outfit menu's *Change icon...* and press `C` | The first browser stays open after the sheet and the outfit window close, and Choose still writes the default icon. The outfit menu's browser closes with the window. No Lua error | |

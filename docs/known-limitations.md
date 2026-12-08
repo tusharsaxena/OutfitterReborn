@@ -38,7 +38,8 @@ open issues (§14); a row here leaves when its check passes or its owner rules.
 - **A quick-slot click can leave the slot's flyout tainted for combat** (review 2026-11-29 F-001,
   kept by owner ruling 2026-11-29, tracked in
   [tusharsaxena/OutfitterReborn#4](https://github.com/tusharsaxena/OutfitterReborn/issues/4); the
-  accepted deviation `DEV-TAINT-QS-CLICK` in [ARCHITECTURE.md](ARCHITECTURE.md#documented-deviations)).
+  accepted deviation `DEV-TAINT-QS-CLICK` in [ARCHITECTURE.md](ARCHITECTURE.md#documented-deviations),
+  against events-frames-taint-§10 and anti-pattern #131).
   Clicking an empty character-sheet slot, or a slot with an item on the cursor, opens Blizzard's
   equipment flyout from this addon's code, so the flyout's lock and item locations are written
   tainted ([taint.md](taint.md)). A later pick from that slot's flyout in combat (a weapon swap) can
@@ -123,7 +124,8 @@ makes the addon Forever-compatible; these wait for step 2 or for an open probe.
   (probe P1) is not modeled in the mock yet.
 - **Open probes** (P14 vanilla stat keys, P17 dungeon and battleground IDs, P18 raid IDs, P25 the
   flyouts, P27 the side-tab strip's geometry): each value is coded from the inventory's best evidence,
-  marked `-- PROBE Pn` at its site, and checked by a row in `smoke-tests.md` sections 14 to 18.
+  marked `-- PROBE Pn` at its site, and checked by a row in `smoke-tests.md` sections 14 to 18. Each
+  probe's steps, safe default and the owner's `Result:` line are on [`forever-probes.md`](forever-probes.md).
 
 ## Client checks still owed
 

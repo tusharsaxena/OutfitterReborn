@@ -31,7 +31,9 @@ local addonName, NS = ...
 -- `valid` closes it unwritten when the outfit is gone. While open the outfit window is out of
 -- UISpecialFrames (`lift`), so Escape closes the browser only. What closes it, as Cancel: Escape, its
 -- X and Cancel, the outfit window hiding (modules/Dock.lua, Close("opener"), the sheet's close among
--- them) and the stand-down (Suspend: the lease's StandDown, which also refuses an Open until Resume).
+-- them; only while the outfit menu's Open owns the browser, so the default icon's chooser keeps its
+-- own across a window close, ORB-9) and the stand-down (Suspend: the lease's StandDown, which also
+-- refuses an Open until Resume, whoever opened it).
 -- The lease is handed no `db` and `settingsFrame = false`: outfits are per character, so a profile
 -- switch does not close the browser, and it opens from the outfit menu, so the settings window
 -- hiding does not either. IconBrowser.Lease() hands the lease to whatever else shares the browser;
@@ -64,6 +66,16 @@ function Glyph.ValidColor(v)
     if v == nil then return true end
     if v == false or not IB then return false end
     return IB.ValidColor(v) == true
+end
+
+--- Whether `v` is a plain FileDataID: a positive whole number, never NaN or infinite. The one host
+--- test (ORB-16): the library's IB.ValidFileId, else the same expression with no library, read by the
+--- default outfit icon (NS.DefaultOutfitIcon, its settings row's validate) and the chooser's opener.
+--- @param v any
+--- @return boolean
+function Glyph.ValidFileId(v)
+    if IB and type(IB.ValidFileId) == "function" then return IB.ValidFileId(v) == true end
+    return type(v) == "number" and v == v and v > 0 and v < math.huge and v == math.floor(v)
 end
 
 --- A stored color as r, g, b (0..1); for none or a malformed one, the skin's `icon.tint` now (U-22).
@@ -170,9 +182,15 @@ function IconBrowser.Lease() return lease end
 -- The default outfit icon's opener (IC-OR): the same lease, opened for no outfit, so Recommended
 -- lists the default's icons and not the last outfit's. The Outfit Window page's O.IconChooser row
 -- takes it as `spec.lease` (any table with Open(req)); everything else is the lease's own.
-local defaultOpener = lease and {
+-- The setting is a FileDataID, so every request this opener makes is FileDataID-only (IconBrowser
+-- minor 4, LIB-ORB-17): no Glyphs or Markers tab, and Choose refuses a glyph itself ("notFileId").
+-- The chooser row already asks for it (OptionsIconChooser 2); the opener says it too, so no caller
+-- of DefaultOpener can open the shared browser with Glyphs. The outfit menu's own requests keep
+-- every tab. Before minor 4 a request could not narrow a shared browser, so the opener is withheld.
+local defaultOpener = lease and ((IB.MODULES and IB.MODULES.IconBrowser) or 0) >= 4 and {
     Open = function(_, req)
         openId = nil
+        if type(req) == "table" then req.fileIdOnly = true end
         return lease:Open(req)
     end,
 } or nil
@@ -213,15 +231,20 @@ function IconBrowser.Open(id)
     local ok = b:Open({
         icon = icon, color = color, owner = addonName, lift = { WINDOW_NAME },
         valid = function() return NS.Outfits.Get(id) ~= nil end,
-        onChoose = function(chosen, c) NS.Outfits.SetIcon(id, chosen, c) end,
+        onChoose = function(chosen, c) openId = nil; NS.Outfits.SetIcon(id, chosen, c) end,
     })
     if not ok then openId = nil end
     return ok
 end
 
---- Close without choosing (Escape, the window or the sheet closing, a stand-down).
+--- Close the outfit menu's browser without choosing (the window or the sheet closing). Only while
+--- Open(id) owns it: a browser the default icon's chooser opened (openId nil) is the Settings
+--- window's, and the outfit window hiding leaves it be (ORB-9). Both openers share the owner, so the
+--- library's Cancel(owner) cannot tell them apart.
 --- @param reason string|nil  for the caller's record only
 function IconBrowser.Close(reason) -- luacheck: ignore 212/reason
+    if openId == nil then return end
+    openId = nil
     if lease then lease:Cancel() end
 end
 
@@ -229,6 +252,7 @@ function IconBrowser.IsOpen() return lease ~= nil and lease:IsOpen() == true end
 
 --- Stand-down: closed, and refused until the stand-up.
 function IconBrowser.Suspend()
+    openId = nil
     if lease then lease:StandDown() end
 end
 

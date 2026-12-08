@@ -423,6 +423,19 @@ test("default icon: a write reaches the row, the window, the sheet button and th
     assertEqual(NS.GetSetting("outfits.defaultIcon"), 135349)
 end)
 
+test("default icon: a write while stood down is on the sheet button after the stand-up", function()
+    local NS, M = opened()
+    local button = M.OutfitterRebornSheetButton
+    NS.SetByPath("enabled", false)
+    -- The settings receivers are down with the stand-down, so this write paints nothing now.
+    assertTrue(NS.SetByPath("outfits.defaultIcon", 135349))
+    NS.SetByPath("enabled", true)
+    -- red under: Dock.Resume without paintDefaultIcon() (the Retail tab's and Chonky's icon).
+    assertEqual(button.icon:GetTexture(), 135349, "the stand-up kept the old default icon")
+    if button.ccsIcon then assertEqual(button.ccsIcon:GetTexture(), 135349) end
+    assertEqual(sheetIcon(M), 135349, "the drawn icon is not the default")
+end)
+
 test("default icon: a profile switch carries it, the page's Defaults puts it back, a bad stored value draws 132724", function()
     local NS, M = opened()
     NS.db:SetProfile("Alt")
@@ -479,7 +492,7 @@ test("default icon: the List tab closes with the library's icon chooser, FileDat
 end)
 
 test("default icon: the drawn row opens the shared browser on the pick, and Choose and the clear write the setting", function()
-    local NS = scene()
+    local NS, M = scene()
     local H = NS.Helpers
     local spec = chooserSpec(NS)
     local h = H.IconChooser({ refreshers = {} }, spec, H.AceGUI:Create("SimpleGroup"))
@@ -505,15 +518,68 @@ test("default icon: the drawn row opens the shared browser on the pick, and Choo
     assertTrue(b:Choose())
     assertEqual(NS.GetSetting("outfits.defaultIcon"), 135349)
     assertEqual(h.texture, 135349, "the preview repainted")
-    -- A glyph is never written (FileDataID-only).
+    -- A glyph is never written (FileDataID-only). OptionsIconChooser 2 hands the row's fileIdOnly to
+    -- the lease in its Open request (LIB-ORB-17), so the shared browser is FileDataID-only for this
+    -- request: Choose refuses the glyph itself, says why in its reason, and stays open.
     assertTrue(h.Open())
     b:Select(assert(NS.Icon("ph:sword")))
-    b:Choose()
+    local before = #M.__printed()
+    local ok, why = b:Choose()
+    assertFalse(ok, "a glyph was chosen")
+    assertEqual(why, "notFileId")
+    assertTrue(b:IsOpen(), "the refusal closed the browser")
+    -- red under: the row's fileIdOnly = true and its validate (NS.Glyph.ValidFileId, ORB-16) removed
+    -- together; each alone holds the setting, fileIdOnly pinned by the chooser-spec case above,
+    -- validate by the row's FileDataID case.
     assertEqual(NS.GetSetting("outfits.defaultIcon"), 135349, "a glyph became the default")
+    assertEqual(#M.__printed() - before, 0, "the library's refusal prints nothing")
+    b:Cancel()
     assertTrue(h.Clear())
     assertEqual(NS.GetSetting("outfits.defaultIcon"), DEFAULT_ICON)
     -- Stood down, the shared lease refuses the row as it refuses the outfit menu.
     NS.IconBrowser.Suspend()
     assertFalse(h.Open(), "the row opened while stood down")
     NS.IconBrowser.Resume()
+end)
+
+test("default icon: the default opener asks for a FileDataID-only browser, with no Glyphs tab (ORB-17)", function()
+    local NS = scene()
+    local opener = NS.IconBrowser.DefaultOpener()
+    local picked
+    -- A request that does not say fileIdOnly itself: the opener says it (IconBrowser minor 4).
+    assertTrue(opener:Open({ icon = DEFAULT_ICON, onChoose = function(v) picked = v end }))
+    local b = NS.IconBrowser.Browser()
+    assertTrue(b:IsOpen())
+    -- red under: modules/IconBrowserSetup.lua defaultOpener.Open handing the request on without fileIdOnly
+    assertEqual(b:State().fileIdOnly, true, "the request was not FileDataID-only")
+    assertNil(b.byKey.glyphs, "the Glyphs tab was offered")
+    assertNil(b.byKey.markers, "the Markers tab was offered")
+    b:Select(assert(NS.Icon("ph:sword")))
+    local ok, why = b:Choose()
+    assertFalse(ok, "a glyph was chosen")
+    assertEqual(why, "notFileId")
+    assertNil(picked, "the opener's onChoose saw a glyph")
+    b:Cancel()
+    -- The outfit menu's Change icon... still opens the same lease with every tab.
+    assertTrue(NS.IconBrowser.Open(NS.Outfits.Create("Hat", { HeadSlot = { id = 0 } })))
+    assertEqual(b:State().fileIdOnly, false, "the outfit menu's request inherited fileIdOnly")
+    assertTrue(b.byKey.glyphs ~= nil, "the outfit menu lost its Glyphs tab")
+    NS.IconBrowser.Close("test")
+end)
+
+test("default icon: hiding the outfit window leaves the chooser's browser open, and still closes the outfit menu's (ORB-9)", function()
+    local NS = opened()
+    local H = NS.Helpers
+    local h = H.IconChooser({ refreshers = {} }, chooserSpec(NS), H.AceGUI:Create("SimpleGroup"))
+    local b = NS.IconBrowser.Browser()
+    assertTrue(h.Open(), "the row did not open the browser")
+    NS.Dock.Close()
+    -- red under: modules/IconBrowserSetup.lua IconBrowser.Close canceling with no outfit open
+    -- (the window's OnHide took a browser the Settings chooser opened).
+    assertTrue(b:IsOpen(), "hiding the outfit window closed the chooser's browser")
+    b:Cancel()
+    NS.Dock.Open()
+    assertTrue(NS.IconBrowser.Open(NS.Outfits.Create("Hat", { HeadSlot = { id = 0 } })))
+    NS.Dock.Close()
+    assertFalse(b:IsOpen(), "hiding the outfit window left the outfit menu's browser open")
 end)

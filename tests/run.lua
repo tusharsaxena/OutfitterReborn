@@ -13,12 +13,12 @@ Loader.addonName = "OutfitterReborn"
 -- The vendored library's files, read out of LibKa0s.xml in its own order rather than remembered:
 -- omit one and its module refuses to register, the host takes its stub, and the suite measures the
 -- stub -- green, and testing nothing (testing-§9). The floor below fails loudly if the .xml ever
--- stops naming a file of one of the seventeen majors this addon leases (§1.3; Glow, Toast, Charts,
+-- stops naming a file of one of the eighteen majors this addon leases (§1.3; Glow, Toast, Charts,
 -- Sim and ForeverDB load with the rest of the .xml and are not leased).
 local LIB_FILES = Loader.xmlFiles(root .. "/libs/LibKa0s/LibKa0s.xml")
 do
     local EXPECTED = {
-        "Core.lua", "CorePixel.lua", "Env.lua", "Compat.lua", "Lifecycle.lua", "Bus.lua", "Schema.lua",
+        "Core.lua", "CorePixel.lua", "Tooltip.lua", "Env.lua", "Compat.lua", "Lifecycle.lua", "Bus.lua", "Schema.lua",
         "Pool.lua", "Item.lua", "Media.lua", "MediaIcons.lua",
         "Skin.lua", "SkinOwnerTokens.lua", "SkinDefs.lua", "SkinDefsOthers.lua", "SkinPaint.lua",
         "SkinPaintExtras.lua", "SkinPaintHud.lua", "SkinAceConfirm.lua", "SkinPaintControls.lua",
@@ -34,7 +34,7 @@ do
         "OptionsKeybinds.lua", "OptionsAppearance.lua", "OptionsSkinPicker.lua", "OptionsSkinPickerRows.lua",
         "OptionsSwitch.lua", "OptionsMedia.lua", "OptionsIconChooser.lua",
         "Perf.lua", "PerfSampler.lua", "PerfCommands.lua", "PerfPanel.lua",
-        "IconBrowser.lua", "IconBrowserSources.lua", "IconBrowserWindow.lua",
+        "IconBrowser.lua", "IconBrowserLease.lua", "IconBrowserSources.lua", "IconBrowserWindow.lua",
     }
     local present = {}
     for _, path in ipairs(LIB_FILES) do present[path:match("([^/]+)$")] = true end

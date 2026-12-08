@@ -443,6 +443,37 @@ test("skin seam: a choice written through the seam is stored and worn", function
     assertEqual(select(2, Skin:GetChoice(OWNER)), "obsidian", "the row's onChange applied it")
 end)
 
+test("skin seam: a notice deferred by combat arms one retry, which asks again once combat ends", function()
+    -- The retry's contract, whoever owns it (the host's NOTICE_RETRY block until LibKa0s v1.129.0,
+    -- O.SkinNoticeArm after): one timer however often it is asked in combat, on NS.addon's AceTimer
+    -- so the stand-down takes it (test_disabled's Disabled 4), and the fire asks again.
+    local inst = T.load()
+    local NS, M = inst.NS, inst.mocks
+    local Options = M.LibStub("LibKa0s-Options-1.0")
+    NS.HideSkinPicker()
+    NS.db.global.skinNotice = nil              -- an account that has not seen this notice version
+    Options.__noticeClaimed = nil
+    local locked = true
+    M.InCombatLockdown = function() return locked end
+    local before = #M.__timers()
+    local _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat", "the fixture needs the notice deferred by combat")
+    assertEqual(#M.__timers(), before + 1, "the combat retry was not armed once")
+    _, why = NS.MaybeShowSkinNotice()
+    assertEqual(why, "combat")
+    -- red under: an armed retry not remembered (each ask in combat arms another)
+    assertEqual(#M.__timers(), before + 1, "a second ask in combat armed a second retry")
+    assertTrue(NS.db.global.skinNotice == nil or type(NS.db.global.skinNotice) == "table",
+        "a deferred notice recorded something")
+    -- Combat ends and another addon has claimed the notice meanwhile: the retry's ask records it.
+    locked = false
+    Options.__noticeClaimed = Options.SKIN_NOTICE_VERSION
+    M.__fireTimers()
+    -- red under: a retry that does not ask again
+    assertEqual(NS.db.global.skinNotice, Options.SKIN_NOTICE_VERSION, "the retry did not ask again")
+    assertTrue(#M.__timers() <= before, "the answered retry re-armed itself")
+end)
+
 test("skin seam: /or skin without the library prints the library-absent line", function()
     local NS = T.load({ libFiles = {} }).NS
     local said
@@ -459,7 +490,11 @@ test("skin seam: the degraded facade answers every name the live facade carries"
     -- and whose Token / Color answer the host copy NS.SKIN_FALLBACK and the owner tokens' defaults.
     local live = T.load().NS
     local degraded = T.load({ libFiles = {} }).NS
-    T.assertSurfaceParity(live.Skin, degraded.Skin, "Skin facade vs host stub", {})
+    T.assertSurfaceParity(live.Skin, degraded.Skin, "Skin facade vs host stub", {
+        -- Skin minor 19 (LIB-TC-35): the facade's Escape wraps text; this addon draws escapes through
+        -- NS.SkinEscape, a bare prefix, and never reads the facade's Escape
+        "Escape",
+    })
     assertEqual(degraded.Skin.owner, OWNER)
     local r, g, b = degraded.SkinColor("of.outfit.banked")
     assertTrue(near(r, 0.25) and near(g, 0.2) and near(b, 1.0), "an owner token's default")

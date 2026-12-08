@@ -151,7 +151,7 @@ Total.
 - bus: a stand-up is refused while the latch says the addon is down
 - bus: NS.SendBus before NS.addon exists is a silent no-op
 
-### test_skinsetup.lua (27)
+### test_skinsetup.lua (28)
 
 - skin seam: the owner is the folder name, and NS.Skin is its facade
 - skin seam: the owner is registered at file load, before the profile store exists
@@ -176,6 +176,7 @@ Total.
 - skin seam: a picker shown with test mode already on leaves it on at every close
 - skin seam: a start refused in combat leaves the close nothing to undo
 - skin seam: a choice written through the seam is stored and worn
+- skin seam: a notice deferred by combat arms one retry, which asks again once combat ends
 - skin seam: /or skin without the library prints the library-absent line
 - skin seam: the degraded facade answers every name the live facade carries
 - skin seam: the degraded HudFont draws the face, a picked flag and no shadow
@@ -1026,7 +1027,7 @@ Total.
 - em: a pending save is dropped after 10 s, by a stand-down, and by a slot edit
 - em: Resume registers EQUIPMENT_SETS_CHANGED; Suspend lets it go
 
-### test_bank.lua (14)
+### test_bank.lua (15)
 
 - bank: NS.Bank is published with the §5.13 surface
 - bank: IsOpen follows the Inventory's bank frame
@@ -1040,6 +1041,7 @@ Total.
 - bank: every operation is refused while the bank is closed
 - bank: every operation is refused in combat
 - bank: an unknown outfit is refused
+- bank: a move whose body raises answers false and announces no edit (ORB-11)
 - bank: MissingReport lists every outfit's missing items after the intro, or says none are missing
 - bank: MissingReport needs the bank open
 
@@ -1327,7 +1329,7 @@ Total.
 - dock: on Retail the sheet button is a plain Button with no template
 - dock: the window is built at its own 1.25 scale, and the alone spot centers its scaled size
 
-### test_dock_forever.lua (9)
+### test_dock_forever.lua (10)
 
 - dock (Forever): the button sits below the last mode tab in the strip's look
 - dock (Forever): with the client's template the button is a LargeSideTabButtonTemplate CheckButton
@@ -1337,6 +1339,7 @@ Total.
 - dock (Forever): on Chonky's skinned strip the button wears its skin, not the template's (S1)
 - dock (Forever): a strip down the sheet's edge widens the window and moves its contents right (S5)
 - dock (Forever): a strip re-laid while the sheet is open places the button again (R2-1)
+- dock (Forever): a stand-down between a strip re-lay and its next frame leaves the follow live (ORB-10)
 - dock (Forever): Open with the character sheet closed keeps the wish and says so, never opening it
 
 ### test_list_model.lua (8)
@@ -1586,7 +1589,7 @@ Total.
 - test place: test mode's end puts a bar the player had on back at its saved place
 - test place: Reset position in test mode moves the bar to its starting place, as it says
 
-### test_window_settings.lua (18)
+### test_window_settings.lua (21)
 
 - window settings: the page holds the window's rows on two tabs, each with a tooltip
 - window settings: the page's Defaults puts every row back
@@ -1603,9 +1606,12 @@ Total.
 - default icon: with nothing chosen every surface draws 132724
 - default icon: outfits.defaultIcon is a List row under Outfit rows, a FileDataID defaulting to 132724
 - default icon: a write reaches the row, the window, the sheet button and the broker; an own icon wins
+- default icon: a write while stood down is on the sheet button after the stand-up
 - default icon: a profile switch carries it, the page's Defaults puts it back, a bad stored value draws 132724
 - default icon: the List tab closes with the library's icon chooser, FileDataID-only, on the shared lease
 - default icon: the drawn row opens the shared browser on the pick, and Choose and the clear write the setting
+- default icon: the default opener asks for a FileDataID-only browser, with no Glyphs tab (ORB-17)
+- default icon: hiding the outfit window leaves the chooser's browser open, and still closes the outfit menu's (ORB-9)
 
 ### test_flyout_tint.lua (12)
 
@@ -1981,7 +1987,7 @@ Total.
 | test_vendor_sync.lua | 3 |
 | test_secrets.lua | 42 |
 | test_bus.lua | 12 |
-| test_skinsetup.lua | 27 |
+| test_skinsetup.lua | 28 |
 | test_surface_parity.lua | 31 |
 | test_perf_harness.lua | 19 |
 | test_schema.lua | 25 |
@@ -2014,7 +2020,7 @@ Total.
 | test_tooltips.lua | 23 |
 | test_stack.lua | 27 |
 | test_em_sync.lua | 27 |
-| test_bank.lua | 14 |
+| test_bank.lua | 15 |
 | test_optimize.lua | 30 |
 | test_triggers.lua | 22 |
 | test_trigger_binder.lua | 19 |
@@ -2027,7 +2033,7 @@ Total.
 | test_triggers_pvp.lua | 7 |
 | test_sheet.lua | 29 |
 | test_dock.lua | 51 |
-| test_dock_forever.lua | 9 |
+| test_dock_forever.lua | 10 |
 | test_list_model.lua | 8 |
 | test_rows_secure.lua | 29 |
 | test_slot_enables.lua | 29 |
@@ -2038,7 +2044,7 @@ Total.
 | test_triggers_parity.lua | 13 |
 | test_preview.lua | 36 |
 | test_preview_place.lua | 8 |
-| test_window_settings.lua | 18 |
+| test_window_settings.lua | 21 |
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 35 |
 | test_dialogs.lua | 27 |
@@ -2059,4 +2065,4 @@ Total.
 | test_prose.lua | 15 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1705** |
+| **Total** | **1711** |

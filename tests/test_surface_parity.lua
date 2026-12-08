@@ -72,6 +72,9 @@ test("parity: the Options stub carries every public member of the live Helpers s
         "CLASS_COLOR_NOTE", "FONT_FLAGS", "FONT_FLAGS_SORT", "VISIBILITY_SORT", "VISIBILITY_VALUES",
         "ROW_VSPACER", "SECTION_HEADING_H", "BUTTON_PAIR_REL", "PADDING_X", "CHROME_GAP", "TAB_H",
         "BANNER_H", "PageHeader", "SubTabStrip", "AceGUI",
+        -- Options minor 40 (LIB-PCS-25): the skin notice arms through it only when it is a function;
+        -- without the library there is no skin notice to retry
+        "SkinNoticeArm",
     })
 end)
 
@@ -99,6 +102,7 @@ test("parity: the Slash stub carries the live dispatcher's surface", function()
         "BuildListLines", -- the schema CLI's listing; the stub's CliList names the missing library
         "HelpHeader",     -- the stub's PrintHelp prints its own plain header
         "Text",           -- lib.STRINGS; the stub carries no library string but the refusal format
+        "PerfHeldLine",   -- Slash minor 24: the descriptor passes no isPerfHeld; NS.StoodDownRefusal says it
     })
 end)
 
@@ -164,7 +168,7 @@ end)
 test("parity: the IconBrowser seam's glyph helpers answer on both arms, the stub drawing no glyph", function()
     -- members from: grep -rhoE "NS\.Glyph\.[A-Za-z]+" modules/ settings/ core/
     bothArms("NS.Glyph", function(NS) return NS.Glyph end,
-        { IsGlyph = "function", ValidColor = "function", Tint = "function" })
+        { IsGlyph = "function", ValidColor = "function", ValidFileId = "function", Tint = "function" })
     local l, d = pair()
     local lib = l.mocks.LibStub("LibKa0s-IconBrowser-1.0")
     local path = l.NS.Icon("ph:sword")
@@ -177,6 +181,13 @@ test("parity: the IconBrowser seam's glyph helpers answer on both arms, the stub
         assertTrue(NS.Glyph.ValidColor(nil), arm .. ": none is a color")
         assertFalse(NS.Glyph.ValidColor(false), arm .. ": false is not stored")
         assertFalse(NS.Glyph.ValidColor("red"), arm)
+        -- The one FileDataID test (ORB-16): the library's IB.ValidFileId live, the same expression
+        -- degraded. red under: a stub that reads a glyph path, zero, a fraction, NaN or infinity as one.
+        assertTrue(NS.Glyph.ValidFileId(132724), arm .. ": a fileID is a FileDataID")
+        for _, v in ipairs({ 0, -1, 1.5, 0 / 0, math.huge, "132724", l.NS.Icon("ph:sword") }) do
+            assertFalse(NS.Glyph.ValidFileId(v), arm .. ": " .. tostring(v) .. " read as a FileDataID")
+        end
+        assertFalse(NS.Glyph.ValidFileId(nil), arm .. ": nil read as a FileDataID")
         -- red under: a Tint that answers white for none (U-22: no color is the skin's icon.tint).
         local r, g, b = NS.Glyph.Tint(nil)
         local tr, tg, tb = NS.SkinColor("icon.tint")
