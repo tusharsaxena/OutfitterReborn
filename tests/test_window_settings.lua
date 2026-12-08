@@ -542,6 +542,31 @@ test("default icon: the drawn row opens the shared browser on the pick, and Choo
     NS.IconBrowser.Resume()
 end)
 
+test("default icon: the default opener asks for a FileDataID-only browser, with no Glyphs tab (ORB-17)", function()
+    local NS = scene()
+    local opener = NS.IconBrowser.DefaultOpener()
+    local picked
+    -- A request that does not say fileIdOnly itself: the opener says it (IconBrowser minor 4).
+    assertTrue(opener:Open({ icon = DEFAULT_ICON, onChoose = function(v) picked = v end }))
+    local b = NS.IconBrowser.Browser()
+    assertTrue(b:IsOpen())
+    -- red under: modules/IconBrowserSetup.lua defaultOpener.Open handing the request on without fileIdOnly
+    assertEqual(b:State().fileIdOnly, true, "the request was not FileDataID-only")
+    assertNil(b.byKey.glyphs, "the Glyphs tab was offered")
+    assertNil(b.byKey.markers, "the Markers tab was offered")
+    b:Select(assert(NS.Icon("ph:sword")))
+    local ok, why = b:Choose()
+    assertFalse(ok, "a glyph was chosen")
+    assertEqual(why, "notFileId")
+    assertNil(picked, "the opener's onChoose saw a glyph")
+    b:Cancel()
+    -- The outfit menu's Change icon... still opens the same lease with every tab.
+    assertTrue(NS.IconBrowser.Open(NS.Outfits.Create("Hat", { HeadSlot = { id = 0 } })))
+    assertEqual(b:State().fileIdOnly, false, "the outfit menu's request inherited fileIdOnly")
+    assertTrue(b.byKey.glyphs ~= nil, "the outfit menu lost its Glyphs tab")
+    NS.IconBrowser.Close("test")
+end)
+
 test("default icon: hiding the outfit window leaves the chooser's browser open, and still closes the outfit menu's (ORB-9)", function()
     local NS = opened()
     local H = NS.Helpers
