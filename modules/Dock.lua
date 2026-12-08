@@ -846,6 +846,8 @@ local function onEvent(event) EVENTS[event]() end
 function Dock.Suspend()
     Dock.wanted, toldCombat = false, false
     if events then events:UnregisterAllEvents(); events:CancelAllTimers() end
+    -- The cancel takes onStripMoved's next-frame placement, which is what clears its latch (ORB-10).
+    replacePending = false
     if driver then driver:SetScript("OnUpdate", nil) end
     if button then button:Hide() end
     if not (win and win:IsShown()) then return end

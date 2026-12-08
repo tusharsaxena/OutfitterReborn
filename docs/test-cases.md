@@ -1327,7 +1327,7 @@ Total.
 - dock: on Retail the sheet button is a plain Button with no template
 - dock: the window is built at its own 1.25 scale, and the alone spot centers its scaled size
 
-### test_dock_forever.lua (9)
+### test_dock_forever.lua (10)
 
 - dock (Forever): the button sits below the last mode tab in the strip's look
 - dock (Forever): with the client's template the button is a LargeSideTabButtonTemplate CheckButton
@@ -1337,6 +1337,7 @@ Total.
 - dock (Forever): on Chonky's skinned strip the button wears its skin, not the template's (S1)
 - dock (Forever): a strip down the sheet's edge widens the window and moves its contents right (S5)
 - dock (Forever): a strip re-laid while the sheet is open places the button again (R2-1)
+- dock (Forever): a stand-down between a strip re-lay and its next frame leaves the follow live (ORB-10)
 - dock (Forever): Open with the character sheet closed keeps the wish and says so, never opening it
 
 ### test_list_model.lua (8)
@@ -2029,7 +2030,7 @@ Total.
 | test_triggers_pvp.lua | 7 |
 | test_sheet.lua | 29 |
 | test_dock.lua | 51 |
-| test_dock_forever.lua | 9 |
+| test_dock_forever.lua | 10 |
 | test_list_model.lua | 8 |
 | test_rows_secure.lua | 29 |
 | test_slot_enables.lua | 29 |
@@ -2061,4 +2062,4 @@ Total.
 | test_prose.lua | 15 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1707** |
+| **Total** | **1708** |

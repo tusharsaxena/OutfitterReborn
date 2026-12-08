@@ -187,6 +187,30 @@ test("dock (Forever): a strip re-laid while the sheet is open places the button 
     assertEqual(#button.__pts, before + 1, "placed again once, on the next frame")
 end)
 
+test("dock (Forever): a stand-down between a strip re-lay and its next frame leaves the follow live (ORB-10)", function()
+    if not FOREVER then T.skip(FOREVER_ONLY) end
+    local NS, M = scene({ mutate = function(M)
+        for _, f in ipairs({ M.CharacterFrame.ModeTabs, M.CharacterFrameModeTab2, M.CharacterFrameModeTab6 }) do
+            rawset(f, "SetPoint", function() end)
+            M.__hookable[f] = true
+        end
+    end })
+    M.__world:openCharacter()
+    M.__fireTimers()
+    -- The re-lay schedules the next-frame placement; the stand-down cancels it before it runs.
+    M.CharacterFrame.ModeTabs:SetPoint("TOPLEFT", M.CharacterFrame, "TOPRIGHT", 2, -2)
+    NS.SetByPath("enabled", false)
+    NS.SetByPath("enabled", true)
+    M.__fireTimers()
+    local button = M.OutfitterRebornSheetButton
+    local before = #button.__pts
+    M.CharacterFrame.ModeTabs:SetPoint("TOPLEFT", M.CharacterFrame, "TOPRIGHT", 4, -2)
+    M.__fireTimers()
+    -- red under: modules/Dock.lua Dock.Suspend without replacePending = false (the canceled timer
+    -- never cleared it, so onStripMoved returned at its first guard for the session).
+    assertEqual(#button.__pts, before + 1, "the strip's next re-lay placed the button again")
+end)
+
 -- The owner's report, 2026-11-09: a tainted CharacterFrame show raises on Forever's secret health.
 test("dock (Forever): Open with the character sheet closed keeps the wish and says so, never opening it", function()
     if not FOREVER then T.skip(FOREVER_ONLY) end
