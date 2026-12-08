@@ -479,7 +479,7 @@ test("default icon: the List tab closes with the library's icon chooser, FileDat
 end)
 
 test("default icon: the drawn row opens the shared browser on the pick, and Choose and the clear write the setting", function()
-    local NS = scene()
+    local NS, M = scene()
     local H = NS.Helpers
     local spec = chooserSpec(NS)
     local h = H.IconChooser({ refreshers = {} }, spec, H.AceGUI:Create("SimpleGroup"))
@@ -505,11 +505,16 @@ test("default icon: the drawn row opens the shared browser on the pick, and Choo
     assertTrue(b:Choose())
     assertEqual(NS.GetSetting("outfits.defaultIcon"), 135349)
     assertEqual(h.texture, 135349, "the preview repainted")
-    -- A glyph is never written (FileDataID-only).
+    -- A glyph is never written (FileDataID-only), and the browser says why in one gray line (ORB-1)
+    -- rather than closing on a silent no-write.
     assertTrue(h.Open())
     b:Select(assert(NS.Icon("ph:sword")))
-    b:Choose()
+    local before = #M.__printed()
+    assertTrue(b:Choose(), "the glyph pick closes the browser")
     assertEqual(NS.GetSetting("outfits.defaultIcon"), 135349, "a glyph became the default")
+    -- red under: modules/IconBrowserSetup.lua defaultOpener.Open without the onChoose wrapper.
+    assertEqual(#M.__printed() - before, 1, "one line says the glyph was not kept")
+    assertTrue(M.__printed()[before + 1]:find(NS.L["The default outfit icon takes a game icon; a glyph is not kept"], 1, true) ~= nil)
     assertTrue(h.Clear())
     assertEqual(NS.GetSetting("outfits.defaultIcon"), DEFAULT_ICON)
     -- Stood down, the shared lease refuses the row as it refuses the outfit menu.

@@ -170,9 +170,24 @@ function IconBrowser.Lease() return lease end
 -- The default outfit icon's opener (IC-OR): the same lease, opened for no outfit, so Recommended
 -- lists the default's icons and not the last outfit's. The Outfit Window page's O.IconChooser row
 -- takes it as `spec.lease` (any table with Open(req)); everything else is the lease's own.
+-- The shared browser keeps its Glyphs tab, so a glyph can be picked here; the row is FileDataID-only
+-- and the library drops that pick unwritten, so the wrapped onChoose says so in one muted line first
+-- (ORB-1). Retired once the lease takes a per-request fileIdOnly (review 2026-12-08 U-002).
 local defaultOpener = lease and {
     Open = function(_, req)
         openId = nil
+        local inner = req and req.onChoose
+        if type(inner) == "function" then
+            req.onChoose = function(picked, ...)
+                if not IB.ValidFileId(picked) then
+                    local gray = NS.SkinEscape("text.muted")
+                    local line = L["The default outfit icon takes a game icon; a glyph is not kept"]
+                    NS.Print(gray and (gray .. line .. "|r") or line)
+                    return
+                end
+                return inner(picked, ...)
+            end
+        end
         return lease:Open(req)
     end,
 } or nil

@@ -285,6 +285,7 @@ L["Show the automation mark"] = "Show the automation mark"
 L["Shows a lightning mark on each outfit that has a trigger, dimmed while the trigger or automatic outfit changes are off."] = "Shows a lightning mark on each outfit that has a trigger, dimmed while the trigger or automatic outfit changes are off."
 L["Default outfit icon"] = "Default outfit icon"
 L["The icon an outfit with no icon of its own shows: on its row in the window, on the outfit bar and on the Outfits data broker. The character sheet's button shows it too."] = "The icon an outfit with no icon of its own shows: on its row in the window, on the outfit bar and on the Outfits data broker. The character sheet's button shows it too."
+L["The default outfit icon takes a game icon; a glyph is not kept"] = "The default outfit icon takes a game icon; a glyph is not kept"
 
 -- P4.24 keys (modules/Commands.lua, settings/Slash.lua verbs, core/LauncherSetup.lua bindings)
 L["Show the outfit window on the character sheet"] = "Show the outfit window on the character sheet"
