@@ -151,7 +151,7 @@ Total.
 - bus: a stand-up is refused while the latch says the addon is down
 - bus: NS.SendBus before NS.addon exists is a silent no-op
 
-### test_skinsetup.lua (27)
+### test_skinsetup.lua (28)
 
 - skin seam: the owner is the folder name, and NS.Skin is its facade
 - skin seam: the owner is registered at file load, before the profile store exists
@@ -176,6 +176,7 @@ Total.
 - skin seam: a picker shown with test mode already on leaves it on at every close
 - skin seam: a start refused in combat leaves the close nothing to undo
 - skin seam: a choice written through the seam is stored and worn
+- skin seam: a notice deferred by combat arms one retry, which asks again once combat ends
 - skin seam: /or skin without the library prints the library-absent line
 - skin seam: the degraded facade answers every name the live facade carries
 - skin seam: the degraded HudFont draws the face, a picked flag and no shadow
@@ -1986,7 +1987,7 @@ Total.
 | test_vendor_sync.lua | 3 |
 | test_secrets.lua | 42 |
 | test_bus.lua | 12 |
-| test_skinsetup.lua | 27 |
+| test_skinsetup.lua | 28 |
 | test_surface_parity.lua | 31 |
 | test_perf_harness.lua | 19 |
 | test_schema.lua | 25 |
@@ -2064,4 +2065,4 @@ Total.
 | test_prose.lua | 15 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1710** |
+| **Total** | **1711** |
