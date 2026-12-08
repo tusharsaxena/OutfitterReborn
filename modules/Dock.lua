@@ -738,7 +738,8 @@ end
 -- `window.drawer` (DrawerSync writes nothing in lockdown; the regen syncs it). The gap is the follow's
 -- (corner), the list's sections and marks Window's own receiver.
 -- The default outfit icon (IC-OR) on every look's icon: the sidebar tab's, Chonky's once built, and a
--- Forever side tab's template Icon. Repainted stood down too, so the stand-up shows the right one.
+-- Forever side tab's template Icon. The settings receivers are down while stood down (the tracked
+-- bus target goes with the stand-down), so Dock.Resume repaints it: a write made while down shows.
 local function paintDefaultIcon()
     if not button then return end
     local tex = NS.DefaultOutfitIcon()
@@ -858,6 +859,7 @@ end
 --- The stand-up: the hooks (once), the two combat events, the button.
 function Dock.Resume()
     Dock.Install()
+    paintDefaultIcon()
     if not events then events = LibStub("AceTimer-3.0"):Embed(LibStub("AceEvent-3.0"):Embed({})) end
     events:UnregisterAllEvents()
     for event in pairs(EVENTS) do NS.SafeRegisterEvent(events, event, onEvent, NS.rejectedEvents) end

@@ -423,6 +423,19 @@ test("default icon: a write reaches the row, the window, the sheet button and th
     assertEqual(NS.GetSetting("outfits.defaultIcon"), 135349)
 end)
 
+test("default icon: a write while stood down is on the sheet button after the stand-up", function()
+    local NS, M = opened()
+    local button = M.OutfitterRebornSheetButton
+    NS.SetByPath("enabled", false)
+    -- The settings receivers are down with the stand-down, so this write paints nothing now.
+    assertTrue(NS.SetByPath("outfits.defaultIcon", 135349))
+    NS.SetByPath("enabled", true)
+    -- red under: Dock.Resume without paintDefaultIcon() (the Retail tab's and Chonky's icon).
+    assertEqual(button.icon:GetTexture(), 135349, "the stand-up kept the old default icon")
+    if button.ccsIcon then assertEqual(button.ccsIcon:GetTexture(), 135349) end
+    assertEqual(sheetIcon(M), 135349, "the drawn icon is not the default")
+end)
+
 test("default icon: a profile switch carries it, the page's Defaults puts it back, a bad stored value draws 132724", function()
     local NS, M = opened()
     NS.db:SetProfile("Alt")
