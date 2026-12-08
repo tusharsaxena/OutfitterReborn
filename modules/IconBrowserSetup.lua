@@ -68,6 +68,16 @@ function Glyph.ValidColor(v)
     return IB.ValidColor(v) == true
 end
 
+--- Whether `v` is a plain FileDataID: a positive whole number, never NaN or infinite. The one host
+--- test (ORB-16): the library's IB.ValidFileId, else the same expression with no library, read by the
+--- default outfit icon (NS.DefaultOutfitIcon, its settings row's validate) and the chooser's opener.
+--- @param v any
+--- @return boolean
+function Glyph.ValidFileId(v)
+    if IB and type(IB.ValidFileId) == "function" then return IB.ValidFileId(v) == true end
+    return type(v) == "number" and v == v and v > 0 and v < math.huge and v == math.floor(v)
+end
+
 --- A stored color as r, g, b (0..1); for none or a malformed one, the skin's `icon.tint` now (U-22).
 --- @param hex string|nil
 --- @return number, number, number
@@ -181,7 +191,7 @@ local defaultOpener = lease and {
         local inner = req and req.onChoose
         if type(inner) == "function" then
             req.onChoose = function(picked, ...)
-                if not IB.ValidFileId(picked) then
+                if not Glyph.ValidFileId(picked) then
                     local gray = NS.SkinEscape("text.muted")
                     local line = L["The default outfit icon takes a game icon; a glyph is not kept"]
                     NS.Print(gray and (gray .. line .. "|r") or line)

@@ -164,7 +164,7 @@ end)
 test("parity: the IconBrowser seam's glyph helpers answer on both arms, the stub drawing no glyph", function()
     -- members from: grep -rhoE "NS\.Glyph\.[A-Za-z]+" modules/ settings/ core/
     bothArms("NS.Glyph", function(NS) return NS.Glyph end,
-        { IsGlyph = "function", ValidColor = "function", Tint = "function" })
+        { IsGlyph = "function", ValidColor = "function", ValidFileId = "function", Tint = "function" })
     local l, d = pair()
     local lib = l.mocks.LibStub("LibKa0s-IconBrowser-1.0")
     local path = l.NS.Icon("ph:sword")
@@ -177,6 +177,13 @@ test("parity: the IconBrowser seam's glyph helpers answer on both arms, the stub
         assertTrue(NS.Glyph.ValidColor(nil), arm .. ": none is a color")
         assertFalse(NS.Glyph.ValidColor(false), arm .. ": false is not stored")
         assertFalse(NS.Glyph.ValidColor("red"), arm)
+        -- The one FileDataID test (ORB-16): the library's IB.ValidFileId live, the same expression
+        -- degraded. red under: a stub that reads a glyph path, zero, a fraction, NaN or infinity as one.
+        assertTrue(NS.Glyph.ValidFileId(132724), arm .. ": a fileID is a FileDataID")
+        for _, v in ipairs({ 0, -1, 1.5, 0 / 0, math.huge, "132724", l.NS.Icon("ph:sword") }) do
+            assertFalse(NS.Glyph.ValidFileId(v), arm .. ": " .. tostring(v) .. " read as a FileDataID")
+        end
+        assertFalse(NS.Glyph.ValidFileId(nil), arm .. ": nil read as a FileDataID")
         -- red under: a Tint that answers white for none (U-22: no color is the skin's icon.tint).
         local r, g, b = NS.Glyph.Tint(nil)
         local tr, tg, tb = NS.SkinColor("icon.tint")

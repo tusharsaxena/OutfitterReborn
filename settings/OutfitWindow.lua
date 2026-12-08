@@ -78,14 +78,9 @@ NS.RegisterSchemaRows({
 })
 
 -- ── The default outfit icon ── (IC-OR) closes the List tab, under the Outfit rows heading.
---- A FileDataID: a positive whole number, never NaN or infinite (IconBrowser's ValidFileId).
-local function validFileId(v)
-    return type(v) == "number" and v > 0 and v < math.huge and v == math.floor(v)
-end
-
 NS.RegisterSchemaRows({
     { path = DEFAULT_ICON_PATH, page = PAGE, group = LIST, subgroup = ROWS, type = "number", skipRender = true,
-      label = L["Default outfit icon"], default = NS.defaults.profile.outfits.defaultIcon, validate = validFileId,
+      label = L["Default outfit icon"], default = NS.defaults.profile.outfits.defaultIcon, validate = NS.Glyph.ValidFileId,
       tooltip = L["The icon an outfit with no icon of its own shows: on its row in the window, on the outfit bar and on the Outfits data broker. The character sheet's button shows it too."] },
 })
 

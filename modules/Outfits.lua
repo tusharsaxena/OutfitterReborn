@@ -661,7 +661,7 @@ end
 --- @return number
 function NS.DefaultOutfitIcon()
     local v = NS.db and NS.GetSetting("outfits.defaultIcon")
-    if type(v) == "number" and v > 0 and v < math.huge and v == math.floor(v) then return v end
+    if NS.Glyph.ValidFileId(v) then return v end
     return NS.Constants.DEFAULT_OUTFIT_ICON
 end
 
