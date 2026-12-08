@@ -112,6 +112,15 @@ the amber run. With only those four lines commented out, the live registration c
 recorder cost and none of it is the addon's. Each new ceiling is about 2% over its figure, and
 `triggerFanout`'s stays well under the 119534 the old vararg table and closures cost.
 
+**Measured 2026-12-08, no re-pin: `equipPlan` 237647.9, `triggerFanout` 108091.2.** The default
+outfit icon setting (IC-OR, `c0fa7ca`) added two bus registrations in `modules/Broker.lua`, a
+SETTINGS_CHANGED subscriber and PROFILE_CHANGED in its redraw list. `equipPlan` rose from 235856 to
+237647.9 bytes a step (+1791.9, two registrations at the recorder's ~896 each), the same recorder
+cost as the two entries above. `triggerFanout` rose from 107672 to 108091.2 (+419.2), not separately
+attributed. Both stay under their ceilings, with 2352.1 bytes of headroom against 240000 and 1408.8
+against 109500, so about two more bus registrations put `equipPlan` over its ceiling and call for the
+next re-measure (review 2026-12-08 F-009, ORB-14).
+
 ## Measured costs
 
 **ForeverDB: nothing.** This addon never loads or reads ForeverDB (ISF-OR-01, 2026-11-25; from
