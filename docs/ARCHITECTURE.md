@@ -174,6 +174,8 @@ object registers none: each module registers its own in its `Resume()` and drops
 - **States** and **States_Zone**: the player's `UNIT_AURA`, the Dining and Spirit watches while a
   trigger needs them, the zone events, and a 0.5 s mounted and swimming poll.
 - **Dock**: `PLAYER_REGEN_DISABLED`/`ENABLED`, to hide the window for combat. **Bar**: pet battles.
+  **QuickSlots_Ammo** (WoW Forever): the bag, equipment and combat-start events, only while the ammo
+  picker is open.
   **Broker**: `PLAYER_REGEN_DISABLED` on its secure click, once built.
   **EquipmentManager**: `EQUIPMENT_SETS_CHANGED`. **ItemStats_Sources**: `ADDON_LOADED`, for a stat
   addon that loads late.
