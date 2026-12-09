@@ -370,3 +370,18 @@ test("settings: library absent, the addon still loads and the reset still lands"
     NSi.Helpers.RestoreAllDefaults()
     assertEqual(NSi.GetSetting("enabled"), true, "the degraded reset restored the profile")
 end)
+
+test("settings: every Labels font row says it needs Show category labels", function()
+    -- options-ui-§21 *Dependent rows*: the composer's `needs` (OptionsCompose minor 22, LibKa0s
+    -- v1.130.0) on the FontGroup, the same tail on its two hand-written companions. red under: no
+    -- `needs`, or an `extra` row left without the tail.
+    local tail, n = " Needs " .. NS.L["Show category labels"] .. ".", 0
+    for _, r in ipairs(NS.SchemaForPage("bar")) do
+        if type(r.path) == "string" and r.path:find("^bar%.labels%.") and r.path ~= "bar.labels.show" then
+            n = n + 1
+            local tip = tostring(r.tooltip)
+            assertEqual(tip:sub(-#tail), tail, r.path .. ": " .. tip)
+        end
+    end
+    assertTrue(n >= 6, "the Labels font rows: " .. n)
+end)

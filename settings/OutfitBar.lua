@@ -200,13 +200,16 @@ do
     local rows = H.FontGroup({
         prefix = "bar.labels.", page = PAGE, group = LABELS, subgroup = L["Font"], order = 100,
         classColor = PLAYER_CLASS, defaults = d, fromSkin = true, flagsFromSkin = true,
+        -- options-ui-§21's dependent tail on every row it emits (OptionsCompose minor 22); the two
+        -- `extra` rows below carry the same tail in their own words.
+        needs = L["Show category labels"],
         extra = {
             { path = "bar.labels.fontColorFromSkin", type = "bool", startsLine = true,
               label = L["Use the skin's color"], default = d.fontColorFromSkin,
-              tooltip = L["Draw the labels in the skin's HUD label color. The Font color swatch is not read while this is on, and Use class color comes first."] },
+              tooltip = L["Draw the labels in the skin's HUD label color. The Font color swatch is not read while this is on, and Use class color comes first. Needs Show category labels."] },
             { path = "bar.labels.fontShadowFromSkin", type = "bool",
               label = L["Use the skin's shadow"], default = d.fontShadowFromSkin,
-              tooltip = L["Draw the labels with the skin's shadow. Font shadow is not read while this is on."] },
+              tooltip = L["Draw the labels with the skin's shadow. Font shadow is not read while this is on. Needs Show category labels."] },
         },
     })
     for _, row in ipairs(rows) do

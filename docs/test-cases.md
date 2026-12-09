@@ -267,7 +267,7 @@ Total.
 - schema: a trigger flag written on an outfit with no trigger leaves no trigger table (design §3.3)
 - schema: an outfit batch is all or nothing and forwards through NS.Schema.SetMany
 
-### test_settings.lua (19)
+### test_settings.lua (20)
 
 - settings: the parent category registers eagerly and every page body renders quietly
 - settings: the pages register General first, then Outfit Bar, Outfit Window, and Profiles last
@@ -288,6 +288,7 @@ Total.
 - settings: the Profiles page says outfits are per character, above AceDBOptions' controls
 - settings: the outfits note stays off AceDBOptions' shared table and every other addon's page
 - settings: library absent, the addon still loads and the reset still lands
+- settings: every Labels font row says it needs Show category labels
 
 ### test_slash.lua (49)
 
@@ -2006,7 +2007,7 @@ Total.
 | test_surface_parity.lua | 31 |
 | test_perf_harness.lua | 19 |
 | test_schema.lua | 25 |
-| test_settings.lua | 19 |
+| test_settings.lua | 20 |
 | test_slash.lua | 49 |
 | test_launcher.lua | 13 |
 | test_keybinds.lua | 22 |
@@ -2081,4 +2082,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1723** |
+| **Total** | **1724** |
