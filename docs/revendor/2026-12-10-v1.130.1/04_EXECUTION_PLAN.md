@@ -1,0 +1,3 @@
+# Execution plan: LibKa0s v1.130.0 -> v1.130.1
+
+No candidate was adopted (03_DECISIONS.md), so there is no candidate commit. The only commit is Step 4's re-vendor: both payloads whole from the tag (`libs/LibKa0s/` byte-unchanged in content, `tests/_kit/` revision 73 -> 74), the declaration-driven prune (`media/sounds/callout`, as at v1.130.0), the provenance line rolled to v1.130.1 in `CLAUDE.md:47` with `LibKa0s icons: all (icon browser).` kept under it, and this bundle. Gate before it: `ka0s-bounded luacheck .` 0/0, `ka0s-bounded lua tests/run.lua` under the Retail and Forever kit profiles, and `python3 -m pytest -q tools/seeds`.
