@@ -72,11 +72,29 @@ The branch is the run's own, `feat/2026-12-09-addon-polish`, which takes precede
 
 ## Ledger
 
-| Fix | Kind | Clients | Characterization case (`tests/test_preview.lua`) | Smoke | Status | Commit |
+| Fix | Kind | Clients | Characterization case (`tests/test_preview_samples.lua`) | Smoke | Status | Commit |
 |---|---|---|---|---|---|---|
-| TS-1 | data, read on the live paint path | Retail, Forever | `preview: the bar draws Test Outfit 1's worn highlight under each bar.worn.style, and none on the other samples` | TSM-OR-1 | Pending | |
-| TS-2 | data | Retail, Forever | `preview window: Test Outfit 6 draws the dimmed automation mark and the Disabled name` | TSM-OR-2 | Pending | |
-| TS-3 | data | Retail, Forever | `preview window: Test Outfit 7's name draws in the banked color` | TSM-OR-3 | Pending | |
-| TS-7 | data | Retail, Forever | `preview: Test Outfit 7 draws its glyph in its color on the bar and the window` | TSM-OR-5 | Pending | |
-| TS-6 | suite-only case, doc line, smoke row | Forever (the case runs on both profiles) | `preview: on Forever's spec shape (no spec icon) Test Outfit 3 draws the default icon on the bar and the window` | TSM-OR-4 | Pending | |
-| Docs | smoke rows, docs, Documentation map | both | | | Pending | |
+| TS-1 | data, read on the live paint path | Retail, Forever | `preview: the bar draws Test Outfit 1's worn highlight under each bar.worn.style, and none on the other samples` (red before the fix) | TSM-OR-1 | Done | `b59cb07` (the case landed in `test_preview.lua` and moved in `266f9f0`) |
+| TS-2 | data | Retail, Forever | `preview window: Test Outfit 6 draws the dimmed automation mark and the Disabled name` (red before the fix) | TSM-OR-2 | Done | `266f9f0` |
+| TS-3 | data | Retail, Forever | `preview window: Test Outfit 7's name draws in the banked color` (red before the fix) | TSM-OR-3 | Done | `266f9f0` |
+| TS-7 | data | Retail, Forever | `preview: Test Outfit 7 draws its glyph in its color on the bar and the window` (red before the fix) | TSM-OR-5 | Done | `266f9f0` |
+| TS-6 | suite-only case, doc line, smoke row | Forever (the case runs on both profiles) | `preview: on Forever's spec shape (no spec icon) Test Outfit 3 draws the default icon on the bar and the window` (additive: it passes with no code change and guards a regression, as `03_FIX_LIST.md` foresaw) | TSM-OR-4 | Done | `266f9f0` |
+| Docs | smoke rows, RT1 (count and SF-4), README usage, Documentation map, `docs/testing.md`, design 9.3 | both | | TSM-OR-1 to TSM-OR-5 | Done | the commit that closes this ledger |
+
+### Notes on execution
+
+- **A new suite file.** The cases were planned for `tests/test_preview.lua`, but with them that file
+  went to 1029 lines, past the kit's 1000-line file budget. They moved to
+  `tests/test_preview_samples.lua`, registered after `test_preview_place` in `tests/run.lua`,
+  `docs/testing.md` and design 9.3 (`docs/superpowers/specs/2026-11-03-design.md`), which
+  `test_packaging` holds in step. TS-6 therefore landed in the same commit as TS-2, TS-3 and TS-7.
+- **Test churn as foreseen.** `tests/test_preview.lua`'s sample list and counts, `tests/test_list_model.lua`
+  (the last sample is now banked, so it reads the missing and disabled samples by id), and
+  `tests/test_outfit_menu.lua`'s browse-only loop (now over every sample) moved from five samples to
+  seven. `tests/test_packaging.lua`'s comment names Test Outfit 1 to 7.
+- **Case count.** 1713 at approval, 1718 after (`docs/test-cases.md`, the README badge).
+- **Matrix totals.** Before: per client 33 `T`/`P`, 14 `K` only, 6 `—`, 5 `n/a` (`02_COVERAGE.md`).
+  After: B10, B14, W12, W14, W15 and W18 move from `K` to `T` on both clients, so per client 39
+  `T`/`P`, 8 `K` only, 6 `—`, 5 `n/a`. B12 stays `n/a` on Forever, now pinned by TS-6's case.
+- **Side findings.** SF-1, SF-2 and SF-3 are rows TS-SF-1 to TS-SF-3 in the run's side-findings
+  ledger. SF-4 is fixed in RT1.

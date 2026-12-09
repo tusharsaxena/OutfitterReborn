@@ -19,7 +19,8 @@ section 27 its round 2: a menu's selected entry reads apart (LibKa0s v1.113.0). 
 ForeverDB adoption (LibKa0s v1.114.0, 2026-11-25): an outfit tooltip's missing items on WoW Forever,
 retired by section 29 (ISF-OR-01, 2026-11-25), where this addon stops reading ForeverDB. Section 30
 is the 2026-11-29 audit and review remediation, one batched pass the owner runs before its merge.
-Section 31 is the LibKa0s v1.124.0 re-vendor's adoptions (2026-12-01).
+Section 31 is the LibKa0s v1.124.0 re-vendor's adoptions (2026-12-01). Section 32 is the test and sim
+mode re-look (2026-12-09): what the sample outfits now draw.
 
 ## Sign-off
 
@@ -350,7 +351,7 @@ Its Character Sheet skin must be on, as in section 11.2.
 
 | # | Do | See |
 |---|---|---|
-| RT1 | With the character sheet closed, `/or test` | The outfit window shows **alone**, where it sits beside a stock character sheet, with *Test mode: sample outfits, nothing equipped* under its title. Five samples: one worn (its box ticked), one with a trigger (the lightning), one with a spec icon, one in the Equipment Manager (its mark), one red for missing items with the default icon; no item sections. The bar shows the samples under its band with its own strip. It cannot be dragged |
+| RT1 | With the character sheet closed, `/or test` | The outfit window shows **alone**, where it sits beside a stock character sheet, with *Test mode: sample outfits, nothing equipped* under its title. Seven samples: one worn (its box ticked), one with a trigger (the lightning), one with a spec icon (the default icon on WoW Forever), one in the Equipment Manager (its mark), one red for missing items with the default icon, one with a dimmed lightning and *(Disabled)* after its name, and one in the banked color with a colored shirt glyph; no item sections. The bar shows the samples under its band with its own strip, and drags for the session as R3T1 to R3T3 say |
 | RT2 | Click each sample, its worn box, its EM mark, its gear; hover it; try *New outfit...*; open the sheet and look at the slots | Nothing is worn and nothing changes (the worn box keeps its drawn state); the tooltip says *Sample outfit (test mode). Nothing is equipped.*; *New outfit...* is disabled; no sample is selected, so no slot box and no *Slots* button shows |
 | RT3 | Press `C`, then `C` again | The sheet opens and the window docks beside it as usual, still with the samples and the strip; closing the sheet puts it back alone |
 | RT4 | Click the window's X; open the sheet; click the outfit tab; close everything and press Escape on the alone window in a new test session (`/or test` twice) | The X hides it and test mode stays on (the bar keeps its strip; the minimap menu's *Test mode* is ticked). Opening the sheet does not bring it back; the outfit tab does, docked. Escape hides it the same way |
@@ -877,3 +878,18 @@ icon and the character sheet button's.
 | SM-IC-OR-4 (no glyph, reset, profiles) | Open the browser from the row and look at its tabs. Close it, open the outfit menu's *Change icon...* on any outfit and look again. Then click the row's *Reset icon*. Then pick a game icon again, switch to another profile and back | From the row the browser offers no *Glyphs* and no *Markers* tab, so no glyph can be picked (ORB-17, LibKa0s v1.129.0); from the outfit menu the same browser has both tabs back. *Reset icon* puts the chest-armor icon back everywhere. The other profile shows its own default (chest armor) on every surface, and switching back shows the pick | |
 | SM-IC-OR-5 (refusals) | Enter combat and click *Choose icon...*; then out of combat `/or disable` and click it; `/or enable` | In combat the row refuses with the gray notice and opens nothing. Disabled, it opens nothing; after `/or enable` it opens. No Lua error | |
 | SM-IC-OR-6 (window close, ORB-9) | With the outfit window open on the character sheet, open Settings > Outfit Window > List and click *Choose icon...*; then press `C` to close the character sheet. Then open the outfit window again, open the outfit menu's *Change icon...* and press `C` | The first browser stays open after the sheet and the outfit window close, and Choose still writes the default icon. The outfit menu's browser closes with the window. No Lua error | |
+
+
+## 32. Test and sim mode re-look (2026-12-09)
+
+What test mode's sample outfits draw after the re-look (bundle `docs/test-sim/2026-12-09/`, the
+`04_PLAN.md` ledger). Retail and WoW Forever unless a row says which. Unrun: the builder never marks a
+step passed. The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| TSM-OR-1 (TS-1, both clients) | `/or test`. Settings > Outfit Bar > Icons > *Size and highlight*: set *Worn outfit highlight* to each value in turn and look at the bar | Test Outfit 1's icon, and only it, shows the corner check and the accent edge under *Mark and border*, the check alone under *Corner mark*, the edge alone under *Border*, and neither under *None*. Clicking it still equips nothing | |
+| TSM-OR-2 (TS-2, both clients) | `/or test` and look at the window's Accessories rows | Test Outfit 6 shows the fishing icon, a dimmed lightning (fainter than Test Outfit 2's), and *Test Outfit 6 (Disabled)* in the skin's disabled color | |
+| TSM-OR-3 (TS-3, both clients) | `/or test` and look at the window's Accessories rows; switch the skin once | Test Outfit 7's name is in the skin's banked color, unlike every other sample, and it repaints with the skin | |
+| TSM-OR-4 (TS-6, WoW Forever) | `/or test` on WoW Forever and look at Test Outfit 3 on the bar and the window | Test Outfit 3 shows the default chest icon, like Test Outfit 5, never a blank or question-mark icon | |
+| TSM-OR-5 (TS-7, both clients) | `/or test` and look at Test Outfit 7 on the window and the bar | The icon is a shirt glyph in light blue, drawn whole and borderless on the window row and colored on the bar button. Note whether the bar crops the glyph's edges (side finding SF-2 of the bundle) | |

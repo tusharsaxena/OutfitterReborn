@@ -241,7 +241,9 @@ Frozen and generated stores are named once each and not enumerated: `docs/audits
 Of those, `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`,
 `docs/revendor/<date>-v<tag>/` and `docs/superpowers/` exist today; so does `docs/seed-research/`,
 the frozen per-build seed bundles `tools/seeds/seeds.py` writes (one `<date>-<flavor>/` per run, not
-enumerated; clients-§10). `docs/superpowers/` holds the design, the plan and the research behind
+enumerated; clients-§10), and so does `docs/test-sim/`, the frozen test and sim mode re-look bundles
+(`/dev-copilot:wow-test-sim-mode-data`, one `<date>/` per run, not enumerated; only a bundle's
+`04_PLAN.md` ledger moves after approval). `docs/superpowers/` holds the design, the plan and the research behind
 them, and `docs/reviews/2026-09-16/` is the fork's last review, kept frozen.
 
 ### Required (documentation-§3, Tier 1)
