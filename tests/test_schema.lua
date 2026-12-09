@@ -62,7 +62,7 @@ end)
 test("schema: every P4.23 profile row is registered, on its page, with its stored default", function()
     local want = {
         ["auto.enabled"] = "general", ["equip.muteSounds"] = "general", ["equip.showErrors"] = "general",
-        ["equip.announceKeys"] = "general", ["quickSlots.enabled"] = "general",
+        ["equip.announceKeys"] = "general", ["quickSlots.enabled"] = "window",
         ["tooltip.usedBy"] = "general", ["tooltip.compare"] = "general",
         ["bar.shown"] = "bar", ["bar.vertical"] = "bar", ["bar.bgFromSkin"] = "bar",
         ["bar.combatAlpha"] = "bar", ["bar.position"] = "bar",

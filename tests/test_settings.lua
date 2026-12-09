@@ -1,9 +1,11 @@
 -- tests/test_settings.lua — the settings panel: page registration and order, the General tabs, the
 -- composed Master controls, the global reset's wording, the H21 comment and the landing page (design
 -- §4.2). P3 C12 pinned the scaffold; P4.23 adds the Behavior and Tooltips tabs, the Outfit Bar page and
--- the final order General → Outfit Bar → Profiles (design §9.3).
+-- the final order General → Outfit Bar → Profiles (design §9.3). The settings rework 2026-12-09 folds
+-- Tooltips into Behavior as its first subsection and moves Worn outfit highlight to Icons; the strip
+-- cases pin each page's tabs and subsection runs.
 --
--- The Behavior and Tooltips reactions reach modules that have landed (QuickSlots, Tooltips, Compare);
+-- The flyout and tooltip reactions reach modules that have landed (QuickSlots, Tooltips, Compare);
 -- the Delete all act reaches NS.Popups, which lands in P4.21, so it runs against a recorded fake
 -- (design §12, the fake rule), as each reaction does here so the call is what the case asserts.
 
@@ -44,15 +46,15 @@ test("settings: the pages register General first, then Outfit Bar, Outfit Window
     assertEqual(table.concat(order, ","), "general,bar,window,profiles")
 end)
 
-test("settings: General's tabs are Master controls, Behavior, Tooltips, Skin, then Keybindings last", function()
+test("settings: General's tabs are Master controls, Behavior, Skin, then Keybindings last", function()
     -- options-ui-§13/§20: the schema tabs in first-appearance order, the host Keybindings tab last.
     -- The skin rows' group is the library's Skin tab's key ("Appearance"), so the tab takes its place.
     local seen, tabs = {}, {}
     for _, r in ipairs(NS.SchemaForPage("general")) do
         if not seen[r.group] then seen[r.group] = true; tabs[#tabs + 1] = r.group end
     end
-    -- red under: the Behavior and Tooltips rows registered after the skin rows.
-    assertEqual(table.concat(tabs, "|"), NS.Helpers.MASTER_GROUP .. "|Behavior|Tooltips|Appearance",
+    -- red under: the Behavior rows registered after the skin rows, or a Tooltips group of its own.
+    assertEqual(table.concat(tabs, "|"), NS.Helpers.MASTER_GROUP .. "|Behavior|Appearance",
         "Keybindings is a host tab, not a schema one")
     local tab = NS.Helpers.KeybindingsTab({ bindings = {} })
     assertEqual(tab.key, "Keybindings")
@@ -70,7 +72,40 @@ test("settings: Master controls is composed by the library, with the bar's notes
     assertEqual(NS.FindSchemaRow("state.debugConsole").sessionOnly, true)
 end)
 
--- ── Behavior and Tooltips (design §4.2) ────────────────────────────────────────────────────────
+test("settings: the composer's Test mode row declares default = false, so Reset all ends test mode", function()
+    -- OptionsComposeMaster minor 2 (LibKa0s v1.130.0, G-11): the row as composed, before
+    -- settings/General.lua binds it. red under: minor 1 (no default; S.ApplyDefault restores nothing).
+    local rows = NS.Helpers.MasterControls({ page = "general", addonName = NS.BRAND, testModePath = "state.testMode",
+        onResetPosition = function() end, onResetAll = function() end })
+    local found
+    for _, r in ipairs(rows) do if r.path == "state.testMode" then found = r end end
+    assertTrue(found ~= nil, "no Test mode row")
+    assertEqual(found.default, false)
+    assertEqual(found.sessionOnly, true)
+    assertEqual(NS.FindSchemaRow("state.testMode").default, false, "the registered row")
+end)
+
+-- ── Behavior (design §4.2, settings rework 2026-12-09) ─────────────────────────────────────────
+
+--- A page's strip as the renderer draws it: each tab (its group) in order, with its subsection runs in
+--- brackets. A subgroup that comes back after another is listed twice, as its heading would be drawn.
+local function strip(page)
+    local tabs, lastSub = {}, nil
+    for _, r in ipairs(NS.SchemaForPage(page)) do
+        local tab = tabs[#tabs]
+        if not tab or tab.group ~= r.group then
+            tab = { group = r.group, runs = {} }
+            tabs[#tabs + 1] = tab
+            lastSub = nil
+        end
+        if r.subgroup and r.subgroup ~= lastSub then tab.runs[#tab.runs + 1] = r.subgroup; lastSub = r.subgroup end
+    end
+    local out = {}
+    for _, t in ipairs(tabs) do
+        out[#out + 1] = t.group .. (#t.runs > 0 and ("[" .. table.concat(t.runs, ",") .. "]") or "")
+    end
+    return table.concat(out, "|")
+end
 
 --- The `path=subgroup` list of one General tab, in panel order.
 local function tabRows(group)
@@ -81,25 +116,28 @@ local function tabRows(group)
     return table.concat(out, ",")
 end
 
-test("settings: Behavior holds the outfit changes, then the character sheet's one row", function()
-    assertEqual(tabRows("Behavior"), "auto.enabled=Outfit changes,equip.muteSounds=Outfit changes,"
-        .. "equip.showErrors=Outfit changes,equip.announceKeys=Outfit changes,quickSlots.enabled=Character sheet")
+test("settings: Behavior holds the item tooltips, then the outfit changes", function()
+    -- red under: quickSlots.enabled left on General (it is Outfit Window > Character sheet > Item flyouts).
+    assertEqual(tabRows("Behavior"), "tooltip.usedBy=Tooltips,tooltip.compare=Tooltips,"
+        .. "auto.enabled=Outfit changes,equip.muteSounds=Outfit changes,"
+        .. "equip.showErrors=Outfit changes,equip.announceKeys=Outfit changes")
+    assertEqual(NS.FindSchemaRow("tooltip.usedBy").label, "Show which outfits use an item")
+    assertEqual(NS.FindSchemaRow("tooltip.compare").label, "Compare items with your outfits")
     assertEqual(NS.FindSchemaRow("auto.enabled").label, "Switch outfits automatically")
     assertEqual(NS.FindSchemaRow("equip.muteSounds").label, "Mute sound effects while changing outfits")
     assertEqual(NS.FindSchemaRow("equip.showErrors").label, "Show equip errors")
     assertEqual(NS.FindSchemaRow("equip.announceKeys").label, "Announce outfit changes from key bindings")
-    assertEqual(NS.FindSchemaRow("quickSlots.enabled").label,
-        "Open the item flyout when you click an empty slot or drop an item on it")
     assertTrue(NS.FindSchemaRow("auto.enabled").tooltip:find("Turning this off stops every trigger", 1, true) ~= nil)
     -- The binder's SETTINGS_CHANGED handler is auto.enabled's one route (design §6.9).
     -- red under: an onChange on the auto.enabled row.
     assertNil(NS.FindSchemaRow("auto.enabled").onChange, "auto.enabled takes no onChange")
 end)
 
-test("settings: Tooltips holds the used-by line and the comparison", function()
-    assertEqual(tabRows("Tooltips"), "tooltip.usedBy=nil,tooltip.compare=nil")
-    assertEqual(NS.FindSchemaRow("tooltip.usedBy").label, "Show which outfits use an item")
-    assertEqual(NS.FindSchemaRow("tooltip.compare").label, "Compare items with your outfits")
+test("settings: General's strip draws Behavior's Tooltips before Outfit changes, each heading once", function()
+    -- options-ui-§7: the Delete all act follows the tab's last row, so Outfit changes must come last
+    -- for the act to read under the outfit subject, not under the item tooltips (rework P6).
+    -- red under: the tooltip rows declared after the Outfit changes rows in settings/General.lua.
+    assertEqual(strip("general"), NS.Helpers.MASTER_GROUP .. "|Behavior[Tooltips,Outfit changes]|Appearance")
 end)
 
 test("settings: the flyout and tooltip rows react through their modules", function()
@@ -154,11 +192,11 @@ test("settings: the Outfit Bar page's tabs and rows, the position row never draw
     local out = {}
     for _, r in ipairs(NS.SchemaForPage("bar")) do out[#out + 1] = (r.path or "(" .. r.type .. ")") .. "=" .. r.group end
     -- red under: a layout row registered on the Display tab
-    assertEqual(table.concat(out, ","), "bar.shown=Display,bar.worn.style=Display,"
+    assertEqual(table.concat(out, ","), "bar.shown=Display,"
         .. "bar.combatAlpha=Display,bar.position=Display,"
         .. "bar.layout.mode=Layout,bar.vertical=Layout,bar.layout.perLine=Layout,bar.layout.growH=Layout,bar.layout.growV=Layout,"
         .. "bar.layout.padding=Layout,bar.layout.spacing=Layout,"
-        .. "bar.icons.size=Icons,bar.icons.borderShow=Icons,bar.icons.borderStyle=Icons,bar.icons.borderSize=Icons,"
+        .. "bar.icons.size=Icons,bar.worn.style=Icons,bar.icons.borderShow=Icons,bar.icons.borderStyle=Icons,bar.icons.borderSize=Icons,"
         .. "bar.icons.borderColor=Icons,bar.icons.useClassColorBorder=Icons,bar.icons.borderStyleFromSkin=Icons,"
         .. "bar.icons.borderColorFromSkin=Icons,"
         .. "(note)=Labels,bar.labels.show=Labels,bar.labels.font=Labels,bar.labels.fontSize=Labels,bar.labels.fontColor=Labels,"
@@ -226,6 +264,15 @@ test("settings: the Outfit Bar page's tabs and rows, the position row never draw
     assertEqual(NS.BAR_PAGE.panelName, "OutfitterRebornBarPanel")
     assertEqual(NS.BAR_PAGE.defaultsTooltip,
         "Restore every Outfit Bar setting to its default. The bar's position is reset too.")
+end)
+
+test("settings: the Outfit Bar page's strip puts Worn outfit highlight under Icons > Size and highlight", function()
+    -- options-ui-§7: the one-row Size subsection merged; the highlight changes each icon's look
+    -- (modules/Bar_Buttons.lua), so it sits with the icons, not on Display (rework P4, P5).
+    -- red under: bar.worn.style left on Display, or declared after the Border block.
+    assertEqual(strip("bar"), "Display|Layout|Icons[Size and highlight,Border]|Labels[Font]|Frame[Background,Border]")
+    assertEqual(NS.FindSchemaRow("bar.worn.style").subgroup, "Size and highlight")
+    assertEqual(NS.FindSchemaRow("bar.icons.size").subgroup, "Size and highlight")
 end)
 
 test("settings: the Outfit Bar page's Reset position writes the Master button's path, bar.position's default", function()
@@ -322,4 +369,19 @@ test("settings: library absent, the addon still loads and the reset still lands"
     assertTrue(NSi.SetByPath("enabled", false))
     NSi.Helpers.RestoreAllDefaults()
     assertEqual(NSi.GetSetting("enabled"), true, "the degraded reset restored the profile")
+end)
+
+test("settings: every Labels font row says it needs Show category labels", function()
+    -- options-ui-§21 *Dependent rows*: the composer's `needs` (OptionsCompose minor 22, LibKa0s
+    -- v1.130.0) on the FontGroup, the same tail on its two hand-written companions. red under: no
+    -- `needs`, or an `extra` row left without the tail.
+    local tail, n = " Needs " .. NS.L["Show category labels"] .. ".", 0
+    for _, r in ipairs(NS.SchemaForPage("bar")) do
+        if type(r.path) == "string" and r.path:find("^bar%.labels%.") and r.path ~= "bar.labels.show" then
+            n = n + 1
+            local tip = tostring(r.tooltip)
+            assertEqual(tip:sub(-#tail), tail, r.path .. ": " .. tip)
+        end
+    end
+    assertTrue(n >= 6, "the Labels font rows: " .. n)
 end)

@@ -174,6 +174,8 @@ object registers none: each module registers its own in its `Resume()` and drops
 - **States** and **States_Zone**: the player's `UNIT_AURA`, the Dining and Spirit watches while a
   trigger needs them, the zone events, and a 0.5 s mounted and swimming poll.
 - **Dock**: `PLAYER_REGEN_DISABLED`/`ENABLED`, to hide the window for combat. **Bar**: pet battles.
+  **QuickSlots_Ammo** (WoW Forever): the bag, equipment and combat-start events, only while the ammo
+  picker is open.
   **Broker**: `PLAYER_REGEN_DISABLED` on its secure click, once built.
   **EquipmentManager**: `EQUIPMENT_SETS_CHANGED`. **ItemStats_Sources**: `ADDON_LOADED`, for a stat
   addon that loads late.
@@ -237,12 +239,18 @@ The full list, with the client checks still owed: [`known-limitations.md`](known
 
 Frozen and generated stores are named once each and not enumerated: `docs/audits/`,
 `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`,
-`docs/revendor/<date>-v<tag>/`, `docs/superpowers/` and `docs/investigations/` (documentation-§3).
+`docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/`, `docs/test-sim/<date>/`,
+`docs/settings-rework/<date>/`, `docs/superpowers/` and `docs/investigations/` (documentation-§3).
 Of those, `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`,
-`docs/revendor/<date>-v<tag>/` and `docs/superpowers/` exist today; so does `docs/seed-research/`,
-the frozen per-build seed bundles `tools/seeds/seeds.py` writes (one `<date>-<flavor>/` per run, not
-enumerated; clients-§10). `docs/superpowers/` holds the design, the plan and the research behind
-them, and `docs/reviews/2026-09-16/` is the fork's last review, kept frozen.
+`docs/revendor/<date>-v<tag>/`, `docs/seed-research/`, `docs/test-sim/`, `docs/settings-rework/` and
+`docs/superpowers/` exist today. `docs/seed-research/` holds the frozen per-build seed bundles
+`tools/seeds/seeds.py` writes (one `<date>-<flavor>/` per run; clients-§10); `docs/test-sim/` the
+test and sim mode re-look bundles (`/dev-copilot:wow-test-sim-mode-data`, one `<date>/` per run); and
+`docs/settings-rework/` the settings rework bundles (`/dev-copilot:wow-settings-rework`, one `<date>/`
+per run). A test-sim or settings-rework bundle's plan ledger moves while its run is in progress, and
+the bundle is frozen once the run completes. `docs/perf-analysis/` holds only its README until the
+first capture. `docs/superpowers/` holds the design, the plan and the research behind them, and
+`docs/reviews/2026-09-16/` is the fork's last review, kept frozen.
 
 ### Required (documentation-§3, Tier 1)
 

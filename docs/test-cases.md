@@ -91,7 +91,7 @@ Total.
 - tests/_kit is the test kit that shipped with that release
 - the automated-test runner is recorded executable (100755)
 
-### test_secrets.lua (42)
+### test_secrets.lua (43)
 
 - secrets: NS.Secrets publishes the §2.2 surface and the NS aliases
 - secrets: the guards are NS.Compat's, routed through LibKa0s-Compat-1.0 when it loads
@@ -135,6 +135,7 @@ Total.
 - secrets engine: the Equip count is balanced after a raise inside a Batch
 - secrets seam: the scanner catches a securable read and nothing else (mutation self-test)
 - secrets seam: no securable client API is named outside the compat family, Secrets and States
+- secrets: the kit's simulator reaches suites through Kit.expose, not the runner's threading
 
 ### test_bus.lua (12)
 
@@ -266,17 +267,19 @@ Total.
 - schema: a trigger flag written on an outfit with no trigger leaves no trigger table (design §3.3)
 - schema: an outfit batch is all or nothing and forwards through NS.Schema.SetMany
 
-### test_settings.lua (17)
+### test_settings.lua (20)
 
 - settings: the parent category registers eagerly and every page body renders quietly
 - settings: the pages register General first, then Outfit Bar, Outfit Window, and Profiles last
-- settings: General's tabs are Master controls, Behavior, Tooltips, Skin, then Keybindings last
+- settings: General's tabs are Master controls, Behavior, Skin, then Keybindings last
 - settings: Master controls is composed by the library, with the bar's notes
-- settings: Behavior holds the outfit changes, then the character sheet's one row
-- settings: Tooltips holds the used-by line and the comparison
+- settings: the composer's Test mode row declares default = false, so Reset all ends test mode
+- settings: Behavior holds the item tooltips, then the outfit changes
+- settings: General's strip draws Behavior's Tooltips before Outfit changes, each heading once
 - settings: the flyout and tooltip rows react through their modules
 - settings: Delete all outfits closes Behavior with no heading and asks through the popup
 - settings: the Outfit Bar page's tabs and rows, the position row never drawn
+- settings: the Outfit Bar page's strip puts Worn outfit highlight under Icons > Size and highlight
 - settings: the Outfit Bar page's Reset position writes the Master button's path, bar.position's default
 - settings: the global reset confirms with options-ui-§12's one wording, verbatim
 - settings: accepting the reset restores the profile and says so
@@ -285,6 +288,7 @@ Total.
 - settings: the Profiles page says outfits are per character, above AceDBOptions' controls
 - settings: the outfits note stays off AceDBOptions' shared table and every other addon's page
 - settings: library absent, the addon still loads and the reset still lands
+- settings: every Labels font row says it needs Show category labels
 
 ### test_slash.lua (49)
 
@@ -681,7 +685,7 @@ Total.
 - outfits: UsingItem reads the link into an item info, and answers the outfits that use it
 - outfits: the kind dispatch sends an EM outfit's items and slot edits to the EM
 
-### test_reset.lua (8)
+### test_reset.lua (9)
 
 - reset: Reset all settings restores the profile and keeps db.char deep-equal
 - reset: a profile switch and a profile copy keep every outfit
@@ -691,6 +695,7 @@ Total.
 - reset: Delete all survives a record with no name (the old AskReset's strlower(nil), INV §19)
 - reset: Delete all asks through OUTFITTERREBORN_DELETE_ALL, refuses in combat and stood down
 - reset: Reset all closes every open dialog first, and a draft writes nothing
+- reset: Reset all and Delete all opened from the settings page refuse an accept in combat through the library
 
 ### test_equip_plan.lua (32)
 
@@ -1417,7 +1422,7 @@ Total.
 - slot enables: another host's flyout, or one opened in lockdown, lifts nothing
 - slot enables: the flyout's hooks do nothing while stood down
 
-### test_bar.lua (46)
+### test_bar.lua (47)
 
 - bar: NS.Bar is published with the §7.7 surface
 - bar: bar.shown defaults false, so a fresh profile and a repaired one both come up hidden
@@ -1464,6 +1469,7 @@ Total.
 - bar: a profile switch redraws the bar from the new profile and rebinds the triggers
 - bar: Suspend hides it and stops the rebuilds; the stand-down keeps it down
 - bar: test mode shows the sample outfits with the strip, even with the bar off, and they do nothing
+- bar: out of combat test mode shows the bar whatever the visibility rule; in combat the rule governs
 - bar: Master scale multiplies a 1.25 base, so 1.0 draws as 1.25 did
 
 ### test_bar_look.lua (13)
@@ -1542,8 +1548,8 @@ Total.
 ### test_preview.lua (36)
 
 - preview: NS.Preview publishes the §8 surface and starts off
-- preview: the placeholders are five Test Outfits in two rows, each stamped placeholder and preview:<n>
-- preview: Start fills the bar with the five sample outfits, real icons and the localized strip
+- preview: the placeholders are seven Test Outfits in two rows, each stamped placeholder and preview:<n>
+- preview: Start fills the bar with the seven sample outfits, real icons and the localized strip
 - preview: the window lists the same samples as the bar, and the real outfits again after
 - preview: placeholders never equip and a whole session writes nothing to the saved data
 - preview: refused in combat with the exact line, and silent while stood down
@@ -1553,9 +1559,9 @@ Total.
 - preview: Reset all and the General row's switch both end it
 - preview: re-locking the bar does not end it, and Toggle flips it
 - preview: Start and Stop each announce PREVIEW_CHANGED once, and a repeat is a no-op
-- preview: Start records the mode and the bar it opened; the source answers the five samples
+- preview: Start records the mode and the bar it opened; the source answers the seven samples
 - preview: every start and stop, from any source, repaints an open settings panel
-- preview window: the list is the five samples under their headers, no item section, nothing armed
+- preview window: the list is the seven samples under their headers, no item section, nothing armed
 - preview window: every row handler refuses a sample quietly, the gear browses, and nothing is written
 - preview window: with the sheet closed, test mode shows the window alone in the screen center
 - preview window: opening the sheet docks it, closing the sheet puts it back alone
@@ -1589,9 +1595,18 @@ Total.
 - test place: test mode's end puts a bar the player had on back at its saved place
 - test place: Reset position in test mode moves the bar to its starting place, as it says
 
-### test_window_settings.lua (21)
+### test_preview_samples.lua (5)
+
+- preview: the bar draws Test Outfit 1's worn highlight under each bar.worn.style, and none on the other samples
+- preview window: Test Outfit 6 draws the dimmed automation mark and the Disabled name
+- preview window: Test Outfit 7's name draws in the banked color
+- preview: Test Outfit 7 draws its glyph in its color on the bar and the window
+- preview: on Forever's spec shape (no spec icon) Test Outfit 3 draws the default icon on the bar and the window
+
+### test_window_settings.lua (22)
 
 - window settings: the page holds the window's rows on two tabs, each with a tooltip
+- window settings: Character sheet draws Outfit window, then Item flyouts with both flyout switches
 - window settings: the page's Defaults puts every row back
 - window settings: Show the button on the character sheet hides and shows the sheet button in place
 - window settings: a profile switch carries the sheet button's row
@@ -1952,7 +1967,7 @@ Total.
 - lizard sighted: parity names every file whose counts differ, and only those
 - lizard sighted: lizard lists every function of a hazard fixture once it is sanitized
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -1968,6 +1983,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_toc_paths.lua (2)
@@ -1985,13 +2001,13 @@ Total.
 | test_database.lua | 12 |
 | test_packaging.lua | 17 |
 | test_vendor_sync.lua | 3 |
-| test_secrets.lua | 42 |
+| test_secrets.lua | 43 |
 | test_bus.lua | 12 |
 | test_skinsetup.lua | 28 |
 | test_surface_parity.lua | 31 |
 | test_perf_harness.lua | 19 |
 | test_schema.lua | 25 |
-| test_settings.lua | 17 |
+| test_settings.lua | 20 |
 | test_slash.lua | 49 |
 | test_launcher.lua | 13 |
 | test_keybinds.lua | 22 |
@@ -2007,7 +2023,7 @@ Total.
 | test_item_match.lua | 20 |
 | test_inventory.lua | 26 |
 | test_outfits.lua | 45 |
-| test_reset.lua | 8 |
+| test_reset.lua | 9 |
 | test_equip_plan.lua | 32 |
 | test_item_stats.lua | 22 |
 | test_companion.lua | 25 |
@@ -2037,14 +2053,15 @@ Total.
 | test_list_model.lua | 8 |
 | test_rows_secure.lua | 29 |
 | test_slot_enables.lua | 29 |
-| test_bar.lua | 46 |
+| test_bar.lua | 47 |
 | test_bar_look.lua | 13 |
 | test_outfit_icons.lua | 17 |
 | test_broker.lua | 18 |
 | test_triggers_parity.lua | 13 |
 | test_preview.lua | 36 |
 | test_preview_place.lua | 8 |
-| test_window_settings.lua | 21 |
+| test_preview_samples.lua | 5 |
+| test_window_settings.lua | 22 |
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 35 |
 | test_dialogs.lua | 27 |
@@ -2062,7 +2079,7 @@ Total.
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 8 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1711** |
+| **Total** | **1724** |

@@ -100,7 +100,7 @@ reset runs no step (the stamp is account-wide, in `db.global`):
 
 | Instance | File | Rows | Root (`resolveRoot`, `core/Database.lua`) |
 |---|---|---|---|
-| `NS.Schema` | `settings/Schema.lua` | Every settings row: the Master controls, the Skin rows, the Behavior, Tooltips, Outfit Bar and Outfit Window rows | `NS.ResolveSettingsRoot`: `global.*` under `db.global`, everything else under `db.profile` |
+| `NS.Schema` | `settings/Schema.lua` | Every settings row: the Master controls, the Skin rows, the Behavior, Outfit Bar and Outfit Window rows | `NS.ResolveSettingsRoot`: `global.*` under `db.global`, everything else under `db.profile` |
 | `NS.OutfitSchema` | `modules/Outfits_Schema.lua` | The instance rows: `outfit.trigger.id`, `outfit.trigger.disabled`, `outfit.trigger.combatDisabled`, `outfit.icon` (a fileID, a LibKa0s glyph path or nil), `outfit.iconColor` (a glyph's `"rrggbb"`, or nil for white), `outfit.bar.hide`, and one `trigger.<TID>.<key>` row per trigger parameter (about 250) | `NS.ResolveOutfitRoot`: `outfit.*` under `db.char.outfits[id]`, `trigger.*` under its `triggerParams`; a nil or unknown id is refused |
 
 The settings instance has no outfit arm and the outfit instance refuses a nil id, so a profile reset

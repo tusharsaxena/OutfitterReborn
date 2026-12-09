@@ -145,6 +145,8 @@ L["Test Outfit 2"] = "Test Outfit 2"
 L["Test Outfit 3"] = "Test Outfit 3"
 L["Test Outfit 4"] = "Test Outfit 4"
 L["Test Outfit 5"] = "Test Outfit 5"
+L["Test Outfit 6"] = "Test Outfit 6"
+L["Test Outfit 7"] = "Test Outfit 7"
 L["Test mode is not available in combat."] = "Test mode is not available in combat."
 L["Test mode ended: you entered combat."] = "Test mode ended: you entered combat."
 

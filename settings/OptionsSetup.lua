@@ -68,7 +68,9 @@ local descriptor = {
 -- ── The global reset (options-ui-§12, design §3.6) ───────────────────────────────────────────────
 -- One act with three entry points: General's Reset all settings, `/or resetall` and the Profiles
 -- page's Reset Profile. options-ui-§12's one wording, verbatim: outfits are per character, so the
--- profile is all the popup speaks of.
+-- profile is all the popup speaks of. Opened from the settings page (`from` "settings"), an accept
+-- that arrives after combat starts is refused through the library (options-ui-§2, Options minor 41):
+-- the popup sits above the page's combat cover. The slash route keeps no combat rule of its own.
 StaticPopupDialogs["OUTFITTERREBORN_RESET_ALL"] = {
     text         = L["Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded — your other profiles are not affected."],
     button1      = L["Yes"],
@@ -76,7 +78,12 @@ StaticPopupDialogs["OUTFITTERREBORN_RESET_ALL"] = {
     timeout      = 0,
     whileDead    = true,
     hideOnEscape = true,
-    OnAccept     = function()
+    OnAccept     = function(_, data)
+        local H = NS.Helpers
+        if type(data) == "table" and data.from == "settings" and type(H.RefuseInCombat) == "function"
+            and H.RefuseInCombat("reset", "all") then
+            return
+        end
         -- Every open outfit dialog goes first: a draft over a reset profile writes nothing back.
         NS.Dialogs.CloseAll("reset")
         NS.Helpers.RestoreAllDefaults()
@@ -85,8 +92,9 @@ StaticPopupDialogs["OUTFITTERREBORN_RESET_ALL"] = {
 }
 
 --- `Reset all settings` and `/or resetall` both ask first, through this one popup.
-function NS.ShowResetAll()
-    return StaticPopup_Show("OUTFITTERREBORN_RESET_ALL")
+--- @param from string|nil "settings" from the settings page's button; nil from the slash verb
+function NS.ShowResetAll(from)
+    return StaticPopup_Show("OUTFITTERREBORN_RESET_ALL", nil, nil, { from = from })
 end
 
 --- One schema page (Outfit Bar, Outfit Window): its panel, its page-wide Defaults button, and every render through
@@ -178,6 +186,9 @@ if not lib then
     Helpers.IconChooserStandDown   = function() end
     Helpers.IconChooserStandUp     = function() end
     Helpers.IconChooserIsStoodDown = function() return false end
+    -- The combat refusal for a host's own confirmation (Options minor 41, options-ui-§2): no settings
+    -- window and no combat lock without the library, so nothing is refused.
+    Helpers.RefuseInCombat = function() return false end
     NS.RegisterOptionsPage = function() end
     NS.CreateOptionsPanel  = function() NS.Print(MISSING) end
     NS.OpenOptionsPanel    = NS.CreateOptionsPanel

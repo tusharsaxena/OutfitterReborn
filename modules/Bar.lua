@@ -25,8 +25,11 @@ local _, NS = ...
 -- could do nothing: OutfitterBar.lua:107-115).
 --
 -- SHOWN = (in test mode: not dismissed for this test session; else bar.shown) and the Master
--- visibility rule and not in a pet battle and not stood down. The decision is made here and nowhere
--- else, so a stood-down bar cannot be re-shown.
+-- visibility rule and not in a pet battle and not stood down. Out of combat, test mode sets the
+-- visibility rule aside (preview-mode, *Placement outranks a visibility rule out of combat*): test
+-- mode refuses combat, so under Never or In combat the bar could otherwise never be seen or placed.
+-- The stored rule is not changed, and in combat it governs again. The decision is made here and
+-- nowhere else, so a stood-down bar cannot be re-shown.
 --
 -- TEST MODE'S DISMISSAL (the bar's half of design D10; the window's is Dock.testDismissed). While test
 -- mode is on, the four player hide paths (the header's close X, `/or bar hide` and `toggle`, the Toggle
@@ -179,8 +182,9 @@ end
 --- @return boolean
 function Bar.ShouldShow()
     if not st.active or NS.IsStoodDown() or st.inPetBattle then return false end
-    if not visibilityAllows() then return false end
-    if NS.Preview.IsActive() == true then return not st.testDismissed end
+    local testing = NS.Preview.IsActive() == true
+    if not (testing and not st.inCombat) and not visibilityAllows() then return false end
+    if testing then return not st.testDismissed end
     return NS.GetSetting("bar.shown") == true
 end
 

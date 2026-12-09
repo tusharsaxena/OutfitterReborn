@@ -208,6 +208,7 @@ local SUITES = {
 
     { name = "test_preview" },
     { name = "test_preview_place" },
+    { name = "test_preview_samples" },
     { name = "test_window_settings" },
     { name = "test_flyout_tint" },
 
@@ -245,10 +246,6 @@ _G.OUTFITTERREBORN_TEST = Kit.expose{
     loadedAddonFiles = ADDON_FILES,
     Loader           = Loader,
     legacy           = Legacy,
-    secret           = Kit.secret,
-    isSecret         = Kit.isSecret,
-    reveal           = Kit.reveal,
-    installSecretValue = Kit.installSecretValue,
     -- The domain mocks (P4.1): T.fake(NS, "Stack", {...}) for a module that has not landed (design
     -- §12, the fake rule), the item fixtures, and the gear and world scenario halves.
     fake             = mockmod.fake,

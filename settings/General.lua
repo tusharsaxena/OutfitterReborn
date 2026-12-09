@@ -2,9 +2,9 @@ local addonName, NS = ...
 -- settings/General.lua — the General page (its first tab is `Master controls`, options-ui-§15, its last
 -- `Keybindings`, options-ui-§20) and the landing page's spec, NS.LANDING (options-ui-§5).
 --
--- The tabs, in order (design §4.2): Master controls, Behavior, Tooltips, Skin, Keybindings. A schema
--- tab's place is its group's first appearance in NS.Schema, so the Behavior and Tooltips rows register
--- after the Master rows and before the skin rows. The Skin rows land here with the write seam they
+-- The tabs, in order (design §4.2, settings rework 2026-12-09): Master controls, Behavior, Skin,
+-- Keybindings. A schema tab's place is its group's first appearance in NS.Schema, so the Behavior rows
+-- register after the Master rows and before the skin rows. The Skin rows land here with the write seam they
 -- need (core/SkinSetup.lua writes every half of a choice through NS.SetByPath). Every reaction calls
 -- its module directly, resolved at CALL time (design §12: by P4.27 every module has landed).
 
@@ -54,7 +54,7 @@ local masterRows, masterTail = H.MasterControls({
     -- The bar's place is the `bar.position` row (settings/OutfitBar.lua); the reset applies that row's
     -- default through the one write seam.
     onResetPosition      = function() NS.ApplyDefault(NS.FindSchemaRow("bar.position")) end,
-    onResetAll           = function() NS.ShowResetAll() end,
+    onResetAll           = function() NS.ShowResetAll("settings") end,
 })
 
 -- Rows whose storage is not a profile path: the console (session), test mode (session) and the
@@ -91,21 +91,34 @@ for _, row in ipairs(masterRows) do
     row.onChange = reactions[row.path] or row.onChange
     local own = ownStorage[row.path]
     if own then row.get, row.set = own.get, own.set end
-    -- options-ui-§15: Test mode "is ended by Reset all settings (the row declares default = false)".
-    -- The composer emits the row without one, so the reset's session-row walk would skip it; the
-    -- host stamps it here. The debug console likewise: the reset's session sweep turns it off
-    -- (design §3.6).
-    if (row.path == TEST_MODE_PATH or row.path == DEBUG_CONSOLE_PATH) and row.default == nil then
+    -- The reset's session sweep turns the debug console off (design §3.6): the composer emits that row
+    -- with no default, so S.ApplyDefault would skip it, and the host stamps one here. Test mode needs
+    -- no stamp: its composed row declares default = false (OptionsComposeMaster minor 2, LibKa0s
+    -- v1.130.0), which is how options-ui-§15's Reset all settings ends it.
+    if row.path == DEBUG_CONSOLE_PATH and row.default == nil then
         row.default = false
     end
 end
 NS.RegisterSchemaRows(masterRows)
 
--- ── Behavior ── (design §4.2) how outfits change, and the character sheet's flyout.
+-- ── Behavior ── (design §4.2) the item tooltips, then how outfits change. Tooltips comes first so
+-- the subsection closest to the tab's closing act, Outfit changes, is the last one above it
+-- (options-ui-§7; settings rework 2026-12-09, P6). The character sheet's item flyout rows are on
+-- Outfit Window > Character sheet (settings/OutfitWindow.lua).
 local BEHAVIOR = L["Behavior"]
+local TOOLTIPS = L["Tooltips"]
 local CHANGES = L["Outfit changes"]
 
 NS.RegisterSchemaRows({
+    -- The tooltip hook bodies read both rows themselves with `~= false` (design §7.10).
+    { path = "tooltip.usedBy", page = PAGE, group = BEHAVIOR, subgroup = TOOLTIPS, type = "bool",
+      label = L["Show which outfits use an item"], default = D.tooltip.usedBy,
+      tooltip = L["Adds a line to an item's tooltip naming every outfit that uses it."],
+      onChange = function() NS.Tooltips.Refresh() end },
+    { path = "tooltip.compare", page = PAGE, group = BEHAVIOR, subgroup = TOOLTIPS, type = "bool",
+      label = L["Compare items with your outfits"], default = D.tooltip.compare,
+      tooltip = L["Shows the items your outfits wear in that slot beside an item's tooltip."],
+      onChange = function() NS.Compare.Refresh() end },
     -- No onChange: the trigger binder's SETTINGS_CHANGED handler is this row's one route, so the panel,
     -- `/or auto`, the key bindings and a profile change all reach SetActive the same way (design §6.9).
     { path = "auto.enabled", page = PAGE, group = BEHAVIOR, subgroup = CHANGES, type = "bool",
@@ -120,37 +133,18 @@ NS.RegisterSchemaRows({
     { path = "equip.announceKeys", page = PAGE, group = BEHAVIOR, subgroup = CHANGES, type = "bool",
       label = L["Announce outfit changes from key bindings"], default = D.equip.announceKeys,
       tooltip = L["Shows 'Outfit equipped' on screen when a key binding wears or removes an outfit."] },
-    -- A one-row subsection on purpose: its heading names the surface the row acts on, which the row's
-    -- label (an action) does not say.
-    { path = "quickSlots.enabled", page = PAGE, group = BEHAVIOR, subgroup = L["Character sheet"], type = "bool",
-      label = L["Open the item flyout when you click an empty slot or drop an item on it"],
-      default = D.quickSlots.enabled,
-      tooltip = L["Shows the items that fit a character-sheet slot, so you can pick one to put on."],
-      -- The hook bodies read the row themselves, so a profile switch needs no call.
-      onChange = function(v) NS.QuickSlots.SetEnabled(v) end },
 })
 
--- ── Tooltips ── (design §4.2, §7.10) the hook bodies read both rows themselves with `~= false`.
-local TOOLTIPS = L["Tooltips"]
-
-NS.RegisterSchemaRows({
-    { path = "tooltip.usedBy", page = PAGE, group = TOOLTIPS, type = "bool",
-      label = L["Show which outfits use an item"], default = D.tooltip.usedBy,
-      tooltip = L["Adds a line to an item's tooltip naming every outfit that uses it."],
-      onChange = function() NS.Tooltips.Refresh() end },
-    { path = "tooltip.compare", page = PAGE, group = TOOLTIPS, type = "bool",
-      label = L["Compare items with your outfits"], default = D.tooltip.compare,
-      tooltip = L["Shows the items your outfits wear in that slot beside an item's tooltip."],
-      onChange = function() NS.Compare.Refresh() end },
-})
-
---- Behavior's closing act (design §3.6): one button under no heading of its own (options-ui-§7),
---- drawn after the tab's last row. The popup asks first and refuses in combat or while stood down.
+--- Behavior's closing act (design §3.6): an act on the tab's whole subject, every outfit on the
+--- character, so it is drawn after every subsection through `afterGroup` (NS.GENERAL_AFTER_GROUP),
+--- under no heading, and its label names its whole object (options-ui-§7, an act on a tab with
+--- subsections). It is not a row of Outfit changes. The popup asks first and refuses in combat or
+--- while stood down.
 local function afterBehavior(ctx)
     H.InlineButtonPair(ctx, {
         text    = L["Delete all outfits…"],
         tooltip = L["Deletes every outfit on this character and re-creates the built-in ones. Asks first. Your settings are not affected."],
-        onClick = function() NS.Popups.ShowDeleteAll() end,
+        onClick = function() NS.Popups.ShowDeleteAll("settings") end,
     })
 end
 
@@ -159,7 +153,7 @@ end
 -- check boxes, the Font and texture dropdowns), so each row carries `skipRender`; they stay schema
 -- rows so the defaults resolve, every reset reaches them, and `/or get|set skin.skin` validates
 -- against `values`. Their group is the tab's key, so the tab takes the group's place in the strip:
--- after Master controls, Behavior and Tooltips, before Keybindings.
+-- after Master controls and Behavior, before Keybindings.
 --
 -- Each onChange applies ONLY its own half (core/SkinSetup.lua says why): the tab and another addon's
 -- "Copy to every Ka0s addon" call Skin:SetChoice before they write, so the write is a no-op, and a
@@ -231,7 +225,7 @@ local function build(mainCategory)
         defaultsButton  = true,
         -- A page reset (options-ui-§13). Defaults never reaches a key: the game keeps them, not the
         -- profile (options-ui-§20).
-        defaultsTooltip = L["Restore every General setting on this profile to its addon default: Master controls, Behavior, Tooltips and the skin."]
+        defaultsTooltip = L["Restore every General setting on this profile to its addon default: Master controls, Behavior and the skin."]
             .. " " .. H.KEYBINDS_UNCHANGED,
     })
     ctx.panel.defaultsOnClick = function() H.RestoreDefaults(PAGE, ctx) end

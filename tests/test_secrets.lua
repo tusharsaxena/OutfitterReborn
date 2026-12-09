@@ -981,3 +981,15 @@ test("secrets seam: no securable client API is named outside the compat family, 
     end
     assertTrue(scanned > 0, "every file was allowed; the scan scanned nothing")
 end)
+
+test("secrets: the kit's simulator reaches suites through Kit.expose, not the runner's threading", function()
+    -- Kit revision 73 (LibKa0s v1.130.0, G-22): Kit.expose publishes the simulator itself, so
+    -- tests/run.lua threads none of it. red under: a kit before 73 with the runner's lines removed.
+    for _, name in ipairs({ "secret", "isSecret", "reveal", "installSecretValue", "installSecretType" }) do
+        T.assertEqual(type(T[name]), "function", "T." .. name)
+    end
+    T.assertTrue(T.SECRET_ERROR ~= nil, "T.SECRET_ERROR")
+    local s = T.secret(42)
+    T.assertTrue(T.isSecret(s), "a wrapper reads as secret")
+    T.assertEqual(T.reveal(s), 42)
+end)

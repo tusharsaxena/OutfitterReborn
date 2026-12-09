@@ -135,5 +135,6 @@ job and its toolchain.
 lua tests/run.lua                                             # the suite: must be green
 KA0S_KIT_CLIENT=forever lua tests/run.lua                     # the suite as WoW Forever (clients-§6)
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .             # must be 0 warnings / 0 errors
+python3 -m pytest -q tools/seeds                              # the seed tool's cases, the gate's fourth part
 bash tests/_kit/run-automated-tests.sh --suite lint --suite tests --no-bundle   # the commit gate
 ```

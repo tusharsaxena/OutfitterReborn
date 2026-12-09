@@ -19,7 +19,9 @@ section 27 its round 2: a menu's selected entry reads apart (LibKa0s v1.113.0). 
 ForeverDB adoption (LibKa0s v1.114.0, 2026-11-25): an outfit tooltip's missing items on WoW Forever,
 retired by section 29 (ISF-OR-01, 2026-11-25), where this addon stops reading ForeverDB. Section 30
 is the 2026-11-29 audit and review remediation, one batched pass the owner runs before its merge.
-Section 31 is the LibKa0s v1.124.0 re-vendor's adoptions (2026-12-01).
+Section 31 is the LibKa0s v1.124.0 re-vendor's adoptions (2026-12-01). Section 32 is the test and sim
+mode re-look (2026-12-09): what the sample outfits now draw. Section 33 is the LibKa0s v1.130.0
+re-vendor's adoptions (2026-12-09).
 
 ## Sign-off
 
@@ -52,7 +54,7 @@ Section 31 is the LibKa0s v1.124.0 re-vendor's adoptions (2026-12-01).
 | # | Check | Pass when |
 |---|---|---|
 | S1 | Settings → AddOns → Ka0s Outfitter Reborn | The landing page shows the logo, the notes, the command list and the credits line |
-| S2 | General | Tabs in order: Master controls, Behavior, Tooltips, Skin, Keybindings |
+| S2 | General (settings rework 2026-12-09: rewritten, owes a new sign-off) | Tabs in order: Master controls, Behavior, Skin, Keybindings. Behavior shows the *Tooltips* heading and its two rows, then *Outfit changes* and its four, then *Delete all outfits…* last, under *Outfit changes* |
 | S3 | Master controls | Every row reads and writes; Reset all asks first, and resets the profile only |
 | S4 | Skin | Choosing a skin repaints the panel; the choice survives `/reload` |
 | S5 | Keybindings | The Toggle outfit window binding is listed first under the addon's own header, then Toggle outfit bar |
@@ -339,7 +341,7 @@ Its Character Sheet skin must be on, as in section 11.2.
 |---|---|---|
 | RB1 | With test mode off, `/or bar show`, `/or bar hide`, `/or bar toggle` twice, `/or bar`, `/or bar foo`; bind *Toggle outfit bar* and press it; click the bar header's X | Show and hide do; toggle and the bare verb flip it; `foo` prints *bar takes show, hide or toggle*. The key flips it. The X hides it and *Show outfit bar* unticks on the Outfit Bar page |
 | RB2 | Look at the bar; drag it by its header; click the header's lock, try to drag; right-click the header | A Ka0s window: the skin's background, edge and title band, *Outfits* on the left of the band, a lock and an X on the right, each category's row labeled (*Complete outfits*, *Accessories*). The header drags it. Locked, it does not move and *Lock frame* on General → Master controls is ticked. The right-click opens the Outfit Bar page. There is no separate handle above the bar |
-| RB3 | Outfit Bar → Display: each *Worn outfit highlight* value while wearing an outfit; *Opacity in combat* at 50 % and fight; *Reset position* here and on Master controls | Mark and border: the corner check and an accent edge; Corner mark and Border: one each; None: neither. In combat the bar draws at half its opacity. Both Reset buttons put the bar back at its start |
+| RB3 | Outfit Bar → Icons → Size and highlight: each *Worn outfit highlight* value while wearing an outfit; Outfit Bar → Display: *Opacity in combat* at 50 % and fight; *Reset position* there and on Master controls | Mark and border: the corner check and an accent edge; Corner mark and Border: one each; None: neither. In combat the bar draws at half its opacity. Both Reset buttons put the bar back at its start |
 | RB4 | Layout: *Vertical layout*; *Per row or column* 2; *Padding* 0 then 20; *Spacing* 0 then 20; each *Grow* direction; with both on *Automatic*, drag the bar to each screen corner and add an outfit | Vertical stands each category in a column; 2 wraps every two icons; padding and spacing move as named; an explicit direction grows that way and a drag never makes the bar jump or flip; on Automatic the bar grows away from the nearest screen edges |
 | RB5 | Icons: *Icon size* 16, then 64; the Border block with *Use the skin's border* and *Use the skin's color* off: show off and on, a style, a thickness, a color, *Use class color* | Every icon resizes and the bar fits them. With the skin's border and color on the edge is the skin's window icon outline; off, each Border row changes it as named |
 | RB6 | Labels: *Show category labels* off and on; the Font block: face, size, outline, shadow, color and *Use class color*, each with its *Use the skin's ...* companion off; then the vertical layout | Each part changes as named only with its companion off; off, the labels go and the rows close up. Vertical: each label sits over its column, truncated to its width |
@@ -350,7 +352,7 @@ Its Character Sheet skin must be on, as in section 11.2.
 
 | # | Do | See |
 |---|---|---|
-| RT1 | With the character sheet closed, `/or test` | The outfit window shows **alone**, where it sits beside a stock character sheet, with *Test mode: sample outfits, nothing equipped* under its title. Five samples: one worn (its box ticked), one with a trigger (the lightning), one with a spec icon, one in the Equipment Manager (its mark), one red for missing items with the default icon; no item sections. The bar shows the samples under its band with its own strip. It cannot be dragged |
+| RT1 | With the character sheet closed, `/or test` | The outfit window shows **alone**, where it sits beside a stock character sheet, with *Test mode: sample outfits, nothing equipped* under its title. Seven samples: one worn (its box ticked), one with a trigger (the lightning), one with a spec icon (the default icon on WoW Forever), one in the Equipment Manager (its mark), one red for missing items with the default icon, one with a dimmed lightning and *(Disabled)* after its name, and one in the banked color with a colored shirt glyph; no item sections. The bar shows the samples under its band with its own strip, and drags for the session as R3T1 to R3T3 say |
 | RT2 | Click each sample, its worn box, its EM mark, its gear; hover it; try *New outfit...*; open the sheet and look at the slots | Nothing is worn and nothing changes (the worn box keeps its drawn state); the tooltip says *Sample outfit (test mode). Nothing is equipped.*; *New outfit...* is disabled; no sample is selected, so no slot box and no *Slots* button shows |
 | RT3 | Press `C`, then `C` again | The sheet opens and the window docks beside it as usual, still with the samples and the strip; closing the sheet puts it back alone |
 | RT4 | Click the window's X; open the sheet; click the outfit tab; close everything and press Escape on the alone window in a new test session (`/or test` twice) | The X hides it and test mode stays on (the bar keeps its strip; the minimap menu's *Test mode* is ticked). Opening the sheet does not bring it back; the outfit tab does, docked. Escape hides it the same way |
@@ -377,7 +379,7 @@ colored window border. E1, E7 and E12 are built to the owner's rulings of 2026-1
 | R3S6 (E1) | Window open with a flyout up: attack a training dummy | The window steps aside before combat locks it and the flyout's rim is Blizzard's gold through the fight; after it, with the window back, the next flyout is tinted. No `ADDON_ACTION_BLOCKED` |
 | R3S2 (E2) | Window open, an outfit selected: open the Head flyout, then the Hands flyout; close each | While a flyout is open, its slot's check box stays on top of the flyout's slot highlight, as it is with the flyout closed. After the close the box is where it was, and the other slots' boxes never moved. No `ADDON_ACTION_BLOCKED` |
 | R3S3 (E10) | Press `C`; compare the outfit tab with the Equipment Manager tab beside it; hover it; open the window | The chest-armor icon is the same size as the neighbors' icons, centered where theirs are, with the tab's bevel showing around it; the tab's bottom and spacing match the tabs between themselves; its border, hover light and selected look are those of the Blizzard tabs |
-| R3S4 (E11) | Outfit Window → Character sheet: untick *Show the button on the character sheet*, then tick it; untick *Show slot check boxes* with an outfit selected; untick *Show the flyout arrows while the window is open*; set *Gap from the character sheet (px)* to 20, then 0 | The tab goes and comes back in place; `/or show` still opens the window without it. No box on any slot; ticked again, they return for the selection. With the window open no arrow shows and a flyout opens at Blizzard's place. At 20 the window stands 20 px right of the sheet, at 0 flush again |
+| R3S4 (E11) | Outfit Window → Character sheet → Outfit window: untick *Show the button on the character sheet*, then tick it; untick *Show slot check boxes* with an outfit selected; then under Item flyouts untick *Show the flyout arrows and open flyouts outward*; back under Outfit window set *Gap from the character sheet (px)* to 20, then 0 | The tab goes and comes back in place; `/or show` still opens the window without it. No box on any slot; ticked again, they return for the selection. With the window open no arrow shows and a flyout opens at Blizzard's place. At 20 the window stands 20 px right of the sheet, at 0 flush again |
 
 ### 13.2 EllesmereUI
 
@@ -421,7 +423,7 @@ colored window border. E1, E7 and E12 are built to the owner's rulings of 2026-1
 
 | # | Do | See |
 |---|---|---|
-| R3W1 (E11) | Settings → AddOns → Ka0s Outfitter Reborn: open *Outfit Window*; hover each row | The page sits between Outfit Bar and Profiles, with the tabs Character sheet and List; every row has a tooltip |
+| R3W1 (E11) | Settings → AddOns → Ka0s Outfitter Reborn: open *Outfit Window*; hover each row; hover the Defaults button (settings rework 2026-12-09: rewritten, owes a new sign-off) | The page sits between Outfit Bar and Profiles, with the tabs Character sheet and List. Character sheet shows *Outfit window* (*Show the button on the character sheet*, *Show slot check boxes*, *Gap from the character sheet (px)*), then *Item flyouts* (*Open the item flyout when you click an empty slot or drop an item on it*, then *Show the flyout arrows and open flyouts outward*), each heading once. Every row has a tooltip; the two flyout rows' tooltips say they work apart, and Defaults names the flyout's click-to-open |
 | R3W2 (E11) | List: untick *Show Odds 'n ends*, *Show Warbound until equipped* and *Show Unopened*, each with the window open | Each section leaves the list at once; ticked again, it returns |
 | R3W3 (E11) | List: untick *Show the Equipment Manager mark*, then *Show the automation mark* | The EM icon goes and the name starts where it was; the lightning goes from outfits with a trigger. Ticked again, both return |
 | R3W4 (E11) | Change a few rows, then switch to another profile and back | Each surface (the tab, the boxes, the arrows, the gap, the sections, the marks) follows the profile at once |
@@ -877,3 +879,32 @@ icon and the character sheet button's.
 | SM-IC-OR-4 (no glyph, reset, profiles) | Open the browser from the row and look at its tabs. Close it, open the outfit menu's *Change icon...* on any outfit and look again. Then click the row's *Reset icon*. Then pick a game icon again, switch to another profile and back | From the row the browser offers no *Glyphs* and no *Markers* tab, so no glyph can be picked (ORB-17, LibKa0s v1.129.0); from the outfit menu the same browser has both tabs back. *Reset icon* puts the chest-armor icon back everywhere. The other profile shows its own default (chest armor) on every surface, and switching back shows the pick | |
 | SM-IC-OR-5 (refusals) | Enter combat and click *Choose icon...*; then out of combat `/or disable` and click it; `/or enable` | In combat the row refuses with the gray notice and opens nothing. Disabled, it opens nothing; after `/or enable` it opens. No Lua error | |
 | SM-IC-OR-6 (window close, ORB-9) | With the outfit window open on the character sheet, open Settings > Outfit Window > List and click *Choose icon...*; then press `C` to close the character sheet. Then open the outfit window again, open the outfit menu's *Change icon...* and press `C` | The first browser stays open after the sheet and the outfit window close, and Choose still writes the default icon. The outfit menu's browser closes with the window. No Lua error | |
+
+
+## 32. Test and sim mode re-look (2026-12-09)
+
+What test mode's sample outfits draw after the re-look (bundle `docs/test-sim/2026-12-09/`, the
+`04_PLAN.md` ledger). Retail and WoW Forever unless a row says which. Unrun: the builder never marks a
+step passed. The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| TSM-OR-1 (TS-1, both clients) | `/or test`. Settings > Outfit Bar > Icons > *Size and highlight*: set *Worn outfit highlight* to each value in turn and look at the bar | Test Outfit 1's icon, and only it, shows the corner check and the accent edge under *Mark and border*, the check alone under *Corner mark*, the edge alone under *Border*, and neither under *None*. Clicking it still equips nothing | |
+| TSM-OR-2 (TS-2, both clients) | `/or test` and look at the window's Accessories rows | Test Outfit 6 shows the fishing icon, a dimmed lightning (fainter than Test Outfit 2's), and *Test Outfit 6 (Disabled)* in the skin's disabled color | |
+| TSM-OR-3 (TS-3, both clients) | `/or test` and look at the window's Accessories rows; switch the skin once | Test Outfit 7's name is in the skin's banked color, unlike every other sample, and it repaints with the skin | |
+| TSM-OR-4 (TS-6, WoW Forever) | `/or test` on WoW Forever and look at Test Outfit 3 on the bar and the window | Test Outfit 3 shows the default chest icon, like Test Outfit 5, never a blank or question-mark icon | |
+| TSM-OR-5 (TS-7, both clients) | `/or test` and look at Test Outfit 7 on the window and the bar | The icon is a shirt glyph in light blue, drawn whole and borderless on the window row and colored on the bar button. Note whether the bar crops the glyph's edges (side finding SF-2 of the bundle) | |
+
+
+## 33. LibKa0s v1.130.0 adoptions (2026-12-09)
+
+The in-client checks of the v1.130.0 re-vendor's adoptions (Ka0sAddonsCommonTasks
+`docs/2026-12-09-ADDON_POLISH/`, bundle `docs/revendor/2026-12-09-v1.130.0/`). Retail and WoW Forever
+unless a row says which. Unrun: the builder never marks a step passed. The Result column is the
+owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| SM-RV130-OR-1 (placement, G-12) | Settings > General > Master controls: set *General visibility* to *Never*, then tick *Test mode*. Untick it. Set *General visibility* to *In combat* and tick *Test mode* again; then pull a training dummy | Under both values test mode shows the bar with its sample outfits and strip, and the bar can be dragged. Unticking under *Never* hides it again, and *General visibility* still reads *Never*. The pull ends test mode with its one line, and from then on the bar shows or hides as it did before test mode | |
+| SM-RV130-OR-2 (combat refusal, LibKa0s Options minor 41) | Out of combat click Settings > General > Master controls > *Reset all settings*, leave the popup up and pull a training dummy, then click *Yes*. Repeat with General > Behavior > *Delete all outfits…* and its popup's *Delete all outfits* | Each accept does nothing: settings and outfits are as they were, and chat shows the gray *settings are locked during combat* notice once for the fight, never "Outfits can't be deleted in combat.". Out of combat both popups work as before. No Lua error | |
+| SM-RV130-OR-3 (Needs tail, OptionsCompose minor 22) | Settings > Outfit Bar > Labels with Grouping on *Grouped*: hover each row under *Font*, *Use the skin's color* and *Use the skin's shadow*; untick *Show category labels* and hover them again | Every tooltip ends "Needs Show category labels.", after any class-color sentence; the rows dim while the labels are off, the swatch excepted, as before | |

@@ -1,6 +1,7 @@
 -- tests/test_window_settings.lua — the Outfit Window settings page (smoke round 3 E11,
--- settings/OutfitWindow.lua) and what each of its rows reaches: the sheet button, the slot check boxes
--- and the outward drawer (modules/Dock.lua, modules/SlotEnables.lua, modules/QuickSlots.lua), the dock's
+-- settings/OutfitWindow.lua; its Character sheet subsections and the item flyout's click-to-open row
+-- from the settings rework 2026-12-09) and what each of its rows reaches: the sheet button, the slot
+-- check boxes and the outward drawer (modules/Dock.lua, modules/SlotEnables.lua, modules/QuickSlots.lua), the dock's
 -- gap from the sheet, the item sections (modules/Window_ListModel.lua) and the outfit row's two marks
 -- (modules/Window_Rows.lua). Each row follows a write through the seam and a profile switch, which
 -- writes no row.
@@ -53,8 +54,9 @@ test("window settings: the page holds the window's rows on two tabs, each with a
         out[#out + 1] = r.path .. "=" .. r.group .. (r.subgroup and ("/" .. r.subgroup) or "")
     end
     -- red under: the List rows registered ahead of the Character sheet rows.
-    assertEqual(table.concat(out, ","), "window.sheetButton=Character sheet,window.slotBoxes=Character sheet,"
-        .. "window.drawer=Character sheet,window.dockGap=Character sheet,"
+    assertEqual(table.concat(out, ","), "window.sheetButton=Character sheet/Outfit window,"
+        .. "window.slotBoxes=Character sheet/Outfit window,window.dockGap=Character sheet/Outfit window,"
+        .. "quickSlots.enabled=Character sheet/Item flyouts,window.drawer=Character sheet/Item flyouts,"
         .. "window.sections.unused=List/Item sections,window.sections.warbound=List/Item sections,"
         .. "window.sections.boe=List/Item sections,window.marks.em=List/Outfit rows,"
         .. "window.marks.trigger=List/Outfit rows,outfits.defaultIcon=List/Outfit rows")
@@ -76,7 +78,28 @@ test("window settings: the page holds the window's rows on two tabs, each with a
     assertEqual(NS.WINDOW_PAGE.key, "window")
     assertEqual(NS.WINDOW_PAGE.title, "Outfit Window")
     assertEqual(NS.WINDOW_PAGE.panelName, "OutfitterRebornWindowPanel")
-    assertEqual(NS.WINDOW_PAGE.defaultsTooltip, "Restore every Outfit Window setting to its default.")
+    assertEqual(NS.WINDOW_PAGE.defaultsTooltip,
+        "Restore every Outfit Window setting to its default, the item flyout's click-to-open included.")
+end)
+
+test("window settings: Character sheet draws Outfit window, then Item flyouts with both flyout switches", function()
+    -- The settings rework 2026-12-09 (D1): the flyout's click-to-open joins its arrows' row, so one
+    -- surface's two switches sit on one page, each subsection heading drawn once.
+    local NS = T.NS
+    local runs, lastGroup, lastSub = {}, nil, nil
+    for _, r in ipairs(NS.SchemaForPage("window")) do
+        if r.group ~= lastGroup then runs[#runs + 1] = "|" .. r.group; lastGroup, lastSub = r.group, nil end
+        if r.subgroup and r.subgroup ~= lastSub then runs[#runs + 1] = r.subgroup; lastSub = r.subgroup end
+    end
+    -- red under: quickSlots.enabled restamped in settings/General.lua instead of moved here (it would sort
+    -- ahead of every row on the page and split Item flyouts in two).
+    assertEqual(table.concat(runs, ","), "|Character sheet,Outfit window,Item flyouts,|List,Item sections,Outfit rows")
+    local qs = NS.FindSchemaRow("quickSlots.enabled")
+    assertEqual(qs.page, "window")
+    assertEqual(qs.label, "Open the item flyout when you click an empty slot or drop an item on it")
+    assertEqual(type(qs.onChange), "function", "the click row still reacts through NS.QuickSlots.SetEnabled")
+    assertNil(qs.disabledIf, "the two flyout switches are independent")
+    assertNil(NS.FindSchemaRow("window.drawer").disabledIf, "the arrows work with the click row off")
 end)
 
 test("window settings: the page's Defaults puts every row back", function()

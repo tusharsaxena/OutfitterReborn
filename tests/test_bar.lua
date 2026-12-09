@@ -950,6 +950,31 @@ test("bar: test mode shows the sample outfits with the strip, even with the bar 
     assertFalse(f.strip:IsShown())
 end)
 
+-- preview-mode, *Placement outranks a visibility rule out of combat* (v2.129.0; TS-SF-1, G-12).
+test("bar: out of combat test mode shows the bar whatever the visibility rule; in combat the rule governs", function()
+    for _, rule in ipairs({ "never", "inCombat" }) do
+        local NS, M, Bar, ctl = scene({ hidden = true })
+        complete(NS, "Real")
+        NS.SetByPath("visibility", rule)
+        ctl.preview = true
+        ctl.previewRows = { { categoryID = "Complete", outfits = {
+            { id = "preview:1", name = "Test Outfit 1", icon = 132276, placeholder = true } } } }
+        NS.SendBus(NS.MSG.PREVIEW_CHANGED, true)
+        settle(M)
+        -- red under: a show decision that applies the visibility rule before test mode
+        assertTrue(Bar.ShouldShow(), rule .. ": test mode shows nothing")
+        assertTrue(Bar.Frame():IsShown(), rule)
+        assertEqual(NS.GetSetting("visibility"), rule, "the stored rule is not changed")
+        NS.SendBus(NS.MSG.PLAYER_STATE_CHANGED, "combat", true)
+        assertEqual(Bar.ShouldShow(), rule == "inCombat", rule .. ": in combat the stored rule governs")
+        ctl.preview = false
+        NS.SendBus(NS.MSG.PLAYER_STATE_CHANGED, "combat", false)
+        NS.SendBus(NS.MSG.PREVIEW_CHANGED, false)
+        settle(M)
+        assertFalse(Bar.Frame():IsShown(), rule .. ": the rule applies again once test mode ends")
+    end
+end)
+
 -- ── Forever smoke feedback 3: the 1.25 base ──────────────────────────────────────────────────────
 test("bar: Master scale multiplies a 1.25 base, so 1.0 draws as 1.25 did", function()
     local NS, M, Bar = scene({ baseScale = 1.25 })
