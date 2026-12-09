@@ -35,7 +35,9 @@ local _, NS = ...
 --                Without Alt, a dropped item becomes a new outfit named after it, which is worn.
 --
 -- A PLACEHOLDER (test mode's sample outfits, `placeholder = true`) does nothing on any click or drop,
--- and its tooltip says so (H17): no write path below runs for one.
+-- and its tooltip says so (H17): no write path below runs for one. Its worn highlight is its own
+-- `worn` field (Test Outfit 1's), painted as a live outfit's is, so Worn outfit highlight can be judged
+-- in test mode (docs/test-sim/2026-12-09 TS-1).
 --
 -- CALLS (at call time, no nil guard; design §12): NS.Stack, NS.Outfits, NS.OutfitMenu.Open,
 -- NS.OutfitTooltip.Show, NS.OutfitIcon, NS.Outfits.SetIcon, NS.ItemInfo.FromLink.
@@ -299,7 +301,8 @@ function Bar.IsButton(frame)
     return frame ~= nil and mine[frame] == true
 end
 
---- Point `btn` at outfit `rec`: its icon, its edge, and its worn highlight (never on a placeholder).
+--- Point `btn` at outfit `rec`: its icon, its edge, and its worn highlight (a placeholder's from its
+--- own `worn` field, a live outfit's from NS.Stack).
 --- @param btn table
 --- @param rec table
 --- @param style table|nil Bar.IconStyle()'s answer (nil reads it)
@@ -311,6 +314,8 @@ function Bar.SetButton(btn, rec, style)
     -- Every time, white included: a pooled button keeps the last tint it drew.
     btn.icon:SetVertexColor(r, g, b)
     paintEdge(btn, style)
-    paintWorn(btn, style, not rec.placeholder and NS.Stack.IsWorn(rec.id) == true)
+    local worn
+    if rec.placeholder then worn = rec.worn == true else worn = NS.Stack.IsWorn(rec.id) == true end
+    paintWorn(btn, style, worn)
     relevel(btn)
 end

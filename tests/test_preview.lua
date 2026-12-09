@@ -157,6 +157,36 @@ test("preview: Start fills the bar with the five sample outfits, real icons and 
     assertEqual(NS.Bar.Frame().strip.text:GetText(), STRIP)
 end)
 
+test("preview: the bar draws Test Outfit 1's worn highlight under each bar.worn.style, and none on the other samples", function()
+    -- TS-1 (docs/test-sim/2026-12-09): Outfit Bar > Icons > Worn outfit highlight is judged in test
+    -- mode, so the sample marked worn must draw it through the bar's own paint path.
+    local NS, M = scene()
+    NS.Preview.Start()
+    settle(M)
+    local function shown(btn) return btn.worn:IsShown(), btn.wornEdge ~= nil and btn.wornEdge:IsShown() end
+    local function check(style, wantMark, wantEdge)
+        NS.SetByPath("bar.worn.style", style)
+        settle(M)
+        local first = false
+        for _, btn in ipairs(NS.Bar.Buttons()) do
+            local mark, edge = shown(btn)
+            if btn.outfit.id == "preview:1" then
+                first = true
+                -- red under: SetButton's not rec.placeholder guard (the bar ignores a sample's worn field)
+                assertEqual(mark, wantMark, style .. ": Test Outfit 1's worn mark")
+                assertEqual(edge, wantEdge, style .. ": Test Outfit 1's accent edge")
+            else
+                assertFalse(mark or edge, style .. ": " .. btn.outfit.name .. " drawn worn")
+            end
+        end
+        assertTrue(first, "Test Outfit 1 is on the bar")
+    end
+    check("both", true, true)
+    check("mark", true, false)
+    check("border", false, true)
+    check("none", false, false)
+end)
+
 test("preview: the window lists the same samples as the bar, and the real outfits again after", function()
     local NS, M = scene()
     local real = NS.Outfits.Create("Real", naked())

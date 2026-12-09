@@ -1540,11 +1540,12 @@ Total.
 - parity: the menu sorts as legacy's, and a renamed or refiled row by the same rule
 - parity: a class row is offered to its own class only, as the legacy menu filtered it
 
-### test_preview.lua (36)
+### test_preview.lua (37)
 
 - preview: NS.Preview publishes the §8 surface and starts off
 - preview: the placeholders are five Test Outfits in two rows, each stamped placeholder and preview:<n>
 - preview: Start fills the bar with the five sample outfits, real icons and the localized strip
+- preview: the bar draws Test Outfit 1's worn highlight under each bar.worn.style, and none on the other samples
 - preview: the window lists the same samples as the bar, and the real outfits again after
 - preview: placeholders never equip and a whole session writes nothing to the saved data
 - preview: refused in combat with the exact line, and silent while stood down
@@ -2044,7 +2045,7 @@ Total.
 | test_outfit_icons.lua | 17 |
 | test_broker.lua | 18 |
 | test_triggers_parity.lua | 13 |
-| test_preview.lua | 36 |
+| test_preview.lua | 37 |
 | test_preview_place.lua | 8 |
 | test_window_settings.lua | 22 |
 | test_flyout_tint.lua | 12 |
@@ -2067,4 +2068,4 @@ Total.
 | test_prose.lua | 15 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1713** |
+| **Total** | **1714** |

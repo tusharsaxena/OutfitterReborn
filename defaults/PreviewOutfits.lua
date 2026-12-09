@@ -6,9 +6,9 @@ local _, NS = ...
 -- The icons are shipped default trigger icons, so the release Currency check covers them; two
 -- samples carry none and resolve through NS.OutfitIcon like a real outfit: Test Outfit 3, keyed as
 -- a seeded spec outfit, draws the first specialization's icon, and Test Outfit 5 the default 132724.
--- The window-only display fields show one row feature each, and the bar ignores them: `worn` (the
--- worn box), `triggered` (the lightning), `em` (the Equipment Manager mark) and `status` (the name's
--- color). Each record is stamped `placeholder = true` (every write path in modules/Bar_Buttons.lua
+-- The display fields show one row feature each: `worn` (the window's worn box and the bar's worn
+-- highlight, docs/test-sim/2026-12-09 TS-1), and, on the window only, `triggered` (the lightning),
+-- `em` (the Equipment Manager mark) and `status` (the name's color). Each record is stamped `placeholder = true` (every write path in modules/Bar_Buttons.lua
 -- and modules/Window_Rows.lua checks it first) and `id = "preview:<n>"`, which NS.Outfits.Get never
 -- resolves (C28), on the first Rows() read.
 
