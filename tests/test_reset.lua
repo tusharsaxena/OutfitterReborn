@@ -276,3 +276,40 @@ test("reset: Reset all closes every open dialog first, and a draft writes nothin
     assertFalse(NS.OutfitDialog.IsOpen(), "the outfit dialog outlived the reset")
     assertNil(NS.Outfits.Get(id).triggerParams)
 end)
+
+-- options-ui-§2, *A host confirmation is refused in combat too* (LibKa0s v1.130.0, Options minor 41;
+-- anti-pattern #132): a popup a settings-page control opened, accepted after combat starts, asks
+-- O.RefuseInCombat and writes nothing; the slash routes keep this addon's own rules.
+test("reset: Reset all and Delete all opened from the settings page refuse an accept in combat through the library", function()
+    local _, NS, M = scene("DRUID")
+    local a = populate(NS)
+    NS.SetByPath("scale", 1.5)
+    local function accept(which)
+        local p = M.__popups[#M.__popups]
+        assertEqual(p.which, which)
+        M.StaticPopupDialogs[which].OnAccept(nil, p.data)
+    end
+    NS.ShowResetAll("settings")
+    assertTrue(NS.Popups.ShowDeleteAll("settings") ~= false)
+    M.__lockdown = true
+    T.fake(NS, "PlayerState", { InCombat = function() return true end, Suspend = true, Resume = true })
+    M.__resetPrinted()
+    accept("OUTFITTERREBORN_DELETE_ALL")
+    M.__popups[#M.__popups] = nil
+    accept("OUTFITTERREBORN_RESET_ALL")
+    -- red under: an OnAccept that never asks the library (the reset runs mid-pull) or that refuses
+    -- in this addon's own words
+    assertEqual(NS.GetSetting("scale"), 1.5, "Reset all ran in combat")
+    assertTrue(NS.Outfits.Get(a) ~= nil, "Delete all ran in combat")
+    local said = table.concat(M.__printed(), "\n")
+    assertTrue(said:find("settings are locked during combat", 1, true) ~= nil, "no library notice: " .. said)
+    assertNil(said:find("Outfits can't be deleted in combat.", 1, true), "the addon's own sentence beside it")
+    -- The slash route is not the options surface: Reset all runs, Delete all says its own rule.
+    NS.ShowResetAll()
+    accept("OUTFITTERREBORN_RESET_ALL")
+    assertEqual(NS.GetSetting("scale"), 1, "the slash Reset all was refused")
+    M.__resetPrinted()
+    NS.Popups.ShowDeleteAll()
+    assertTrue(table.concat(M.__printed(), "\n"):find("Outfits can't be deleted in combat.", 1, true) ~= nil)
+    M.__lockdown = false
+end)

@@ -45,7 +45,7 @@ Composed by `H.MasterControls` from one declaration, the canonical rows in canon
 | Minimap button | `global.minimap.shown` | `NS.Launcher:IsShown()`/`SetShown()`; exempt from reset. The launcher's Show window entry has a key binding of its own, **Toggle outfit window** (`CLICK OutfitterRebornToggleWindow:LeftButton`, first in `Bindings.xml`), set on the Keybindings tab below or in Options → Keybindings |
 | Test mode | `state.testMode` | `NS.Preview.Start`/`Stop` (session; Reset all ends it) |
 | Reset position | button | Resets `bar.position` (the Outfit Bar page's Display tab has the same button, writing the same row) |
-| Reset all settings | button | `NS.ShowResetAll` |
+| Reset all settings | button | `NS.ShowResetAll("settings")`; an accept after combat starts is refused through `O.RefuseInCombat` (options-ui-§2), and `/or resetall` keeps no combat rule |
 
 The Master reactions are resolved at call time. The host stamps `default = false` on the two session
 rows, so the reset's session sweep reaches them (design §3.6).
@@ -60,7 +60,7 @@ rows, so the reset's session sweep reaches them (design §3.6).
 | Outfit changes | `equip.muteSounds` | `true` | Mute sound effects while changing outfits |
 | Outfit changes | `equip.showErrors` | `true` | Show equip errors |
 | Outfit changes | `equip.announceKeys` | `true` | Announce outfit changes from key bindings |
-| *(last, no heading)* | act | button | Delete all outfits… (`NS.Popups.ShowDeleteAll()`) |
+| *(last, no heading)* | act | button | Delete all outfits… (`NS.Popups.ShowDeleteAll("settings")`; an accept after combat starts is refused through `O.RefuseInCombat`, while `/or deleteall` keeps its own combat line) |
 
 The tooltip reactions are `NS.Tooltips.Refresh()` and `NS.Compare.Refresh()`; the hook bodies read
 both rows themselves. `auto.enabled` has no `onChange`: the trigger binder's `SETTINGS_CHANGED`

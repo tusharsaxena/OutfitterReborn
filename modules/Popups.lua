@@ -8,12 +8,15 @@ local _, NS = ...
 --   OUTFITTERREBORN_CONFIRM_DELETE        data = id            accept: NS.Outfits.Delete
 --   OUTFITTERREBORN_CONFIRM_REBUILD       data = { id, cfg }   accept: NS.Optimize.Rebuild
 --   OUTFITTERREBORN_CONFIRM_SET_CURRENT   data = id            accept: NS.Outfits.SetToCurrent
---   OUTFITTERREBORN_DELETE_ALL            no data              accept: NS.Outfits.DeleteAll (§3.6)
+--   OUTFITTERREBORN_DELETE_ALL            data = { from }      accept: NS.Outfits.DeleteAll (§3.6)
 --   OUTFITTERREBORN_EM_FULL               no data              no accept; raised by the list row's EM
 --                                                              box when EM.StoreOnServer answers it
 --
 -- OUTFITTERREBORN_RESET_ALL is settings/OptionsSetup.lua's. Every Show* refuses while stood down, and
 -- every accept checks the latch again: a popup shown before a stand-down acts on nothing after it.
+-- Delete all opened from the settings page (`from` "settings") refuses an accept in combat through the
+-- library's O.RefuseInCombat (options-ui-§2, LibKa0s Options minor 41), never in words of its own; the
+-- slash route keeps this addon's own combat line.
 --
 -- CALLS (at call time, no nil guard; design §12): NS.Outfits.Get/Delete/SetToCurrent/DeleteAll,
 -- NS.Optimize.Rebuild, NS.PlayerState.InCombat, NS.Dialogs.CloseAll.
@@ -66,8 +69,13 @@ StaticPopupDialogs["OUTFITTERREBORN_CONFIRM_SET_CURRENT"] = popup({
 StaticPopupDialogs["OUTFITTERREBORN_DELETE_ALL"] = popup({
     text = L["Delete every outfit on this character and re-create the built-in ones? Blizzard equipment sets come back as outfits. Your settings are not affected."],
     button1 = L["Delete all outfits"],
-    OnAccept = function()
+    OnAccept = function(_, data)
         -- Shown out of combat, accepted in it (timeout 0): the refusal comes before anything closes.
+        local H = NS.Helpers
+        if type(data) == "table" and data.from == "settings" and H and type(H.RefuseInCombat) == "function"
+            and H.RefuseInCombat("delete", "all outfits") then
+            return
+        end
         local refused = deleteAllRefusal()
         if refused then
             NS.Print(refused)
@@ -119,14 +127,15 @@ end
 
 --- Ask before deleting every outfit (`/or deleteall`, General > Behavior). Refused, with the line
 --- printed, in combat and while stood down (design §3.6).
+--- @param from string|nil "settings" from General > Behavior's button; nil from the slash verb
 --- @return table|false popup, string|nil why
-function P.ShowDeleteAll()
+function P.ShowDeleteAll(from)
     local why = deleteAllRefusal()
     if why then
         NS.Print(why)
         return false, why
     end
-    return StaticPopup_Show("OUTFITTERREBORN_DELETE_ALL") or false
+    return StaticPopup_Show("OUTFITTERREBORN_DELETE_ALL", nil, nil, { from = from }) or false
 end
 
 --- The Equipment Manager has no room for another set.

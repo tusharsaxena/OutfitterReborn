@@ -682,7 +682,7 @@ Total.
 - outfits: UsingItem reads the link into an item info, and answers the outfits that use it
 - outfits: the kind dispatch sends an EM outfit's items and slot edits to the EM
 
-### test_reset.lua (8)
+### test_reset.lua (9)
 
 - reset: Reset all settings restores the profile and keeps db.char deep-equal
 - reset: a profile switch and a profile copy keep every outfit
@@ -692,6 +692,7 @@ Total.
 - reset: Delete all survives a record with no name (the old AskReset's strlower(nil), INV §19)
 - reset: Delete all asks through OUTFITTERREBORN_DELETE_ALL, refuses in combat and stood down
 - reset: Reset all closes every open dialog first, and a draft writes nothing
+- reset: Reset all and Delete all opened from the settings page refuse an accept in combat through the library
 
 ### test_equip_plan.lua (32)
 
@@ -2019,7 +2020,7 @@ Total.
 | test_item_match.lua | 20 |
 | test_inventory.lua | 26 |
 | test_outfits.lua | 45 |
-| test_reset.lua | 8 |
+| test_reset.lua | 9 |
 | test_equip_plan.lua | 32 |
 | test_item_stats.lua | 22 |
 | test_companion.lua | 25 |
@@ -2078,4 +2079,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1720** |
+| **Total** | **1721** |

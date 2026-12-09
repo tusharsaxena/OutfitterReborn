@@ -54,7 +54,7 @@ local masterRows, masterTail = H.MasterControls({
     -- The bar's place is the `bar.position` row (settings/OutfitBar.lua); the reset applies that row's
     -- default through the one write seam.
     onResetPosition      = function() NS.ApplyDefault(NS.FindSchemaRow("bar.position")) end,
-    onResetAll           = function() NS.ShowResetAll() end,
+    onResetAll           = function() NS.ShowResetAll("settings") end,
 })
 
 -- Rows whose storage is not a profile path: the console (session), test mode (session) and the
@@ -142,7 +142,7 @@ local function afterBehavior(ctx)
     H.InlineButtonPair(ctx, {
         text    = L["Delete all outfits…"],
         tooltip = L["Deletes every outfit on this character and re-creates the built-in ones. Asks first. Your settings are not affected."],
-        onClick = function() NS.Popups.ShowDeleteAll() end,
+        onClick = function() NS.Popups.ShowDeleteAll("settings") end,
     })
 end
 
