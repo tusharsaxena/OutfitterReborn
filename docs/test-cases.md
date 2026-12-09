@@ -266,12 +266,13 @@ Total.
 - schema: a trigger flag written on an outfit with no trigger leaves no trigger table (design §3.3)
 - schema: an outfit batch is all or nothing and forwards through NS.Schema.SetMany
 
-### test_settings.lua (18)
+### test_settings.lua (19)
 
 - settings: the parent category registers eagerly and every page body renders quietly
 - settings: the pages register General first, then Outfit Bar, Outfit Window, and Profiles last
 - settings: General's tabs are Master controls, Behavior, Skin, then Keybindings last
 - settings: Master controls is composed by the library, with the bar's notes
+- settings: the composer's Test mode row declares default = false, so Reset all ends test mode
 - settings: Behavior holds the item tooltips, then the outfit changes
 - settings: General's strip draws Behavior's Tooltips before Outfit changes, each heading once
 - settings: the flyout and tooltip rows react through their modules
@@ -2004,7 +2005,7 @@ Total.
 | test_surface_parity.lua | 31 |
 | test_perf_harness.lua | 19 |
 | test_schema.lua | 25 |
-| test_settings.lua | 18 |
+| test_settings.lua | 19 |
 | test_slash.lua | 49 |
 | test_launcher.lua | 13 |
 | test_keybinds.lua | 22 |
@@ -2079,4 +2080,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1721** |
+| **Total** | **1722** |

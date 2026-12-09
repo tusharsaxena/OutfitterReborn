@@ -91,11 +91,11 @@ for _, row in ipairs(masterRows) do
     row.onChange = reactions[row.path] or row.onChange
     local own = ownStorage[row.path]
     if own then row.get, row.set = own.get, own.set end
-    -- options-ui-§15: Test mode "is ended by Reset all settings (the row declares default = false)".
-    -- The composer emits the row without one, so the reset's session-row walk would skip it; the
-    -- host stamps it here. The debug console likewise: the reset's session sweep turns it off
-    -- (design §3.6).
-    if (row.path == TEST_MODE_PATH or row.path == DEBUG_CONSOLE_PATH) and row.default == nil then
+    -- The reset's session sweep turns the debug console off (design §3.6): the composer emits that row
+    -- with no default, so S.ApplyDefault would skip it, and the host stamps one here. Test mode needs
+    -- no stamp: its composed row declares default = false (OptionsComposeMaster minor 2, LibKa0s
+    -- v1.130.0), which is how options-ui-§15's Reset all settings ends it.
+    if row.path == DEBUG_CONSOLE_PATH and row.default == nil then
         row.default = false
     end
 end

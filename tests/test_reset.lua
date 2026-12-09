@@ -145,7 +145,8 @@ test("reset: Reset all restores every profile row, sweeps the session rows, keep
         assertEqual(NS.GetSetting(e[1]), row.default, e[1] .. " was not reset")
     end
     assertEqual(NS.db.profile.windows.bar.point, "TOPLEFT", "the bar went back to its corner")
-    -- The session sweep: test mode ends and the debug console goes off.
+    -- The session sweep: test mode ends (its composed row's default = false, OptionsComposeMaster
+    -- minor 2) and the debug console goes off.
     assertEqual(preview.__count("Stop"), 1, "test mode was not ended")
     assertFalse(active)
     -- red under: the console row left without the default = false settings/General.lua stamps.

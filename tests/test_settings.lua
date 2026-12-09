@@ -72,6 +72,19 @@ test("settings: Master controls is composed by the library, with the bar's notes
     assertEqual(NS.FindSchemaRow("state.debugConsole").sessionOnly, true)
 end)
 
+test("settings: the composer's Test mode row declares default = false, so Reset all ends test mode", function()
+    -- OptionsComposeMaster minor 2 (LibKa0s v1.130.0, G-11): the row as composed, before
+    -- settings/General.lua binds it. red under: minor 1 (no default; S.ApplyDefault restores nothing).
+    local rows = NS.Helpers.MasterControls({ page = "general", addonName = NS.BRAND, testModePath = "state.testMode",
+        onResetPosition = function() end, onResetAll = function() end })
+    local found
+    for _, r in ipairs(rows) do if r.path == "state.testMode" then found = r end end
+    assertTrue(found ~= nil, "no Test mode row")
+    assertEqual(found.default, false)
+    assertEqual(found.sessionOnly, true)
+    assertEqual(NS.FindSchemaRow("state.testMode").default, false, "the registered row")
+end)
+
 -- ── Behavior (design §4.2, settings rework 2026-12-09) ─────────────────────────────────────────
 
 --- A page's strip as the renderer draws it: each tab (its group) in order, with its subsection runs in
