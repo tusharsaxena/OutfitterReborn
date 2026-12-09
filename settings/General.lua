@@ -102,9 +102,9 @@ end
 NS.RegisterSchemaRows(masterRows)
 
 -- ── Behavior ── (design §4.2) the item tooltips, then how outfits change. Tooltips comes first so
--- the tab's closing act, drawn after the last row, reads under Outfit changes, the subject it belongs
--- to (settings rework 2026-12-09, P6). The character sheet's item flyout rows are on Outfit Window >
--- Character sheet (settings/OutfitWindow.lua).
+-- the subsection closest to the tab's closing act, Outfit changes, is the last one above it
+-- (options-ui-§7; settings rework 2026-12-09, P6). The character sheet's item flyout rows are on
+-- Outfit Window > Character sheet (settings/OutfitWindow.lua).
 local BEHAVIOR = L["Behavior"]
 local TOOLTIPS = L["Tooltips"]
 local CHANGES = L["Outfit changes"]
@@ -135,9 +135,11 @@ NS.RegisterSchemaRows({
       tooltip = L["Shows 'Outfit equipped' on screen when a key binding wears or removes an outfit."] },
 })
 
---- Behavior's closing act (design §3.6): one button under no heading of its own (options-ui-§7),
---- drawn after the tab's last row, so it follows the Outfit changes subsection. The popup asks first
---- and refuses in combat or while stood down.
+--- Behavior's closing act (design §3.6): an act on the tab's whole subject, every outfit on the
+--- character, so it is drawn after every subsection through `afterGroup` (NS.GENERAL_AFTER_GROUP),
+--- under no heading, and its label names its whole object (options-ui-§7, an act on a tab with
+--- subsections). It is not a row of Outfit changes. The popup asks first and refuses in combat or
+--- while stood down.
 local function afterBehavior(ctx)
     H.InlineButtonPair(ctx, {
         text    = L["Delete all outfits…"],
