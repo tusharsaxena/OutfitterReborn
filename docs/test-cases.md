@@ -1418,7 +1418,7 @@ Total.
 - slot enables: another host's flyout, or one opened in lockdown, lifts nothing
 - slot enables: the flyout's hooks do nothing while stood down
 
-### test_bar.lua (46)
+### test_bar.lua (47)
 
 - bar: NS.Bar is published with the §7.7 surface
 - bar: bar.shown defaults false, so a fresh profile and a repaired one both come up hidden
@@ -1465,6 +1465,7 @@ Total.
 - bar: a profile switch redraws the bar from the new profile and rebinds the triggers
 - bar: Suspend hides it and stops the rebuilds; the stand-down keeps it down
 - bar: test mode shows the sample outfits with the strip, even with the bar off, and they do nothing
+- bar: out of combat test mode shows the bar whatever the visibility rule; in combat the rule governs
 - bar: Master scale multiplies a 1.25 base, so 1.0 draws as 1.25 did
 
 ### test_bar_look.lua (13)
@@ -2048,7 +2049,7 @@ Total.
 | test_list_model.lua | 8 |
 | test_rows_secure.lua | 29 |
 | test_slot_enables.lua | 29 |
-| test_bar.lua | 46 |
+| test_bar.lua | 47 |
 | test_bar_look.lua | 13 |
 | test_outfit_icons.lua | 17 |
 | test_broker.lua | 18 |
@@ -2077,4 +2078,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1719** |
+| **Total** | **1720** |

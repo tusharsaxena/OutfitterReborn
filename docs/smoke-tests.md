@@ -20,7 +20,8 @@ ForeverDB adoption (LibKa0s v1.114.0, 2026-11-25): an outfit tooltip's missing i
 retired by section 29 (ISF-OR-01, 2026-11-25), where this addon stops reading ForeverDB. Section 30
 is the 2026-11-29 audit and review remediation, one batched pass the owner runs before its merge.
 Section 31 is the LibKa0s v1.124.0 re-vendor's adoptions (2026-12-01). Section 32 is the test and sim
-mode re-look (2026-12-09): what the sample outfits now draw.
+mode re-look (2026-12-09): what the sample outfits now draw. Section 33 is the LibKa0s v1.130.0
+re-vendor's adoptions (2026-12-09).
 
 ## Sign-off
 
@@ -893,3 +894,15 @@ step passed. The Result column is the owner's to fill.
 | TSM-OR-3 (TS-3, both clients) | `/or test` and look at the window's Accessories rows; switch the skin once | Test Outfit 7's name is in the skin's banked color, unlike every other sample, and it repaints with the skin | |
 | TSM-OR-4 (TS-6, WoW Forever) | `/or test` on WoW Forever and look at Test Outfit 3 on the bar and the window | Test Outfit 3 shows the default chest icon, like Test Outfit 5, never a blank or question-mark icon | |
 | TSM-OR-5 (TS-7, both clients) | `/or test` and look at Test Outfit 7 on the window and the bar | The icon is a shirt glyph in light blue, drawn whole and borderless on the window row and colored on the bar button. Note whether the bar crops the glyph's edges (side finding SF-2 of the bundle) | |
+
+
+## 33. LibKa0s v1.130.0 adoptions (2026-12-09)
+
+The in-client checks of the v1.130.0 re-vendor's adoptions (Ka0sAddonsCommonTasks
+`docs/2026-12-09-ADDON_POLISH/`, bundle `docs/revendor/2026-12-09-v1.130.0/`). Retail and WoW Forever
+unless a row says which. Unrun: the builder never marks a step passed. The Result column is the
+owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| SM-RV130-OR-1 (placement, G-12) | Settings > General > Master controls: set *General visibility* to *Never*, then tick *Test mode*. Untick it. Set *General visibility* to *In combat* and tick *Test mode* again; then pull a training dummy | Under both values test mode shows the bar with its sample outfits and strip, and the bar can be dragged. Unticking under *Never* hides it again, and *General visibility* still reads *Never*. The pull ends test mode with its one line, and from then on the bar shows or hides as it did before test mode | |

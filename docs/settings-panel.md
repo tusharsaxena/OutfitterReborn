@@ -37,7 +37,7 @@ Composed by `H.MasterControls` from one declaration, the canonical rows in canon
 | Row | Path | Reaction |
 |---|---|---|
 | Enable Ka0s Outfitter Reborn | `enabled` | `NS.ApplyEnabled`: the stand-down latch's `disabled` hold |
-| General visibility | `visibility` (`always`, `inCombat`, `outOfCombat`, `never`) | `NS.OnVisibilityChanged()`; governs the bar, after `bar.shown` |
+| General visibility | `visibility` (`always`, `inCombat`, `outOfCombat`, `never`) | `NS.OnVisibilityChanged()`; governs the bar, after `bar.shown`. Out of combat, test mode sets it aside (preview-mode, *Placement outranks a visibility rule out of combat*); in combat it governs again, and the stored value never changes |
 | Master scale | `scale` | `NS.Bar.ApplyScale()`; the bar only (the note says the window follows the sheet), over the bar's 1.25 base (`Bar.BASE_SCALE`), so 1.0 draws as 1.25 did before |
 | Master opacity | `alpha` | `NS.Bar.ApplyAlpha()` |
 | Lock frame | `locked` | `NS.Bar.SetLocked(v)` |
