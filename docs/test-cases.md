@@ -266,17 +266,18 @@ Total.
 - schema: a trigger flag written on an outfit with no trigger leaves no trigger table (design §3.3)
 - schema: an outfit batch is all or nothing and forwards through NS.Schema.SetMany
 
-### test_settings.lua (17)
+### test_settings.lua (18)
 
 - settings: the parent category registers eagerly and every page body renders quietly
 - settings: the pages register General first, then Outfit Bar, Outfit Window, and Profiles last
-- settings: General's tabs are Master controls, Behavior, Tooltips, Skin, then Keybindings last
+- settings: General's tabs are Master controls, Behavior, Skin, then Keybindings last
 - settings: Master controls is composed by the library, with the bar's notes
-- settings: Behavior holds the outfit changes, then the character sheet's one row
-- settings: Tooltips holds the used-by line and the comparison
+- settings: Behavior holds the item tooltips, then the outfit changes
+- settings: General's strip draws Behavior's Tooltips before Outfit changes, each heading once
 - settings: the flyout and tooltip rows react through their modules
 - settings: Delete all outfits closes Behavior with no heading and asks through the popup
 - settings: the Outfit Bar page's tabs and rows, the position row never drawn
+- settings: the Outfit Bar page's strip puts Worn outfit highlight under Icons > Size and highlight
 - settings: the Outfit Bar page's Reset position writes the Master button's path, bar.position's default
 - settings: the global reset confirms with options-ui-§12's one wording, verbatim
 - settings: accepting the reset restores the profile and says so
@@ -1589,9 +1590,10 @@ Total.
 - test place: test mode's end puts a bar the player had on back at its saved place
 - test place: Reset position in test mode moves the bar to its starting place, as it says
 
-### test_window_settings.lua (21)
+### test_window_settings.lua (22)
 
 - window settings: the page holds the window's rows on two tabs, each with a tooltip
+- window settings: Character sheet draws Outfit window, then Item flyouts with both flyout switches
 - window settings: the page's Defaults puts every row back
 - window settings: Show the button on the character sheet hides and shows the sheet button in place
 - window settings: a profile switch carries the sheet button's row
@@ -1991,7 +1993,7 @@ Total.
 | test_surface_parity.lua | 31 |
 | test_perf_harness.lua | 19 |
 | test_schema.lua | 25 |
-| test_settings.lua | 17 |
+| test_settings.lua | 18 |
 | test_slash.lua | 49 |
 | test_launcher.lua | 13 |
 | test_keybinds.lua | 22 |
@@ -2044,7 +2046,7 @@ Total.
 | test_triggers_parity.lua | 13 |
 | test_preview.lua | 36 |
 | test_preview_place.lua | 8 |
-| test_window_settings.lua | 21 |
+| test_window_settings.lua | 22 |
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 35 |
 | test_dialogs.lua | 27 |
@@ -2065,4 +2067,4 @@ Total.
 | test_prose.lua | 15 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1711** |
+| **Total** | **1713** |

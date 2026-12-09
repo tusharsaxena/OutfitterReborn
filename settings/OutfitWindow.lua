@@ -1,22 +1,29 @@
 local _, NS = ...
 -- settings/OutfitWindow.lua — the Outfit Window settings page, `window` (smoke round 3 E11), registered
 -- between Outfit Bar and Profiles. Everything configurable about the docked outfit window and the
--- character-sheet surfaces it brings. Tabs: Character sheet (the sheet's button, the slot check boxes,
--- the flyout arrows' drawer, the gap between the sheet and the window) and List (which item sections
--- the window lists, which marks an outfit row draws, and the default outfit icon).
+-- character-sheet surfaces it brings. Tabs: Character sheet, in two subsections (settings rework
+-- 2026-12-09): Outfit window (the sheet's button, the slot check boxes, the gap between the sheet and
+-- the window) and Item flyouts (the flyout's click-to-open, the flyout arrows' drawer); and List (which
+-- item sections the window lists, which marks an outfit row draws, and the default outfit icon).
 --
 -- NO SECOND SWITCHES (options-ui-§15). Each row is a state no other row holds. The Master controls
 -- govern the outfit bar only (the window follows the character sheet, O14), so the window takes no
--- scale, opacity or lock here. General > Behavior's "Open the item flyout..." row is the flyout's
--- lists and clicks; the Drawer row here is where the arrows sit while the window is open: two states,
--- so that row stays on General. The page draws no color, so no FromSkin companion is owed
--- (skinning-§6), and no font, border or bar block, so nothing is composed (options-ui-§16).
+-- scale, opacity or lock here. The two Item flyouts rows are two states of the character sheet's
+-- flyout: `quickSlots.enabled` is its lists and clicks, `window.drawer` its arrows and where it opens.
+-- Both follow the paper doll whether or not the outfit window is open (Forever smoke S7,
+-- modules/QuickSlots.lua), so neither takes a disabledIf. The click row's literal lives here, not
+-- restamped in settings/General.lua, because a page's rows sort by declaration order: one declared in
+-- an earlier file would sort ahead of every row here and split the Item flyouts run in two. The page
+-- draws no color, so no FromSkin companion is owed (skinning-§6), and no font, border or bar block, so
+-- nothing is composed (options-ui-§16).
 --
--- No row carries an onChange. The modules read these paths when they draw, and each surface follows a
--- write (SETTINGS_CHANGED for a `window.*` path) and a profile switch (PROFILE_CHANGED) itself, so the
--- panel, `/or set` and a reset all reach it the same way: modules/Dock.lua (the sheet button, the
--- drawer; the gap at the follow's next tick), modules/SlotEnables.lua (the boxes) and
--- modules/Window.lua (the list's sections and marks, redrawn on the follow tick).
+-- One row carries an onChange: `quickSlots.enabled` calls NS.QuickSlots.SetEnabled (its hook bodies
+-- read the row themselves, so a profile switch needs no call). The others carry none. The modules read
+-- these paths when they draw, and each surface follows a write (SETTINGS_CHANGED for a `window.*` path)
+-- and a profile switch (PROFILE_CHANGED) itself, so the panel, `/or set` and a reset all reach it the
+-- same way: modules/Dock.lua (the sheet button, the drawer; the gap at the follow's next tick),
+-- modules/SlotEnables.lua (the boxes) and modules/Window.lua (the list's sections and marks, redrawn on
+-- the follow tick).
 --
 -- THE DEFAULT OUTFIT ICON (IC-OR) is `outfits.defaultIcon` (plural: an `outfit.<field>` path is an
 -- outfit's own row on NS.OutfitSchema, design §3.5), a profile FileDataID read by
@@ -38,19 +45,32 @@ local SHEET = L["Character sheet"]
 local LIST = L["List"]
 
 -- ── Character sheet ─────────────────────────────────────────────────────────────────────────────
+-- Outfit window: the rows that matter only to a player who uses the docked window. Item flyouts: the
+-- character sheet's item flyout, which works without the window. Each subsection's rows stay
+-- contiguous, so each heading is drawn once.
+local DOCKED = L["Outfit window"]
+local FLYOUTS = L["Item flyouts"]
+
 NS.RegisterSchemaRows({
-    { path = "window.sheetButton", page = PAGE, group = SHEET, type = "bool",
+    { path = "window.sheetButton", page = PAGE, group = SHEET, subgroup = DOCKED, type = "bool",
       label = L["Show the button on the character sheet"], default = D.sheetButton,
       tooltip = L["Shows the button beside the Equipment Manager tab that opens and closes the outfit window. With it off, open the window from the minimap button, a key binding or /or show."] },
-    { path = "window.slotBoxes", page = PAGE, group = SHEET, type = "bool",
+    { path = "window.slotBoxes", page = PAGE, group = SHEET, subgroup = DOCKED, type = "bool",
       label = L["Show slot check boxes"], default = D.slotBoxes,
       tooltip = L["While an outfit is selected in the window, puts a check box on each character-sheet slot to choose which slots the outfit sets. With it off, use the window's Slots: All and None buttons."] },
-    { path = "window.drawer", page = PAGE, group = SHEET, type = "bool",
-      label = L["Show the flyout arrows and open flyouts outward"], default = D.drawer,
-      tooltip = L["Shows the flyout arrow on every character-sheet slot and opens every flyout away from the character: the left column to the left, the right column to the right, the bottom row down. With it off, the arrows and flyouts stay as the game draws them."] },
-    { path = "window.dockGap", page = PAGE, group = SHEET, type = "number", min = 0, max = 40, step = 1,
+    { path = "window.dockGap", page = PAGE, group = SHEET, subgroup = DOCKED, type = "number",
+      min = 0, max = 40, step = 1,
       startsLine = true, label = L["Gap from the character sheet (px)"], default = D.dockGap,
       tooltip = L["Space between the character sheet's right edge and the outfit window, in pixels."] },
+    { path = "quickSlots.enabled", page = PAGE, group = SHEET, subgroup = FLYOUTS, type = "bool",
+      label = L["Open the item flyout when you click an empty slot or drop an item on it"],
+      default = NS.defaults.profile.quickSlots.enabled,
+      tooltip = L["Shows the items that fit a character-sheet slot, so you can pick one to put on. The slot arrows are the next setting, and they work with this one off."],
+      -- The hook bodies read the row themselves, so a profile switch needs no call.
+      onChange = function(v) NS.QuickSlots.SetEnabled(v) end },
+    { path = "window.drawer", page = PAGE, group = SHEET, subgroup = FLYOUTS, type = "bool",
+      label = L["Show the flyout arrows and open flyouts outward"], default = D.drawer,
+      tooltip = L["Shows the flyout arrow on every character-sheet slot and opens every flyout away from the character: the left column to the left, the right column to the right, the bottom row down. It works with or without the outfit window. With it off, the arrows and flyouts stay as the game draws them."] },
 })
 
 -- ── List ───────────────────────────────────────────────────────────────────────────────────────
@@ -109,7 +129,7 @@ NS.WINDOW_PAGE = {
     key             = PAGE,
     title           = L["Outfit Window"],
     panelName       = "OutfitterRebornWindowPanel",
-    defaultsTooltip = L["Restore every Outfit Window setting to its default."],
+    defaultsTooltip = L["Restore every Outfit Window setting to its default, the item flyout's click-to-open included."],
     afterGroup      = { [LIST] = afterList },
 }
 

@@ -10,7 +10,10 @@ change is test-first and ends with the green gate ([testing.md](testing.md)). Ev
 2. Add the row to its page file (`settings/General.lua`, `settings/OutfitBar.lua` or
    `settings/OutfitWindow.lua`):
    `{ path, page, group, type, label = L["…"], tooltip = L["…"], default = D.<key>, onChange }`. The
-   `group` is the tab; a page's tabs appear in `group` declaration order.
+   `group` is the tab; a page's tabs appear in `group` declaration order. Declare the row in the file
+   of the page that draws it: a page's rows sort by declaration order across every settings file, so
+   a row stamped to a later page from an earlier file sorts ahead of that page's own rows. Keep a
+   `subgroup`'s rows together, or its heading is drawn twice.
 3. If something must react, put it in `onChange` or in a module's `SETTINGS_CHANGED` handler, never
    both. Never write the store directly: `NS.SetByPath(path, value)` is the one seam.
 4. Add the English strings to the right `locales/enUS*.lua` file (the key is the string).

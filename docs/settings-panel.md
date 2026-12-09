@@ -13,9 +13,9 @@ there is no LoadOnDemand split (H21; the comment is in `settings/OptionsSetup.lu
 
 | Page | Covers |
 |---|---|
-| General | Master controls, automatic outfit changes and equip behavior, tooltips, the skin, and key bindings |
-| Outfit Bar | Whether the bar shows and how it marks the worn outfit, opacity in combat; its layout (Grouped or Collapsed), icons and their border, category labels, and its window frame (background and border) |
-| Outfit Window | The character sheet's button, slot check boxes and flyout arrows, the window's gap from the sheet; which item sections the list shows and which marks an outfit row draws |
+| General | Master controls, item tooltips and how outfits change (automatic changes, equip behavior), the skin, and key bindings |
+| Outfit Bar | Whether the bar shows, opacity in combat; its layout (Grouped or Collapsed), the icons (their size, how they mark the worn outfit, their border), category labels, and its window frame (background and border) |
+| Outfit Window | The character sheet's button and slot check boxes and the window's gap from the sheet; the sheet's item flyout (click-to-open and the flyout arrows); which item sections the list shows and which marks an outfit row draws |
 | Profiles | AceDB profiles: settings only; outfits belong to each character |
 
 ## Landing page
@@ -54,27 +54,25 @@ rows, so the reset's session sweep reaches them (design §3.6).
 
 | Subgroup | Path | Default | Label |
 |---|---|---|---|
+| Tooltips | `tooltip.usedBy` | `true` | Show which outfits use an item |
+| Tooltips | `tooltip.compare` | `true` | Compare items with your outfits |
 | Outfit changes | `auto.enabled` | `true` | Switch outfits automatically |
 | Outfit changes | `equip.muteSounds` | `true` | Mute sound effects while changing outfits |
 | Outfit changes | `equip.showErrors` | `true` | Show equip errors |
 | Outfit changes | `equip.announceKeys` | `true` | Announce outfit changes from key bindings |
-| Character sheet | `quickSlots.enabled` | `true` | Open the item flyout when you click an empty slot or drop an item on it |
 | *(last, no heading)* | act | button | Delete all outfits… (`NS.Popups.ShowDeleteAll()`) |
 
-`auto.enabled` has no `onChange`: the trigger binder's `SETTINGS_CHANGED` handler is the one route,
-so the panel, `/or auto`, the key bindings and a profile change all reach it the same way.
-`quickSlots.enabled` reacts with `NS.QuickSlots.SetEnabled(v)`. The act is drawn by
-`NS.GENERAL_AFTER_GROUP["Behavior"]`, after the tab's last row (options-ui-§7).
+The tooltip reactions are `NS.Tooltips.Refresh()` and `NS.Compare.Refresh()`; the hook bodies read
+both rows themselves. `auto.enabled` has no `onChange`: the trigger binder's `SETTINGS_CHANGED`
+handler is the one route, so the panel, `/or auto`, the key bindings and a profile change all reach
+it the same way. The act is drawn by `NS.GENERAL_AFTER_GROUP["Behavior"]`, after the tab's last row
+(options-ui-§7). Tooltips comes first so the act follows *Outfit changes*, the subject it belongs to
+(settings rework 2026-12-09). Until that rework the tooltip rows were a tab of their own and the
+flyout's click-to-open row (`quickSlots.enabled`) closed this tab under a *Character sheet* heading;
+it is now on Outfit Window > Character sheet > Item flyouts.
 
-### Tooltips
-
-| Path | Default | Label |
-|---|---|---|
-| `tooltip.usedBy` | `true` | Show which outfits use an item |
-| `tooltip.compare` | `true` | Compare items with your outfits |
-
-The reactions are `NS.Tooltips.Refresh()` and `NS.Compare.Refresh()`; the hook bodies read both rows
-themselves.
+The General Defaults tooltip names what it resets: Master controls, Behavior and the skin, then
+`H.KEYBINDS_UNCHANGED`.
 
 ### Skin
 
@@ -109,7 +107,6 @@ on the right, and the header drags it. Tabs in declaration order:
 | Path | Default | Label |
 |---|---|---|
 | `bar.shown` | `false` | Show outfit bar |
-| `bar.worn.style` | `both` (`both`, `mark`, `border`, `none`) | Worn outfit highlight |
 | `bar.combatAlpha` | `1.0` (0 to 1, step 0.05) | Opacity in combat (%) |
 | `bar.position` | `TOPLEFT 200 -200` | Outfit bar position (`skipRender`; encodes `profile.windows.bar`) |
 | *(after the tab)* | button | Reset position: `NS.ApplyDefault` on `bar.position`, the Master button's twin |
@@ -128,7 +125,11 @@ on the right, and the header drags it. Tabs in declaration order:
 
 ### Icons
 
-`bar.icons.size` (`32`, 16 to 64, *Icon size (px)*), then the library's Border block (`H.BorderGroup`,
+Under *Size and highlight*: `bar.icons.size` (`32`, 16 to 64, *Icon size (px)*) and `bar.worn.style`
+(`both`; `both`, `mark`, `border`, `none`; *Worn outfit highlight*: the corner check, the accent
+edge, both or neither on a worn outfit's icon). The highlight row was on Display until the settings
+rework 2026-12-09, which moved it here because it changes each icon's look and merged the one-row
+*Size* subsection. Then, under *Border*, the library's Border block (`H.BorderGroup`,
 prefix `bar.icons.`, on the skin's icon family): show, style, size, color and *Use class color*
 with *Use the skin's border*, then this addon's *Use the skin's color*
 (`bar.icons.borderColorFromSkin`). With both companions on, a button wears the skin's own window
@@ -187,18 +188,25 @@ its own get/set are its storage.
 
 `settings/OutfitWindow.lua`, page `window` (smoke round 3 E11): everything configurable about the
 docked outfit window and the sheet surfaces it brings. The Master controls govern the bar only, so
-the window takes no scale, opacity or lock here (it draws at its own fixed 1.25, `NS.Window.SCALE`); General > Behavior's flyout row (`quickSlots.enabled`,
-the flyout's lists and clicks) is a different state from the drawer row and stays on General. Tabs in
-declaration order:
+the window takes no scale, opacity or lock here (it draws at its own fixed 1.25, `NS.Window.SCALE`).
+The Defaults tooltip says it resets every Outfit Window setting, the item flyout's click-to-open
+included. Tabs in declaration order:
 
 ### Character sheet
 
-| Path | Default | Label |
-|---|---|---|
-| `window.sheetButton` | `true` | Show the button on the character sheet: off, the button stays hidden (still anchored); the window opens from the minimap button, a key binding or `/or show` |
-| `window.slotBoxes` | `true` | Show slot check boxes: off, no box shows for any selection |
-| `window.drawer` | `true` | Show the flyout arrows and open flyouts outward, on the character sheet whether or not the window is open (Forever smoke feedback S7): off, the arrows and flyouts stay Blizzard's |
-| `window.dockGap` | `0` (0 to 40) | Gap from the character sheet (px): sheet units right of the dock's edge; never the alone test window |
+| Subgroup | Path | Default | Label |
+|---|---|---|---|
+| Outfit window | `window.sheetButton` | `true` | Show the button on the character sheet: off, the button stays hidden (still anchored); the window opens from the minimap button, a key binding or `/or show` |
+| Outfit window | `window.slotBoxes` | `true` | Show slot check boxes: off, no box shows for any selection |
+| Outfit window | `window.dockGap` | `0` (0 to 40) | Gap from the character sheet (px): sheet units right of the dock's edge; never the alone test window |
+| Item flyouts | `quickSlots.enabled` | `true` | Open the item flyout when you click an empty slot or drop an item on it: reacts with `NS.QuickSlots.SetEnabled(v)`; the hook bodies read the row themselves |
+| Item flyouts | `window.drawer` | `true` | Show the flyout arrows and open flyouts outward, on the character sheet whether or not the window is open (Forever smoke feedback S7): off, the arrows and flyouts stay Blizzard's |
+
+The two *Item flyouts* rows are two states of the sheet's item flyout, side by side since the settings
+rework 2026-12-09 moved `quickSlots.enabled` here from General > Behavior: the click row is the
+flyout's lists and clicks, the drawer row its arrows and where it opens. Neither depends on the other
+or on the outfit window, so neither carries a `disabledIf`; their tooltips say so. The click row's
+literal is declared in `settings/OutfitWindow.lua`, since a page's rows sort by declaration order.
 
 ### List
 
@@ -211,8 +219,8 @@ declaration order:
 | `window.marks.trigger` | `true` | Show the automation mark |
 | `outfits.defaultIcon` | `132724` | Default outfit icon (IC-OR): the icon an outfit with none of its own draws (NS.OutfitIcon's last rung: its window row, its bar button, a worn outfit's broker icon), the broker's idle icon and the sheet button. A FileDataID; `skipRender`, drawn by the library's `O.IconChooser` (Options minor 39) closing the tab under *Outfit rows*: the preview, *Choose icon...* and *Reset icon*, FileDataID-only (no swatch, and the browser it opens offers no Glyphs or Markers tab: the opener asks the lease for a FileDataID-only request, IconBrowser minor 4, ORB-17), on the outfit menu's own browser lease (`NS.IconBrowser.DefaultOpener()`; the outfit window closing leaves a browser it opened alone, ORB-9), whose Recommended tab then lists the default and every trigger's icon. Plural `outfits`: an `outfit.<field>` path is an outfit's own row |
 
-No row has an `onChange`, and the page draws no color, font or border block, so no FromSkin companion
-or composed group is owed. Each surface follows a `window.*` write (`SETTINGS_CHANGED`) and a profile
+Only `quickSlots.enabled` has an `onChange`, and the page draws no color, font or border block, so no
+FromSkin companion or composed group is owed. Each other surface follows a `window.*` write (`SETTINGS_CHANGED`) and a profile
 switch (`PROFILE_CHANGED`) itself: modules/Dock.lua (the button, the drawer; the gap through the
 follow's corner compare), modules/SlotEnables.lua (the boxes) and modules/Window.lua (the sections and
 marks, redrawn on the follow tick). `outfits.defaultIcon` the same way: the window, the bar, the
