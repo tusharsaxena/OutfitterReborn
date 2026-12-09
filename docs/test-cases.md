@@ -1540,12 +1540,11 @@ Total.
 - parity: the menu sorts as legacy's, and a renamed or refiled row by the same rule
 - parity: a class row is offered to its own class only, as the legacy menu filtered it
 
-### test_preview.lua (37)
+### test_preview.lua (36)
 
 - preview: NS.Preview publishes the §8 surface and starts off
-- preview: the placeholders are five Test Outfits in two rows, each stamped placeholder and preview:<n>
-- preview: Start fills the bar with the five sample outfits, real icons and the localized strip
-- preview: the bar draws Test Outfit 1's worn highlight under each bar.worn.style, and none on the other samples
+- preview: the placeholders are seven Test Outfits in two rows, each stamped placeholder and preview:<n>
+- preview: Start fills the bar with the seven sample outfits, real icons and the localized strip
 - preview: the window lists the same samples as the bar, and the real outfits again after
 - preview: placeholders never equip and a whole session writes nothing to the saved data
 - preview: refused in combat with the exact line, and silent while stood down
@@ -1555,9 +1554,9 @@ Total.
 - preview: Reset all and the General row's switch both end it
 - preview: re-locking the bar does not end it, and Toggle flips it
 - preview: Start and Stop each announce PREVIEW_CHANGED once, and a repeat is a no-op
-- preview: Start records the mode and the bar it opened; the source answers the five samples
+- preview: Start records the mode and the bar it opened; the source answers the seven samples
 - preview: every start and stop, from any source, repaints an open settings panel
-- preview window: the list is the five samples under their headers, no item section, nothing armed
+- preview window: the list is the seven samples under their headers, no item section, nothing armed
 - preview window: every row handler refuses a sample quietly, the gear browses, and nothing is written
 - preview window: with the sheet closed, test mode shows the window alone in the screen center
 - preview window: opening the sheet docks it, closing the sheet puts it back alone
@@ -1590,6 +1589,14 @@ Total.
 - test place: a drag of the test bar saves as usual, and test mode's end keeps it there
 - test place: test mode's end puts a bar the player had on back at its saved place
 - test place: Reset position in test mode moves the bar to its starting place, as it says
+
+### test_preview_samples.lua (5)
+
+- preview: the bar draws Test Outfit 1's worn highlight under each bar.worn.style, and none on the other samples
+- preview window: Test Outfit 6 draws the dimmed automation mark and the Disabled name
+- preview window: Test Outfit 7's name draws in the banked color
+- preview: Test Outfit 7 draws its glyph in its color on the bar and the window
+- preview: on Forever's spec shape (no spec icon) Test Outfit 3 draws the default icon on the bar and the window
 
 ### test_window_settings.lua (22)
 
@@ -2045,8 +2052,9 @@ Total.
 | test_outfit_icons.lua | 17 |
 | test_broker.lua | 18 |
 | test_triggers_parity.lua | 13 |
-| test_preview.lua | 37 |
+| test_preview.lua | 36 |
 | test_preview_place.lua | 8 |
+| test_preview_samples.lua | 5 |
 | test_window_settings.lua | 22 |
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 35 |
@@ -2068,4 +2076,4 @@ Total.
 | test_prose.lua | 15 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1714** |
+| **Total** | **1718** |

@@ -208,6 +208,7 @@ local SUITES = {
 
     { name = "test_preview" },
     { name = "test_preview_place" },
+    { name = "test_preview_samples" },
     { name = "test_window_settings" },
     { name = "test_flyout_tint" },
 

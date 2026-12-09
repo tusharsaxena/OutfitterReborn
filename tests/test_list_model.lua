@@ -141,6 +141,10 @@ test("list model: in test mode the list is the sample outfits under their header
     assertNil(entries[2].status)
     assertEqual(calls(), 0, "test mode read the store's status")
     local all = LM.Build({}, {})
-    assertEqual(all[#all].id, "preview:5")
-    assertEqual(all[#all].status, "missing", "the missing sample carries its status")
+    local byId = {}
+    for _, e in ipairs(all) do if e.id then byId[e.id] = e end end
+    assertEqual(byId["preview:5"].status, "missing", "the missing sample carries its status")
+    assertEqual(byId["preview:6"].status, "disabled", "the disabled sample carries its status")
+    assertEqual(all[#all].id, "preview:7")
+    assertEqual(all[#all].status, "banked", "the banked sample carries its status")
 end)

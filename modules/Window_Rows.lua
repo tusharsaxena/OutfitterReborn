@@ -27,7 +27,7 @@ local _, NS = ...
 -- render, and at PLAYER_REGEN_DISABLED (modules/Dock.lua).
 --
 -- A SAMPLE ROW (test mode, smoke round 2 design G7; the entry's `placeholder`) draws its record's
--- display fields (worn, triggered, em, status) instead of the live state, and every handler refuses
+-- display fields (worn, triggered, dimmed, em, status) instead of the live state, and every handler refuses
 -- it quietly: the row click, the worn box (which takes its drawn state back) and the EM mark. Its gear
 -- opens the sample's browse-only outfit menu (smoke round 3 E4: every data row disabled, in
 -- NS.OutfitMenu). Its tooltip is the bar's sample line. Only item rows arm, and test mode lists none.
@@ -280,7 +280,7 @@ end
 -- What an outfit row's marks say: the live state, or a sample's display fields (test mode).
 -- @return boolean worn, boolean em, boolean trigger shown, boolean trigger dimmed
 local function outfitMarks(e, rec)
-    if e.placeholder then return rec.worn == true, rec.em == true, rec.triggered == true, false end
+    if e.placeholder then return rec.worn == true, rec.em == true, rec.triggered == true, rec.dimmed == true end
     local trigger = rec.trigger
     local shown = (trigger and trigger.id) and true or false
     local dim = shown and (NS.GetSetting("auto.enabled") == false or trigger.disabled == true)

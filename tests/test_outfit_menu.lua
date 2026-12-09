@@ -639,7 +639,7 @@ test("menu: nothing in the sample's menu reaches a real outfit, whatever row is 
         spy(NS, "RebuildDialog", { "Open" }), spy(NS, "TriggerDialog", { "Open" }), spy(NS, "IconBrowser", { "Open" }),
         spy(NS, "Outfits", { "SetFlag", "SetBinding" }), spy(NS, "EM", { "SetStored" }),
     }
-    for n = 1, 5 do
+    for n = 1, #NS.PreviewOutfits.Rows()[1].outfits + #NS.PreviewOutfits.Rows()[2].outfits do
         ctl.menus = {}
         assertTrue(NS.OutfitMenu.Open({}, "preview:" .. n))
         -- The library would refuse a disabled row; click each anyway, so no path through it acts.

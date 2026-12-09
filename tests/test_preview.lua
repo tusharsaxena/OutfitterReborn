@@ -1,5 +1,5 @@
 -- tests/test_preview.lua — P4.22 (design §8): test mode. modules/Preview.lua turns the outfit bar
--- over to defaults/PreviewOutfits.lua's five sample outfits under the amber strip; nothing is equipped
+-- over to defaults/PreviewOutfits.lua's seven sample outfits under the amber strip; nothing is equipped
 -- or saved; and the mode ends on its own switch, on combat (with one line), on Reset all and,
 -- silently, on the stand-down, but not on re-locking the bar. The window lists the same samples
 -- (smoke round 2 design G7, which reverses H17): the window section below.
@@ -12,11 +12,22 @@ local test, assertEqual, assertTrue, assertFalse, assertNil =
     T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
 
 -- Name and own icon; Test Outfit 3 has none and is keyed as a seeded spec outfit, Test Outfit 5 has
--- none and draws the default.
+-- none and draws the default, and Test Outfit 7's is a glyph (GLYPH, resolved through NS.Icon;
+-- docs/test-sim/2026-12-09 TS-7). What the new samples draw is test_preview_samples'.
+local GLYPH = "ph:t-shirt"
 local SAMPLES = {
     { "Test Outfit 1", 132276 }, { "Test Outfit 2", 1376041 }, { "Test Outfit 3", nil },
-    { "Test Outfit 4", 132261 }, { "Test Outfit 5", nil },
+    { "Test Outfit 4", 132261 }, { "Test Outfit 5", nil }, { "Test Outfit 6", 136245 },
+    { "Test Outfit 7", GLYPH },
 }
+local SAMPLE_COUNT = #SAMPLES
+
+--- A sample's stored icon as the data file holds it: a glyph name resolved to its path.
+local function sampleIcon(NS, n)
+    local icon = SAMPLES[n][2]
+    if icon == GLYPH then return NS.Icon(GLYPH) end
+    return icon
+end
 local STRIP = "Test mode: sample outfits. Nothing is equipped or saved"
 local REFUSED = "Test mode is not available in combat."
 local ENDED = "Test mode ended: you entered combat."
@@ -106,7 +117,7 @@ test("preview: NS.Preview publishes the §8 surface and starts off", function()
     assertEqual(T.NS.State.testMode, false)
 end)
 
-test("preview: the placeholders are five Test Outfits in two rows, each stamped placeholder and preview:<n>", function()
+test("preview: the placeholders are seven Test Outfits in two rows, each stamped placeholder and preview:<n>", function()
     local NS = scene()
     local rows = NS.PreviewOutfits.Rows()
     assertEqual(#rows, 2)
@@ -117,22 +128,22 @@ test("preview: the placeholders are five Test Outfits in two rows, each stamped 
         for _, rec in ipairs(row.outfits) do
             n = n + 1
             assertEqual(rec.name, SAMPLES[n][1])
-            assertEqual(rec.icon, SAMPLES[n][2])
+            assertEqual(rec.icon, sampleIcon(NS, n))
             assertTrue(rec.placeholder == true, "placeholder " .. n)
             -- red under: a stamp that numbers each row from 1 (preview:1..3, then preview:1..2)
             assertEqual(rec.id, "preview:" .. n)
         end
     end
-    assertEqual(n, 5)
+    assertEqual(n, SAMPLE_COUNT)
     -- Stamped once: a second read answers the same records.
     assertTrue(NS.PreviewOutfits.Rows()[1].outfits[1] == rows[1].outfits[1])
     -- No sample resolves in the store (C28; the id rule's own red is test_outfits').
-    for i = 1, 5 do assertNil(NS.Outfits.Get("preview:" .. i), "preview:" .. i .. " in the store") end
+    for i = 1, SAMPLE_COUNT do assertNil(NS.Outfits.Get("preview:" .. i), "preview:" .. i .. " in the store") end
 end)
 
 -- ── what it shows ─────────────────────────────────────────────────────────────────────────────
 
-test("preview: Start fills the bar with the five sample outfits, real icons and the localized strip", function()
+test("preview: Start fills the bar with the seven sample outfits, real icons and the localized strip", function()
     local NS, M = scene()
     NS.Outfits.Create("Real", naked())
     settle(M)
@@ -148,43 +159,15 @@ test("preview: Start fills the bar with the five sample outfits, real icons and 
         icons[#icons + 1] = btn.icon:GetTexture()
     end
     -- red under: a Source that answers Bar.LiveSource's rows
-    assertEqual(table.concat(names, ","), "Test Outfit 1,Test Outfit 2,Test Outfit 3,Test Outfit 4,Test Outfit 5")
+    assertEqual(table.concat(names, ","),
+        "Test Outfit 1,Test Outfit 2,Test Outfit 3,Test Outfit 4,Test Outfit 5,Test Outfit 6,Test Outfit 7")
     local spec = NS.Triggers.Get("SPEC_1").icon
     assertTrue(type(spec) == "number" and spec ~= NS.Constants.DEFAULT_OUTFIT_ICON, "the mock has a spec icon")
     -- red under: a Test Outfit 3 that is not keyed SPEC_1 (it would draw the default)
-    assertEqual(table.concat(icons, ","), "132276,1376041," .. spec .. ",132261," .. NS.Constants.DEFAULT_OUTFIT_ICON)
+    assertEqual(table.concat(icons, ","), "132276,1376041," .. spec .. ",132261," .. NS.Constants.DEFAULT_OUTFIT_ICON
+        .. ",136245," .. NS.Icon(GLYPH))
     assertTrue(stripShown(NS), "the strip is up")
     assertEqual(NS.Bar.Frame().strip.text:GetText(), STRIP)
-end)
-
-test("preview: the bar draws Test Outfit 1's worn highlight under each bar.worn.style, and none on the other samples", function()
-    -- TS-1 (docs/test-sim/2026-12-09): Outfit Bar > Icons > Worn outfit highlight is judged in test
-    -- mode, so the sample marked worn must draw it through the bar's own paint path.
-    local NS, M = scene()
-    NS.Preview.Start()
-    settle(M)
-    local function shown(btn) return btn.worn:IsShown(), btn.wornEdge ~= nil and btn.wornEdge:IsShown() end
-    local function check(style, wantMark, wantEdge)
-        NS.SetByPath("bar.worn.style", style)
-        settle(M)
-        local first = false
-        for _, btn in ipairs(NS.Bar.Buttons()) do
-            local mark, edge = shown(btn)
-            if btn.outfit.id == "preview:1" then
-                first = true
-                -- red under: SetButton's not rec.placeholder guard (the bar ignores a sample's worn field)
-                assertEqual(mark, wantMark, style .. ": Test Outfit 1's worn mark")
-                assertEqual(edge, wantEdge, style .. ": Test Outfit 1's accent edge")
-            else
-                assertFalse(mark or edge, style .. ": " .. btn.outfit.name .. " drawn worn")
-            end
-        end
-        assertTrue(first, "Test Outfit 1 is on the bar")
-    end
-    check("both", true, true)
-    check("mark", true, false)
-    check("border", false, true)
-    check("none", false, false)
 end)
 
 test("preview: the window lists the same samples as the bar, and the real outfits again after", function()
@@ -203,7 +186,7 @@ test("preview: the window lists the same samples as the bar, and the real outfit
     local found, samples = listed()
     -- red under: a list model that ignores test mode (H17's real data)
     assertFalse(found, "the real outfit is in the test window's list")
-    assertEqual(samples, 5)
+    assertEqual(samples, SAMPLE_COUNT)
     NS.Preview.Stop()
     settle(M)
     found, samples = listed()
@@ -361,7 +344,7 @@ test("preview: Start and Stop each announce PREVIEW_CHANGED once, and a repeat i
     assertEqual(table.concat(seen, ","), "true,false")
 end)
 
-test("preview: Start records the mode and the bar it opened; the source answers the five samples", function()
+test("preview: Start records the mode and the bar it opened; the source answers the seven samples", function()
     local NS, M = scene()
     assertFalse(NS.Preview.IsActive())
     assertEqual(NS.Preview.openedBar, false)
@@ -371,7 +354,7 @@ test("preview: Start records the mode and the bar it opened; the source answers 
     assertEqual(NS.Preview.openedBar, true)
     local n = 0
     for _, row in ipairs(NS.Preview.Source.Rows()) do n = n + #row.outfits end
-    assertEqual(n, 5)
+    assertEqual(n, SAMPLE_COUNT)
     assertEqual(NS.Preview.Source.Rows(), NS.PreviewOutfits.Rows())
 end)
 
@@ -454,7 +437,7 @@ end
 
 -- ── the list ──────────────────────────────────────────────────────────────────────────────────
 
-test("preview window: the list is the five samples under their headers, no item section, nothing armed", function()
+test("preview window: the list is the seven samples under their headers, no item section, nothing armed", function()
     local NS, M = testScene()
     local real = realOutfit(NS)
     M.__sheets.place(M.CharacterFrame, 300, 500)
@@ -474,8 +457,9 @@ test("preview window: the list is the five samples under their headers, no item 
         assertTrue(e.id ~= real, "the real outfit is listed in test mode")
     end
     assertEqual(table.concat(shape, ","),
-        "category:Complete,outfit:preview:1,outfit:preview:2,outfit:preview:3,category:Accessory,outfit:preview:4,outfit:preview:5")
-    assertEqual(outfits, 5)
+        "category:Complete,outfit:preview:1,outfit:preview:2,outfit:preview:3,category:Accessory,outfit:preview:4,"
+            .. "outfit:preview:5,outfit:preview:6,outfit:preview:7")
+    assertEqual(outfits, SAMPLE_COUNT)
     for _, row in ipairs(NS.WindowRows.rows) do assertFalse(row.secure:IsShown(), "a secure child armed") end
     local rows = outfitRows(NS)
     assertEqual(rows[1].name:GetText(), "Test Outfit 1")
@@ -504,7 +488,7 @@ test("preview window: every row handler refuses a sample quietly, the gear brows
     local before, calls = snapshot(NS), #M.__equipCalls
     M.__resetPrinted()
     local rows = outfitRows(NS)
-    assertEqual(#rows, 5)
+    assertEqual(#rows, SAMPLE_COUNT)
     for _, row in ipairs(rows) do
         local was = row.worn:GetChecked()
         row:__fire("PreClick", "LeftButton")

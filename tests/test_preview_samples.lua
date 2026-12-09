@@ -1,0 +1,191 @@
+-- tests/test_preview_samples.lua — what test mode's sample outfits draw on the bar and the window,
+-- beyond the five the suite began with (docs/test-sim/2026-12-09, the test and sim mode re-look):
+-- Test Outfit 1's worn highlight on the bar under each Worn outfit highlight value (TS-1), Test
+-- Outfit 6's dimmed automation mark and Disabled name (TS-2), Test Outfit 7's banked name (TS-3) and
+-- its colored glyph (TS-7), and Test Outfit 3 on WoW Forever's spec shape, a class-wide spec with no
+-- icon (TS-6). Every sample is fed through the live renderers (Bar.SetButton, RENDER.outfit), so each
+-- case here goes red when a sample's field stops reaching its renderer. test_preview pins the sample
+-- set itself, the mode's lifetime and its refusals.
+
+local T = _G.OUTFITTERREBORN_TEST
+local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
+
+local GLYPH, GLYPH_COLOR = "ph:t-shirt", "33ccff"
+
+--- A fresh instance on the geared scenario with the bar resumed and the paint recorder in.
+local function scene()
+    local inst = T.load({ mutate = function(M) M.__gear:load("geared") end })
+    local NS, M = inst.NS, inst.mocks
+    M.__now = 100
+    NS.PlayerState.Resume()
+    NS.Inventory.Resume()
+    NS.Equip.Resume()
+    M.__fireTimers()
+    dofile(T.root .. "/tests/_kit/mock_paint.lua")(M)
+    NS.Bar.Resume()
+    M.__fireTimers()
+    return NS, M
+end
+
+local function settle(M) M.__fireTimers() end
+
+local dockScene = dofile(T.root .. "/tests/dock_scene.lua")(T)
+
+local function testScene()
+    local NS, M, fakes = dockScene()
+    M.__sheets.place(M.UIParent, 1920, 1080)
+    return NS, M, fakes
+end
+
+local function outfitRows(NS)
+    local out = {}
+    for _, row in ipairs(NS.WindowRows.rows) do
+        if row.entry and row.entry.kind == "outfit" then out[#out + 1] = row end
+    end
+    return out
+end
+
+local function button(NS, id)
+    for _, b in ipairs(NS.Bar.Buttons()) do if b.outfit.id == id then return b end end
+    return nil
+end
+
+--- WoW Forever's spec answer (docs/forever-quirks.md, the class-wide pseudo spec): the same spec with
+--- no icon. On the Forever kit profile the spec reads through C_SpecializationInfo, whose shim the
+--- mock builds; on Retail through the bare global. The descriptors are rebuilt from the new answer.
+local function foreverSpecShape(NS, M)
+    local api = M.C_SpecializationInfo
+    local owner = (api and api.GetSpecializationInfo) and api or M
+    local base = owner.GetSpecializationInfo
+    owner.GetSpecializationInfo = function(i)
+        local id, name, desc, _, role, primary = base(i)
+        return id, name, desc, nil, role, primary
+    end
+    NS.Triggers.Finalize()
+end
+
+-- ── the bar ───────────────────────────────────────────────────────────────────────────────────
+
+test("preview: the bar draws Test Outfit 1's worn highlight under each bar.worn.style, and none on the other samples", function()
+    -- TS-1 (docs/test-sim/2026-12-09): Outfit Bar > Icons > Worn outfit highlight is judged in test
+    -- mode, so the sample marked worn must draw it through the bar's own paint path.
+    local NS, M = scene()
+    NS.Preview.Start()
+    settle(M)
+    local function shown(btn) return btn.worn:IsShown(), btn.wornEdge ~= nil and btn.wornEdge:IsShown() end
+    local function check(style, wantMark, wantEdge)
+        NS.SetByPath("bar.worn.style", style)
+        settle(M)
+        local first = false
+        for _, btn in ipairs(NS.Bar.Buttons()) do
+            local mark, edge = shown(btn)
+            if btn.outfit.id == "preview:1" then
+                first = true
+                -- red under: SetButton's not rec.placeholder guard (the bar ignores a sample's worn field)
+                assertEqual(mark, wantMark, style .. ": Test Outfit 1's worn mark")
+                assertEqual(edge, wantEdge, style .. ": Test Outfit 1's accent edge")
+            else
+                assertFalse(mark or edge, style .. ": " .. btn.outfit.name .. " drawn worn")
+            end
+        end
+        assertTrue(first, "Test Outfit 1 is on the bar")
+    end
+    check("both", true, true)
+    check("mark", true, false)
+    check("border", false, true)
+    check("none", false, false)
+end)
+
+-- ── the window ────────────────────────────────────────────────────────────────────────────────
+
+--- The test window open beside the sheet with every name's color role recorded: the sample rows and
+--- `painted` (font string -> the role NS.Skin.Text last gave it). `before(NS, M)` runs ahead of test mode.
+local function paintedSamples(before)
+    local NS, M = testScene()
+    if before then before(NS, M) end
+    local painted = {}
+    local text = NS.Skin.Text
+    NS.Skin.Text = function(fs, role, ...) painted[fs] = role; return text(fs, role, ...) end
+    M.__sheets.place(M.CharacterFrame, 300, 500)
+    M.__world:openCharacter()
+    NS.Dock.Open()
+    NS.Preview.Start()
+    M.OutfitterRebornDockDriver:__fire("OnUpdate", 1)
+    return NS, outfitRows(NS), painted
+end
+
+test("preview window: Test Outfit 6 draws the dimmed automation mark and the Disabled name", function()
+    -- TS-2: a disabled trigger's look (W12, W14), the one sample with two marks, as a real one has.
+    local _, rows, painted = paintedSamples()
+    local row = rows[6]
+    -- red under: a sample set without Test Outfit 6
+    assertTrue(row ~= nil and row.entry.id == "preview:6", "no sixth sample row")
+    assertTrue(row.trig:IsShown(), "Test Outfit 6 shows the automation mark")
+    -- red under: outfitMarks answering dim = false for a sample
+    assertEqual(row.trig:GetAlpha(), 0.4, "Test Outfit 6's mark is not dimmed")
+    assertEqual(row.name:GetText(), "Test Outfit 6 (Disabled)")
+    assertEqual(painted[row.name], "of.outfit.disabled")
+    -- Test Outfit 2's mark stays full: the dim is the sample's own field.
+    assertEqual(rows[2].trig:GetAlpha(), 1)
+    for i, r in ipairs(rows) do
+        if i ~= 6 then assertTrue(painted[r.name] ~= "of.outfit.disabled", "sample " .. i .. " drawn disabled") end
+    end
+end)
+
+test("preview window: Test Outfit 7's name draws in the banked color", function()
+    -- TS-3: a banked outfit's name color (W15).
+    local _, rows, painted = paintedSamples()
+    local row = rows[7]
+    -- red under: a sample set without a banked sample
+    assertTrue(row ~= nil and row.entry.id == "preview:7", "no seventh sample row")
+    assertEqual(row.name:GetText(), "Test Outfit 7")
+    assertEqual(painted[row.name], "of.outfit.banked")
+    for i, r in ipairs(rows) do
+        if i ~= 7 then assertTrue(painted[r.name] ~= "of.outfit.banked", "sample " .. i .. " drawn banked") end
+    end
+end)
+
+test("preview: Test Outfit 7 draws its glyph in its color on the bar and the window", function()
+    -- TS-7: a colored glyph, the icon browser's Ka0s set, on both surfaces (B14, W18).
+    local NS, M = scene()
+    local path = NS.Icon(GLYPH)
+    assertTrue(type(path) == "string", "the glyph ships")
+    local tr, tg, tb = NS.Glyph.Tint(GLYPH_COLOR)
+    NS.Preview.Start()
+    settle(M)
+    local btn = button(NS, "preview:7")
+    assertTrue(btn ~= nil, "Test Outfit 7 is on the bar")
+    -- red under: a sample set whose seventh record carries no glyph (it draws the default icon)
+    assertEqual(btn.icon:GetTexture(), path)
+    local r, g, b = btn.icon:GetVertexColor()
+    assertTrue(r == tr and g == tg and b == tb, "the bar's glyph is not in its color")
+    local _, rows = paintedSamples()
+    local row = rows[7]
+    assertEqual(row.outfitIcon:GetTexture(), path)
+    assertTrue(row.outfitIcon:IsShown(), "the window draws the glyph whole (outfitIcon)")
+    assertFalse(row.outfitArt:IsShown(), "the window drew the glyph as edged art")
+    r, g, b = row.outfitIcon:GetVertexColor()
+    assertTrue(r == tr and g == tg and b == tb, "the window's glyph is not in its color")
+end)
+
+-- ── WoW Forever's spec shape ──────────────────────────────────────────────────────────────────
+
+test("preview: on Forever's spec shape (no spec icon) Test Outfit 3 draws the default icon on the bar and the window", function()
+    -- TS-6: the Forever kit's mock answers a Retail-shaped spec with an icon, so test_preview's icon
+    -- pin passes there on a shape the client never answers. This case feeds the shape it does answer.
+    -- Additive: the spec rung already degrades, so it passed before any code change and guards a
+    -- regression, not a gap closed by code.
+    local NS, M = scene()
+    foreverSpecShape(NS, M)
+    assertEqual(NS.Triggers.Get("SPEC_1").icon, false, "the spec descriptor kept an icon")
+    NS.Preview.Start()
+    settle(M)
+    local btn = button(NS, "preview:3")
+    assertTrue(btn ~= nil, "Test Outfit 3 is on the bar")
+    -- red under: a spec rung that answers a stale or invented icon when the client gives none
+    assertEqual(btn.icon:GetTexture(), NS.DefaultOutfitIcon())
+    local windowNS, rows = paintedSamples(foreverSpecShape)
+    assertEqual(rows[3].entry.id, "preview:3")
+    assertEqual(rows[3].outfitArt:GetTexture(), windowNS.DefaultOutfitIcon())
+    assertTrue(rows[3].outfitArt:IsShown(), "the window did not draw the default as edged art")
+end)

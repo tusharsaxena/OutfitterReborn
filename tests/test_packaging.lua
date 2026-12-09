@@ -440,7 +440,7 @@ end)
 -- docs/2026-11-24-FEEDBACK_BATCH/R2_SMOKE_FEEDBACK.md): every named sample person an addon draws comes
 -- from LibKa0s-Sim-1.0, `Sim.Sample()` for the five protagonists and the seeded `Sim.SampleCrowd` for
 -- everyone else, and no addon keeps a name list of its own (anti-pattern #128). This addon's test mode
--- shows sample OUTFITS (defaults/PreviewOutfits.lua, "Test Outfit 1".."5"), never a sample person, and it
+-- shows sample OUTFITS (defaults/PreviewOutfits.lua, "Test Outfit 1".."7"), never a sample person, and it
 -- runs no sim, so the audit moved nothing; this gate keeps it so. A person literal is the convention's
 -- shape: one capitalized word starting `Sample` or `Mock` with more lowercase letters after it (a name,
 -- surname, pet or realm, `Samplerealm` and `Mockrealm` included), English inflections aside. It may live
