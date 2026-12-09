@@ -246,10 +246,6 @@ _G.OUTFITTERREBORN_TEST = Kit.expose{
     loadedAddonFiles = ADDON_FILES,
     Loader           = Loader,
     legacy           = Legacy,
-    secret           = Kit.secret,
-    isSecret         = Kit.isSecret,
-    reveal           = Kit.reveal,
-    installSecretValue = Kit.installSecretValue,
     -- The domain mocks (P4.1): T.fake(NS, "Stack", {...}) for a module that has not landed (design
     -- §12, the fake rule), the item fixtures, and the gear and world scenario halves.
     fake             = mockmod.fake,

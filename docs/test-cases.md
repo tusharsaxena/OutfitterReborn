@@ -91,7 +91,7 @@ Total.
 - tests/_kit is the test kit that shipped with that release
 - the automated-test runner is recorded executable (100755)
 
-### test_secrets.lua (42)
+### test_secrets.lua (43)
 
 - secrets: NS.Secrets publishes the §2.2 surface and the NS aliases
 - secrets: the guards are NS.Compat's, routed through LibKa0s-Compat-1.0 when it loads
@@ -135,6 +135,7 @@ Total.
 - secrets engine: the Equip count is balanced after a raise inside a Batch
 - secrets seam: the scanner catches a securable read and nothing else (mutation self-test)
 - secrets seam: no securable client API is named outside the compat family, Secrets and States
+- secrets: the kit's simulator reaches suites through Kit.expose, not the runner's threading
 
 ### test_bus.lua (12)
 
@@ -1999,7 +2000,7 @@ Total.
 | test_database.lua | 12 |
 | test_packaging.lua | 17 |
 | test_vendor_sync.lua | 3 |
-| test_secrets.lua | 42 |
+| test_secrets.lua | 43 |
 | test_bus.lua | 12 |
 | test_skinsetup.lua | 28 |
 | test_surface_parity.lua | 31 |
@@ -2080,4 +2081,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1722** |
+| **Total** | **1723** |
