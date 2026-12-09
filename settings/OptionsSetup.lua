@@ -178,6 +178,9 @@ if not lib then
     Helpers.IconChooserStandDown   = function() end
     Helpers.IconChooserStandUp     = function() end
     Helpers.IconChooserIsStoodDown = function() return false end
+    -- The combat refusal for a host's own confirmation (Options minor 41, options-ui-§2): no settings
+    -- window and no combat lock without the library, so nothing is refused.
+    Helpers.RefuseInCombat = function() return false end
     NS.RegisterOptionsPage = function() end
     NS.CreateOptionsPanel  = function() NS.Print(MISSING) end
     NS.OpenOptionsPanel    = NS.CreateOptionsPanel
