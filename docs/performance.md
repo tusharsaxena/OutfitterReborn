@@ -6,7 +6,7 @@ contract live with the library and are not restated here (performance-§7, §8).
 
 ## What is bracketed
 
-The bucket list is fixed: ten static keys, declared in report order in the `core/PerfSetup.lua`
+The bucket list is fixed: eleven static keys, declared in report order in the `core/PerfSetup.lua`
 descriptor, each bracketed at exactly one call site with the gated idiom (performance-§2): one boolean
 test when capture is off. A trigger id, an outfit name or a slot never becomes a bucket name; it goes
 to `NS.Debug`.
@@ -18,6 +18,7 @@ addon and asserts a non-zero count per bucket, and that `equipExecute` is only e
 | Bucket | `within` | Path | Why it is hot |
 |---|---|---|---|
 | `auraScan` | — | `modules/States.lua`, the player `UNIT_AURA` scan | The hottest path: auras change constantly in combat |
+| `statePoll` | — | `modules/States.lua`, the mounted and swimming poll (its `NS.Equip.Batch`) | Twice a second for the whole session, idle or not: the one recurring path (perf analysis 20261210-121303, Action 5) |
 | `zoneUpdate` | — | `modules/States_Zone.lua`, the debounced zone producer | Every zone and subzone change |
 | `bagSync` | — | `modules/Inventory.lua`, `Inv.Sync` | Every bag update, debounced |
 | `equipUpdate` | — | `modules/Equip.lua`, `E.Update` | Every stack change and every retry while waiting out a gate |
@@ -31,9 +32,9 @@ addon and asserts a non-zero count per bucket, and that `equipExecute` is only e
 `equipExecute` only ever runs inside `equipUpdate`, so a report never adds the two.
 
 While idle, out of combat with the window closed, the addon runs its event handlers on the edges it
-listens to and one 0.5 s States poll (`POLL_PERIOD` in `modules/States.lua`: mounted and swimming);
-the window's follow tick exists only while the window is shown. The poll's cost is under
-[Measured costs](#measured-costs).
+listens to and one 0.5 s States poll (`POLL_PERIOD` in `modules/States.lua`: mounted and swimming),
+bracketed as `statePoll`; the window's follow tick exists only while the window is shown. The poll's
+offline cost is under [Measured costs](#measured-costs).
 
 ## Taking a capture
 
@@ -74,7 +75,7 @@ with capture off and on:
 | `triggerFanout` | One `PLAYER_UPDATE_RESTING` edge through 40 outfits on the Resting trigger | 40 `triggerDispatch` |
 | `tooltips` | The "Used by outfits" line on 100 bag items | 100 `tooltipUsedBy` |
 | `gaGeneration` | One genetic generation: 275 children over whole resumes of the ticker, the search restarted every 20 steps | 3 `optimizeStep` |
-| `dockIdle` | The docked window shown on full bags with nothing changing: one States poll tick (0.5 s) and one follow tick. The idle bracket announces nothing, so the list is not rebuilt (about 190 bytes a step, against 180 KB if it redrew) | 1 `dockFollow` |
+| `dockIdle` | The docked window shown on full bags with nothing changing: one States poll tick (0.5 s) and one follow tick. The idle bracket announces nothing, so the list is not rebuilt (about 190 bytes a step, against 180 KB if it redrew) | 2: `statePoll`, `dockFollow` |
 | `tooltipsAbsent` | The `tooltips` step with `Tooltips.OnItem`'s bracket removed from the source, measured with capture off only (the instrumentation-absent arm, below) | 0: there is no bracket |
 
 Each carries a byte ceiling a little above its measured figure and a pinned note count, and each

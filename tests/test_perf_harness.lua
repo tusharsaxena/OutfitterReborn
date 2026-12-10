@@ -1,5 +1,5 @@
 -- tests/test_perf_harness.lua — the performance harness's wiring and the latch it stands the addon
--- down through (design §2.1, §5.12; performance-§1/§3/§6, testing-§8): the ten buckets declared in
+-- down through (design §2.1, §5.12; performance-§1/§3/§6, testing-§8): the eleven buckets declared in
 -- order with the one declared nesting, the descriptor's single teardown path, no dynamic bucket key
 -- anywhere in the shipped source, and the perf hold making the addon inert (P3 C10). P4.31 adds the
 -- reach: every bucket is noted when its path is driven on the whole addon, equipExecute only inside
@@ -12,7 +12,7 @@ local test, assertEqual, assertTrue, assertFalse, assertNil =
 
 -- Design §2.1, in declaration order.
 local BUCKETS = {
-    "auraScan", "zoneUpdate", "bagSync", "equipUpdate", "equipExecute", "triggerDispatch",
+    "auraScan", "statePoll", "zoneUpdate", "bagSync", "equipUpdate", "equipExecute", "triggerDispatch",
     "optimizeStep", "dockFollow", "barRender", "tooltipUsedBy",
 }
 local DECLARED = {}
@@ -21,7 +21,7 @@ local ITEM_NAMES = { sword_1h = T.fixtures.items.db.sword_1h.name }
 
 -- ── the descriptor ─────────────────────────────────────────────────────────────────────────────
 
-test("perf: the descriptor declares the ten buckets in order, the SavedVariable and the one latch", function()
+test("perf: the descriptor declares the eleven buckets in order, the SavedVariable and the one latch", function()
     local NS = T.load().NS
     local d = assert(NS.Perf.descriptor, "NS.Perf carries no descriptor; was the stub loaded?")
     local keys = {}
@@ -189,7 +189,7 @@ test("perf scenes: one genetic generation breeds 275 children over whole resumes
     assertTrue(seen.counts.optimizeStep >= 4 * 2, "a generation in fewer than two resumes")
 end)
 
-test("perf scenes: the idle docked window follows once per step and announces nothing", function()
+test("perf scenes: the idle docked window polls and follows once per step and announces nothing", function()
     local step, NS = Scenes.dockIdle()
     -- red under: the scene settling on a frozen clock (the throttled update it leaves pending is
     -- re-armed by every poll's flush, about 720 bytes a step the idle client never pays).
@@ -201,6 +201,8 @@ test("perf scenes: the idle docked window follows once per step and announces no
     seen.stop()
     if not ok then error(err, 0) end
     assertEqual(seen.counts.dockFollow, 4)
+    -- red under: the 0.5 s States poll without its statePoll bracket (PF-OR-01).
+    assertEqual(seen.counts.statePoll, 4)
     -- red under: reverting C-01's st.touched gate (the idle poll's bracket announces on every close).
     assertEqual(sent, 0, "the idle poll announced STACK_CHANGED")
     assertNil(seen.counts.equipUpdate, "the idle step ran an equipment update")

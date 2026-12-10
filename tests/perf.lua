@@ -16,7 +16,7 @@
 --   triggerFanout  one PLAYER_UPDATE_RESTING edge through 40 bindings (triggerDispatch)
 --   tooltips       the "Used by outfits" line on 100 bag items (tooltipUsedBy)
 --   gaGeneration   one genetic generation, 275 children over whole resumes (optimizeStep)
---   dockIdle       the docked window shown with nothing changing: one States poll tick and one
+--   dockIdle       the docked window shown with nothing changing: one States poll tick (statePoll) and one
 --                  follow tick (dockFollow); the idle bracket announces nothing, so nothing redraws
 -- and THE INSTRUMENTATION-ABSENT ARM (performance-§9): tooltipsAbsent, the tooltips step on an
 -- instance whose Tooltips.OnItem has no bracket at all (Scenes.ABSENT), measured with capture off.
@@ -88,7 +88,7 @@ local NOTES_PER_ITER = {
     tooltipsCaptureOff = 0, tooltipsCaptureOn = 100,            -- one tooltipUsedBy per item
     tooltipsAbsent = 0,                                         -- no bracket to note
     gaGenerationCaptureOff = 0, gaGenerationCaptureOn = 3,      -- three 100-child resumes
-    dockIdleCaptureOff = 0, dockIdleCaptureOn = 1,              -- one dockFollow per follow tick
+    dockIdleCaptureOff = 0, dockIdleCaptureOn = 2,              -- one statePoll, one dockFollow
 }
 -- The capture-off/capture-on pairs, judged by Scenes.pairFailures (tests/perf_scenes.lua, where the
 -- slack, the noise and the off-side window allowance live and the harness suite pins them).

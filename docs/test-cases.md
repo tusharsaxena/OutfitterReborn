@@ -219,7 +219,7 @@ Total.
 
 ### test_perf_harness.lua (19)
 
-- perf: the descriptor declares the ten buckets in order, the SavedVariable and the one latch
+- perf: the descriptor declares the eleven buckets in order, the SavedVariable and the one latch
 - perf: equipExecute is the one bucket declared within another, and within equipUpdate
 - perf: every declared bucket is reached, and equipExecute only within equipUpdate
 - perf scenes: the full-bag plan is one update with one change and one bag sync per step
@@ -227,7 +227,7 @@ Total.
 - perf scenes: the fan-out dispatches each of the 40 bindings once per edge
 - perf scenes: the tooltip pass draws 100 bag items and decorates the used ones
 - perf scenes: one genetic generation breeds 275 children over whole resumes
-- perf scenes: the idle docked window follows once per step and announces nothing
+- perf scenes: the idle docked window polls and follows once per step and announces nothing
 - perf pairs: the measured figures agree, each off window's one-off inside its allowance
 - perf pairs: capture on allocating one small table per note fails, whatever the window
 - perf pairs: a 56-byte allocation per off-path bracket call fails in every scenario
