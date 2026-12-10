@@ -29,7 +29,17 @@ addon and asserts a non-zero count per bucket, and that `equipExecute` is only e
 | `barRender` | — | `modules/Bar.lua`, `Bar.Render` | Every stack and outfit change while the bar shows |
 | `tooltipUsedBy` | — | `modules/Tooltips.lua`, `Tooltips.OnItem` past its gates | Every item tooltip |
 
-`equipExecute` only ever runs inside `equipUpdate`, so a report never adds the two.
+`equipExecute` only ever runs inside `equipUpdate`, so a report never adds the two. Its bracket passes
+`equipUpdate` as the parent, so a record that holds it carries `observedWithin` and the declared
+nesting is measured, not only declared.
+
+**`equipExecute` is measured offline only.** An in-game arm records only while combat lasts, and
+`E.Update`'s `combat` gate (`GATES` in `modules/Equip.lua`) holds every automated swap until
+`PLAYER_REGEN_ENABLED`, after the arm has stopped recording. A combat-time request reaches the record
+as one `equipUpdate` call that stops at the gate, never as an `equipExecute`. So an in-game report
+that has no `equipExecute` row is the protocol working, not a missing bracket. The item moves are
+measured by `tests/perf.lua`'s `equipPlan` scenario, and `test_perf_harness` proves the bracket is
+reached (perf analysis 20261210-121303, Action 2).
 
 While idle, out of combat with the window closed, the addon runs its event handlers on the edges it
 listens to and one 0.5 s States poll (`POLL_PERIOD` in `modules/States.lua`: mounted and swimming),
