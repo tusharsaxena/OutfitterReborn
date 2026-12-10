@@ -1,0 +1,19 @@
+Ka0s Outfitter Reborn — offline perf  (v1.1.0, label 'offline')
+
+scenario                    iters     ms/iter notes/iter  bytes/iter
+equipPlanCaptureOff           500     1.18256       0.00    132279.9
+equipPlanCaptureOn            500     1.35703       3.00    132279.9
+zoneFlipsCaptureOff            50     2.56876       0.00    118017.0
+zoneFlipsCaptureOn             50     1.99586     100.00    118025.6
+triggerFanoutCaptureOff       100     1.09904       0.00     61715.2
+triggerFanoutCaptureOn        100     1.08451      40.00     61715.2
+tooltipsCaptureOff             50     1.11756       0.00    138493.6
+tooltipsCaptureOn              50     1.14424     100.00    138493.6
+gaGenerationCaptureOff        200     7.26139       0.00    468126.7
+gaGenerationCaptureOn         200     7.27804       3.00    468126.7
+dockIdleCaptureOff           2000     0.00686       0.00       192.3
+dockIdleCaptureOn            2000     0.01100       2.00       192.3
+tooltipsAbsent                 50     0.90788       0.00    138493.6
+
+timings are for orientation only — compare scenarios within a run, never across machines
+wrote docs/automated-tests/20261210-233427/perf.json

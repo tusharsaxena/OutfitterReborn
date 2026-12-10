@@ -136,7 +136,7 @@ test("slash: /or and /outfitterreborn both reach the dispatcher", function()
         assertTrue(console.commands[command] ~= nil, "/" .. command .. " is not registered")
         M.__resetPrinted()
         console:__slash(command, "version")
-        assertTrue(anyLine(M, "1.1.0"), "/" .. command .. " did not reach the dispatcher")
+        assertTrue(anyLine(M, "2.0.0"), "/" .. command .. " did not reach the dispatcher")
     end
 end)
 
@@ -153,7 +153,7 @@ test("slash: `skin` is refused with the enable line while disabled; the live ver
         "the library's DISABLED_LINE_FORMAT")
     M.__resetPrinted()
     NS.Slash:OnSlash("version")
-    assertTrue(anyLine(M, "1.1.0"), "version answers while disabled")
+    assertTrue(anyLine(M, "2.0.0"), "version answers while disabled")
 end)
 
 -- ── H25: macro conditionals ──────────────────────────────────────────────────────────────────────
@@ -229,7 +229,7 @@ test("slash H25: both chat commands are registered on the routing wrapper", func
     M.InCombatLockdown = function() return true end
     M.__resetPrinted()
     console:__slash("outfitterreborn", "[nocombat] help; version")
-    assertTrue(anyLine(M, "1.1.0"), "the conditional was not routed through the parser")
+    assertTrue(anyLine(M, "2.0.0"), "the conditional was not routed through the parser")
 end)
 
 -- ── the library-absent dispatcher ────────────────────────────────────────────────────────────────
@@ -244,7 +244,7 @@ test("slash: library absent, /or still answers, and enable/disable still land", 
     local NS, M = inst.NS, inst.mocks
     M.__resetPrinted()
     NS.Slash:OnSlash("version")
-    assertTrue(anyLine(M, "1.1.0"))
+    assertTrue(anyLine(M, "2.0.0"))
     NS.Slash:OnSlash("disable")
     assertEqual(NS.db.profile.enabled, false)
     assertTrue(NS.IsDisabled(), "the written-through switch still took the hold")

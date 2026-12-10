@@ -2,7 +2,7 @@
 
 The in-game checks no headless run can reach: real rendering, layering, taint, and client behavior
 the design could not measure ahead of time (audit-review-history). The owner runs them end to end
-before a release. Each row has a pass criterion, and every row can run on the 1.1.0 build; section 10 maps what the headless gate leaves unverified to the
+before a release. Each row has a pass criterion, and every row can run on the 2.0.0 build; section 10 maps what the headless gate leaves unverified to the
 rows that verify it. Section 11 is the sheet, window and broker round of 2026-11-04, the owner's CP4
 pass; section 12 is smoke round 2 of 2026-11-05 (the sheet button, slots, flyouts, menus, the
 outfit bar and test mode), the owner's CP5 pass; section 13 is smoke round 3 of 2026-11-05 (the flyout,
@@ -27,7 +27,7 @@ re-vendor's adoptions (2026-12-09).
 
 | Date | Build | Result |
 |---|---|---|
-| — | — | Not run yet. The headless gate is green at P5 (`docs/automated-tests/`, newest bundle); the first full pass is before the 1.1.0 tag |
+| — | — | Not run yet. The headless gate is green at P5 (`docs/automated-tests/`, newest bundle); the first full pass is before the 2.0.0 tag |
 | 2026-11-24 | Retail and WoW Forever | PASS (owner, 2026-11-24): S6 on Retail, and section 25's SD1 to SD12 on both clients |
 | 2026-11-25 | Retail and WoW Forever | PASS (owner, 2026-11-25): section 28's SEEDS-OR-1 and SEEDS-OR-2 on WoW Forever, and SEEDS-OR-3 on Retail |
 | 2026-12-10 | Retail and WoW Forever | PASS (owner-marked 2026-12-10): S2, RB3, RT1, R3S4 and R3W1; section 32's TSM-OR-1 to TSM-OR-5 (TSM-OR-4 on WoW Forever); section 33's SM-RV130-OR-1 to SM-RV130-OR-3 |
@@ -47,7 +47,7 @@ re-vendor's adoptions (2026-12-09).
 |---|---|---|
 | L1 | Log in | No Lua error; nothing is printed except the first-run skin picker on a new profile |
 | L2 | The AddOns list | The entry reads **Ka0s Outfitter Reborn** with the 128 px logo; Category is accepted (O7) |
-| L3 | `/or version` and `/outfitterreborn version` | Both print `[OR]` and `1.1.0` |
+| L3 | `/or version` and `/outfitterreborn version` | Both print `[OR]` and `2.0.0` |
 | L4 | `/reload` | No error; settings kept |
 
 ## 2. Settings panel
@@ -508,7 +508,7 @@ On WoW Forever, unless a row says Retail. The TOC declares `## Interface: 120105
 
 | # | Do | See |
 |---|---|---|
-| F6-1 | Install the build in the Forever client's `Interface\AddOns\OutfitterReborn\`; open the AddOns list at the character screen; log in | The addon is listed without *Out of date*, loads with no Lua error, and `/or version` prints 1.1.0 |
+| F6-1 | Install the build in the Forever client's `Interface\AddOns\OutfitterReborn\`; open the AddOns list at the character screen; log in | The addon is listed without *Out of date*, loads with no Lua error, and `/or version` prints 2.0.0 |
 | F6-2 | With no saved settings, log in | The skin is *WoW Forever* (the per-client default); `/or skin` offers the others |
 | F6-3 (P1) | Log in a new character | *Normal* and *Birthday Suit* are seeded, plus the class outfits for a druid, rogue or shaman. Record which spec outfits appear: Forever has one specialization per class |
 | F6-4 | `/or diagnostics` | It prints with no Lua error, and nothing in it reads as failed |

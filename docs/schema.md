@@ -85,7 +85,7 @@ reset runs no step (the stamp is account-wide, in `db.global`):
 
 | Step | From → to | What it does |
 |---|---|---|
-| 1 | 0 → 1 | The fresh 1.1.0 store: a no-op |
+| 1 | 0 → 1 | The fresh 2.0.0 store: a no-op |
 | 2 | 1 → 2 | Every stored profile (`scope = "profile"`) drops `window.foreverdb`, the retired *Describe missing items from ForeverDB* switch (SF-OR-02, removed by ISF-OR-01: only Drop Watcher reads ForeverDB) |
 
 - A step runs only when `global.schemaVersion` is below its `to`, and the runner advances the stamp

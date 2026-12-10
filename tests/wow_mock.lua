@@ -171,7 +171,7 @@ local function build()
 
     -- TOC metadata, read through LibKa0s-Env-1.0 (core/EnvSetup.lua).
     M.__toc = {
-        Version = "1.1.0",
+        Version = "2.0.0",
         Title   = "Ka0s Outfitter Reborn",
         Notes   = "Clothing and weapon management and automated equipment changes.",
     }
