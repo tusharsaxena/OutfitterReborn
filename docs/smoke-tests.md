@@ -909,3 +909,12 @@ owner's to fill.
 | SM-RV130-OR-1 (placement, G-12) | Settings > General > Master controls: set *General visibility* to *Never*, then tick *Test mode*. Untick it. Set *General visibility* to *In combat* and tick *Test mode* again; then pull a training dummy | Under both values test mode shows the bar with its sample outfits and strip, and the bar can be dragged. Unticking under *Never* hides it again, and *General visibility* still reads *Never*. The pull ends test mode with its one line, and from then on the bar shows or hides as it did before test mode | pass (owner-marked 2026-12-10) |
 | SM-RV130-OR-2 (combat refusal, LibKa0s Options minor 41) | Out of combat click Settings > General > Master controls > *Reset all settings*, leave the popup up and pull a training dummy, then click *Yes*. Repeat with General > Behavior > *Delete all outfits…* and its popup's *Delete all outfits* | Each accept does nothing: settings and outfits are as they were, and chat shows the gray *settings are locked during combat* notice once for the fight, never "Outfits can't be deleted in combat.". Out of combat both popups work as before. No Lua error | pass (owner-marked 2026-12-10) |
 | SM-RV130-OR-3 (Needs tail, OptionsCompose minor 22) | Settings > Outfit Bar > Labels with Grouping on *Grouped*: hover each row under *Font*, *Use the skin's color* and *Use the skin's shadow*; untick *Show category labels* and hover them again | Every tooltip ends "Needs Show category labels.", after any class-color sentence; the rows dim while the labels are off, the swatch excepted, as before | pass (owner-marked 2026-12-10) |
+
+## 34. Perf findings remediation (2026-12-10)
+
+The in-client check of Ka0sAddonsCommonTasks `docs/2026-12-10-PERF_FINDINGS_REMEDIATION/` for this
+addon. Unrun: the builder never marks a step passed. The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| PF-S-OR1 (WoW Forever, a hunter with a bow or gun) | Make an outfit of your worn gear. `/or perf start`, `/or perf measure a`, fight a few mobs with Auto Shot for 30 s or more, leave combat, `/or perf finish`, `/reload`, `/or perf report`. Then swap a bag item into a worn slot by hand and move an item between two bags | In the report, `bagSync`'s cost per call (total ms over calls) is well under the 0.49 ms of capture 20261210-121303, and a `statePoll` row is present. The outfit window and the outfit's worn mark still follow the hand swap and the bag move. No Lua error | |

@@ -290,6 +290,108 @@ test("inventory: events are dropped during a load, and PLAYER_ENTERING_WORLD alw
     assertEqual(#M.__timers(), before + 1, "PEW schedules the sync whatever the load gate says")
 end)
 
+-- PF-OR-03: a scan event syncs only the part it names. On WoW Forever every ranged shot spends ammo
+-- from a bag stack (docs/forever-quirks.md, the ammo slot), so the client fires BAG_UPDATE for that
+-- bag (and UNIT_INVENTORY_CHANGED for the slot) per shot. The stack count is not in the link, so the
+-- sync finds no change; before PF-OR-03 it still walked every worn slot and every bag to say so.
+
+--- Count the scan's link reads while `fn` runs: `reads.worn` and `reads.bags[bag]`.
+local function countReads(NS, fn)
+    local C = NS.Compat
+    local inv, cont = C.InventoryItemLink, C.ContainerItemLink
+    local reads = { worn = 0, bags = {} }
+    C.InventoryItemLink = function(...) reads.worn = reads.worn + 1; return inv(...) end
+    C.ContainerItemLink = function(bag, ...)
+        reads.bags[bag] = (reads.bags[bag] or 0) + 1
+        return cont(bag, ...)
+    end
+    local ok, err = pcall(fn)
+    C.InventoryItemLink, C.ContainerItemLink = inv, cont
+    if not ok then error(err, 0) end
+    return reads
+end
+
+local function bagsRead(reads)
+    local out = {}
+    for bag in pairs(reads.bags) do out[#out + 1] = bag end
+    table.sort(out)
+    return table.concat(out, ",")
+end
+
+test("inventory: a shot's BAG_UPDATE syncs only the bag it names, with no worn walk", function()
+    local inst = gearInstance("geared")
+    running(inst)
+    local NS, M = inst.NS, inst.mocks
+    local reads = countReads(NS, function()
+        M.__fire("BAG_UPDATE", 1)
+        M.__fire("BAG_UPDATE_DELAYED")
+        M.__fireTimers()
+    end)
+    -- red under: every scan event scheduling the full Inv.Sync (all bags and the worn slots).
+    assertEqual(bagsRead(reads), "1", "the sync read bags other than the one the event named")
+    assertEqual(reads.worn, 0, "a bag event walked the worn slots")
+end)
+
+test("inventory: the player's UNIT_INVENTORY_CHANGED syncs only the worn slots", function()
+    local inst = gearInstance("geared")
+    running(inst)
+    local NS, M = inst.NS, inst.mocks
+    local reads = countReads(NS, function()
+        M.__fire("UNIT_INVENTORY_CHANGED", "player")
+        M.__fireTimers()
+    end)
+    -- red under: UNIT_INVENTORY_CHANGED scheduling the full Inv.Sync.
+    assertEqual(bagsRead(reads), "", "a worn-slot event walked the bags")
+    assertTrue(reads.worn > 0, "the worn slots were not read")
+end)
+
+test("inventory: a BAG_UPDATE_DELAYED with no BAG_UPDATE before it, and ScheduleSync, sync everything", function()
+    local inst = gearInstance("geared")
+    running(inst)
+    local NS, M = inst.NS, inst.mocks
+    local reads = countReads(NS, function()
+        M.__fire("BAG_UPDATE_DELAYED")
+        M.__fireTimers()
+    end)
+    -- red under: an unpaired BAG_UPDATE_DELAYED doing nothing (it names no bag, so only a full sync
+    -- is safe).
+    assertTrue(reads.worn > 0, "the unpaired delayed event did not walk the worn slots")
+    assertEqual(bagsRead(reads), "0,1,2,3,4", "the unpaired delayed event did not read every bag")
+    reads = countReads(NS, function()
+        M.__fire("BAG_UPDATE", 0)          -- a partial pending ...
+        NS.Inventory.ScheduleSync()        -- ... widened to the full sync
+        M.__fireTimers()
+    end)
+    assertTrue(reads.worn > 0, "ScheduleSync after a bag event did not walk the worn slots")
+    assertEqual(bagsRead(reads), "0,1,2,3,4", "ScheduleSync after a bag event did not read every bag")
+end)
+
+test("inventory: a move announced by its BAG_UPDATE is still seen, and a wider pending sync wins", function()
+    local inst = gearInstance("geared")
+    running(inst)
+    local NS, M = inst.NS, inst.mocks
+    local heard = {}
+    NS.NewBusTarget():RegisterMessage(NS.MSG.INVENTORY_CHANGED, function(_, eq, bags)
+        heard[#heard + 1] = { eq, bags }
+    end)
+    M.C_Container.PickupContainerItem(0, 1)
+    M.C_Container.PickupContainerItem(0, 10)
+    M.__gear:deliver()
+    M.__fireTimers()
+    -- red under: a partial sync that reads the bag but never announces (or flushes) the change.
+    assertEqual(#heard, 1, "the move inside the backpack was not announced")
+    assertFalse(heard[1][1], "nothing worn changed")
+    assertTrue(heard[1][2], "the backpack changed")
+    assertEqual(NS.Inventory.Cache().byID[DB.greatsword.id][1].loc.slot, 10, "the cache kept the stale slot")
+    -- The helm leaves the head, and the bag event that follows does not narrow the sync.
+    M.__gear.worn[1] = nil
+    M.__fire("UNIT_INVENTORY_CHANGED", "player")
+    M.__fire("BAG_UPDATE", 0)
+    M.__fireTimers()
+    assertEqual(#heard, 2, "the worn change was lost to the later bag event")
+    assertTrue(heard[2][1])
+end)
+
 test("inventory: INVENTORY_CHANGED carries (equippedChanged, bagsChanged), only on a change", function()
     local inst = gearInstance("geared")
     local NS, M = inst.NS, inst.mocks

@@ -169,7 +169,7 @@ object registers none: each module registers its own in its `Resume()` and drops
 `Suspend()`. In outline:
 
 - **PlayerState**: combat, death, the player's casts and the spec.
-- **Inventory**: the bag, bank and item-info events, and the player's `UNIT_INVENTORY_CHANGED`.
+- **Inventory**: the bag, bank, equipment and item-info events, and the player's `UNIT_INVENTORY_CHANGED`.
 - **Equip** and **Outfits_Seed**: the loading-screen edges and the first LoadPass.
 - **States** and **States_Zone**: the player's `UNIT_AURA`, the Dining and Spirit watches while a
   trigger needs them, the zone events, and a 0.5 s mounted and swimming poll.

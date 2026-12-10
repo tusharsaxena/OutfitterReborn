@@ -20,7 +20,7 @@ addon and asserts a non-zero count per bucket, and that `equipExecute` is only e
 | `auraScan` | — | `modules/States.lua`, the player `UNIT_AURA` scan | The hottest path: auras change constantly in combat |
 | `statePoll` | — | `modules/States.lua`, the mounted and swimming poll (its `NS.Equip.Batch`) | Twice a second for the whole session, idle or not: the one recurring path (perf analysis 20261210-121303, Action 5) |
 | `zoneUpdate` | — | `modules/States_Zone.lua`, the debounced zone producer | Every zone and subzone change |
-| `bagSync` | — | `modules/Inventory.lua`, `Inv.Sync` | Every bag update, debounced |
+| `bagSync` | — | `modules/Inventory.lua`, `Inv.Sync` and the event-driven partial scan | Every bag update, debounced. An event that names a bag reads that bag alone, and a worn-slot event the worn slots alone, so a Forever hunter's shot (the ammo stack's `BAG_UPDATE`) is one bag's walk, not every slot (PF-OR-03) |
 | `equipUpdate` | — | `modules/Equip.lua`, `E.Update` | Every stack change and every retry while waiting out a gate |
 | `equipExecute` | `equipUpdate` | `modules/Equip.lua`, `E.Execute` when called from `E.Update` | The item moves themselves (the bank's direct call is not bracketed) |
 | `triggerDispatch` | — | `modules/Triggers_Binder.lua`, `Binder.Dispatch` | Every event every bound trigger listens to |

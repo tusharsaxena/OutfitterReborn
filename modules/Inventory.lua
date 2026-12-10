@@ -6,10 +6,19 @@ local _, NS = ...
 -- THE SCAN. Sync compares each worn slot's and each bag slot's PLAIN link (Secrets.PlainString, or
 -- "" for an empty or secret slot: Q12) with the last one it saw. A changed bag, or a change in the
 -- bag range, flushes that part of the cache and announces INVENTORY_CHANGED (equippedChanged,
--- bagsChanged). The bag and inventory events only schedule it: ScheduleSync is a 0.01 s debounce
--- (cancel, then reschedule). They are dropped during a load (NS.Equip.SuspendedForLoad, between
+-- bagsChanged). The bag and inventory events only schedule it, on a 0.01 s debounce (cancel, then
+-- reschedule). They are dropped during a load (NS.Equip.SuspendedForLoad, between
 -- PLAYER_LEAVING_WORLD and PLAYER_ENTERING_WORLD); PLAYER_ENTERING_WORLD itself always flushes and
 -- schedules.
+--
+-- THE PARTS (PF-OR-03). An event that names what moved syncs only that: BAG_UPDATE(bag) that bag,
+-- the player's UNIT_INVENTORY_CHANGED and PLAYER_EQUIPMENT_CHANGED the worn slots. On WoW Forever
+-- every ranged shot spends ammo from a bag stack (docs/forever-quirks.md, the ammo slot) and fires
+-- BAG_UPDATE for that bag; the count is not in the link, so the sync finds nothing, and before this
+-- it walked every worn slot and every bag to say so, once per shot. BAG_UPDATE_DELAYED after a
+-- BAG_UPDATE adds nothing (the bags were named); one with no BAG_UPDATE before it names nothing, so
+-- it syncs everything, as do ScheduleSync, PLAYERBANKSLOTS_CHANGED, the bank and a range change. A
+-- full request pending wins over the parts.
 --
 -- THE CACHE is built lazily, part by part (the worn slots, then each bag in Inv.BagIDs order), from
 -- NS.ItemInfo infos: worn gear, and bag gear (an INVTYPE_TO_SLOT entry) that is not an unbound BoE.
@@ -39,6 +48,9 @@ local SYNC_DELAY = 0.01   -- the legacy RescheduleTask(0.01, Synchronize)
 local events        -- the AceEvent (and AceTimer) target for the game events
 local unitFrame     -- the per-unit frame for the player's UNIT_INVENTORY_CHANGED
 local syncTimer     -- the pending debounce, an AceTimer handle
+local pendFull, pendWorn = false, false   -- what the pending sync covers: everything, the worn slots
+local pendBags, spareBags = {}, {}        -- [bag] = true, the bags named since the last sync (two, swapped)
+local bagSinceDelayed = false             -- a BAG_UPDATE arrived since the last BAG_UPDATE_DELAYED
 local active = false
 local bankOpen = false
 local bankSet       -- [bagID] = true for the character bank's containers, built lazily
@@ -368,34 +380,65 @@ local function syncRange(bags)
     return true
 end
 
+-- The one bracketed scan: everything (`full`), or the worn slots when `worn` and the bags `dirty`
+-- names. A change in the bag range always reads every bag.
+local function scan(full, worn, dirty)
+    local t0 = Perf.on and debugprofilestop()
+    local wornChanged = false
+    if full or worn then wornChanged = syncWorn() end
+    local bags = Inv.BagIDs()
+    local bagsChanged = syncRange(bags)
+    local all = full or bagsChanged
+    for _, bag in ipairs(bags) do
+        if (all or dirty[bag]) and syncBag(bag) then bagsChanged = true end
+    end
+    if wornChanged or bagsChanged then NS.SendBus(NS.MSG.INVENTORY_CHANGED, wornChanged, bagsChanged) end
+    if t0 then Perf.Note("bagSync", debugprofilestop() - t0) end
+    return wornChanged or bagsChanged, wornChanged, bagsChanged
+end
+
 --- Compare the worn slots and the bags with the last scan, flush what changed, and announce it.
 --- @return boolean any
 --- @return boolean equippedChanged
 --- @return boolean bagsChanged
 function Inv.Sync()
-    local t0 = Perf.on and debugprofilestop()
-    local worn = syncWorn()
-    local bags = Inv.BagIDs()
-    local bagsChanged = syncRange(bags)
-    for _, bag in ipairs(bags) do
-        if syncBag(bag) then bagsChanged = true end
-    end
-    if worn or bagsChanged then NS.SendBus(NS.MSG.INVENTORY_CHANGED, worn, bagsChanged) end
-    if t0 then Perf.Note("bagSync", debugprofilestop() - t0) end
-    return worn or bagsChanged, worn, bagsChanged
+    return scan(true)
 end
 
+local function clearPending()
+    pendFull, pendWorn = false, false
+    for bag in pairs(pendBags) do pendBags[bag] = nil end
+end
+
+-- The pending set is swapped out before the scan, so an event heard while it runs lands in the
+-- next sync's set rather than in the one being walked.
 local function runSync()
     syncTimer = nil
-    if NS.IsStoodDown() then return end
-    Inv.Sync()
+    if NS.IsStoodDown() then return clearPending() end
+    local full, worn, dirty = pendFull, pendWorn, pendBags
+    pendFull, pendWorn = false, false
+    pendBags, spareBags = spareBags, dirty
+    scan(full, worn, dirty)
+    for bag in pairs(dirty) do dirty[bag] = nil end
 end
 
---- Schedule a sync 0.01 s out, canceling the pending one. Nothing while the module is suspended.
-function Inv.ScheduleSync()
-    if not active or NS.IsStoodDown() then return end
+local function arm()
     if syncTimer then events:CancelTimer(syncTimer) end
     syncTimer = events:ScheduleTimer(runSync, SYNC_DELAY)
+end
+
+--- Schedule a full sync 0.01 s out, canceling the pending one. Nothing while the module is suspended.
+function Inv.ScheduleSync()
+    if not active or NS.IsStoodDown() then return end
+    pendFull = true
+    arm()
+end
+
+-- Schedule a sync of one part: a bag, or the worn slots when `bag` is nil.
+local function schedulePart(bag)
+    if not active or NS.IsStoodDown() then return end
+    if bag == nil then pendWorn = true else pendBags[bag] = true end
+    arm()
 end
 
 -- ── the events ────────────────────────────────────────────────────────────────────────────────
@@ -413,7 +456,8 @@ local function onWorld()
 end
 
 -- The scan events: each only schedules a sync, and only outside a load.
-local SCAN = { BAG_UPDATE = true, BAG_UPDATE_DELAYED = true, PLAYERBANKSLOTS_CHANGED = true }
+local SCAN = { BAG_UPDATE = true, BAG_UPDATE_DELAYED = true, PLAYERBANKSLOTS_CHANGED = true,
+               PLAYER_EQUIPMENT_CHANGED = true }
 
 local ON = {
     PLAYER_ENTERING_WORLD = onWorld,
@@ -428,25 +472,38 @@ local ON = {
     end,
 }
 
-local EVENT_NAMES = { "BAG_UPDATE", "BAG_UPDATE_DELAYED", "PLAYERBANKSLOTS_CHANGED", "PLAYER_ENTERING_WORLD",
+local EVENT_NAMES = { "BAG_UPDATE", "BAG_UPDATE_DELAYED", "PLAYERBANKSLOTS_CHANGED", "PLAYER_EQUIPMENT_CHANGED",
+                      "PLAYER_ENTERING_WORLD",
                       "GET_ITEM_INFO_RECEIVED", "BANKFRAME_OPENED", "BANKFRAME_CLOSED",
                       "PLAYER_INTERACTION_MANAGER_FRAME_SHOW", "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" }
 
-local function scanEvent()
+-- A named part syncs alone (THE PARTS, above); anything else syncs everything.
+local function scanEvent(event, bag)
     if NS.Equip.SuspendedForLoad() then return end
+    if event == "BAG_UPDATE" and type(bag) == "number" then
+        bagSinceDelayed = true
+        return schedulePart(bag)
+    end
+    if event == "BAG_UPDATE_DELAYED" and bagSinceDelayed then
+        bagSinceDelayed = false
+        return
+    end
+    if event == "PLAYER_EQUIPMENT_CHANGED" or event == "UNIT_INVENTORY_CHANGED" then
+        return schedulePart(nil)
+    end
     Inv.ScheduleSync()
 end
 
 local function onEvent(event, ...)
     if NS.IsStoodDown() then return end
-    if SCAN[event] then return scanEvent() end
+    if SCAN[event] then return scanEvent(event, ...) end
     local fn = ON[event]
     if fn then fn(...) end
 end
 
-local function onUnitEvent(_, _, unit)
+local function onUnitEvent(_, event, unit)
     if NS.IsStoodDown() or unit ~= "player" then return end
-    scanEvent()
+    scanEvent(event)
 end
 
 -- ── lifecycle ─────────────────────────────────────────────────────────────────────────────────
@@ -474,6 +531,8 @@ function Inv.Suspend()
         if syncTimer then events:CancelTimer(syncTimer) end
     end
     syncTimer = nil
+    clearPending()
+    bagSinceDelayed = false
     if unitFrame then unitFrame:UnregisterAllEvents() end
     Inv.Flush()
 end

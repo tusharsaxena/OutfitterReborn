@@ -158,7 +158,7 @@ has no row here, or a row leaves its §9.3 group or order.
 | `test_slots` | The slot tables, aliases and phantom ids against the legacy capture; the Horde lance swap |
 | `test_itemlink` | The link parse on full, short, signed, secret and nil links; the canonical bonus and modifier lists; the safe info lines |
 | `test_item_match` | Exact and partial matching against the legacy capture, claimed duplicates, aliases, the upgrade track, Azerite as a set, the cooldown-item rules |
-| `test_inventory` | The bag range with the bank closed and open, the bank containers and the banker per client (LibKa0s#101), the debounce, the change payload, the sections, one item-info registration, per-pass claims |
+| `test_inventory` | The bag range with the bank closed and open, the bank containers and the banker per client (LibKa0s#101), the debounce, the partial sync per named bag or the worn slots (PF-OR-03), the change payload, the sections, one item-info registration, per-pass claims |
 | `test_outfits` | The record shape, categories, the LoadPass seeding, repair, rename, delete's order, the binding uniqueness, the slot tri-state |
 | `test_equip_plan` | The change list: durability order, two-hand and Titan's Grip, unique ranks against the legacy plans, the off-hand ordering, the swaps, an empty plan |
 | `test_equip_bracket` | The one Equip bracket: balanced on success and on a raise, its exact argument passing, no allocation and no held reference in the common case, the defers, the throttle, the muted SFX, the bags-full line, the `Diagnostic()` lines |
