@@ -436,6 +436,38 @@ test("skin seam: a start refused in combat leaves the close nothing to undo", fu
     assertEqual(calls.stop, 0, "the close asked for a stop with nothing to undo")
 end)
 
+--- Open the picker's skin list and click the row for `key`, the way the player previews a skin.
+local function pickRow(f, key)
+    f.dd:__fire("OnClick", "LeftButton")
+    for _, r in ipairs({ f.list:GetChildren() }) do
+        if r.key == key then r:__fire("OnClick", "LeftButton") end
+    end
+end
+
+test("skin seam: a new profile's picker closed without a choice leaves the client's default skin", function()
+    -- PF-RV-OR (LibKa0s v1.131.0, OptionsSkinPicker minor 13; the owner's ruling of 2026-12-10): a
+    -- player who only closes the first-run picker still wears WoW Forever on Forever and Ka0s Default
+    -- on Retail, stored in the profile, even after previewing another skin. red under: a close that
+    -- keeps the previewed skin, or a `get` that answers no skin on a new profile (defaults/Profile.lua's
+    -- skin.skin removed and NS.SkinChoice's NS.DEFAULT_SKIN fallback dropped) under a picker before
+    -- minor 13.
+    for _, route in ipairs({ "x", "escape" }) do
+        local NS, _, Skin = setup()
+        NS.HideSkinPicker()
+        assertEqual(NS.GetSetting("skin.pickerSeen"), false, route .. ": the profile starts unseen")
+        local f = NS.MaybeShowSkinPicker()
+        assertTrue(f ~= nil and f:IsShown(), route .. ": the first-run picker is not up")
+        local other = CLIENT_SKIN == "ka0s" and "obsidian" or "ka0s"
+        pickRow(f, other)
+        assertEqual(select(2, Skin:GetChoice(OWNER)), other, route .. ": the row did not preview")
+        CLOSES[route](f, NS)
+        assertTrue(not f:IsShown(), route .. ": the picker is still up")
+        assertEqual(select(2, Skin:GetChoice(OWNER)), CLIENT_SKIN, route .. ": the client's default is not worn")
+        assertEqual(NS.GetSetting("skin.skin"), CLIENT_SKIN, route .. ": the profile does not hold the default")
+        assertEqual(NS.GetSetting("skin.pickerSeen"), true, route .. ": the close did not mark it seen")
+    end
+end)
+
 test("skin seam: a choice written through the seam is stored and worn", function()
     local NS, _, Skin = setup()
     NS.WriteSkinChoice("ka0s", "obsidian")
