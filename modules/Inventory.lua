@@ -14,8 +14,10 @@ local _, NS = ...
 -- THE PARTS (PF-OR-03). An event that names what moved syncs only that: BAG_UPDATE(bag) that bag,
 -- the player's UNIT_INVENTORY_CHANGED and PLAYER_EQUIPMENT_CHANGED the worn slots. On WoW Forever
 -- every ranged shot spends ammo from a bag stack (docs/forever-quirks.md, the ammo slot) and fires
--- BAG_UPDATE for that bag; the count is not in the link, so the sync finds nothing, and before this
--- it walked every worn slot and every bag to say so, once per shot. BAG_UPDATE_DELAYED after a
+-- BAG_UPDATE for that bag (and, when the client sends it, the player's UNIT_INVENTORY_CHANGED for
+-- the ammo slot, which adds the worn slots to the same debounced sync); the count is not in the
+-- link, so the sync finds nothing, and before this it walked every worn slot and every bag to say
+-- so, once per shot. Now a shot reads one bag, plus the worn slots in that case, never every bag. BAG_UPDATE_DELAYED after a
 -- BAG_UPDATE adds nothing (the bags were named); one with no BAG_UPDATE before it names nothing, so
 -- it syncs everything, as do ScheduleSync, PLAYERBANKSLOTS_CHANGED, the bank and a range change. A
 -- full request pending wins over the parts.

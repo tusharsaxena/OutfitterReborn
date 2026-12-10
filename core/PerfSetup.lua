@@ -37,6 +37,7 @@ NS.Perf = lib:New({
     sv        = addonName .. "PerfDB",   -- OutfitterRebornPerfDB, declared in the TOC (toc-file-§2)
     version   = NS.Version(),
     buckets = {
+        -- auraScan, statePoll and zoneUpdate overlap triggerDispatch on a state edge (docs/performance.md)
         { key = "auraScan" },                            -- modules/States.lua, the player UNIT_AURA scan
         { key = "statePoll" },                           -- modules/States.lua, the 0.5 s mounted / swimming poll
         { key = "zoneUpdate" },                          -- modules/States_Zone.lua, the debounced zone producer

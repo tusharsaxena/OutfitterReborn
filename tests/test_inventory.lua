@@ -292,8 +292,9 @@ end)
 
 -- PF-OR-03: a scan event syncs only the part it names. On WoW Forever every ranged shot spends ammo
 -- from a bag stack (docs/forever-quirks.md, the ammo slot), so the client fires BAG_UPDATE for that
--- bag (and UNIT_INVENTORY_CHANGED for the slot) per shot. The stack count is not in the link, so the
--- sync finds no change; before PF-OR-03 it still walked every worn slot and every bag to say so.
+-- bag (and may fire UNIT_INVENTORY_CHANGED for the slot, which adds the worn slots, never the other
+-- bags) per shot. The stack count is not in the link, so the sync finds no change; before PF-OR-03 it
+-- still walked every worn slot and every bag to say so.
 
 --- Count the scan's link reads while `fn` runs: `reads.worn` and `reads.bags[bag]`.
 local function countReads(NS, fn)

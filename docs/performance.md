@@ -20,7 +20,7 @@ addon and asserts a non-zero count per bucket, and that `equipExecute` is only e
 | `auraScan` | — | `modules/States.lua`, the player `UNIT_AURA` scan | The hottest path: auras change constantly in combat |
 | `statePoll` | — | `modules/States.lua`, the mounted and swimming poll (its `NS.Equip.Batch`) | Twice a second for the whole session, idle or not: the one recurring path (perf analysis 20261210-121303, Action 5) |
 | `zoneUpdate` | — | `modules/States_Zone.lua`, the debounced zone producer | Every zone and subzone change |
-| `bagSync` | — | `modules/Inventory.lua`, `Inv.Sync` and the event-driven partial scan | Every bag update, debounced. An event that names a bag reads that bag alone, and a worn-slot event the worn slots alone, so a Forever hunter's shot (the ammo stack's `BAG_UPDATE`) is one bag's walk, not every slot (PF-OR-03) |
+| `bagSync` | — | `modules/Inventory.lua`, `Inv.Sync` and the event-driven partial scan | Every bag update, debounced. An event that names a bag reads that bag alone, and a worn-slot event the worn slots alone, so a Forever hunter's shot (the ammo stack's `BAG_UPDATE`) walks that one bag, plus the worn slots when the client also fires the player's `UNIT_INVENTORY_CHANGED` for the ammo slot, never every bag (PF-OR-03). What a shot costs in game is for capture PF-S-OR1 to say |
 | `equipUpdate` | — | `modules/Equip.lua`, `E.Update` | Every stack change and every retry while waiting out a gate |
 | `equipExecute` | `equipUpdate` | `modules/Equip.lua`, `E.Execute` when called from `E.Update` | The item moves themselves (the bank's direct call is not bracketed) |
 | `triggerDispatch` | — | `modules/Triggers_Binder.lua`, `Binder.Dispatch` | Every event every bound trigger listens to |
@@ -28,6 +28,12 @@ addon and asserts a non-zero count per bucket, and that `equipExecute` is only e
 | `dockFollow` | — | `modules/Dock.lua`, one throttled follow tick (the layer sync and the render) | 20 Hz while the window is shown; the corner compare runs every frame outside the bucket (Forever smoke feedback 2, R2-5), a few edge reads that move nothing while the sheet stands still |
 | `barRender` | — | `modules/Bar.lua`, `Bar.Render` | Every stack and outfit change while the bar shows |
 | `tooltipUsedBy` | — | `modules/Tooltips.lua`, `Tooltips.OnItem` past its gates | Every item tooltip |
+
+**State edges overlap `triggerDispatch`.** `auraScan`, `statePoll` and `zoneUpdate` are roots, but
+on a tick where a state flips, `States.Set` inside them sends `STATE_CHANGED` synchronously and
+`modules/Triggers_Binder.lua` runs `Binder.Dispatch` at once, so that `triggerDispatch` time is also
+inside the producer's bracket. On edge ticks those buckets overlap `triggerDispatch`; never add them
+together. On a tick with no edge the producer only schedules work and there is no overlap.
 
 `equipExecute` only ever runs inside `equipUpdate`, so a report never adds the two. Its bracket passes
 `equipUpdate` as the parent, so a record that holds it carries `observedWithin` and the declared
