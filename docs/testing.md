@@ -30,7 +30,7 @@ half. Work is test-first: a failing case that pins the behavior, then the code.
 
 ### Both clients
 
-The addon serves Retail and WoW Forever (Interface 120105, 16001), one codebase, so the `tests` suite
+The addon serves Retail and WoW Forever (Interface 120107, 16001), one codebase, so the `tests` suite
 gates under **both** kit profiles (clients-§6). The forever profile answers as the Forever client
 (`tests/_kit/mock_client.lua`: build 1.60.1, interface 16001) and removes the Retail-only globals, so
 `NS.CLIENT` and every file-scope per-client pick load as Forever's. A case that pins one client's

@@ -11,7 +11,7 @@ the build order is
 ## Overview
 
 Ka0s Outfitter Reborn is an equipment manager for Retail (Midnight, 12.x) and WoW Forever, from one
-codebase (`## Interface: 120105, 16001`; the per-client features are in `module-map.md`). A player builds named
+codebase (`## Interface: 120107, 16001`; the per-client features are in `module-map.md`). A player builds named
 outfits, wears them by hand from a window docked to the character sheet, from an outfit bar, from key
 bindings or from `/or`, and lets **native triggers** wear and remove them automatically: fishing,
 gathering, a battleground or arena by map, a druid form, a spec, a mount, and about seventy more
