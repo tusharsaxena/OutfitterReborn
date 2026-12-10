@@ -10,7 +10,7 @@ such rather than listed as a requirement.
 ## Runtime (in-game): what a player needs
 
 - **World of Warcraft, Retail (Midnight) or WoW Forever,** at the interface the TOC declares for
-  that client: `## Interface: 120105, 16001` in `OutfitterReborn.toc`, Retail's number first and
+  that client: `## Interface: 120107, 16001` in `OutfitterReborn.toc`, Retail's number first and
   Forever's second (toc-file-§3). One codebase serves both clients (clients-§1).
 - **Nothing else.** Every library is vendored under `libs/` and committed (library-stack), LibKa0s
   at the release the provenance line in `CLAUDE.md` names (no version is restated here), so the player installs no separate library
