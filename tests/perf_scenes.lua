@@ -1,4 +1,4 @@
--- tests/perf_scenes.lua — the drivers of the ten bracketed paths (design §2.1, performance-§3), shared
+-- tests/perf_scenes.lua — the drivers of the eleven bracketed paths (design §2.1, performance-§3), shared
 -- by the offline scenario runner (tests/perf.lua) and the harness suite (tests/test_perf_harness.lua),
 -- so the runner measures exactly the path the suite proves is reached (P4.31).
 --
@@ -25,7 +25,7 @@
 --                  window of a multiple of GA_RESTART steps bills the same seeding. Its fourth
 --                  return answers the search in progress.
 --   dockIdle       the docked window shown on full_bags with nothing changing: one States poll tick
---                  (the 0.5 s repeater's own function, the clock moved on by its period) and one
+--                  (the 0.5 s repeater's own function, the clock moved on by its period: statePoll) and one
 --                  follow tick of the driver (dockFollow). Idle must stay quiet: no STACK_CHANGED,
 --                  so no list rebuild (F-001, F-006).
 -- THE OTHER THREE BUCKETS (the suite only): auraScan (the player's UNIT_AURA), dockFollow (one

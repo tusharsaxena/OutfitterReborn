@@ -274,7 +274,7 @@ function E.Update()
         if #changes > 0 then
             local t1 = Perf.on and debugprofilestop()
             E.Execute(changes, NS.Moves.EmptyBagSlots())
-            if t1 then Perf.Note("equipExecute", debugprofilestop() - t1) end
+            if t1 then Perf.Note("equipExecute", debugprofilestop() - t1, "equipUpdate") end
         end
         St.SetExpected(compiled)
         PS.SetInterruptCasting(false)

@@ -356,7 +356,9 @@ end
 
 local function poll()
     if not active or NS.IsStoodDown() then return end
+    local t0 = Perf.on and debugprofilestop()
     NS.Equip.Batch(applyPoll)
+    if t0 then Perf.Note("statePoll", debugprofilestop() - t0) end
 end
 
 -- ── Dining and Spirit ─────────────────────────────────────────────────────────────────────────

@@ -2,7 +2,7 @@ local addonName, NS = ...
 -- core/PerfSetup.lua — NS.Perf, the one performance-harness instance from LibKa0s-Perf-1.0
 -- (performance-§1); the reserved `perf` verb in settings/Slash.lua drives it.
 --
--- The bucket list is FIXED (design §2.1, performance-§3): ten static keys, declared here in report
+-- The bucket list is FIXED (design §2.1, performance-§3): eleven static keys, declared here in report
 -- order, each bracketed by exactly one call site. A bracket reads `NS.Perf.on` (a plain boolean) and
 -- notes only inside an experiment window:
 --
@@ -37,7 +37,9 @@ NS.Perf = lib:New({
     sv        = addonName .. "PerfDB",   -- OutfitterRebornPerfDB, declared in the TOC (toc-file-§2)
     version   = NS.Version(),
     buckets = {
+        -- auraScan, statePoll and zoneUpdate overlap triggerDispatch on a state edge (docs/performance.md)
         { key = "auraScan" },                            -- modules/States.lua, the player UNIT_AURA scan
+        { key = "statePoll" },                           -- modules/States.lua, the 0.5 s mounted / swimming poll
         { key = "zoneUpdate" },                          -- modules/States_Zone.lua, the debounced zone producer
         { key = "bagSync" },                             -- modules/Inventory.lua, Inv.Sync
         { key = "equipUpdate" },                         -- modules/Equip.lua, E.Update

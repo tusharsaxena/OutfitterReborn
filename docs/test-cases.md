@@ -219,7 +219,7 @@ Total.
 
 ### test_perf_harness.lua (19)
 
-- perf: the descriptor declares the ten buckets in order, the SavedVariable and the one latch
+- perf: the descriptor declares the eleven buckets in order, the SavedVariable and the one latch
 - perf: equipExecute is the one bucket declared within another, and within equipUpdate
 - perf: every declared bucket is reached, and equipExecute only within equipUpdate
 - perf scenes: the full-bag plan is one update with one change and one bag sync per step
@@ -227,7 +227,7 @@ Total.
 - perf scenes: the fan-out dispatches each of the 40 bindings once per edge
 - perf scenes: the tooltip pass draws 100 bag items and decorates the used ones
 - perf scenes: one genetic generation breeds 275 children over whole resumes
-- perf scenes: the idle docked window follows once per step and announces nothing
+- perf scenes: the idle docked window polls and follows once per step and announces nothing
 - perf pairs: the measured figures agree, each off window's one-off inside its allowance
 - perf pairs: capture on allocating one small table per note fails, whatever the window
 - perf pairs: a 56-byte allocation per off-path bracket call fails in every scenario
@@ -608,7 +608,7 @@ Total.
 - item match: SlotItemActive is false off cooldown and without a duration line
 - item match: HasUseEffect reads the item's spell
 
-### test_inventory.lua (26)
+### test_inventory.lua (30)
 
 - inventory: the bags are 0 through the reagent bag with the bank closed
 - inventory: with the bank open the character tabs join, and they make the bank-bag set
@@ -623,6 +623,10 @@ Total.
 - inventory: bag events debounce into one 0.01 s sync
 - inventory: another unit's inventory never reaches the scan
 - inventory: events are dropped during a load, and PLAYER_ENTERING_WORLD always syncs
+- inventory: a shot's BAG_UPDATE syncs only the bag it names, with no worn walk
+- inventory: the player's UNIT_INVENTORY_CHANGED syncs only the worn slots
+- inventory: a BAG_UPDATE_DELAYED with no BAG_UPDATE before it, and ScheduleSync, sync everything
+- inventory: a move announced by its BAG_UPDATE is still seen, and a wider pending sync wins
 - inventory: INVENTORY_CHANGED carries (equippedChanged, bagsChanged), only on a change
 - inventory: a changed bag is flushed from the cache, and the next Cache() sees it
 - inventory: a secret link is an empty slot to the scan (Q12)
@@ -2021,7 +2025,7 @@ Total.
 | test_zones.lua | 40 |
 | test_itemlink.lua | 42 |
 | test_item_match.lua | 20 |
-| test_inventory.lua | 26 |
+| test_inventory.lua | 30 |
 | test_outfits.lua | 45 |
 | test_reset.lua | 9 |
 | test_equip_plan.lua | 32 |
@@ -2082,4 +2086,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1724** |
+| **Total** | **1728** |
