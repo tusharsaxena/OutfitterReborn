@@ -45,7 +45,7 @@ each line is `superpowers/specs/2026-11-03-outfitter-feature-inventory.md` (INV)
   preset became a native trigger, and the Custom script editor is gone (R3, H1): no user Lua runs, so
   no outfit can break the addon or the client. A behavior the triggers do not cover is a new trigger
   in the shipped catalog, not a script.
-- **No migration from the old addon.** 1.1.0 starts from a fresh `OutfitterRebornDB` (R4). Outfits,
+- **No migration from the old addon.** 2.0.0 starts from a fresh `OutfitterRebornDB` (R4). Outfits,
   options and key assignments from `gOutfitter_*` are not read. Blizzard equipment sets come back as
   outfits on their own.
 - **No `Outfitter_*` globals.** Third-party addons and `/script` macros that called the old global

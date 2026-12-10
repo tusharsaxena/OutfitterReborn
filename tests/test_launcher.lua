@@ -147,7 +147,7 @@ test("launcher: the tooltip's host line is the stack's label, absent without a s
     inst.NS.Debug = realDebug
     assertFalse(hasLine(lines, "Current outfit:"), "a host line with no stack")
     assertFalse(hasLine(logged, "raised"), "the host line raised: " .. tostring(logged[1]))
-    assertTrue(hasLine(lines, "Ka0s Outfitter Reborn  v1.1.0"), "the title: " .. tostring(lines[1]))
+    assertTrue(hasLine(lines, "Ka0s Outfitter Reborn  v2.0.0"), "the title: " .. tostring(lines[1]))
     inst.NS.Stack = { CurrentLabel = function() return "Fishing" end }
     lines = tooltipLines(inst)
     assertTrue(hasLine(lines, "Current outfit: Fishing"), "the host line")

@@ -11,7 +11,7 @@ NS.SCHEMA_VERSION = 2
 -- exists because this addon keeps its outfits per character (H30), and a step that reshapes an
 -- outfit record has to reach the characters that are not logged in.
 local STEPS = {
-    { to = 1, run = function() end },   -- 0 -> 1: the fresh 1.1.0 store, a no-op
+    { to = 1, run = function() end },   -- 0 -> 1: the fresh 2.0.0 store, a no-op
     -- 1 -> 2 (ISF-OR-01): the "Describe missing items from ForeverDB" switch is gone (only Drop
     -- Watcher reads ForeverDB), so every stored profile drops its `window.foreverdb`.
     { to = 2, scope = "profile", run = function(_, profile)

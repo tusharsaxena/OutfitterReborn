@@ -16,7 +16,7 @@ second dispatcher:
   `SecureCmdOptionParse` (`NS.Slash.ParseArgument`, called by `NS.Commands.ResolveOutfit`), so `/or wear [spec:1] Tank; DPS` wears "Tank" in spec 1 and "DPS"
   otherwise. A `;` after a verb belongs to that verb's argument.
 
-The help header reads `[OR] v1.1.0 — slash commands (/outfitterreborn is an alias for /or)`.
+The help header reads `[OR] v2.0.0 — slash commands (/outfitterreborn is an alias for /or)`.
 
 ## The reserved verbs
 

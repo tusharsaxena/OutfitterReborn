@@ -18,7 +18,7 @@ test("skeleton: the addon registers with AceAddon under its folder name", functi
     assertEqual(NS.BRAND, "Ka0s Outfitter Reborn")
     assertEqual(NS.SLASH, "/or")
     assertEqual(NS.SLASH_LONG, "/outfitterreborn")
-    assertEqual(NS.version, "1.1.0")
+    assertEqual(NS.version, "2.0.0")
 end)
 
 test("skeleton: NS.Print is the tagged printer, reclaimed from AceConsole", function()
