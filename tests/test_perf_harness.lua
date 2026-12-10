@@ -51,9 +51,10 @@ end)
 local Scenes = dofile(T.root .. "/tests/perf_scenes.lua")({ root = T.root, load = T.load })
 
 --- Watch an instance's notes with capture on: `seen.counts[key]` per bucket, and `seen.outside` the
---- equipExecute notes made while no E.Update was running. `seen.stop()` puts both seams back.
+--- equipExecute notes made while no E.Update was running, and `seen.parents[key]` the parent keys
+--- each bucket's notes passed (nil when a note stated none). `seen.stop()` puts both seams back.
 local function watch(NS)
-    local seen = { counts = {}, outside = 0 }
+    local seen = { counts = {}, outside = 0, parents = {} }
     local E, Perf = NS.Equip, NS.Perf
     local update, note, depth = E.Update, Perf.Note, 0
     E.Update = function(...)
@@ -64,6 +65,12 @@ local function watch(NS)
     end
     Perf.Note = function(key, ...)
         seen.counts[key] = (seen.counts[key] or 0) + 1
+        local parent = select(2, ...)
+        if parent ~= nil then
+            local p = seen.parents[key] or {}
+            seen.parents[key] = p
+            p[#p + 1] = parent
+        end
         if key == "equipExecute" and depth == 0 then seen.outside = seen.outside + 1 end
         return note(key, ...)
     end
@@ -125,6 +132,11 @@ test("perf scenes: the full-bag plan is one update with one change and one bag s
     assertEqual(seen.counts.equipUpdate, 4)
     assertEqual(seen.counts.equipExecute, 4)
     assertEqual(seen.counts.bagSync, 4)
+    -- red under: modules/Equip.lua's equipExecute bracket without its third argument, so the record
+    -- never carries observedWithin and the declared nesting stays a declaration (PF-OR-02).
+    local parents = seen.parents.equipExecute or {}
+    assertEqual(#parents, 4, "an equipExecute note stated no parent")
+    for _, p in ipairs(parents) do assertEqual(p, "equipUpdate") end
     assertEqual(#NS.Moves.EmptyBagSlots(), 0, "the bags are not full: the plan is no full-bag plan")
     assertEqual(M.__gear:equipped("MainHandSlot").def.name, ITEM_NAMES.sword_1h, "four swaps end where they began")
     local printed = M.__printed()
