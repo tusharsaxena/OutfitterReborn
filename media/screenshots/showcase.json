@@ -9,7 +9,7 @@
     {
       "id": "01-test-mode",
       "file": "01-test-mode.png",
-      "skin": "ka0s",
+      "skin": "forever",
       "setup": [
         "/or test (Master controls or the minimap menu), with the character sheet closed, so the window stands mid-screen beside the bar",
         "/or bar show if the outfit bar is off",
@@ -20,7 +20,7 @@
     {
       "id": "02-outfit-menu",
       "file": "02-outfit-menu.png",
-      "skin": "ka0s",
+      "skin": "forever",
       "setup": [
         "/or test (Master controls or the minimap menu), with the character sheet closed, so the window stands mid-screen beside the bar",
         "/or bar show if the outfit bar is off",
@@ -30,15 +30,15 @@
       "shows": "The outfit window with the right-click menu and its Automation submenu open, the trigger list visible"
     },
     {
-      "id": "03-missing-items",
-      "file": "03-missing-items.png",
-      "skin": "ka0s",
+      "id": "03-icon-selector",
+      "file": "03-icon-selector.png",
+      "skin": "forever",
       "setup": [
         "/or test (Master controls or the minimap menu), with the character sheet closed, so the window stands mid-screen beside the bar",
         "/or bar show if the outfit bar is off",
-        "Hover a sample outfit whose name is colored (missing or banked items)"
+        "Right-click a sample outfit and choose its icon option to open the icon selector"
       ],
-      "shows": "The outfit window with the tooltip of an outfit listing its missing and banked items"
+      "shows": "The outfit window with the icon selector open"
     }
   ],
   "slides": [
@@ -46,7 +46,12 @@
       "id": "01-hero",
       "layout": "title",
       "shot": "01-test-mode",
-      "crop": "auto",
+      "crop": [
+        1281,
+        465,
+        634,
+        510
+      ],
       "kicker": "GEAR MANAGER",
       "headline": [
         "Your gear,",
@@ -58,7 +63,12 @@
       "id": "02-outfits",
       "layout": "callouts",
       "shot": "01-test-mode",
-      "crop": "auto",
+      "crop": [
+        1525,
+        465,
+        390,
+        510
+      ],
       "headline": [
         "Every outfit,",
         "at a glance"
@@ -66,35 +76,43 @@
       "body": "Complete outfits and Accessories worn over them,\neach showing whether it is on, triggered or missing pieces.",
       "callouts": [
         {
-          "title": "Complete and Accessory",
-          "text": "One full outfit, any number layered on top",
+          "title": "Complete outfits",
+          "text": "One full outfit at the bottom of the stack",
           "target": [
-            0.5,
-            0.5
+            0.479,
+            0.173
           ]
         },
         {
-          "title": "Worn and triggered",
-          "text": "Marks show what is on and what a trigger drives",
+          "title": "Triggers",
+          "text": "The bolt marks an outfit a trigger drives",
           "target": [
-            0.5,
-            0.5
+            0.762,
+            0.278
           ]
         },
         {
-          "title": "Equipment sets",
-          "text": "Kept in step with the Equipment Manager",
+          "title": "Accessories",
+          "text": "Any number layered on top",
           "target": [
-            0.5,
-            0.5
+            0.41,
+            0.384
           ]
         },
         {
-          "title": "Odds 'n ends",
-          "text": "Gear no outfit uses yet",
+          "title": "Missing items",
+          "text": "Red is missing, blue is in the bank",
           "target": [
-            0.5,
-            0.5
+            0.623,
+            0.49
+          ]
+        },
+        {
+          "title": "New outfit",
+          "text": "From what you wear, from nothing, or best for a stat",
+          "target": [
+            0.513,
+            0.965
           ]
         }
       ]
@@ -103,72 +121,98 @@
       "id": "03-automation",
       "layout": "callouts",
       "shot": "02-outfit-menu",
-      "crop": "auto",
+      "crop": [
+        1525,
+        465,
+        875,
+        609
+      ],
       "headline": [
-        "Changes that",
-        "happen by themselves"
+        "Hands-free",
+        "outfit swaps"
       ],
       "body": "Pick a trigger from the list: a mount, fishing, a form,\na spec or a battleground. It puts the outfit on and takes it off.",
       "callouts": [
         {
           "title": "Outfit menu",
-          "text": "Rename, bind a key, rebuild for a stat, bank it",
+          "text": "Rename, key binding, title, bank, rebuild",
           "target": [
-            0.5,
-            0.5
+            0.497,
+            0.218
           ]
         },
         {
           "title": "Automation",
-          "text": "More than seventy built-in triggers",
+          "text": "Pick the trigger that drives this outfit",
           "target": [
-            0.5,
-            0.5
+            0.536,
+            0.596
           ]
         },
         {
-          "title": "Trigger list",
-          "text": "Grouped by activity, PvP, class and spec",
+          "title": "Trigger groups",
+          "text": "General, activities, PvP, questing, class, spec",
           "target": [
-            0.5,
-            0.5
+            0.819,
+            0.66
+          ]
+        },
+        {
+          "title": "Triggers",
+          "text": "Fishing, mounts, forms and more, each with settings",
+          "target": [
+            0.962,
+            0.752
           ]
         }
       ]
     },
     {
-      "id": "04-missing",
+      "id": "04-icons",
       "layout": "callouts",
-      "shot": "03-missing-items",
-      "crop": "auto",
-      "headline": [
-        "Knows what's",
-        "missing"
+      "shot": "03-icon-selector",
+      "crop": [
+        1384,
+        364,
+        672,
+        712
       ],
-      "body": "A colored name means an item is gone or sitting in the bank;\nhover it to see which.",
+      "headline": [
+        "An icon",
+        "for every outfit"
+      ],
+      "body": "Give an outfit its own icon: one of its items, something in your bags,\nthe game's icons or a colored glyph.",
       "callouts": [
         {
-          "title": "Colored name",
-          "text": "Missing or banked items at a glance",
+          "title": "Four sources",
+          "text": "Recommended, your gear and bags, game icons, glyphs",
           "target": [
-            0.5,
-            0.5
+            0.808,
+            0.201
           ]
         },
         {
-          "title": "Missing items",
-          "text": "Each piece the outfit cannot find",
+          "title": "Search",
+          "text": "Find an icon by name",
           "target": [
-            0.5,
-            0.5
+            0.388,
+            0.254
           ]
         },
         {
-          "title": "In the bank",
-          "text": "Pieces to fetch before it will go on",
+          "title": "Recommended",
+          "text": "Icons drawn from the outfit's own gear",
           "target": [
-            0.5,
-            0.5
+            0.897,
+            0.331
+          ]
+        },
+        {
+          "title": "Or let it choose",
+          "text": "Outfitter picks one from the gear",
+          "target": [
+            0.302,
+            0.944
           ]
         }
       ]
@@ -177,7 +221,12 @@
       "id": "05-bar",
       "layout": "callouts",
       "shot": "01-test-mode",
-      "crop": "auto",
+      "crop": [
+        1281,
+        465,
+        234,
+        244
+      ],
       "headline": [
         "Outfits",
         "on your screen"
@@ -185,19 +234,27 @@
       "body": "The outfit bar puts a button on screen for each outfit:\nclick to wear, right-click for its menu, drop an item to build one.",
       "callouts": [
         {
-          "title": "Outfit buttons",
-          "text": "Click to wear, again to take an Accessory off",
-          "target": [
-            0.5,
-            0.5
-          ]
-        },
-        {
           "title": "Header",
           "text": "Lock, settings and close",
           "target": [
-            0.5,
-            0.5
+            0.543,
+            0.094
+          ]
+        },
+        {
+          "title": "Complete outfits",
+          "text": "Click a button to wear it",
+          "target": [
+            0.756,
+            0.541
+          ]
+        },
+        {
+          "title": "Accessories",
+          "text": "Click again to take one off",
+          "target": [
+            0.97,
+            0.848
           ]
         }
       ]
@@ -213,7 +270,7 @@
     }
   ],
   "skins": {
-    "surface": "Test mode's outfit window and outfit bar (character sheet closed), staged through /or skin: select the skin in the picker and leave the preview showing, without pressing Apply",
+    "surface": "The main outfit window in test mode, one capture per skin with the skin applied, cropped to the window",
     "shots": {
       "ka0s": "skin-ka0s.png",
       "obsidian": "skin-obsidian.png",
@@ -224,6 +281,66 @@
       "wow": "skin-wow.png",
       "midnight": "skin-midnight.png",
       "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        1525,
+        465,
+        390,
+        510
+      ],
+      "obsidian": [
+        1525,
+        465,
+        390,
+        510
+      ],
+      "azeroth": [
+        1525,
+        465,
+        390,
+        510
+      ],
+      "glass": [
+        1525,
+        465,
+        390,
+        510
+      ],
+      "contrast": [
+        1525,
+        465,
+        390,
+        510
+      ],
+      "ember": [
+        1525,
+        465,
+        390,
+        510
+      ],
+      "wow": [
+        1523,
+        458,
+        399,
+        522
+      ],
+      "midnight": [
+        1525,
+        465,
+        390,
+        510
+      ],
+      "forever": [
+        1525,
+        465,
+        390,
+        510
+      ]
     }
+  },
+  "capture": {
+    "commit": "53504d085aaf5d64b8f2f16497c5c46b3a7cd32f",
+    "date": "2026-12-12"
   }
 }
