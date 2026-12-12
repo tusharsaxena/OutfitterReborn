@@ -342,5 +342,55 @@
   "capture": {
     "commit": "1f475e6a5b315a60f1d98169e97ad357ad16c90d",
     "date": "2026-12-12"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1698220,
+      "date": "2026-12-12",
+      "images": [
+        {
+          "id": 2385704,
+          "file": "showcase.gif",
+          "title": "Outfitter Reborn: Your gear, one click or one trigger away",
+          "url": "https://media.forgecdn.net/attachments/2385/704/outfitterreborn-showcase-gif.gif"
+        },
+        {
+          "id": 2385705,
+          "file": "01-hero.jpg",
+          "title": "Your gear, one click away",
+          "url": "https://media.forgecdn.net/attachments/2385/705/outfitterreborn-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2385706,
+          "file": "02-outfits.jpg",
+          "title": "Every outfit, at a glance",
+          "url": "https://media.forgecdn.net/attachments/2385/706/outfitterreborn-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2385707,
+          "file": "03-automation.jpg",
+          "title": "Hands-free outfit swaps",
+          "url": "https://media.forgecdn.net/attachments/2385/707/outfitterreborn-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2385708,
+          "file": "04-icons.jpg",
+          "title": "An icon for every outfit",
+          "url": "https://media.forgecdn.net/attachments/2385/708/outfitterreborn-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2385709,
+          "file": "05-bar.jpg",
+          "title": "Outfits on your screen",
+          "url": "https://media.forgecdn.net/attachments/2385/709/outfitterreborn-showcase-05-jpg.jpg"
+        },
+        {
+          "id": 2385710,
+          "file": "06-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2385/710/outfitterreborn-showcase-06-jpg.jpg"
+        }
+      ]
+    }
   }
 }
