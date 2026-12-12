@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "Outfitter Reborn",
+    "tagline": "Your gear, one click or one trigger away",
+    "accent": "#2a8fe0"
+  },
+  "shots": [
+    {
+      "id": "01-test-mode",
+      "file": "01-test-mode.png",
+      "skin": "ka0s",
+      "setup": [
+        "/or test (Master controls or the minimap menu), with the character sheet closed, so the window stands mid-screen beside the bar",
+        "/or bar show if the outfit bar is off",
+        "Hover nothing; move the mouse off both frames"
+      ],
+      "shows": "The outfit window and the outfit bar side by side, full of test mode's sample outfits, character sheet closed"
+    },
+    {
+      "id": "02-outfit-menu",
+      "file": "02-outfit-menu.png",
+      "skin": "ka0s",
+      "setup": [
+        "/or test (Master controls or the minimap menu), with the character sheet closed, so the window stands mid-screen beside the bar",
+        "/or bar show if the outfit bar is off",
+        "Right-click a sample outfit that has a trigger in the window",
+        "Open its Automation submenu and one trigger category (Activities or your class)"
+      ],
+      "shows": "The outfit window with the right-click menu and its Automation submenu open, the trigger list visible"
+    },
+    {
+      "id": "03-missing-items",
+      "file": "03-missing-items.png",
+      "skin": "ka0s",
+      "setup": [
+        "/or test (Master controls or the minimap menu), with the character sheet closed, so the window stands mid-screen beside the bar",
+        "/or bar show if the outfit bar is off",
+        "Hover a sample outfit whose name is colored (missing or banked items)"
+      ],
+      "shows": "The outfit window with the tooltip of an outfit listing its missing and banked items"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "01-test-mode",
+      "crop": "auto",
+      "kicker": "GEAR MANAGER",
+      "headline": [
+        "Your gear,",
+        "one click away"
+      ],
+      "body": "Build named outfits from what you own and put them on\nwith a click, a key, a macro or a trigger."
+    },
+    {
+      "id": "02-outfits",
+      "layout": "callouts",
+      "shot": "01-test-mode",
+      "crop": "auto",
+      "headline": [
+        "Every outfit,",
+        "at a glance"
+      ],
+      "body": "Complete outfits and Accessories worn over them,\neach showing whether it is on, triggered or missing pieces.",
+      "callouts": [
+        {
+          "title": "Complete and Accessory",
+          "text": "One full outfit, any number layered on top",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Worn and triggered",
+          "text": "Marks show what is on and what a trigger drives",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Equipment sets",
+          "text": "Kept in step with the Equipment Manager",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Odds 'n ends",
+          "text": "Gear no outfit uses yet",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-automation",
+      "layout": "callouts",
+      "shot": "02-outfit-menu",
+      "crop": "auto",
+      "headline": [
+        "Changes that",
+        "happen by themselves"
+      ],
+      "body": "Pick a trigger from the list: a mount, fishing, a form,\na spec or a battleground. It puts the outfit on and takes it off.",
+      "callouts": [
+        {
+          "title": "Outfit menu",
+          "text": "Rename, bind a key, rebuild for a stat, bank it",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Automation",
+          "text": "More than seventy built-in triggers",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Trigger list",
+          "text": "Grouped by activity, PvP, class and spec",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04-missing",
+      "layout": "callouts",
+      "shot": "03-missing-items",
+      "crop": "auto",
+      "headline": [
+        "Knows what's",
+        "missing"
+      ],
+      "body": "A colored name means an item is gone or sitting in the bank;\nhover it to see which.",
+      "callouts": [
+        {
+          "title": "Colored name",
+          "text": "Missing or banked items at a glance",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Missing items",
+          "text": "Each piece the outfit cannot find",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "In the bank",
+          "text": "Pieces to fetch before it will go on",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05-bar",
+      "layout": "callouts",
+      "shot": "01-test-mode",
+      "crop": "auto",
+      "headline": [
+        "Outfits",
+        "on your screen"
+      ],
+      "body": "The outfit bar puts a button on screen for each outfit:\nclick to wear, right-click for its menu, drop an item to build one.",
+      "callouts": [
+        {
+          "title": "Outfit buttons",
+          "text": "Click to wear, again to take an Accessory off",
+          "target": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "title": "Header",
+          "text": "Lock, settings and close",
+          "target": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06-skins",
+      "layout": "skins",
+      "headline": [
+        "Nine skins,",
+        "one click"
+      ],
+      "body": "The outfit window, the bar and the settings all wear the skin,\nand each profile keeps its own."
+    }
+  ],
+  "skins": {
+    "surface": "Test mode's outfit window and outfit bar (character sheet closed), staged through /or skin: select the skin in the picker and leave the preview showing, without pressing Apply",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    }
+  }
+}
