@@ -918,3 +918,15 @@ addon. Unrun: the builder never marks a step passed. The Result column is the ow
 | # | Do | See | Result |
 |---|---|---|---|
 | PF-S-OR1 (WoW Forever, a hunter with a bow or gun) | Make an outfit of your worn gear. `/or perf start`, `/or perf measure a`, fight a few mobs with Auto Shot for 30 s or more, leave combat, `/or perf finish`, `/reload`, `/or perf report`. Then swap a bag item into a worn slot by hand and move an item between two bags | In the report, `bagSync`'s cost per call (total ms over calls) is below the 0.49 ms of capture 20261210-121303 (record the figure: it settles what a shot costs, one bag alone or one bag plus the worn slots), and a `statePoll` row is present. The outfit window and the outfit's worn mark still follow the hand swap and the bag move. No Lua error | |
+
+## 35. LibKa0s v1.132.0 re-vendor (2026-12-13)
+
+The in-client checks of the v1.132.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`,
+item RV-OR, bundle `docs/revendor/2026-12-13-v1.132.0/`). Retail and WoW Forever unless a row says
+which. Unrun: the builder never marks a step passed. The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| RV132-OR-1 (load, both clients) | `/reload`, open the character sheet and the outfit window, then open the settings from the minimap button and click through every settings page and its tabs | No Lua error. The window, the bar and every settings tab look and work as before the re-vendor | |
+| RV132-OR-2 (LibKa0s#138, both clients) | `/or test` with the character sheet closed, then open it; hover every sample on the bar and in the window | Only the sample outfits and their tooltips show. Your character's name and realm appear nowhere in anything the addon draws (Blizzard's own character sheet title is not the addon's) | |
+| RV132-OR-3 (LibKa0s#136, both clients) | `/or perf start`, `/or perf measure a`, wait 20 s, `/or perf finish`, `/or perf report` | The report's context lines start with `client:` naming the client and its interface number. On WoW Forever the `who:` line shows your full regional name (first name and surname) and the realm ruleset, not `Name-` | |

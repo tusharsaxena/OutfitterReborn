@@ -563,6 +563,7 @@ local RIM_TOKEN = "win.border"
 local tinted = {}             -- rim texture -> { r, g, b, a, desaturated } as Blizzard had it
 
 -- The flyout's rim textures as it has them now: the background pieces, then the paging strip.
+-- PROBE P25: whether these pieces take the skin's win.border on Forever is unread
 local function rimTextures(flyout)
     local out = {}
     local frame = flyout.buttonFrame

@@ -1,0 +1,8 @@
+# Execution plan: LibKa0s v1.131.1 -> v1.132.0
+
+1. **Step 4's re-vendor** (`RV-OR: re-vendor LibKa0s v1.132.0 (kit revision 75)`): both payloads whole from the local tag (seven library files change or arrive, `LibKa0s.xml` gains `WidgetsFramePick.lua`; `tests/_kit/` gains `real_name.lua` at revision 75), the declaration-driven prune (`media/sounds/callout`), the provenance line rolled to v1.132.0 in `CLAUDE.md:47` with `LibKa0s icons: all (icon browser).` kept under it, and `tests/run.lua`'s floor list naming `WidgetsFramePick.lua`.
+2. **LibKa0s#138** (same commit): `tests/test_preview.lua` gains "test mode never draws the player's real name or realm, on the bar or in the window". The guard is installed through the dock scene's `mutate`, before the addon loads, so every frame the addon builds records its text; the case asserts the guard is live (`UnitName("player")` answers the sentinel), starts test mode with the bar shown and the window docked, opens every sample's tooltip on the bar and in the window, stops, and asserts no recorded string carries the sentinel. It passes on the first run because the addon already names no one in test mode; it goes red under any sample label or tooltip that draws `UnitName("player")`.
+3. **LibKa0s#135, row OutfitterReborn SD-SF-1** (same commit): the `-- PROBE P25` marker above `rimTextures` in `modules/QuickSlots.lua`. Comment only.
+4. Smoke rows RV132-OR-1..3 in `docs/smoke-tests.md` section 35.
+
+Gate after each step: `ka0s-bounded lua tests/run.lua`, the same under `KA0S_KIT_CLIENT=forever`, `ka0s-bounded luacheck .`, `python3 -m pytest -q tools/seeds`.

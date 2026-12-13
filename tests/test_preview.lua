@@ -927,3 +927,51 @@ test("preview bar: the dismissal ends with the General switch; a bar the player 
     -- red under: a ShouldShow that keeps reading the dismissal after test mode
     assertTrue(barShown(NS), "the player's bar stayed dismissed after test mode")
 end)
+
+-- ── the player's name (LibKa0s#138) ──────────────────────────────────────────────────────────
+--
+-- Test mode stages screenshots, so it must never put the player's own character name or realm on
+-- screen. It draws only the sample outfits of defaults/PreviewOutfits.lua and names no character, so
+-- there is nothing to swap for Sim.SampleYouAs; this case keeps it that way. The kit's real-name guard
+-- is installed before the addon loads, so every frame it builds records its text; the bar and the
+-- docked window then run a whole test session with every sample's tooltip opened.
+
+test("preview: test mode never draws the player's real name or realm, on the bar or in the window", function()
+    local guard
+    local NS, M = testScene({ mutate = function(mocks) guard = T.guardRealName(mocks) end })
+    local ok, err = pcall(function()
+        -- The guard is live: any draw of the player's name in this session would carry the sentinel.
+        assertEqual((M.UnitName("player")), T.REAL_NAME.name)
+        realOutfit(NS)
+        NS.db.profile.bar.shown = true
+        NS.Bar.Resume()
+        M.__sheets.place(M.CharacterFrame, 300, 500)
+        M.__world:openCharacter()
+        NS.Dock.Open()
+        assertTrue(NS.Preview.Start())
+        M.OutfitterRebornDockDriver:__fire("OnUpdate", 1)
+        M.__fireTimers()
+        assertEqual(#NS.Bar.Buttons(), SAMPLE_COUNT, "the bar shows the samples")
+        for _, btn in ipairs(NS.Bar.Buttons()) do
+            btn:__fire("OnEnter")
+            btn:__fire("OnLeave")
+        end
+        local rows = outfitRows(NS)
+        assertEqual(#rows, SAMPLE_COUNT, "the window lists the samples")
+        for _, row in ipairs(rows) do
+            row:__fire("OnEnter")
+            row:__fire("OnLeave")
+            row.em:__fire("OnEnter")
+            row.em:__fire("OnLeave")
+        end
+        NS.Preview.Stop()
+        M.__fireTimers()
+    end)
+    local leaks = guard:leaks()
+    guard:restore()
+    assertTrue(ok, tostring(err))
+    local where = {}
+    for _, l in ipairs(leaks) do where[#where + 1] = l.where .. ": " .. l.text end
+    -- red under: a test-mode surface that names the player (a sample row drawn as "<name>'s outfit")
+    assertEqual(#leaks, 0, "the player's name reached the screen: " .. table.concat(where, " | "))
+end)

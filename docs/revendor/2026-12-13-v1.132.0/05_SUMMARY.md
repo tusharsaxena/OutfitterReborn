@@ -1,0 +1,14 @@
+# Summary: LibKa0s v1.131.1 -> v1.132.0
+
+- **Tag:** v1.131.1 -> v1.132.0 (local tag, 0c70eaf4; pushed at the run's finalize). Base v1.131.1, from the `CLAUDE.md:47` provenance line, confirmed by the v1.131.1 extract matching the payload (01_DELTA.md 3a). Per-file minors: SkinEUI 4 -> 5, WidgetsHeader 4 -> 5, WidgetsFramePick new at 1, OptionsTabs 18 -> 19, OptionsComposeMaster 2 -> 3, Perf 18 -> 19, Sim 8 -> 9; every other file unchanged; no file removed, no cross-major skew.
+- **Kit:** revision 74 -> 75 (`real_name.lua`). Pairing rule held by construction.
+- **Span bundle:** `../2026-12-13-v1.131.1-v1.131.1/` back-fills v1.131.1 (vendored by `93b28f5` with no bundle). No base correction owed (Step 0 `ok`).
+- **Delivered for free (class A):** Perf's `client:` line and the Forever `who:` identity; the new Lock frame sentence (unused here); SkinEUI's checkbox keys (no caller here).
+- **Contract blockers:** none. Re-pin: `tests/run.lua`'s library floor list names `WidgetsFramePick.lua`; no suite pins a moved minor or the kit revision.
+- **Icons:** `LibKa0s icons: all (icon browser).` kept; no provenance split. The prune kept every icon and removed 362 sound files under `media/sounds/callout` (no `LibKa0s sounds:` line). README credits unchanged; no dead stub mirrors; no README provenance line.
+- **After the copy, before the prune:** `diff -r --strip-trailing-cr` and `diff -rq` of both payloads against the extract printed nothing.
+- **LibKa0s#138:** nothing in test mode draws the player (the addon has no sim; the only realm read, `modules/Triggers_Params.lua:326`, captures a target on a live path), so no `SampleYouAs` swap was made. Adopted the kit's check instead: `tests/test_preview.lua` runs a whole test session, bar and docked window with every sample tooltip opened, under `T.guardRealName` installed before load. Checked red outside the live tree: a sample named from `UnitName("player")` fails it with three leaks (two tooltips, one window row).
+- **LibKa0s#135, row OutfitterReborn SD-SF-1:** `-- PROBE P25` marker added above `rimTextures` in `modules/QuickSlots.lua` (comment only). It was the only row naming this addon under *To address*; its two *Reviewed, not needed* rows (TS-SF-2, TS-SF-3) need nothing.
+- **Adopted:** the real-name guard case (in the RV-OR commit). **Declined (not filed, no GitHub writes this run):** `W.Fold` / minimize mark (not now; the batch's #137 rollout issue), `W.FramePick` (never), OptionsTabs `muted` (not now). **Unreached:** nothing.
+- **Smoke rows:** RV132-OR-1..3 in `docs/smoke-tests.md` section 35, Result empty.
+- **Gate (before commit):** `ka0s-bounded luacheck .` 0 warnings / 0 errors in 210 files; `ka0s-bounded lua tests/run.lua` 1679 passed, 0 failed, 52 skipped of 1731; `KA0S_KIT_CLIENT=forever` 1677 passed, 0 failed, 54 skipped of 1731; `python3 -m pytest -q tools/seeds` 17 passed. One test added.

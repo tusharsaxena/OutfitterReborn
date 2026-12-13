@@ -25,7 +25,7 @@ do
         "SkinPaintNav.lua",
         "SkinEUI.lua", "SkinAce.lua",
         "Widgets.lua", "WidgetsDropdown.lua", "WidgetsDragHandle.lua", "WidgetsCopyWindow.lua",
-        "WidgetsDragPlace.lua",
+        "WidgetsDragPlace.lua", "WidgetsFramePick.lua",
         "DebugLog.lua", "DebugLogDiagnostics.lua", "DebugLogGates.lua", "DebugLogWindow.lua",
         "Slash.lua", "SlashParse.lua", "Launcher.lua",
         "Options.lua", "OptionsRegistry.lua", "OptionsWidgets.lua", "OptionsFlow.lua", "OptionsTabs.lua",
