@@ -1,0 +1,10 @@
+OR-REV independent review of feat/2026-12-13-issue-batch (RV-OR, OR-4, OR-2, OR-1, OR-3). Verdict: PASS after one fix commit.
+Payload: libs/LibKa0s and tests/_kit match LibKa0s archive v1.132.0 (only media/sounds/callout absent, the declaration prune: no sounds line); provenance line v1.132.0; icons: all kept; run.lua floor names WidgetsFramePick.lua.
+Findings:
+1. CONFIRMED, FIXED (OR-1): slot box / footer All stored an empty marker in Forever's ammo slot when no ammo was worn (box read '?' for good; All could not keep the rule O.TrimStackSlots states). setSlot now leaves a stack slot with nothing worn as it was.
+2. CONFIRMED, FIXED (OR-1): the inventory Watch read the ammo slot emptying (last stack spent) as a hand swap: temporary outfit pushed, or an empty marker recorded into the selected outfit. diffAgainst and sameOutfit skip an emptied stack slot. Both red-first tests in tests/test_ammo_outfits.lua; smoke OR1-7.
+3. DISMISSED (OR-3): migration leaves triggerParams/triggerState of a moved id that is not the outfit's current trigger; neither moved row has params, so nothing stale is read.
+4. DISMISSED (OR-2): in-combat sheet open/close leaves the secure action stale for one press; spec-accepted risk, regen replay present.
+5. DISMISSED (OR-4): no Blizzard flyout function left in live code (static test); deferred arrow hide is lockdown-guarded and settled on regen DrawerSync.
+Taint/combat: OR-2 attributes only out of lockdown via SecureQueue; OR-1 stack drop gated by the equip engine's combat hold. Smoke rows: RV132-OR-1..3, OR4-1..7 (+T-1 reworded), OR2-1..5, OR1-1..7, OR3-1..45, Results empty.
+Gate after fix: Retail 1683 passed 0 failed 77 skipped of 1760; Forever 1704 passed 0 failed 56 skipped of 1760; ka0s-bounded luacheck 0 warnings / 0 errors in 211 files; pytest tools/seeds 17 passed; 1500-line cap held.
