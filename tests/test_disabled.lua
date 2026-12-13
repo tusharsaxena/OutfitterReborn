@@ -100,6 +100,14 @@ end
 
 --- Baseline: the whole addon up on the geared scenario (see the header), the stores watched and the
 --- records reset. Answers inst, NS, M, S where S = { outfit = id, ctx = the binding's context }.
+--- A key press as the client runs it: PreClick, OnClick, PostClick. A plain key button answers on its
+--- OnClick; Forever's secure window key on its PostClick (core/LauncherSetup.lua, OR#2).
+local function pressKey(b)
+    b:__fire("PreClick", "LeftButton", true)
+    b:__fire("OnClick", "LeftButton", true)
+    b:__fire("PostClick", "LeftButton", true)
+end
+
 local function scene(opts)
     opts = opts or {}
     -- The kit's paint recorder, so a font string is an object of its own and not the frame that made
@@ -564,7 +572,7 @@ test("Disabled 8: launcher clicks and the key binding write nothing and show not
     for _, name in ipairs(bindingButtons(NS)) do
         M.__resetPrinted()
         local before = opened
-        M._G[name]:__fire("OnClick", "LeftButton", true)
+        pressKey(M._G[name])
         local out = printedBare(M)
         assertEqual(#out, 1, name)
         assertEqual(out[1], refusal, name)
@@ -582,7 +590,7 @@ test("Disabled 8: launcher clicks and the key binding write nothing and show not
     for _, name in ipairs(bindingButtons(NS)) do
         M.__resetPrinted()
         local before = opened
-        M._G[name]:__fire("OnClick", "LeftButton", true)
+        pressKey(M._G[name])
         local out = printedBare(M)
         assertEqual(#out, 1, name)
         assertEqual(out[1], PERF_LINE, name)

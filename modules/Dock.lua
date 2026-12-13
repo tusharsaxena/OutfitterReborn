@@ -579,7 +579,7 @@ end
 -- when addon code opened it (F-UI Camelot/CharacterFrame.lua:710-729 -> TextStatusBar.lua:110;
 -- the owner's report, 2026-11-09). There a closed CharacterFrame is never opened from here: the wish
 -- is kept and the player told; the broker's hover lays a secure click over its display instead
--- (modules/Broker.lua). Switching tabs on an open CharacterFrame fires no OnShow and stays allowed.
+-- (modules/Broker.lua), and the window key clicks the micro button securely (core/LauncherSetup.lua). Switching tabs on an open CharacterFrame fires no OnShow and stays allowed.
 local OPENS_SHEET = NS.PerClient({ retail = true, forever = false })
 
 function Dock.Open()
@@ -827,6 +827,8 @@ function Dock.Install()
         CharacterFrame:HookScript("OnHide", onFrameHide)
         hookStrip()
     end
+    -- The window key's secure action follows the sheet (core/LauncherSetup.lua; Forever only).
+    if NS.WindowKey then NS.WindowKey.Install() end
     -- The bus record drops and replays this receiver across a stand-down.
     local bus = NS.NewBusTarget()
     if bus then
@@ -850,6 +852,8 @@ function Dock.Suspend()
     replacePending = false
     if driver then driver:SetScript("OnUpdate", nil) end
     if button then button:Hide() end
+    -- The window key's secure click goes inert while stood down (queued past lockdown).
+    if NS.WindowKey then NS.WindowKey.Sync() end
     if not (win and win:IsShown()) then return end
     if locked() then
         NS.SecureQueue.Run("dock.hide", function() win:Hide() end)
@@ -871,5 +875,6 @@ function Dock.Resume()
         placeButton()
     end
     Dock.suspended = false
+    if NS.WindowKey then NS.WindowKey.Sync() end
     Dock.Refresh()
 end

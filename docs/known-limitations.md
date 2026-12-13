@@ -103,10 +103,12 @@ makes the addon Forever-compatible; these wait for step 2 or for an open probe.
   client keeps the slot naming a type while any of it is carried (`forever-quirks.md`).
 - **The sheet is the player's to open** (the owner's report, 2026-11-09). Forever's CharacterFrame
   OnShow compares the player frame's secret health values, which raises when addon code opened it.
-  `/or show`, the *Toggle outfit window* key, the minimap menu's and the broker menu's *Open outfit
-  window* keep the wish and print *Open the character sheet to see the outfit window.*; the next sheet
-  open brings the window. The broker display's left-click opens it through a secure click. A secure
-  key binding could open it the same way; not built.
+  `/or show`, the minimap menu's and the broker menu's *Open outfit window* keep the wish and print
+  *Open the character sheet to see the outfit window.*; the next sheet open brings the window. The
+  broker display's left-click and the *Toggle outfit window* key open it through a secure click on the
+  character micro button (#2, `taint.md`). The key's action can only change out of combat: a sheet
+  opened or closed in combat leaves it stale until combat ends, so one press may close the sheet or
+  print the hint instead.
 - **Spell ranks** (D10): a trigger keyed by a Retail spell ID matches only that rank's ID.
 - **No Forever seed data:** no Forever spec outfits, optimizer weights for the vanilla stats, or
   gathering and lockpicking tooltip wording beyond Retail's.

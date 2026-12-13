@@ -3,7 +3,7 @@ local addonName, NS = ...
 -- row) through LibKa0s-Launcher-1.0, the 15 key-binding buttons (launcher-§6, design §4.4), NS.BINDINGS,
 -- the one table they are declared in, and NS.WearBoundOutfit, the ten wear keys' handler (design §4.5).
 --
--- CALLS (at call time): NS.Dock.Toggle, NS.Stack.WearBound, NS.RunVerb (settings/Slash.lua), NS.Print.
+-- CALLS (at call time): NS.Dock.Toggle, NS.Dock.Open, NS.SecureQueue.Run, NS.Stack.WearBound, NS.RunVerb (settings/Slash.lua), NS.Print.
 -- Players' old Outfitter key assignments do not carry over (H11): the names below are new.
 
 local Launcher = LibStub and LibStub("LibKa0s-Launcher-1.0", true)
@@ -46,7 +46,7 @@ function NS.WearBoundOutfit(n)
 end
 
 -- ── The key bindings (launcher-§6, design §4.4) ─────────────────────────────────────────────────
--- Each button is plain, named, hidden and NOT secure, registered for the down edge only, and its
+-- Each button is plain, named, hidden and NOT secure (but the window key on Forever, below), registered for the down edge only, and its
 -- click asks the one refusal helper first (slash-commands-§7, "Which refusal, by hold"): a press
 -- while stood down prints the line the verb would and runs nothing. Then it runs the SAME handler
 -- its verb and menu entry run. THE NAMES ARE PERMANENT: the client stores the player's key against
@@ -98,17 +98,89 @@ rawset(_G, "BINDING_HEADER_OUTFITTERREBORN", NS.BRAND)
 
 -- The ONE bindings table (launcher-§6): the General page's Keybindings tab draws its rows from it
 -- (options-ui-§20) and the suite checks Bindings.xml against it.
+-- ── The Toggle outfit window key on WoW Forever (OR#2) ──────────────────────────────────────────
+-- Forever's CharacterFrame OnShow compares the player frame's secret health values, which raises when
+-- addon code opened the sheet (modules/Dock.lua, OPENS_SHEET). So there the window key's button is a
+-- SecureActionButtonTemplate one: while the sheet is closed its action clicks CharacterMicroButton (the
+-- key press is a hardware event, so the sheet opens untainted, as the broker's secure click does,
+-- modules/Broker.lua), and its PostClick then opens the window. While the sheet is open, or the addon
+-- is stood down, the action is cleared and the PostClick is the plain handler. The attribute follows
+-- the sheet from CharacterFrame's OnShow/OnHide (hooked by NS.WindowKey.Install from Dock.Install),
+-- out of lockdown only: a change in combat waits in NS.SecureQueue for PLAYER_REGEN_ENABLED, so in
+-- combat one press can miss (it clicks the micro button on an open sheet, closing it, or opens
+-- nothing). Retail keeps the plain button: addon code opens the sheet there. THE NAME STAYS
+-- OutfitterRebornToggleWindow on both clients, or every player's key unbinds.
+local SECURE_WINDOW_KEY = NS.PerClient({ retail = false, forever = true })
+local windowKey            -- the secure button, Forever only
+local hooked = false
+
+local function sheetShown()
+    local sheet = _G.CharacterFrame
+    return type(sheet) == "table" and sheet:IsShown() == true
+end
+
+-- The action for the sheet's state now: click the micro button while the sheet is closed and the
+-- addon stands up; nothing otherwise.
+local function applyWindowKey()
+    local micro = _G.CharacterMicroButton
+    local arm = not NS.IsStoodDown() and not sheetShown() and type(micro) == "table"
+    windowKey:SetAttribute("type", arm and "click" or nil)
+    windowKey:SetAttribute("clickbutton", arm and micro or nil)
+end
+
+NS.WindowKey = {}
+
+--- Bring the window key's secure action in line with the sheet and the latch: now, or when combat
+--- ends (the regen replay). A no-op on Retail.
+function NS.WindowKey.Sync()
+    if not windowKey then return end
+    NS.SecureQueue.Run("windowkey.action", applyWindowKey)
+end
+
+--- The CharacterFrame hooks that keep the action in step: once per session (Dock.Install).
+function NS.WindowKey.Install()
+    if not windowKey or hooked or type(_G.CharacterFrame) ~= "table" then return end
+    hooked = true
+    _G.CharacterFrame:HookScript("OnShow", NS.WindowKey.Sync)
+    _G.CharacterFrame:HookScript("OnHide", NS.WindowKey.Sync)
+end
+
+local function buildWindowKey(name, handler)
+    local b = CreateFrame("Button", name, UIParent, "SecureActionButtonTemplate")
+    -- The down edge only, as every key button; the action runs on that edge too.
+    b:RegisterForClicks("AnyDown")
+    b:SetAttribute("useOnKeyDown", true)
+    local closedBefore = false
+    b:HookScript("PreClick", function() closedBefore = not sheetShown() end)
+    b:HookScript("PostClick", function()
+        local line = NS.StoodDownRefusal()
+        if line then return NS.Print(line) end
+        local open = sheetShown()
+        -- The secure click opened the sheet: the press is an open, so the window comes up on it.
+        if closedBefore and open then return NS.Dock.Open() end
+        -- A stale action (set or kept in combat) closed the sheet; its hide took the window too.
+        if not closedBefore and not open then return end
+        return handler()
+    end)
+    b:Hide()
+    windowKey = b
+end
+
 NS.BINDINGS = {}
 for _, spec in ipairs(BUTTONS) do
     local handler = spec.handler
-    local button = CreateFrame("Button", spec.name, UIParent)
-    button:RegisterForClicks("AnyDown")
-    button:SetScript("OnClick", function()
-        local line = NS.StoodDownRefusal()
-        if line then return NS.Print(line) end
-        return handler()
-    end)
-    button:Hide()
+    if SECURE_WINDOW_KEY and spec.name == "OutfitterRebornToggleWindow" then
+        buildWindowKey(spec.name, handler)
+    else
+        local button = CreateFrame("Button", spec.name, UIParent)
+        button:RegisterForClicks("AnyDown")
+        button:SetScript("OnClick", function()
+            local line = NS.StoodDownRefusal()
+            if line then return NS.Print(line) end
+            return handler()
+        end)
+        button:Hide()
+    end
     local command = clickCommand(spec.name)
     NS.BINDINGS[#NS.BINDINGS + 1] = { command = command, tooltip = spec.tooltip }
     -- The label's global name holds a space and a colon, so no identifier can spell it: rawset.

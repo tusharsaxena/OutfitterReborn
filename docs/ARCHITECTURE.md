@@ -213,8 +213,9 @@ template, whose OnLoad joins Blizzard's popout list), set as the slot's `popoutB
 this addon writes on a Blizzard frame. It opens the addon's own ammo picker, which equips out of combat
 only and never touches Blizzard's flyout or its list. On Forever
 CharacterFrame is never opened from addon code: its OnShow compares secret health values, which
-raises under taint, so the broker opens it through a secure click (`OutfitterRebornBrokerClick`) and
-`NS.Dock.Open` keeps the wish instead. The full notes, with each secure surface and the client checks still
+raises under taint, so the broker opens it through a secure click (`OutfitterRebornBrokerClick`), the
+*Toggle outfit window* key's button is a secure click on the micro button while the sheet is closed
+(`NS.WindowKey`, #2), and `NS.Dock.Open` keeps the wish instead. The full notes, with each secure surface and the client checks still
 owed: [`taint.md`](taint.md).
 
 ## Known Limitations

@@ -62,7 +62,7 @@ The ten *Wear outfit* keys put a Complete outfit on and an Accessory on or off, 
 
 On WoW Forever a few things differ:
 
-- The way in is the last button of the side-tab strip on the character frame's right edge, below *Statistics* (in Chonky's tab row when its *Skin Character Tabs* is on). The game won't let an addon open the sheet cleanly, so `/or show`, the key and the broker menu ask you to open it, and the window comes with it.
+- The way in is the last button of the side-tab strip on the character frame's right edge, below *Statistics* (in Chonky's tab row when its *Skin Character Tabs* is on). The game won't let an addon open the sheet cleanly, so `/or show` and the minimap and broker menus ask you to open it, and the window comes with it. The *Toggle outfit window* key and a left-click on the broker open the sheet and the window together.
 - Outfits can hold the ranged slot, but not ammo yet. The ammo slot's arrow lists the ammo your ranged weapon fires, and a click switches to it out of combat.
 - Stat rebuilds offer spell damage, healing, attack power, mana per five, hit and defense instead of haste, versatility and mastery.
 - The PvP triggers are *Battleground*, Alterac Valley, Arathi Basin and Warsong Gulch. Triggers for things Forever lacks (quest vehicles, pet battles, arenas, Tree of Life and the like) are left out, and *Target* matches a player by full name.

@@ -31,8 +31,9 @@ level and parent on the outfit window (events-frames-taint-§2).
   never a replaced function. None can be unhooked, so every hook body checks `NS.IsStoodDown()` first.
 - **Prefixed names.** Frames are `OutfitterReborn*` and popups `OUTFITTERREBORN_*`, so a legacy
   install's `OutfitterFrame`, `OutfitterItem0..13` and `OUTFITTER_*` never collide.
-- **Key bindings are insecure.** The 15 binding buttons are plain hidden buttons with `CLICK`
-  bindings; a press refuses through `NS.StoodDownRefusal()` before anything else.
+- **Key bindings are insecure, but one.** The 15 binding buttons are plain hidden buttons with `CLICK`
+  bindings; a press refuses through `NS.StoodDownRefusal()` before anything else. On WoW Forever the
+  *Toggle outfit window* key's button is secure (below, #2); its PostClick refuses the same way.
 
 ## The secure surfaces
 
@@ -226,7 +227,29 @@ values (F-UI `Camelot/CharacterFrame.lua:710-729` -> `TextStatusBar.lua:110`). U
 raises: "attempt to compare a secret number value (execution tainted by 'OutfitterReborn')". So no
 code path here opens a closed CharacterFrame on Forever. `NS.Dock.Open` keeps the wish and prints
 the hint instead (`OPENS_SHEET`). Switching tabs on an open frame fires no OnShow and stays
-allowed.
+allowed. Two player clicks open it untainted: the broker's secure click (below) and the window key.
+
+### The window key's secure click on WoW Forever (#2)
+
+On Forever, `OutfitterRebornToggleWindow` (the *Toggle outfit window* binding's target, the same name
+on both clients so no key unbinds) is a hidden `SecureActionButtonTemplate` button built by
+`core/LauncherSetup.lua`. Retail keeps the plain button, since addon code may open the sheet there.
+
+- While the sheet is closed and the addon stands up, its action is `type = "click"` on
+  `CharacterMicroButton`, so the key press, a hardware event, runs Blizzard's `ToggleCharacter`
+  untainted. While the sheet is open, or the addon is stood down, the action is cleared, so the press
+  never closes an open sheet and a stood-down key opens nothing.
+- It is registered for the down edge only with `useOnKeyDown = true`, so the action and the plain
+  keys act on the same edge.
+- Its PreClick notes whether the sheet was closed. Its PostClick, addon code, asks the refusal helper,
+  then opens the window when the press opened the sheet (`NS.Dock.Open`), and otherwise runs the
+  launcher's Show window handler (`NS.Dock.Toggle(true)`).
+- The action follows CharacterFrame's OnShow and OnHide (`NS.WindowKey.Install`, from `Dock.Install`),
+  and Dock's stand-down and stand-up, through `NS.SecureQueue` (`windowkey.action`): in lockdown the
+  write waits for `PLAYER_REGEN_ENABLED`, and the queued write reads the sheet's state when it runs.
+  So a sheet opened or closed in combat leaves the action stale for that fight: one press can click
+  the micro button on an open sheet (closing it, and the window with it) or open nothing and print the
+  hint. Combat's end puts it right.
 
 ### The broker's secure click
 

@@ -7,6 +7,16 @@
 
 local T = _G.OUTFITTERREBORN_TEST
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
+-- On WoW Forever the window key's button is secure (OR#2, core/LauncherSetup.lua); the rest stay plain.
+local FOREVER = dofile("tests/_kit/mock_client.lua").current() == "forever"
+
+--- A key press as the client runs it: PreClick, OnClick, PostClick. A plain key button answers on its
+--- OnClick; Forever's secure window key on its PostClick.
+local function pressButton(b)
+    b:__fire("PreClick", "LeftButton", true)
+    b:__fire("OnClick", "LeftButton", true)
+    b:__fire("PostClick", "LeftButton", true)
+end
 
 local SHOW = "CLICK OutfitterRebornToggleWindow:LeftButton"
 local BAR = "CLICK OutfitterRebornToggleBar:LeftButton"
@@ -106,7 +116,7 @@ test("keybinds: the category's title is the brand constant, never a locale strin
         "the header is not written from NS.BRAND")
 end)
 
-test("keybinds: each button is plain, named, hidden and registered for the down edge", function()
+test("keybinds: each button is plain (Forever's window key secure), named, hidden and down-edge only", function()
     -- The press toggles once: a button registered for both edges would toggle twice per key.
     local clicks = {}
     local inst = T.load{ mutate = function(M)
@@ -127,7 +137,13 @@ test("keybinds: each button is plain, named, hidden and registered for the down 
         assertEqual(type(b), "table", name)
         assertEqual(b.__frameType, "Button", name)
         assertFalse(b:IsShown(), name .. " is shown")
-        assertEqual(b.__template, nil, name .. " uses a template (a secure one adds combat rules)")
+        if FOREVER and name == "OutfitterRebornToggleWindow" then
+            -- red under: a plain button on Forever (addon code opening the sheet raises, OR#2).
+            assertEqual(b.__template, "SecureActionButtonTemplate", name)
+            assertEqual(b:GetAttribute("useOnKeyDown"), true, "the action runs on the edge the key sends")
+        else
+            assertEqual(b.__template, nil, name .. " uses a template (a secure one adds combat rules)")
+        end
         assertEqual(clicks[name], "AnyDown", name)
         assertEqual(env["BINDING_NAME_" .. command], LABELS[command])
     end
@@ -137,7 +153,7 @@ test("keybinds: the Show window press runs the launcher's Show window handler", 
     local inst = T.load()
     local opened = 0
     inst.NS.Dock.Toggle = function() opened = opened + 1 end
-    inst.mocks._G.OutfitterRebornToggleWindow:__fire("OnClick", "LeftButton", true)
+    pressButton(inst.mocks._G.OutfitterRebornToggleWindow)
     assertEqual(opened, 1, "the press did not reach the handler (NS.Dock.Toggle)")
 end)
 
@@ -150,7 +166,7 @@ test("keybinds: a press while stood down refuses through the one helper, with th
     NS.Dock.Toggle = function() opened = opened + 1 end
     NS.SetByPath("enabled", false)
     M.__resetPrinted()
-    M._G.OutfitterRebornToggleWindow:__fire("OnClick", "LeftButton", true)
+    pressButton(M._G.OutfitterRebornToggleWindow)
     assertEqual(opened, 0, "the press ran its handler while disabled")
     assertTrue(anyLine(M, "is disabled"), "no disabled line: " .. tostring(M.__printed()[1]))
     assertTrue(anyLine(M, NS.SLASH .. " enable"), "the line names the enable verb")
@@ -158,7 +174,7 @@ test("keybinds: a press while stood down refuses through the one helper, with th
     NS.SetByPath("enabled", true)
     NS.lifecycle:Hold(NS.HOLD_PERF)
     M.__resetPrinted()
-    M._G.OutfitterRebornToggleWindow:__fire("OnClick", "LeftButton", true)
+    pressButton(M._G.OutfitterRebornToggleWindow)
     NS.lifecycle:Release(NS.HOLD_PERF)
     assertEqual(opened, 0, "the press ran its handler under the perf hold")
     assertTrue(anyLine(M, "Not available during a performance capture."), "no perf line")
@@ -252,7 +268,7 @@ end
 
 local function press(M, command)
     local name = command:match("^CLICK (.-):LeftButton$")
-    M._G[name]:__fire("OnClick", "LeftButton", true)
+    pressButton(M._G[name])
 end
 
 --- Every worn slot as an outfit stores it: a Complete outfit.

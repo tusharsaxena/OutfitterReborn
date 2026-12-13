@@ -947,3 +947,19 @@ which. Unrun: the builder never marks a step passed. The Result column is the ow
 | OR4-5 (Equipment Manager pane, Retail) | The drawer on, a slot's flyout open with its arrow. Click the Equipment Manager tab, then back to the character stats tab | Blizzard's own handling: the flyout closes when the pane hides, and the arrows show again afterward (the drawer is still on). No arrow is left hidden or stuck open. No Lua error | |
 | OR4-6 (ammo slot, WoW Forever, a hunter) | Pick up a stack of ammo from the bags and left-click the ammo slot with it on the cursor (or left-click the slot while it is empty); close the picker; then click the ammo slot's arrow | Both still open the addon's ammo picker (not Blizzard's flyout), and a pick equips out of combat as before | |
 | OR4-7 (settings text, both clients) | Settings > Outfit Window > Character sheet: hover the first *Item flyouts* row, then the page's Defaults button | The row reads *Sort the item flyout and leave out what you're wearing*, and its tooltip says the flyout opens with the slot's arrow. Defaults names "the item flyout's sorting". Unticking the row gives Blizzard's own order with worn items back in | |
+
+## 37. The window key opens a closed sheet on WoW Forever (OR-2, #2, 2026-12-14)
+
+The in-client checks of item OR-2 (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`). On WoW
+Forever the *Toggle outfit window* key's button is now a secure click on the character micro button
+while the sheet is closed (`taint.md`, *The window key's secure click*). Bind the key first (General >
+Keybindings, or the client's Keybindings page). Unrun: the builder never marks a step passed. The
+Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| OR2-1 (closed sheet, WoW Forever) | Out of combat, the character sheet closed. Press the *Toggle outfit window* key | The sheet opens on the character tab with the outfit window docked on it. No *Open the character sheet* line in chat, and no Lua error: in particular no `TextStatusBar.lua:110: attempt to compare a secret number value (execution tainted by 'OutfitterReborn')` | |
+| OR2-2 (open sheet, WoW Forever) | Press the key again; open the sheet with `C`, then press the key twice | The first press closes the window and the sheet. With the sheet opened by `C`, the presses open and then close the window (the second press takes the sheet with it). The sheet is never closed by a press that should open the window. No Lua error | |
+| OR2-3 (stood down, WoW Forever) | `/or disable`, the sheet closed. Press the key; then `/or enable` and press it again | Disabled: the sheet stays closed and chat says the addon is disabled. Enabled again: the press opens the sheet and the window. No Lua error | |
+| OR2-4 (combat, WoW Forever) | The sheet closed, enter combat (a training dummy) and press the key; then open the sheet with `C` in combat and press the key; leave combat and press it with the sheet closed | In combat a press with the sheet closed opens it (the window follows when combat ends, with the usual line). A press on a sheet opened in combat may close it (one stale press is accepted). After combat the key opens the sheet and window again. No `ADDON_ACTION_BLOCKED` or Lua error | |
+| OR2-5 (unchanged paths, both clients) | WoW Forever: the sheet closed, `/or show`, then the minimap menu's *Show window*. Retail: the sheet closed, press the key, then `/or show` | Forever: both still print *Open the character sheet to see the outfit window.* and open nothing; the next sheet open brings the window. Retail: the key and `/or show` open the sheet and the window as before, and the key stays bound after `/reload` on both clients | |

@@ -71,7 +71,7 @@ The libraries load first, each in its own folder under `libs/`, and are vendored
 | `core/LifecycleSetup.lua` | `NS.lifecycle`, the one stand-down latch with its `disabled` and `perf` holds, `NS.ApplyEnabled`, `NS.IsStoodDown`, `NS.StoodDownRefusal` (LibKa0s-Lifecycle) |
 | `core/PerfSetup.lua` | `NS.Perf`, the performance harness over `OutfitterRebornPerfDB` with its eleven fixed buckets (LibKa0s-Perf; [performance.md](performance.md)) |
 | `core/DebugLogSetup.lua` | `NS.DebugLog`, the console with its init summary and diagnostics hook, `NS.Debug` and the `DebugOnce`/`DebugChanged`/`DebugAtEnable` gates ([debug.md](debug.md)) |
-| `core/LauncherSetup.lua` | `NS.Launcher` (one LDB object, minimap button and broker row), the 15 binding buttons (Toggle outfit window, Toggle outfit bar, ten wear keys, automation on and off, update), `NS.BINDINGS` and the `BINDING_*` globals (LibKa0s-Launcher) |
+| `core/LauncherSetup.lua` | `NS.Launcher` (one LDB object, minimap button and broker row), the 15 binding buttons (Toggle outfit window, Toggle outfit bar, ten wear keys, automation on and off, update; on WoW Forever the window key's is secure, kept in step with the sheet by `NS.WindowKey`), `NS.BINDINGS` and the `BINDING_*` globals (LibKa0s-Launcher) |
 | `core/OutfitterReborn.lua` | `NewAddon`, the `NS.Print` reclaim, `OnInitialize` (DB, migrations, the profile's skin, the enabled hold, launcher, options, slash) |
 | `core/Database.lua` | AceDB, the profile callbacks, the migration runner, both `resolveRoot` functions ([schema.md](schema.md)) |
 
