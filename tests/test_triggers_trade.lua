@@ -111,7 +111,9 @@ test("trade: every bespoke TRADE id has its condition from Triggers_CondTrade.lu
         -- red under: dropping a C.<ID> entry from Triggers_CondTrade.lua.
         assertTrue(entry ~= nil, tid .. " has a bespoke entry")
         local desc = NS.Triggers.Get(tid)
-        assertEqual(desc.category, "TRADE", tid)
+        -- The OR-3 regroup: LOCKPICKING files under CLASS (the rogue's own), SPELLCAST under GENERAL.
+        local want = ({ LOCKPICKING = "CLASS", SPELLCAST = "GENERAL" })[tid] or "TRADE"
+        assertEqual(desc.category, want, tid)
         assertEqual(type(desc.condition), "function", tid .. " resolved a condition")
         assertNil(desc.family, tid .. " is bespoke")
     end

@@ -79,7 +79,7 @@ Where each of the fork's keys went is the design's §3.2 table.
 
 ## Migrations
 
-`NS.SCHEMA_VERSION = 2`. `NS:RunMigrations()` (`core/Database.lua`) runs from `OnInitialize`, before
+`NS.SCHEMA_VERSION = 3`. `NS:RunMigrations()` (`core/Database.lua`) runs from `OnInitialize`, before
 anything reads `NS.db.profile`. A reset profile is the defaults, already at the current shape, so a
 reset runs no step (the stamp is account-wide, in `db.global`):
 
@@ -87,6 +87,7 @@ reset runs no step (the stamp is account-wide, in `db.global`):
 |---|---|---|
 | 1 | 0 → 1 | The fresh 2.0.0 store: a no-op |
 | 2 | 1 → 2 | Every stored profile (`scope = "profile"`) drops `window.foreverdb`, the retired *Describe missing items from ForeverDB* switch (SF-OR-02, removed by ISF-OR-01: only Drop Watcher reads ForeverDB) |
+| 3 | 2 → 3 | Every stored character (`scope = "char"`) has the outfits whose trigger the OR-3 audit took off this client migrated by `NS.MigrateOutfitTriggers` (`modules/Outfits_Schema.lua`) from `NS.TriggerCatalog.MOVED` (`defaults/Triggers.lua`): *Chosen Specializations* (`TALENT_TREE`) on WoW Forever and *Spirit Regeneration* (`SPIRIT_REGEN`) on Retail. Each such outfit loses the trigger, its params and its saved state, with one chat line naming it; the outfit itself is unchanged. A renamed id would be followed instead, params and state included; the audit renamed none |
 
 - A step runs only when `global.schemaVersion` is below its `to`, and the runner advances the stamp
   only after the step returns, so a step that raises runs again at the next login.

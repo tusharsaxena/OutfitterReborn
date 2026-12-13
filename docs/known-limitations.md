@@ -111,7 +111,12 @@ makes the addon Forever-compatible; these wait for step 2 or for an open probe.
   character micro button (#2, `taint.md`). The key's action can only change out of combat: a sheet
   opened or closed in combat leaves it stale until combat ends, so one press may close the sheet or
   print the hint instead.
-- **Spell ranks** (D10): a trigger keyed by a Retail spell ID matches only that rank's ID.
+- **Spell ranks** (D10): a trigger keyed by a Retail spell ID matches only that rank's ID. The OR-3
+  trigger audit (`superpowers/specs/2026-12-14-trigger-audit-design.md`) confirmed what that costs on
+  WoW Forever from its 1.60.1 DB2 tables: *Druid: Bear Form* never fires in Dire Bear Form (9634, from
+  level 40), *Rogue: Stealth* past rank 1 (1785 to 1787) and *Druid: Prowl* past rank 1 (6783, 9913).
+  The ids are recorded as `needs owner review` rejects in `tools/seeds/rulings_forever.json`, waiting
+  on the owner's D10 ruling.
 - **No Forever seed data:** no Forever spec outfits, optimizer weights for the vanilla stats, or
   gathering and lockpicking tooltip wording beyond Retail's.
 - **Spec cases on the forever kit profile** run on the mock's Retail spec lists (three or four per

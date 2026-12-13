@@ -449,7 +449,7 @@ for _, field in ipairs({
     "cFrenchLocalization", "cGermanLocalization", "cGilneasOutfit", "cGilneasOutfitDescription",
     "cGlobalCategory", "cGuildCreditFormat", "cHasBuffDescription", "cHasDebuffDescription",
     "cHasDebuffOutfit", "cHide", "cHookPointArenaOutfit", "cHookPointArenaOutfitDescription",
-    "cIconFilterLabel", "cIconSetLabel", "cInfo", "cInsertFormat", "cIoCOutfit",
+    "cIconFilterLabel", "cIconSetLabel", "cInDungeonOutfit", "cInfo", "cInsertFormat", "cIoCOutfit",
     "cIoCOutfitDescription", "cItemComparisons", "cItemComparisonsOffDescription",
     "cItemComparisonsOnDescription", "cItemIcons", "cItemLevelName", "cKeyBinding",
     "cKoreanLocalization", "cLordaeronArenaOutfit", "cLordaeronArenaOutfitDescription",

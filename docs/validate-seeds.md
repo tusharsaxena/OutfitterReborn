@@ -21,7 +21,8 @@ The roster's Clients value for the addon is `Retail · Forever`, so both flavors
 own client's product (clients-§10); a flavor checks only the ids its client reads. A list or row
 marked `clients = { "retail" }`, or picked per client through `NS.PerClient`, is checked on that
 client alone: the quest NPCs, Vashj'ir, Find Fish, the cooking pets and the Retail-only zone and
-trigger rows are Retail's; `FOREVER_DIFFICULTY_GROUPS` and Forever's Shadowmeld are Forever's.
+trigger rows are Retail's; `FOREVER_DIFFICULTY_GROUPS`, Forever's Shadowmeld and the `SPIRIT_REGEN` row's icon (`clients = FOREVER`,
+the OR-3 trigger audit) are Forever's.
 
 What the tool reads, per id kind, and the table that answers it:
 

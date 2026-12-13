@@ -25,28 +25,43 @@ local LEGACY = T.legacy.presets
 --   addParams  new param keys with no legacy $SETTING (appended after the legacy ones)
 --   params   a string: the params were redesigned; the reason (the case pins the new set itself)
 --   addEvents / dropEvents  events the new row gained or lost beyond the global renames
---   name     the new name, where it changed; `refiled` the new category, where it changed
+--   name     the new name, where it changed; `refiled` the new category, where it changed (a
+--            `{ retail = ..., forever = ... }` pair when it differs per client; nil there is legacy's)
+-- The OR-3 trigger audit (2026-12-14, docs/superpowers/specs/2026-12-14-trigger-audit-design.md)
+-- renamed seven rows in its plain-English pass and refiled the rest of its regroup: ENTERTAIN merged
+-- into GENERAL, SPELLCAST to GENERAL, Pet Battle to TRADE, Lockpicking to CLASS, TALENT_TREE to SPEC,
+-- and on WoW Forever Quest Turn-in to TRADE and the one spec row to CLASS.
 -- A dropped row: `drop` = "retired" (INV §18) or "H1", and `why`.
 
 local BIND = "BIND"
+local SPEC_REFILE = { retail = "SPEC", forever = "CLASS" }
+local CLIENT = dofile("tests/_kit/mock_client.lua").current() == "forever" and "forever" or "retail"
+
+--- A parity row's new category on this client, or nil where it keeps legacy's.
+local function refiledOf(row)
+    if type(row.refiled) == "table" then return row.refiled[CLIENT] end
+    return row.refiled
+end
+
 local PARITY = {
     -- GENERAL
-    EQUIP_ON_TARGET = { id = "TARGET", keys = { targetName = "targets" }, types = { targets = "unitlist" },
+    EQUIP_ON_TARGET = { id = "TARGET", name = "Target",
+                        keys = { targetName = "targets" }, types = { targets = "unitlist" },
                         labels = { targets = "Targets" }, addParams = { "unequipOnChange" },
                         addEvents = { BIND } },                          -- no nil raise, can unequip, NPCs by ID
     HAS_BUFF        = { id = "HAS_BUFF", keys = { buffName = "spellIDs" }, types = { spellIDs = "spelllist" },
                         labels = { spellIDs = "Buffs" }, addEvents = { BIND }, dropEvents = { "PLAYER_ENTERING_WORLD" } },
     HAS_DEBUFF      = { drop = "retired", why = "UnitDebuff is gone (INV §18); revivable as a harmful flag (O25)" },
-    IN_DUNGEON      = { id = "IN_DUNGEON", addEvents = { BIND } },
+    IN_DUNGEON      = { id = "IN_DUNGEON", name = "Instance Type", addEvents = { BIND } },
     IN_ZONES        = { id = "IN_ZONES", keys = { zoneList = "maps", minimapZoneList = "subzones" },
                         types = { maps = "maplist", subzones = "subzonelist" }, addEvents = { BIND } },
     LOW_HEALTH      = { drop = "retired", why = "health is a secret value that may not be compared (INV §18)" },
-    FEET_QUEUE      = { id = "FEET_QUEUE", types = { boots = "itemlist" } },
+    FEET_QUEUE      = { id = "FEET_QUEUE", name = "Boot Queue", types = { boots = "itemlist" } },
     SOLO            = { id = "INSTANCE_DIFFICULTY", name = "Instance Difficulty",
                         params = "modern difficulty IDs and the open world (O24)",
                         addEvents = { "PLAYER_DIFFICULTY_CHANGED", BIND } },
-    Spirit          = { id = "SPIRIT_REGEN" },
-    TalentTree      = { id = "TALENT_TREE" },
+    Spirit          = { id = "SPIRIT_REGEN", name = "Spirit Regeneration" },
+    TalentTree      = { id = "TALENT_TREE", name = "Chosen Specializations", refiled = "SPEC" },
     TRINKET_QUEUE   = { id = "TRINKET_QUEUE", types = { trinkets = "itemlist", trinkets2 = "itemlist" } },
     -- TRADE
     COOKING         = { id = "COOKING", keys = { Ragnaros = "summonRagnaros", Pierre = "summonPierre",
@@ -61,9 +76,11 @@ local PARITY = {
     RESTING         = { id = "RESTING", addEvents = { BIND } },
     Riding          = { id = "RIDING", keys = { StayEquippedWhileFalling = "stayWhileFalling" },
                         addEvents = { "TIMER" } },                       -- the dynamic ticker, now declared
-    LOCKPICKING     = { id = "LOCKPICKING", addEvents = { "TIMER" } },   -- the dynamic ticker, now declared
+    LOCKPICKING     = { id = "LOCKPICKING", refiled = "CLASS",
+                        addEvents = { "TIMER" } },                       -- the dynamic ticker, now declared
     SKINNING        = { id = "GATHER_SKINNING" },
-    SPELLCAST       = { id = "SPELLCAST", keys = { spell = "spellIDs" }, types = { spellIDs = "spelllist" },
+    SPELLCAST       = { id = "SPELLCAST", refiled = "GENERAL",
+                        keys = { spell = "spellIDs" }, types = { spellIDs = "spelllist" },
                         labels = { spellIDs = "Spells" } },               -- by spellID, not the castGUID
     Swimming        = { id = "SWIMMING" },
     -- PVP (design §6.8.2)
@@ -91,22 +108,23 @@ local PARITY = {
     CHAMPFACTION       = { drop = "retired", why = "GetMapNameByID and championing are gone (INV §18)" },
     CHAMP              = { drop = "retired", why = "GetMapNameByID and championing are gone (INV §18)" },
     FLAME_LEVIATHAN    = { id = "QUEST_FLAME_LEVIATHAN" },
-    PETBATTLE          = { id = "PET_BATTLE" },
-    QUEST_TURNIN       = { id = "QUEST_TURNIN" },
+    PETBATTLE          = { id = "PET_BATTLE", refiled = "TRADE" },
+    QUEST_TURNIN       = { id = "QUEST_TURNIN", refiled = { forever = "TRADE" } },
     MULTI_SURVEY       = { id = "QUEST_MULTIPHASE_SURVEY", addEvents = { BIND } },
     VIGILANCE_ON_WINGS = { id = "QUEST_VIGILANCE_ON_WINGS" },
     -- ENTERTAIN
     City      = { drop = "retired", why = "CITY is never produced (INV §18); IN_ZONES with the city's uiMapID" },
-    DANCE     = { id = "DANCE" },
-    COMPANION = { id = "COMPANION", types = { pet = "pet" }, labels = { pet = "Pet" } },   -- a petGUID picker
+    DANCE     = { id = "DANCE", name = "Dance When Worn", refiled = "GENERAL" },
+    COMPANION = { id = "COMPANION", name = "Summon Pet When Worn", refiled = "GENERAL",
+                  types = { pet = "pet" }, labels = { pet = "Pet" } },   -- a petGUID picker
     -- CLASS (design §6.8.3)
     Bear = { id = "DRUID_BEAR" }, Caster = { id = "DRUID_CASTER" }, Cat = { id = "DRUID_CAT" },
     Moonkin = { id = "DRUID_MOONKIN" }, Prowl = { id = "DRUID_PROWL" }, Travel = { id = "DRUID_TRAVEL" },
     Tree = { id = "DRUID_TREE" },
-    SPECIALIZATION_1 = { id = "SPEC_1", refiled = "SPEC", addEvents = { BIND } },
-    SPECIALIZATION_2 = { id = "SPEC_2", refiled = "SPEC", addEvents = { BIND } },
-    SPECIALIZATION_3 = { id = "SPEC_3", refiled = "SPEC", addEvents = { BIND } },
-    SPECIALIZATION_4 = { id = "SPEC_4", refiled = "SPEC", addEvents = { BIND } },
+    SPECIALIZATION_1 = { id = "SPEC_1", refiled = SPEC_REFILE, addEvents = { BIND } },
+    SPECIALIZATION_2 = { id = "SPEC_2", refiled = SPEC_REFILE, addEvents = { BIND } },
+    SPECIALIZATION_3 = { id = "SPEC_3", refiled = SPEC_REFILE, addEvents = { BIND } },
+    SPECIALIZATION_4 = { id = "SPEC_4", refiled = SPEC_REFILE, addEvents = { BIND } },
     Feigning  = { id = "HUNTER_FEIGN_DEATH" },
     Stealth   = { id = "ROGUE_STEALTH", keys = { EnableAutoLoot = "autoLoot" } },
     GhostWolf = { id = "SHAMAN_GHOST_WOLF" },
@@ -422,18 +440,25 @@ end)
 
 -- ── filing and sort ───────────────────────────────────────────────────────────────────────────
 
-test("parity: the category order is legacy's, with the generated spec rows after CLASS", function()
+test("parity: the category order is legacy's minus ENTERTAIN (OR-3), with the spec rows after CLASS", function()
     local legacyOrder = {}
-    for cat, rank in pairs(LEGACY.categoryOrder) do legacyOrder[rank + 1] = cat end
+    for cat, rank in pairs(LEGACY.categoryOrder) do
+        if cat ~= "ENTERTAIN" then legacyOrder[#legacyOrder + 1] = { cat, rank } end
+    end
+    table.sort(legacyOrder, function(a, b) return a[2] < b[2] end)
+    for i, e in ipairs(legacyOrder) do legacyOrder[i] = e[1] end
+    assertTrue(LEGACY.categoryOrder.ENTERTAIN ~= nil, "the legacy menu had ENTERTAIN; the OR-3 audit merged it")
     assertEqual(table.concat(NSI.TriggerCatalog.CATEGORY_ORDER, ","), table.concat(legacyOrder, ","))
-    assertEqual(Tr.SPEC_CATEGORY, "SPEC")
-    assertEqual(table.concat(Tr.Categories("DRUID"), ","), table.concat(legacyOrder, ",") .. ",SPEC")
+    assertEqual(Tr.SPEC_CATEGORY, SPEC_REFILE[CLIENT])
+    -- On WoW Forever QUEST holds nothing (Quest Turn-in files under TRADE) and the spec row is CLASS's.
+    local want = CLIENT == "forever" and "GENERAL,TRADE,PVP,CLASS" or (table.concat(legacyOrder, ",") .. ",SPEC")
+    assertEqual(table.concat(Tr.Categories("DRUID"), ","), want)
 end)
 
 test("parity: each ported row keeps legacy's category, or CLASS for a class preset, and its class", function()
     -- red under: DANCE refiled under GENERAL in defaults/Triggers.lua
     for _, e in ipairs(ported()) do
-        local want = e.row.refiled or e.legacy.category or "CLASS"
+        local want = refiledOf(e.row) or e.legacy.category or "CLASS"
         assertEqual(e.desc.category, want, e.row.id .. " category")
         assertEqual(e.desc.class, e.legacy.class, e.row.id .. " class")
     end
@@ -450,11 +475,11 @@ end)
 test("parity: the menu sorts as legacy's, and a renamed or refiled row by the same rule", function()
     local moved, wantIds = {}, {}
     for _, e in ipairs(ported()) do
-        if e.row.name or e.row.refiled then moved[e.row.id] = true else wantIds[#wantIds + 1] = e.row.id end
+        if e.row.name or refiledOf(e.row) then moved[e.row.id] = true else wantIds[#wantIds + 1] = e.row.id end
     end
     local gotIds, rank = {}, {}
     for i, c in ipairs(NSI.TriggerCatalog.CATEGORY_ORDER) do rank[c] = i end
-    rank.SPEC = #NSI.TriggerCatalog.CATEGORY_ORDER + 1
+    rank.SPEC = #NSI.TriggerCatalog.CATEGORY_ORDER + 1         -- Retail only; Forever's spec row is CLASS
     local prev
     for _, d in ipairs(Tr.All()) do
         if not moved[d.id] then gotIds[#gotIds + 1] = d.id end
@@ -473,10 +498,10 @@ test("parity: a class row is offered to its own class only, as the legacy menu f
         for _, d in ipairs(list) do if d.id == id then return true end end
         return false
     end
-    assertTrue(has(Tr.List("TRADE", "ROGUE"), "LOCKPICKING"))
+    assertTrue(has(Tr.List("CLASS", "ROGUE"), "LOCKPICKING"))
     -- red under: modules/Triggers.lua's visible() answering true for every class
-    assertTrue(not has(Tr.List("TRADE", "DRUID"), "LOCKPICKING"))
+    assertTrue(not has(Tr.List("CLASS", "DRUID"), "LOCKPICKING"))
     assertTrue(has(Tr.List("CLASS", "ROGUE"), "ROGUE_STEALTH"))
     assertTrue(not has(Tr.List("CLASS", "ROGUE"), "DRUID_BEAR"))
-    assertTrue(has(Tr.List("SPEC", "DRUID"), "SPEC_4"))
+    assertTrue(has(Tr.List(Tr.SPEC_CATEGORY, "DRUID"), "SPEC_4"))
 end)

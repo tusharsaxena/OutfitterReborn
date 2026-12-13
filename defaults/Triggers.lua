@@ -21,21 +21,29 @@ local _, NS = ...
 -- default icon, ported from OutfitterBar.lua:9-53 (C30); `false` where the legacy table had none, so
 -- the bar draws the outfit's own icon as it always did.
 --
--- PER CLIENT (clients-§4; owner rulings D3, D5, D6). A row or a param with `clients = { "retail" }` is
--- Retail's alone: modules/Triggers.lua's Finalize never builds the row, and buildParams never copies the
--- param, on WoW Forever, so it has no catalog entry, no picker entry and no schema row there (absent,
--- never hidden). The data the absent rows read (the vehicle NPC tables, FIND_FISH, COOKING_PETS,
--- VASHJIR_MAP_IDS) stays defined and is simply never reached on Forever.
+-- PER CLIENT (clients-§4; owner rulings D3, D5, D6; the OR-3 audit). A row or a param with
+-- `clients = { "retail" }` is Retail's alone: modules/Triggers.lua's Finalize never builds the row, and
+-- buildParams never copies the param, on WoW Forever, so it has no catalog entry, no picker entry and no
+-- schema row there (absent, never hidden). `clients = { "forever" }` (SPIRIT_REGEN) is the same the
+-- other way round. Each row's per-client verdict is in
+-- docs/superpowers/specs/2026-12-14-trigger-audit-design.md. The data the absent rows read (the vehicle
+-- NPC tables, FIND_FISH, COOKING_PETS, VASHJIR_MAP_IDS) stays defined and is simply never reached on
+-- Forever.
 
 local L = NS.L
 local RETAIL = { "retail" }                          -- a Retail-only row or param (clients-§4)
+local FOREVER = { "forever" }                        -- a WoW Forever-only row (clients-§4)
 
 NS.TriggerCatalog = NS.TriggerCatalog or {}          -- architecture-§3 idempotent
 local C = NS.TriggerCatalog
 
--- The picker's category order (OutfitterScripting.lua:1761-1769); the generated spec rows follow
--- under SPEC (design §6.7).
-C.CATEGORY_ORDER = { "GENERAL", "TRADE", "PVP", "QUEST", "ENTERTAIN", "CLASS" }
+-- The picker's category order (legacy OutfitterScripting.lua:1761-1769, regrouped by the trigger
+-- audit, OR-3: docs/superpowers/specs/2026-12-14-trigger-audit-design.md). ENTERTAIN's two rows joined
+-- GENERAL (the owner's ruling: only a category of three rows or fewer merges), so it is gone. The
+-- generated spec rows and TALENT_TREE follow under SPEC (design §6.7) on Retail; on WoW Forever, where a
+-- class has one class-wide spec (forever-quirks-§6), the one spec row files under CLASS
+-- (modules/Triggers.lua's T.SPEC_CATEGORY) and Quest Turn-in, Questing's only row there, under TRADE.
+C.CATEGORY_ORDER = { "GENERAL", "TRADE", "PVP", "QUEST", "CLASS" }
 
 -- The four guard toggles, shared by name (design §6.6).
 local function disableInstance(default)
@@ -99,7 +107,7 @@ end
 C.rows = {
     -- ── GENERAL ─────────────────────────────────────────────────────────────────────────────────
     { id = "IN_DUNGEON", category = "GENERAL", icon = false,
-      name = L["In Dungeon"],
+      name = L["Instance Type"],
       desc = L["Equips the outfit when you're in a dungeon, raid, or battleground instance based on the settings"],
       events = { "PLAYER_ENTERING_WORLD", "BIND" },
       params = {
@@ -124,7 +132,7 @@ C.rows = {
           disableInstance(false), disableBG(false), disablePVP(false),
       } },
     { id = "TARGET", category = "GENERAL", icon = false,
-      name = L["Equip on target"],
+      name = L["Target"],
       desc = L["Equips the outfit when your target is one of the listed creatures or players"],
       events = { "PLAYER_TARGET_CHANGED", "BIND" },
       params = {
@@ -140,7 +148,7 @@ C.rows = {
           { key = "trinkets2", type = "itemlist", label = L["Lower slot"] },
       } },
     { id = "FEET_QUEUE", category = "GENERAL", icon = false, refuseEM = true,
-      name = L["Rocket Boots"],
+      name = L["Boot Queue"],
       desc = L["The boots in the list with the earliest availability will automatically be equipped"],
       events = { "TIMER" }, ticker = 0.5,
       params = { { key = "boots", type = "itemlist", label = L["Boots"] } } },
@@ -152,13 +160,17 @@ C.rows = {
           { key = "maps",     type = "maplist",     label = L["Zones"] },
           { key = "subzones", type = "subzonelist", label = L["Minimap zones"] },
       } },
-    { id = "TALENT_TREE", category = "GENERAL", icon = false,
-      name = L["Talent Tree"],
-      desc = L["Equips the outfit when you activate specs for the selected talent tree"],
+    -- Retail's alone: on WoW Forever a class has one class-wide spec (forever-quirks-§6, probe P1), so
+    -- a choice of specs means nothing there. Filed with the spec rows it chooses among.
+    { id = "TALENT_TREE", category = "SPEC", icon = false, clients = RETAIL,
+      name = L["Chosen Specializations"],
+      desc = L["Equips the outfit when you switch to one of the specializations you choose"],
       events = { "ACTIVE_PLAYER_SPECIALIZATION_CHANGED", "PLAYER_TALENT_UPDATE" },
       specDefault = false },
-    { id = "SPIRIT_REGEN", category = "GENERAL", icon = 135934,
-      name = L["Spirit Regen"],
+    -- WoW Forever's alone: Retail has no five-second rule and no Spirit (mana regenerates while you
+    -- cast), so the row means nothing there (OR-3 audit).
+    { id = "SPIRIT_REGEN", category = "GENERAL", icon = 135934, clients = FOREVER,
+      name = L["Spirit Regeneration"],
       desc = L["Equips the outfit when you are regenerating mana (out of the five-second rule)"],
       events = { "STATE:SPIRIT_REGEN" },
       family = "smartUnequip", familyArgs = { state = "SPIRIT_REGEN", unequipDelay = 0.5 } },
@@ -183,7 +195,8 @@ C.rows = {
       -- The client's own "Skinnable" line (a GlobalString, localization-§4), read at call time.
       family = "gathering", familyArgs = { skillLine = 393, textGlobal = "UNIT_SKINNABLE_LEATHER" },
       params = { ignoreDifficulty() } },
-    { id = "LOCKPICKING", category = "TRADE", class = "ROGUE", icon = 136058,
+    -- Filed under CLASS (OR-3): the picker shows it beside the rogue's Stealth, under the class's name.
+    { id = "LOCKPICKING", category = "CLASS", class = "ROGUE", icon = 136058,
       name = L["Rogue: Lockpicking"],
       desc = L["Equips the outfit when your cursor is over a lock that is orange or red to you"],
       events = { "TOOLTIP_SHOW", "TOOLTIP_HIDE", "TIMER" } },
@@ -239,9 +252,9 @@ C.rows = {
       name = L["Resting"],
       desc = L["Equips the outfit when you're in an inn"],
       events = { "PLAYER_UPDATE_RESTING", "PLAYER_ENTERING_WORLD", "BIND" } },
-    { id = "SPELLCAST", category = "TRADE", icon = false, unit = "player",
+    { id = "SPELLCAST", category = "GENERAL", icon = false, unit = "player",       -- GENERAL since OR-3
       name = L["Spellcast"],
-      desc = L["Equips when you start casting one of the listed spells, unequips when you cast something else"],
+      desc = L["Equips the outfit when you start casting one of the listed spells, and removes it when you cast something else"],
       events = { "UNIT_SPELLCAST_START" },
       params = {
           { key = "spellIDs", type = "spelllist", label = L["Spells"] },
@@ -288,24 +301,26 @@ C.rows = {
       name = L["The Multiphase Survey"],
       desc = L["Equips the outfit when you're on the Multiphase Survey quest and enter Nagrand, unequips when you complete the quest or leave Nagrand"],
       events = { "QUEST_LOG_UPDATE", "ZONE_CHANGED", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED_INDOORS", "BIND" } },
-    { id = "QUEST_TURNIN", category = "QUEST", icon = false,
+    -- On WoW Forever it is Questing's only row, so it files under TRADE there (OR-3).
+    { id = "QUEST_TURNIN", category = NS.PerClient({ retail = "QUEST", forever = "TRADE" }), icon = false,
       name = L["Quest Turn-in"],
-      desc = L["Use this to automatically equip your bonus XP gear before you turn in quests"],
+      desc = L["Equips the outfit while you turn in a quest, for gear that adds experience"],
       events = { "QUEST_PROGRESS", "QUEST_FINISHED" } },
-    -- Pet Battle: contributed by Bruce Quinton (credited in the README).
-    { id = "PET_BATTLE", category = "QUEST", icon = false, clients = RETAIL,
+    -- Pet Battle: contributed by Bruce Quinton (credited in the README). An activity, not a quest:
+    -- filed under TRADE since OR-3.
+    { id = "PET_BATTLE", category = "TRADE", icon = false, clients = RETAIL,
       name = L["Pet Battle"],
-      desc = L["Equips the outfit when engaging in a pet battle"],
+      desc = L["Equips the outfit during a pet battle"],
       events = { "PET_BATTLE_OPENING_DONE", "PET_BATTLE_CLOSE" } },
 
-    -- ── ENTERTAIN ───────────────────────────────────────────────────────────────────────────────
-    { id = "DANCE", category = "ENTERTAIN", icon = false,
-      name = L["Dance on equip"],
-      desc = L["Makes you dance when you equip the outfit"],
+    -- ── GENERAL, the former ENTERTAIN (two rows, merged by OR-3) ─────────────────────────────────
+    { id = "DANCE", category = "GENERAL", icon = false,
+      name = L["Dance When Worn"],
+      desc = L["Makes you dance when the outfit is worn"],
       events = { "OUTFIT_WORN" } },
-    { id = "COMPANION", category = "ENTERTAIN", icon = false,
-      name = L["Summon pet on equip"],
-      desc = L["Summons a companion pet 2 seconds after the outfit is equipped"],
+    { id = "COMPANION", category = "GENERAL", icon = false,
+      name = L["Summon Pet When Worn"],
+      desc = L["Summons a companion pet 2 seconds after the outfit is worn"],
       events = { "OUTFIT_WORN" },
       params = { { key = "pet", type = "pet", label = L["Pet"], default = "" } } },
 
@@ -317,23 +332,23 @@ C.rows = {
       family = "druidCaster", familyArgs = { state = "FORM_CASTER" }, specDefault = true,
       params = { disableInstance(false), disableBG(false), disablePVP(false) } },
     druidForm("DRUID_BEAR", L["Druid: Bear Form"],
-        L["This outfit will be worn whenever you're in Bear Form"], "FORM_BEAR", 132276),
+        L["Equips the outfit when you're in Bear Form"], "FORM_BEAR", 132276),
     druidForm("DRUID_CAT", L["Druid: Cat Form"],
-        L["This outfit will be worn whenever you're in Cat Form"], "FORM_CAT", 132115),
+        L["Equips the outfit when you're in Cat Form"], "FORM_CAT", 132115),
     druidForm("DRUID_TRAVEL", L["Druid: Travel Form"],
-        L["This outfit will be worn whenever you're in Travel Form"], "FORM_TRAVEL", 132144),
+        L["Equips the outfit when you're in Travel Form"], "FORM_TRAVEL", 132144),
     druidForm("DRUID_MOONKIN", L["Druid: Moonkin Form"],
-        L["This outfit will be worn whenever you're in Moonkin Form"], "FORM_MOONKIN", 136096),
+        L["Equips the outfit when you're in Moonkin Form"], "FORM_MOONKIN", 136096),
     druidForm("DRUID_TREE", L["Druid: Tree of Life"],
-        L["This outfit will be worn whenever you're in Tree Form"], "FORM_TREE", 136041, RETAIL),  -- a TBC talent
+        L["Equips the outfit when you're in Tree of Life form"], "FORM_TREE", 136041, RETAIL),  -- a TBC talent
     { id = "DRUID_PROWL", category = "CLASS", class = "DRUID", icon = 132089,
       name = L["Druid: Prowl"],
-      desc = L["This outfit will be worn whenever you're prowling"],
+      desc = L["Equips the outfit when you're prowling"],
       events = { "STATE:STEALTH" },
       family = "simple", familyArgs = { state = "STEALTH" } },
     { id = "ROGUE_STEALTH", category = "CLASS", class = "ROGUE", icon = 132320, persist = true,
       name = L["Rogue: Stealth"],
-      desc = L["This outfit will be worn whenever you're stealthed"],
+      desc = L["Equips the outfit when you're stealthed"],
       events = { "STATE:STEALTH", "OUTFIT_WORN", "OUTFIT_REMOVED" },
       family = "simple", familyArgs = { state = "STEALTH" }, effects = { "AutoLoot" },
       params = { { key = "autoLoot", type = "bool", label = L["Enable auto loot while equipped"], default = false } } },
@@ -347,6 +362,19 @@ C.rows = {
       desc = L["Equips the outfit when you are feigning death"],
       events = { "STATE:FEIGN_DEATH" },
       family = "simple", familyArgs = { state = "FEIGN_DEATH" } },
+}
+
+-- THE STORED IDS THE AUDIT MOVED (OR-3, docs/superpowers/specs/2026-12-14-trigger-audit-design.md).
+-- An outfit stores only a trigger's id, so a row that leaves a client, or an id that is renamed, would
+-- otherwise leave its outfits holding an id the registry no longer answers. core/Database.lua's step 3
+-- walks every stored character once and modules/Outfits_Schema.lua's NS.MigrateOutfitTriggers applies
+-- this map per client: a string is the id it now maps to, and false removes the trigger with one chat
+-- line naming the outfit (never silently). Ids stay stable (the owner's ruling, 2026-12-13), so the
+-- audit renamed none; the two rows below left the client where they mean nothing. `name` is the
+-- trigger's own name for that line, because the row itself is never built on that client.
+C.MOVED = {
+    TALENT_TREE  = { forever = false, name = L["Chosen Specializations"] },
+    SPIRIT_REGEN = { retail = false,  name = L["Spirit Regeneration"] },
 }
 
 -- The zone triggers' bar icons: the legacy table named the two generics and the four classic

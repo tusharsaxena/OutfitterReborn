@@ -42,7 +42,9 @@ T.PSEUDO = {                                       -- H14: the ONE translation t
     TIMER = false, BIND = false,                   -- binder-internal (AceTimer / bind-time), never a message
 }
 
-T.SPEC_CATEGORY = "SPEC"
+-- On WoW Forever a class has one class-wide spec (forever-quirks-§6), so its single spec row files under
+-- CLASS with the class's own rows rather than in a category of one (OR-3 audit).
+T.SPEC_CATEGORY = NS.PerClient({ retail = "SPEC", forever = "CLASS" })
 local SPEC_EVENTS = { "PLAYER_ENTERING_WORLD", "ACTIVE_PLAYER_SPECIALIZATION_CHANGED", "BIND" }
 local ZONE_SPEC_EVENT = "ACTIVE_PLAYER_SPECIALIZATION_CHANGED"
 local EMPTY = {}                                   -- ForState's answer for a state nobody subscribes to; never written
@@ -184,7 +186,7 @@ local function categoryRank(category)
     for i, c in ipairs(NS.TriggerCatalog.CATEGORY_ORDER) do
         if c == category then return i end
     end
-    return #NS.TriggerCatalog.CATEGORY_ORDER + 1     -- SPEC after the catalog's own
+    return #NS.TriggerCatalog.CATEGORY_ORDER + 1     -- SPEC (Retail) after the catalog's own
 end
 
 local function before(a, b)

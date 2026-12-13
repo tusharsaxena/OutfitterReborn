@@ -981,3 +981,60 @@ column is the owner's to fill.
 | OR1-4 (opt-in) | Select "Arrows" and untick the ammo slot's box; wear "Bullets", then "Arrows". Tick it again. Then make an outfit from *Current items* with *Include worn ammo* unticked and wear it after "Bullets" | With the box unticked, wearing "Arrows" leaves the bullets in the ammo slot. Ticking it records the ammo now worn. The unticked outfit never touches the ammo slot | |
 | OR1-5 (missing) | Sell or bank every stack of the arrows, then hover "Arrows" in the outfit window and type `/or missing` | The tooltip's *Missing:* line names the arrows, the row shows the missing mark, and `/or missing` lists them. Wearing "Arrows" prints that it can't find them and leaves the ammo slot as it is | |
 | OR1-6 (Equipment Manager and Birthday Suit) | Wear "Birthday Suit"; then save "Arrows" in the Equipment Manager (row mark or gear menu) and wear it from there | Birthday Suit takes the gear off but leaves the ammo slot alone. An Equipment Manager outfit shows no box on the ammo slot and never changes it (Blizzard's sets do not store ammo) | |
+
+## 39. The trigger audit and the picker regroup (OR-3, #3, 2026-12-14)
+
+The in-client checks of item OR-3 (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`; the per-client
+verdicts are in [`superpowers/specs/2026-12-14-trigger-audit-design.md`](superpowers/specs/2026-12-14-trigger-audit-design.md)).
+The owner's ruling (2026-12-13): untested triggers stay visible with a smoke row each, so every
+*untested* verdict has a row below, on the clients its title names. *In Dungeon* (F3-5) is now
+*Instance Type*. Run with `/or debug on`. Unrun: the builder never marks a step passed. The Result
+column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| OR3-1 (picker, Retail, a druid) | Right-click an outfit > *Automation*; open each category in turn. Then New outfit and drop its *Automation:* category picker | Categories, in order: General, Activities, PvP, Questing, Druid, Specialization. No *Entertainment*. General holds *Instance Type*, *Instance Difficulty*, *Has Buff*, *Target*, *Trinket Queue*, *Boot Queue*, *In Zones*, *Spellcast*, *Dance When Worn* and *Summon Pet When Worn*, and no *Spirit Regeneration*. Activities holds *Pet Battle* and no *Spellcast*. Questing holds the four content quests and *Quest Turn-in*. Specialization holds the spec rows and *Chosen Specializations*. No Lua error | |
+| OR3-2 (picker, WoW Forever, a druid) | The same | Categories: General, Activities, PvP, Druid. No *Questing*, *Specialization* or *Entertainment*. General also holds *Spirit Regeneration*. Activities holds *Quest Turn-in* and no *Pet Battle*. Druid holds its forms, *Druid: Prowl* and the one spec row. *Chosen Specializations* appears nowhere. No Lua error | |
+| OR3-3 (picker, both clients, a rogue) | Open the rogue's class category | *Rogue: Lockpicking* sits beside *Rogue: Stealth* (and, on WoW Forever, the spec row). Activities no longer lists it | |
+| OR3-4 (migration, both clients) | Before installing this build: on WoW Forever give an outfit the *Talent Tree* trigger, and on Retail give one *Spirit Regen*. Install the build and log in; then `/reload` | At the first login, one chat line per such outfit names it and says its trigger does nothing on this client and was removed. The outfit keeps its items and icon and shows no automation mark. The `/reload` prints no line again. Other outfits' triggers are untouched | |
+| OR3-5 *Instance Type* (both clients) | An outfit on *Instance Type* with *Equip in 5-man instances* only; enter a dungeon, then leave | The outfit goes on inside and comes off outside. The trigger's settings dialog is titled *Instance Type* | |
+| OR3-6 *Instance Difficulty* (Retail) | An outfit with *Equip in normal dungeons* only; enter a normal dungeon, then a heroic one | On in the normal dungeon, off in the heroic one | |
+| OR3-7 *Has Buff* (both clients) | An outfit listing a buff you can cast on yourself; cast it, let it fade; then repeat in combat | On while the buff is up, off when it fades. In combat (Retail) a secret aura holds the outfit rather than flapping, with no Lua error | |
+| OR3-8 *Target* (both clients) | Already passed (F4-2, F4-5); re-check once with the new name | The picker and dialog read *Target*; targeting a listed creature wears the outfit | |
+| OR3-9 *Trinket Queue* (both clients) | List two on-use trinkets in the upper slot; use the first | When it goes on cooldown the second is equipped within about a second | |
+| OR3-10 *Boot Queue* (both clients) | List two on-use boots (or one boot and your normal boots); use the first | The ready pair is equipped when the used pair goes on cooldown; the row reads *Boot Queue* | |
+| OR3-11 *In Zones* (both clients) | List your current zone, leave it, come back; then list a minimap sub-zone | On inside each, off outside | |
+| OR3-12 *Spellcast* (both clients; it is under General now) | List a spell with a cast time; cast it, then another spell | On when the cast starts, off when another spell is cast | |
+| OR3-13 *Summon Pet When Worn* (both clients) | Pick a companion; wear the outfit | The companion is summoned about 2 s later | |
+| OR3-14 *Herbalism* (both clients) | Hover an herb node that is orange or red to you, then move off | On while hovering, off a second after. Record the node's tooltip lines if it does not fire | |
+| OR3-15 *Mining* (both clients) | The same with a mining node | As OR3-14 | |
+| OR3-16 *Skinning* (both clients) | Hover a skinnable corpse that is orange or red to you | As OR3-14. A gray (trivial) corpse does not fire, by design | |
+| OR3-17 *Riding* (both clients) | Mount, then dismount | On while mounted, off on dismount. Default guards: not in a dungeon or battleground | |
+| OR3-18 *Swimming* (both clients) | Swim, then leave the water | On in the water, off about 2.5 s after leaving it | |
+| OR3-19 *Fishing* (Retail) | Wear the outfit; cast Fishing | Find Fish tracking is selected while worn and restored when removed (T7) | |
+| OR3-20 *Dining* (both clients) | Eat or drink below 85 % health or mana | On while eating or drinking, off when both are above 85 % or the buff ends | |
+| OR3-21 *Falling* (both clients) | Jump off a ledge high enough to fall for a few seconds | On after about 4 s of falling, off on landing | |
+| OR3-22 *Resting* (both clients) | Enter an inn, then leave it | On inside, off outside | |
+| OR3-23 *Cooking* (Retail) | Open the Cooking window, then close it; with *Summon Pierre* on if you own Pierre | On while the window is open (the pet summoned), off when it closes | |
+| OR3-24 *Pet Battle* (Retail; it is under Activities now) | Start and finish a pet battle | On at the battle's start, off at its end | |
+| OR3-25 *PvP Flagged* (both clients) | `/pvp` on, then off once the flag drops | On when flagged, off when not | |
+| OR3-26 *Argent Tournament* (Retail) | Mount an Argent Tournament steed | On while riding it, off after | |
+| OR3-27 *Vigilance on Wings* (Retail) | On the quest, ride an Aviana's Guardian | On while riding, off after | |
+| OR3-28 *Flame Leviathan* (Retail) | Enter a Flame Leviathan encounter vehicle in Ulduar, exit it out of combat | On in the vehicle, off after exiting once combat ends | |
+| OR3-29 *The Multiphase Survey* (Retail) | With the quest, enter Nagrand (Draenor); complete it or leave | On in Nagrand while on the quest, off after | |
+| OR3-30 *Quest Turn-in* (both clients; under Activities on WoW Forever) | Talk to a quest giver to turn in a completed quest | On at the turn-in window, off when it closes | |
+| OR3-31 *Druid: Caster Form* (both clients) | Shift into a form and back to caster | On in caster form (about 0.1 s late), off in a form | |
+| OR3-32 *Druid: Bear Form* (both clients) | Shift into Bear Form. On WoW Forever at level 40 or above also shift into Dire Bear Form | On in Bear Form. On WoW Forever record whether Dire Bear Form wears it: the audit expects it not to (9634 unmapped, awaiting the owner's D10 ruling) | |
+| OR3-33 *Druid: Cat Form* (both clients) | Shift into Cat Form and out | On in the form, off out of it | |
+| OR3-34 *Druid: Travel Form* (both clients) | The same with Travel Form | As OR3-33 | |
+| OR3-35 *Druid: Moonkin Form* (both clients) | The same with Moonkin Form | As OR3-33 | |
+| OR3-36 *Druid: Tree of Life* (Retail) | Cast Incarnation: Tree of Life | On while it lasts, off after | |
+| OR3-37 *Druid: Prowl* (both clients) | Prowl. On WoW Forever with Prowl rank 2 or 3 trained, Prowl again | On while prowling. On WoW Forever record whether rank 2 or 3 wears it: the audit expects it not to (6783, 9913, awaiting D10) | |
+| OR3-38 *Rogue: Lockpicking* (both clients) | Hover a locked lockbox that is orange or red to you | On while hovering. Record the box's tooltip lines on Retail if it does not fire (the wording is unverified there) | |
+| OR3-39 *Rogue: Stealth* (both clients) | Stealth and unstealth. On WoW Forever with Stealth rank 2 or higher, stealth again | On while stealthed. On WoW Forever record whether rank 2 to 4 wears it: the audit expects it not to (1785 to 1787, awaiting D10) | |
+| OR3-40 *Shaman: Ghost Wolf* (both clients) | Cast Ghost Wolf and cancel it | On in the form, off after | |
+| OR3-41 *Hunter: Feign Death* (both clients) | Feign Death and stand up | On while feigning, off after | |
+| OR3-42 *Chosen Specializations* (Retail) | Tick one spec; switch to it, then to another | On about 0.5 s after switching to the ticked spec, off after switching away | |
+| OR3-43 *Spirit Regeneration* (WoW Forever, a mana user) | Cast a spell that costs mana, then wait 5 s without casting | Off during the five seconds after the cast, back on after them | |
+| OR3-44 spec rows (Retail; WoW Forever) | Retail: an outfit on your second spec's row; switch spec. WoW Forever: the seeded spec outfit; `/reload` | Retail: on about 0.5 s after the switch, off on switching back. Forever: the class's one spec row is under the class's category and wears its outfit at login | |
+| OR3-45 zones (Retail) | Enter a battleground and an arena with an outfit on *Battleground*, *Arena* and that map's row | The map's outfit is worn over the generic one, and `/or zone` shows the map id and the active ids (T4) | |

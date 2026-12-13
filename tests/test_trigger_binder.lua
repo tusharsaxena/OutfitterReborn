@@ -463,11 +463,13 @@ test("binder: Perf notes the one static triggerDispatch key; the demands follow 
     local NS = scene({ RESTING = function() return nil end })
     local id = NS.Outfits.Create("Herb", {}, { trigger = "GATHER_HERBALISM" })
     local r = NS.Outfits.Create("Rest", {}, { trigger = "RESTING" })
+    -- SPIRIT_REGEN is WoW Forever's alone (the OR-3 audit): on Retail the outfit binds nothing.
+    local forever = dofile("tests/_kit/mock_client.lua").current() == "forever"
     local s = NS.Outfits.Create("Spirit", {}, { trigger = "SPIRIT_REGEN" })
     fakeStack(NS)
     NS.TriggerBinder.BindAll()
     assertEqual(NS.States.Demand("TOOLTIP"), 1)
-    assertEqual(NS.States.Demand("STATE:SPIRIT_REGEN"), 1)
+    assertEqual(NS.States.Demand("STATE:SPIRIT_REGEN"), forever and 1 or 0)
     local keys = {}
     NS.Perf.on = true
     local note = NS.Perf.Note

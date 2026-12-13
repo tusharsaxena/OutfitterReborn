@@ -277,11 +277,14 @@ test("class: each class is offered its own class triggers and no other class's",
         -- red under: Finalize building DRUID_TREE on Forever (no Tree of Life there, clients-§4).
         DRUID = "DRUID_BEAR,DRUID_CASTER,DRUID_CAT,DRUID_MOONKIN,DRUID_PROWL,DRUID_TRAVEL"
             .. (FOREVER and "" or ",DRUID_TREE"),
-        ROGUE = "ROGUE_STEALTH", SHAMAN = "SHAMAN_GHOST_WOLF", HUNTER = "HUNTER_FEIGN_DEATH", WARRIOR = "",
+        ROGUE = "LOCKPICKING,ROGUE_STEALTH", SHAMAN = "SHAMAN_GHOST_WOLF", HUNTER = "HUNTER_FEIGN_DEATH", WARRIOR = "",
     }
     for class, want in pairs(mine) do
         local ids = {}
-        for _, d in ipairs(s.NS.Triggers.List("CLASS", class)) do ids[#ids + 1] = d.id end
+        for _, d in ipairs(s.NS.Triggers.List("CLASS", class)) do
+            -- On WoW Forever the class's one spec row files under CLASS too (the OR-3 audit).
+            if not d.id:find("^SPEC_") then ids[#ids + 1] = d.id end
+        end
         table.sort(ids)
         assertEqual(table.concat(ids, ","), want, class)
     end
@@ -304,14 +307,17 @@ test("class: SPEC_1..N are generated for every class, named '<class>: <spec>', a
             assertTrue(d ~= nil, token .. " SPEC_" .. i)
             assertEqual(d.name, c[1] .. ": " .. spec[2])
             assertEqual(d.class, token)
-            assertEqual(d.category, "SPEC")
+            -- red under: T.SPEC_CATEGORY not per client (Forever files its spec row under CLASS, OR-3).
+            assertEqual(d.category, FOREVER and "CLASS" or "SPEC")
             assertEqual(d.family, "spec")
             assertTrue(d.initial, "evaluated at bind")
         end
         -- red under: specRows building MAX_SPECS rows whatever the class has (a warrior would get a SPEC_4).
         assertNil(Tr.Get("SPEC_" .. (#c[2] + 1)), token .. ": no spec past its own")
         local ids = {}
-        for _, d in ipairs(Tr.List("SPEC", token)) do ids[#ids + 1] = d.id end
+        for _, d in ipairs(Tr.List(Tr.SPEC_CATEGORY, token)) do
+            if d.family == "spec" then ids[#ids + 1] = d.id end            -- TALENT_TREE shares SPEC (OR-3)
+        end
         assertEqual(#ids, #c[2], token .. " lists its own")
     end
 end)

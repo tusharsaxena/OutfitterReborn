@@ -112,6 +112,45 @@ function NS.BuildOutfitSchema()
     return NS.OutfitSchema
 end
 
+-- ── stored trigger ids (OR-3) ─────────────────────────────────────────────────────────────────
+
+-- Move one outfit's trigger per the client's entry in C.MOVED: a new id keeps everything (its params
+-- and saved state move with it); false drops the trigger, its params and its saved state, and says so.
+local function moveTrigger(rec, id, to, name)
+    local params, persist = rec.triggerParams, rec.triggerState
+    if to then
+        rec.trigger.id = to
+        if type(params) == "table" then params[to], params[id] = params[id], nil end
+        if type(persist) == "table" then persist[to], persist[id] = persist[id], nil end
+        return
+    end
+    rec.trigger = nil
+    if type(params) == "table" then params[id] = nil end
+    if type(persist) == "table" then persist[id] = nil end
+    NS.Print(NS.L["%s: its trigger %s does nothing on this client, so it was removed. The outfit is otherwise unchanged."]
+        :format(tostring(rec.name or rec.id), name))
+end
+
+--- Migrate one stored character's outfits whose trigger id defaults/Triggers.lua's C.MOVED lists for
+--- this client (core/Database.lua's step 3, once per character). Answers how many outfits moved.
+--- @param char table   one `sv.char` entry
+--- @return number
+function NS.MigrateOutfitTriggers(char)
+    local outfits = type(char) == "table" and char.outfits
+    if type(outfits) ~= "table" then return 0 end
+    local moved, n = NS.TriggerCatalog.MOVED, 0
+    for _, rec in pairs(outfits) do
+        local tr = type(rec) == "table" and rec.trigger
+        local entry = type(tr) == "table" and moved[tr.id]
+        local to = entry and entry[NS.CLIENT]
+        if to ~= nil then
+            moveTrigger(rec, tr.id, to, entry.name)
+            n = n + 1
+        end
+    end
+    return n
+end
+
 --- The outfit instance's load-time shape check: errors, resolved, missing. NS.Triggers.Finalize
 --- (P4.15) adds its rows first, so this runs after it in OnInitialize.
 function NS.ValidateOutfitSchema()

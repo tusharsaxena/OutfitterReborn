@@ -78,6 +78,7 @@ class TestParse(unittest.TestCase):
         self.assertEqual(by[("Zones.BG_EOTS", 566)].clients, ("retail",))
         self.assertEqual(by[("Zones.BG_AV", 30)].clients, seeds.BOTH)
         self.assertEqual(by[("ICONS.Triggers", 136041)].clients, ("retail",))
+        self.assertEqual(by[("ICONS.Triggers", 135934)].clients, ("forever",))   # SPIRIT_REGEN, OR-3
         self.assertEqual(by[("COOKING_PETS", 1204)].extra["creature"], 70082)
         self.assertEqual(by[("ITEM.ALIASES", 46106)].name, "Argent Lance")
         self.assertEqual(sum(1 for s in got if s.list == "VIGILANCE_NPCS"), 4)

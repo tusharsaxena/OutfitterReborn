@@ -124,7 +124,7 @@ the diagnostics sections.
 | `modules/Triggers_Families.lua` | `NS.TriggerFamilies`: the condition factories, guards and `TooltipHasLine` |
 | `modules/Triggers_CondGeneral.lua` | The bespoke GENERAL (and PvP-flag) trigger conditions |
 | `modules/Triggers_CondTrade.lua` | The bespoke TRADE trigger conditions |
-| `modules/Triggers_CondQuest.lua` | The bespoke QUEST and ENTERTAIN trigger conditions |
+| `modules/Triggers_CondQuest.lua` | The bespoke conditions of the quest triggers, Pet Battle, Dance When Worn and Summon Pet When Worn (the former ENTERTAIN rows, under GENERAL since the OR-3 audit) |
 | `modules/Triggers_Effects.lua` | The triggers' save-and-restore side effects: auto-loot, tracking, click-to-move, bar page, pets |
 | `modules/Triggers.lua` | `NS.Triggers`: the trigger registry, the `PSEUDO` table and the schema rows |
 | `modules/Triggers_Binder.lua` | `NS.TriggerBinder`: bind, unbind, dispatch and apply |
@@ -210,7 +210,10 @@ by `tools/seeds/seeds.py` (clients-§10), under the contract in [`validate-seeds
 | Stats (D9) | Haste, Versatility, Mastery | spell damage, healing, attack power, MP5, hit, defense (PROBE P14) | `modules/ItemStats.lua` (`STAT_KEYS`) |
 | PvP zones (D3) | every battleground, arena and brawl row | the generic battleground row, AV, AB, WSG (PROBE P17); no brawls | `defaults/Zones.lua` (`Z.rows`, `Z.BRAWL_MAP_IDS`) |
 | Instance difficulty (D7) | Retail's groups | open world, normal dungeon (PROBE P17), 20-player raid 148 and 40-player raid 9 (PROBE P18) | `defaults/TriggerData.lua` (`DIFFICULTY_GROUPS`, `DIFFICULTY_ORDER`) |
-| Retail-only triggers (D5, D6) | the four content quests, Pet Battle, Tree of Life | absent; Quest Turn-in and Cooking's core stay | `defaults/Triggers.lua` (`clients`), `modules/Triggers.lua` (`Finalize`) |
+| Retail-only triggers (D5, D6, OR-3) | the four content quests, Pet Battle, Tree of Life, *Chosen Specializations* (`TALENT_TREE`) | absent; Quest Turn-in and Cooking's core stay. `TALENT_TREE` means nothing with one class-wide spec (forever-quirks-§6) | `defaults/Triggers.lua` (`clients`), `modules/Triggers.lua` (`Finalize`) |
+| Forever-only trigger (OR-3) | absent: Retail has no five-second rule and no Spirit | *Spirit Regeneration* (`SPIRIT_REGEN`) and its state | `defaults/Triggers.lua` (`clients = FOREVER`), `modules/States.lua` (`S.STATES`) |
+| Trigger picker categories (OR-3) | General, Activities, PvP, Questing, the class, Specialization (the spec rows and *Chosen Specializations*) | General, Activities (Quest Turn-in, Questing's only row there), PvP, the class (its one spec row too) | `defaults/Triggers.lua` (`CATEGORY_ORDER`, each row's `category`), `modules/Triggers.lua` (`T.SPEC_CATEGORY`) |
+| Stored triggers that left the client (OR-3) | an outfit on `SPIRIT_REGEN` loses it once, with a chat line | an outfit on `TALENT_TREE` loses it once, with a chat line | `defaults/Triggers.lua` (`C.MOVED`), `modules/Outfits_Schema.lua` (`NS.MigrateOutfitTriggers`), `core/Database.lua` step 3 |
 | Retail-only params | arena, Vashj'ir, Find Fish, Cooking's fire pets | absent | `defaults/Triggers.lua`, `modules/Triggers.lua` (`buildParams`) |
 | The Tree of Life state | `FORM_TREE` | absent | `defaults/TriggerData.lua`, `modules/States.lua` |
 | Shadowmeld (P4) | 58984 | 20580 | `defaults/TriggerData.lua` |

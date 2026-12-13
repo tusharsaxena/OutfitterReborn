@@ -675,7 +675,9 @@ test("menu: the class category reads the client's class name, the rest their own
     local NS = scene({ class = "DRUID" })
     local CL = NS.OutfitMenu.CategoryLabel
     assertEqual(CL("GENERAL"), "General"); assertEqual(CL("TRADE"), "Activities"); assertEqual(CL("PVP"), "PvP")
-    assertEqual(CL("QUEST"), "Questing"); assertEqual(CL("ENTERTAIN"), "Entertainment")
+    assertEqual(CL("QUEST"), "Questing")
+    -- ENTERTAIN merged into GENERAL (the OR-3 audit): an unknown category reads as its own token.
+    assertEqual(CL("ENTERTAIN"), "ENTERTAIN")
     assertEqual(CL("SPEC"), "Specialization")
     assertEqual(CL("CLASS"), NS.Compat.PlayerClassName())
 end)

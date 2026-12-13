@@ -79,15 +79,17 @@ end
 
 -- ── States.Set ────────────────────────────────────────────────────────────────────────────────
 
-test("states: NS.States publishes the §6.10 surface and the state ids, FORM_TREE on Retail only", function()
+test("states: NS.States publishes the §6.10 surface and the state ids, FORM_TREE on Retail only, SPIRIT_REGEN on Forever only", function()
     local s = scene()
     for _, name in ipairs({ "Set", "IsActive", "Demand", "PlayerIsFull", "AuraRestricted", "PlayerHasSpell",
                             "IsFeigning", "Suspend", "Resume", "InPvPInstance", "ZoneInfo",
                             "CurrentIds" }) do
         assertEqual(type(s.S[name]), "function", "NS.States." .. name)
     end
-    assertEqual(table.concat(s.S.STATES, ","), "MOUNTED,SWIMMING,DINING,SPIRIT_REGEN,STEALTH,GHOST_WOLF,"
-        .. "FEIGN_DEATH,FORM_CASTER,FORM_BEAR,FORM_CAT,FORM_TRAVEL,FORM_MOONKIN" .. (FOREVER and "" or ",FORM_TREE"))
+    -- red under: SPIRIT_REGEN kept on Retail, which has no five-second rule (the OR-3 audit).
+    assertEqual(table.concat(s.S.STATES, ","), "MOUNTED,SWIMMING,DINING," .. (FOREVER and "SPIRIT_REGEN," or "")
+        .. "STEALTH,GHOST_WOLF,FEIGN_DEATH,FORM_CASTER,FORM_BEAR,FORM_CAT,FORM_TRAVEL,FORM_MOONKIN"
+        .. (FOREVER and "" or ",FORM_TREE"))
 end)
 
 test("states: Set coerces to a boolean, publishes the edge once, and an unchanged value is a no-op", function()
@@ -445,6 +447,12 @@ end)
 
 -- ── Spirit ────────────────────────────────────────────────────────────────────────────────────
 
+-- SPIRIT_REGEN is a state on WoW Forever only (the OR-3 audit); the demand-driven watch is the same
+-- code on both clients, but only Forever has a trigger to demand it or a state to set.
+local function forEverOnly()
+    if not FOREVER then T.skip("SPIRIT_REGEN is WoW Forever's alone (the OR-3 audit)") end
+end
+
 local function spiritScene()
     local s = scene()
     s.now = 1000
@@ -472,6 +480,7 @@ test("states: Spirit registers its two events only while something demands STATE
 end)
 
 test("states: a mana drop within 10 s of a cast turns Spirit off, and it comes back 5 s later", function()
+    forEverOnly()
     local s = spiritScene()
     s.S.Demand("STATE:SPIRIT_REGEN", 1)
     s.S.Set("SPIRIT_REGEN", true)
@@ -490,6 +499,7 @@ test("states: a mana drop within 10 s of a cast turns Spirit off, and it comes b
 end)
 
 test("states: a drop more than 10 s after the cast, or a mana gain, leaves Spirit alone", function()
+    forEverOnly()
     local s = spiritScene()
     s.S.Demand("STATE:SPIRIT_REGEN", 1)
     s.S.Set("SPIRIT_REGEN", true)

@@ -50,7 +50,7 @@ Total.
 - load order: the domain files load data first, then parameters, families, conditions, registry, binder
 - load order: the domain lines carry their LOAD-BEARING notes
 
-### test_database.lua (12)
+### test_database.lua (14)
 
 - database: the schemaVersion stamp survives the logout strip
 - database: a raising step holds the stamp where the last good step left it
@@ -58,6 +58,8 @@ Total.
 - database: a char step walks every stored character, logged in or not
 - database: a step already stamped never runs again
 - database: step 2 drops the retired window.foreverdb from every stored profile (ISF-OR-01)
+- database: step 3 removes a trigger that left this client, one line per outfit, every character
+- database: step 3 maps a renamed id to its new one, params and state included, with no line
 - database: a profile reset gives the defaults at the current shape, and keeps db.char
 - database: nothing reads the legacy gOutfitter_* SavedVariables (R4)
 - database: the settings root answers global.* under db.global and the rest under db.profile
@@ -795,7 +797,7 @@ Total.
 
 ### test_states.lua (29)
 
-- states: NS.States publishes the §6.10 surface and the state ids, FORM_TREE on Retail only
+- states: NS.States publishes the §6.10 surface and the state ids, FORM_TREE on Retail only, SPIRIT_REGEN on Forever only
 - states: Set coerces to a boolean, publishes the edge once, and an unchanged value is a no-op
 - states: an unknown id is a debug line, not a raise, and publishes nothing
 - states: a nil state is seeded from the worn outfits whose trigger subscribes to it
@@ -1110,7 +1112,7 @@ Total.
 - optimize: Rebuild of an EM outfit goes through EM.SetItems, which wears it
 - optimize: Rebuild with nothing to pick says so and leaves the outfit alone
 
-### test_triggers.lua (22)
+### test_triggers.lua (26)
 
 - triggers: CATEGORY_ORDER, ids unique SCREAMING_SNAKE, categories and real classFiles
 - triggers: every event is a pseudo key or UPPER_SNAKE, and every state one is produced
@@ -1134,6 +1136,10 @@ Total.
 - triggers: the effects record what they changed and restore exactly that
 - triggers: the action bar page uses C_ActionBar.SetActionBarPage, then the old global, then does nothing and says so
 - triggers: SavePet and RestorePet put the cook's pet back, or dismiss the one summoned
+- triggers: each catalog row exists on exactly the clients the OR-3 audit's verdict table gives
+- triggers: every game event a trigger registers is one the OR-3 audit verified on both clients
+- triggers: after the OR-3 regroup only a per-class category holds three rows or fewer
+- triggers: C.MOVED removes an id only on a client the catalog leaves it off, and maps to real rows
 
 ### test_trigger_binder.lua (19)
 
@@ -1568,7 +1574,7 @@ Total.
 - parity: no retired pseudo event survives in any descriptor
 - parity: each ported row's params equal legacy's $SETTING lines (default from the descriptor)
 - parity: INSTANCE_DIFFICULTY's redesigned params are one off toggle per difficulty group (O24)
-- parity: the category order is legacy's, with the generated spec rows after CLASS
+- parity: the category order is legacy's minus ENTERTAIN (OR-3), with the spec rows after CLASS
 - parity: each ported row keeps legacy's category, or CLASS for a class preset, and its class
 - parity: each ported row keeps legacy's name, bar the listed renames
 - parity: the menu sorts as legacy's, and a renamed or refiled row by the same rule
@@ -2028,7 +2034,7 @@ Total.
 | test_skeleton.lua | 15 |
 | test_toc.lua | 5 |
 | test_loadorder.lua | 13 |
-| test_database.lua | 12 |
+| test_database.lua | 14 |
 | test_packaging.lua | 17 |
 | test_vendor_sync.lua | 3 |
 | test_secrets.lua | 43 |
@@ -2069,7 +2075,7 @@ Total.
 | test_em_sync.lua | 27 |
 | test_bank.lua | 15 |
 | test_optimize.lua | 30 |
-| test_triggers.lua | 22 |
+| test_triggers.lua | 26 |
 | test_trigger_binder.lua | 19 |
 | test_no_loadstring.lua | 4 |
 | test_api.lua | 20 |
@@ -2113,4 +2119,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1751** |
+| **Total** | **1757** |

@@ -173,6 +173,7 @@ class Seed:
 
 BOTH = ("retail", "forever")
 RETAIL = ("retail",)
+FOREVER = ("forever",)
 
 
 def block(text: str, opener: str) -> str:
@@ -329,7 +330,11 @@ def parse_triggers(text: str, file: str, zone_clients: dict) -> list:
         if m:
             rid = m.group(1)
             head = chunk.split("params", 1)[0]
-            clients = RETAIL if re.search(r"^\s*\{ id = [^\n]*clients = RETAIL", chunk) else BOTH
+            clients = BOTH
+            if re.search(r"^\s*\{ id = [^\n]*clients = RETAIL", chunk):
+                clients = RETAIL
+            elif re.search(r"^\s*\{ id = [^\n]*clients = FOREVER", chunk):   # SPIRIT_REGEN (OR-3)
+                clients = FOREVER
             icon = re.search(r"icon = (\d+)", head)
             if icon:
                 out.append(Seed("ICONS.Triggers", "icon", icon.group(1), rid, clients, file))

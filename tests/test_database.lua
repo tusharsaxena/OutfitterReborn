@@ -119,7 +119,66 @@ test("database: step 2 drops the retired window.foreverdb from every stored prof
     assertEqual(sv.profiles.Alt.window.foreverdb, nil, "a profile nobody is on")
     assertEqual(sv.profiles.Default.window.drawer, false, "the rest of the window table is kept")
     assertEqual(sv.profiles.Bare.window, nil, "a profile with no window table gains none")
-    assertEqual(inst.NS.db.global.schemaVersion, 2)
+    assertEqual(inst.NS.db.global.schemaVersion, inst.NS.SCHEMA_VERSION)
+end)
+
+-- ── step 3 (OR-3): stored triggers that left this client ────────────────────────────────────────
+
+local FOREVER = dofile("tests/_kit/mock_client.lua").current() == "forever"
+
+local function triggerChar(id, name, tid)
+    return { outfits = { [id] = { id = id, name = name, trigger = { id = tid },
+                                  triggerParams = { [tid] = { spec2 = true } }, triggerState = { [tid] = { x = 1 } } } } }
+end
+
+test("database: step 3 removes a trigger that left this client, one line per outfit, every character", function()
+    -- TALENT_TREE left WoW Forever (one class-wide spec), SPIRIT_REGEN left Retail (no five-second rule).
+    local gone, kept = FOREVER and "TALENT_TREE" or "SPIRIT_REGEN", FOREVER and "SPIRIT_REGEN" or "TALENT_TREE"
+    local inst, restore = seeded({
+        global = { schemaVersion = 2 },
+        char = { ["Other - Realm"] = triggerChar("o1", "Gone outfit", gone),
+                 ["Third - Realm"] = triggerChar("o2", "Kept outfit", kept) },
+    })
+    initialize(inst)
+    restore()
+    local sv = _G.OutfitterRebornDB
+    local o1, o2 = sv.char["Other - Realm"].outfits.o1, sv.char["Third - Realm"].outfits.o2
+    -- red under: no step 3, or one that walks only the logged-in character.
+    assertEqual(o1.trigger, nil, gone .. " is gone from a character nobody is logged in on")
+    assertEqual(o1.triggerParams[gone], nil, "its params go with it")
+    assertEqual(o1.triggerState[gone], nil, "and its saved state")
+    assertEqual(o1.name, "Gone outfit", "the outfit itself stays")
+    -- red under: a step that drops every trigger it cannot see (the other client's row is not this one's).
+    assertEqual(o2.trigger.id, kept, kept .. " still works here and is kept")
+    assertTrue(o2.triggerParams[kept].spec2, "with its params")
+    local lines = {}
+    for _, line in ipairs(inst.mocks.__printed()) do
+        if line:find("does nothing on this client", 1, true) then lines[#lines + 1] = line end
+    end
+    -- red under: a removal with no chat line (a silent drop), or a line per character walked.
+    assertEqual(#lines, 1, table.concat(lines, " | "))
+    assertTrue(lines[1]:find("Gone outfit", 1, true) ~= nil, lines[1])
+    assertEqual(inst.NS.db.global.schemaVersion, 3)
+end)
+
+test("database: step 3 maps a renamed id to its new one, params and state included, with no line", function()
+    local inst, restore = seeded({
+        global = { schemaVersion = 2 },
+        char = { ["Other - Realm"] = triggerChar("o1", "Renamed", "OLD_REST") },
+    })
+    inst.NS.TriggerCatalog.MOVED.OLD_REST = { retail = "RESTING", forever = "RESTING", name = "Old rest" }
+    initialize(inst)
+    restore()
+    inst.NS.TriggerCatalog.MOVED.OLD_REST = nil
+    local o1 = _G.OutfitterRebornDB.char["Other - Realm"].outfits.o1
+    -- red under: moveTrigger dropping a mapped id instead of following it.
+    assertEqual(o1.trigger.id, "RESTING")
+    assertTrue(o1.triggerParams.RESTING.spec2, "the params follow the id")
+    assertEqual(o1.triggerParams.OLD_REST, nil)
+    assertEqual(o1.triggerState.RESTING.x, 1, "and the saved state")
+    for _, line in ipairs(inst.mocks.__printed()) do
+        assertFalse(line:find("does nothing on this client", 1, true) ~= nil, "a mapped id says nothing: " .. line)
+    end
 end)
 
 test("database: a profile reset gives the defaults at the current shape, and keeps db.char", function()
