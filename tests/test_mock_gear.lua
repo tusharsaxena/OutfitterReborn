@@ -69,7 +69,13 @@ test("mock gear: a scenario places worn and carried items the client APIs answer
     assertEqual(family, 0)
     assertEqual(select(4, M.C_Item.GetItemInfo(Items.chest_hero.link)), 639)
     assertEqual(M.GetInventorySlotInfo("SecondaryHandSlot"), 17)
-    T.assertError(function() M.GetInventorySlotInfo("AmmoSlot") end, "an unknown slot name raises")
+    T.assertError(function() M.GetInventorySlotInfo("NotASlot") end, "an unknown slot name raises")
+    -- The ammo slot is WoW Forever's (inventory id 0); Retail's client raises on the name.
+    if FOREVER then
+        assertEqual(M.GetInventorySlotInfo("AmmoSlot"), 0, "Forever's ammo slot")
+    else
+        T.assertError(function() M.GetInventorySlotInfo("AmmoSlot") end, "Retail has no ammo slot")
+    end
 end)
 
 -- ── moves ─────────────────────────────────────────────────────────────────────────────────────

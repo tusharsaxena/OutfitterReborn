@@ -20,10 +20,14 @@ local LEFT = { "HeadSlot", "NeckSlot", "ShoulderSlot", "BackSlot", "ChestSlot", 
 local RIGHT = { "HandsSlot", "WaistSlot", "LegsSlot", "FeetSlot", "Finger0Slot", "Finger1Slot", "Trinket0Slot",
                 "Trinket1Slot" }
 local BOTTOM = { "MainHandSlot", "SecondaryHandSlot" }
--- WoW Forever adds the ranged slot to the bottom row (ruling D2); the slot count follows.
+-- WoW Forever adds the ranged slot (ruling D2) and the ammo slot (ruling D1, OR#1) to the bottom
+-- row; the slot count follows.
 local FOREVER = dofile("tests/_kit/mock_client.lua").current() == "forever"
-if FOREVER then BOTTOM[#BOTTOM + 1] = "RangedSlot" end
-local N_SLOTS = FOREVER and 19 or 18
+if FOREVER then
+    BOTTOM[#BOTTOM + 1] = "RangedSlot"
+    BOTTOM[#BOTTOM + 1] = "AmmoSlot"
+end
+local N_SLOTS = FOREVER and 20 or 18
 local function asSet(list)
     local out = {}
     for _, v in ipairs(list) do out[v] = true end
@@ -361,9 +365,12 @@ test("slot enables: a MEDIUM 9000 model scene no longer inflates the boxes' leve
     scene9000:SetFrameLevel(9000)
     chonkySlots(NS, M, 12)
     NS.SlotEnables.Restack()
+    -- On WoW Forever the ammo slot's own arrow (a child of the re-strataed slot, one level up) is the
+    -- highest HIGH frame.
+    local top = FOREVER and 13 or 12
     -- red under: count every frame's level whatever its strata.
-    assertEqual(M.OutfitterRebornSlotEnables:GetFrameLevel(), 13)
-    assertEqual(NS.SlotEnables.HighestLevel(M.CharacterFrame, M.OutfitterRebornSheetHolder, SLOT_STRATA), 12)
+    assertEqual(M.OutfitterRebornSlotEnables:GetFrameLevel(), top + 1)
+    assertEqual(NS.SlotEnables.HighestLevel(M.CharacterFrame, M.OutfitterRebornSheetHolder, SLOT_STRATA), top)
     assertEqual(NS.SlotEnables.HighestLevel(M.CharacterFrame, M.OutfitterRebornSheetHolder), 9000,
         "no strata: every frame counts, as before")
 end)

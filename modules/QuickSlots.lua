@@ -274,8 +274,9 @@ local ART = { LEFT = SIDE_ART, RIGHT = SIDE_ART, UP = UP_ART, DOWN = UP_ART }
 -- modules/QuickSlots_Ammo.lua's picker, never Blizzard's flyout, whose list has no ammo
 -- (GetInventoryItemsForSlot answers none for the slot: the owner's probe, 2026-11-28). It is not
 -- made from Blizzard's EquipmentFlyoutPopoutButtonTemplate, whose OnLoad would add it to Blizzard's
--- popout list (HideAll would then write its lock) and whose OnClick runs Blizzard's flyout. Ammo is
--- not part of an outfit yet (tusharsaxena/OutfitterReborn#1).
+-- popout list (HideAll would then write its lock) and whose OnClick runs Blizzard's flyout. An
+-- outfit can hold ammo too (tusharsaxena/OutfitterReborn#1): the slot is in NS.ItemData.SLOT_NAMES on
+-- Forever, and the change engine equips it through the picker's own stack drop (NS.Moves.EquipStack).
 local POP_OUT_GAP = 5             -- Camelot/PaperDollFrame.lua:1981-1987
 -- POP_OUT_DIRECTION_DATA's rotations (Camelot/EquipmentFlyout.lua:713-718): the baseline pi/2 added.
 local ROTATION = { LEFT = 0, RIGHT = math.pi, UP = 0, DOWN = math.pi }

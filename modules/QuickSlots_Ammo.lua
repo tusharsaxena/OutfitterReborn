@@ -16,6 +16,7 @@ local _, NS = ...
 -- a gun bullets, anything else every type), one button per type with its stacks summed, best item
 -- level first. A click equips that type: its first stack is picked up and dropped on the ammo slot,
 -- which is how the client equips ammo (the slot names a carried type; the stack stays in its bag).
+-- The drop is NS.Moves.EquipStack, the one the change engine wears an outfit's ammo with (OR#1).
 -- There is no "place in bags": the owner's second probe showed Blizzard's unequip moves the stack but
 -- leaves the slot naming it, and no client call clears the slot while the type is carried.
 --
@@ -62,9 +63,6 @@ local Compat, Secrets, L = NS.Compat, NS.Secrets, NS.L
 local ON = NS.PerClient({ retail = false, forever = true })
 local AMMO_SLOT, RANGED_SLOT = 0, 18       -- INVSLOT_AMMO, INVSLOT_RANGED
 local WEAPON, PROJECTILE = 2, 6            -- Enum.ItemClass
--- The projectile subclass a ranged weapon subclass fires (Enum.ItemWeaponSubclass Bows 2, Guns 3,
--- Crossbows 18 -> Enum.ItemProjectileSubclass Arrow 2, Bullet 3). Thrown and wands fire none.
-local FIRES = { [2] = 2, [3] = 3, [18] = 2 }
 local LAST_BAG = 4                          -- the backpack and four carried bags (quivers included)
 -- Blizzard's flyout numbers (Camelot/EquipmentFlyout.lua:3-48): EQUIPMENTFLYOUT_ITEMS_PER_ROW,
 -- EFITEM_WIDTH, EFITEM_XOFFSET, the row pitch EFITEM_HEIGHT - EFITEM_YOFFSET, EQUIPMENTFLYOUT_BORDERWIDTH
@@ -96,7 +94,7 @@ local function firedSubclass()
     if not link then return nil end
     local _, _, _, classID, subclassID = Compat.ItemInfoInstant(link)
     if classID ~= WEAPON then return nil end
-    return FIRES[subclassID]
+    return NS.ItemData.AMMO_FIRED_BY[subclassID]
 end
 
 -- The bag slot's item as an ammo entry's fields, or nil when it is not ammo the weapon fires.
@@ -169,10 +167,7 @@ function Ammo.Equip(entry)
     if Compat.InventoryItemID(AMMO_SLOT) == entry.itemID then return true end
     local bag, slot = stackOf(entry.itemID)
     if not bag then return false end
-    Compat.ClearCursor()
-    Compat.PickupContainerItem(bag, slot)
-    Compat.PickupInventoryItem(AMMO_SLOT)
-    if cursorHasItem() then Compat.ClearCursor() end
+    NS.Moves.EquipStack({ bag = bag, slot = slot }, AMMO_SLOT)
     return true
 end
 

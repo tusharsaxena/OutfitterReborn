@@ -21,7 +21,8 @@ local _, NS = ...
 --
 -- CALLS (at call time, no nil guard; design §12): NS.Stack.Remove/Select/Clear/Wear, NS.TriggerBinder
 -- .Unbind/UnbindAll, NS.EM.Items/SetItem/ClearSlot/Rename/DeleteSet/Icon/SetIcon, NS.Inventory.Cache/
--- Missing/OutfitsUsing, NS.PlayerState.InCombat, NS.Glyph, NS.Triggers.Get, NS.Compat.ItemIcon,
+-- Missing/OutfitsUsing, NS.PlayerState.InCombat, NS.Glyph, NS.Triggers.Get, NS.Compat.ItemIcon/
+-- PlayerClass/InventorySlotID/InventoryItemLink/ItemInfoInstant,
 -- NS.Secrets.PlainNumber and NS.Schema.SetMany.
 
 local O = {}
@@ -356,6 +357,42 @@ local function wornRecord(slot)
     return emptyMarker()
 end
 
+-- ── WoW Forever's ammo (OR#1) ─────────────────────────────────────────────────────────────────
+
+local WEAPON = 2   -- Enum.ItemClass.Weapon
+
+-- Whether the worn ranged weapon fires ammo (a bow, gun or crossbow; NS.ItemData.AMMO_FIRED_BY).
+local function rangedFiresAmmo()
+    local Compat = NS.Compat
+    local sid = Compat.InventorySlotID("RangedSlot")
+    local link = sid and Compat.InventoryItemLink(sid)
+    if not link then return false end
+    local _, _, _, classID, subclassID = Compat.ItemInfoInstant(link)
+    return classID == WEAPON and ID.AMMO_FIRED_BY[subclassID] ~= nil
+end
+
+--- Whether a new outfit saved from the worn gear holds the ammo slot (the owner's ruling,
+--- 2026-12-13): ammo is opt-in per outfit, on by default for a hunter and for a character whose
+--- ranged weapon fires ammo. Always false off WoW Forever (no ammo slot).
+--- @return boolean
+function O.AmmoByDefault()
+    if not ID.STACK_SLOTS.AmmoSlot then return false end
+    return NS.Compat.PlayerClass() == "HUNTER" or rangedFiresAmmo()
+end
+
+--- `items` (slot -> ItemRecord) with every stack slot (NS.ItemData.STACK_SLOTS) dropped, unless
+--- `keep`; an empty marker in one is dropped either way (the slot cannot be emptied). In place.
+--- @param items table
+--- @param keep boolean|nil
+--- @return table items
+function O.TrimStackSlots(items, keep)
+    for slot in pairs(ID.STACK_SLOTS) do
+        local item = items[slot]
+        if item and (not keep or item.id == nil or item.id == 0) then items[slot] = nil end
+    end
+    return items
+end
+
 --- Store `item` in one slot (kind dispatch), then Changed.
 function O.SetItem(id, slot, item)
     local rec = O.Get(id)
@@ -366,14 +403,20 @@ function O.SetItem(id, slot, item)
 end
 
 --- Replace a native outfit's items wholesale (the optimizer's Rebuild), then ONE Changed. False for
---- an EM outfit: its rebuild goes through NS.EM.SetItems, which saves the set and wears it.
+--- an EM outfit: its rebuild goes through NS.EM.SetItems, which saves the set and wears it. The
+--- optimizer never fills a stack slot, so the outfit's own ammo (OR#1) is kept when `items` has none.
 --- @param id string
 --- @param items table  slot -> ItemRecord, copied in
 --- @return boolean
 function O.SetItems(id, items)
     local rec = O.Get(id)
     if not rec or rec.kind == "em" then return false end
+    local kept = {}
+    for slot in pairs(ID.STACK_SLOTS) do kept[slot] = rec.items and rec.items[slot] end
     rec.items = copy(items) or {}
+    for slot, item in pairs(kept) do
+        if rec.items[slot] == nil then rec.items[slot] = item end
+    end
     O.Changed(id, "items")
     return true
 end

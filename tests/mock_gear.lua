@@ -40,7 +40,9 @@
 --     it (2026-11-28): GetInventoryItemsForSlot(0, t) lists nothing, ammo dropped on the slot stays
 --     in its bag and the slot names its type, and Blizzard's unequip (pick the slot up, put it in the
 --     backpack) moves the stack but leaves the slot naming it. The slot reads empty once no stack of
---     that type is carried. Retail has no ammo slot.
+--     that type is carried. GetInventorySlotInfo("AmmoSlot") answers 0 there, and a scenario's
+--     `ammo = <fixture key>` names the worn type (the stack itself goes in `bags`). Retail has no
+--     ammo slot, and its client raises on the name.
 --   * Titan's Grip follows class and spec (a Fury warrior), and grips a two-handed axe, mace or
 --     sword only; a scenario may force it with `titansGrip = true/false`.
 --   * C_EquipmentSet keeps real sets that follow their items as they move; `M.__emFlake = true`
@@ -68,7 +70,7 @@ for name, id in pairs(SLOT_IDS) do SLOT_NAMES[id] = name end
 local EQUIP_IDS = {}
 for id in pairs(SLOT_NAMES) do EQUIP_IDS[#EQUIP_IDS + 1] = id end
 table.sort(EQUIP_IDS)
-Gear.SLOT_IDS, Gear.SLOT_NAMES, Gear.EQUIP_IDS = SLOT_IDS, SLOT_NAMES, EQUIP_IDS
+Gear.SLOT_IDS, Gear.SLOT_NAMES, Gear.EQUIP_IDS, Gear.FOREVER = SLOT_IDS, SLOT_NAMES, EQUIP_IDS, FOREVER
 
 local MH, OH = 16, 17
 local FITS = {
@@ -492,6 +494,7 @@ function Gear.install(M, deps)
         for bagID, spec in pairs(sc.bags or {}) do placeBag(bagID, spec) end
         for tab, spec in pairs(sc.bank or {}) do placeBank(tab, spec) end
         G.bankOpen = sc.bankOpen == true
+        G.ammo = FOREVER and sc.ammo and Items.db[sc.ammo].id or nil
         for _, key in ipairs(sc.pending or {}) do G.pending[Items.db[key].id] = true end
         for _, set in ipairs(sc.sets or {}) do G:addSet(set) end
         if M.__world then M.__world:applyScenario(sc) end
@@ -640,6 +643,7 @@ function Gear.install(M, deps)
     M.MAX_EQUIPMENT_SETS_PER_PLAYER = 10
 
     M.GetInventorySlotInfo = function(name)
+        if FOREVER and name == "AmmoSlot" then return 0, 136500, false end
         local id = SLOT_IDS[name]
         if not id then error("Invalid inventory slot in GetInventorySlotInfo", 2) end
         return id, 136500 + id, false

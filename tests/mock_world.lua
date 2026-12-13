@@ -490,6 +490,14 @@ function World.installSheet(M, W, Gear)
         b.slotName = slotName
         M.__slotButtons[slotName] = b
     end
+    -- WoW Forever's sheet also draws the ammo slot (F-UI CharacterAmmoSlot, inventory id 0,
+    -- Camelot/PaperDollFrame.xml:873-927). It has no Blizzard arrow, so it is not in __slotButtons
+    -- (the drawer suites read that map as the slots Blizzard gives a popout); a suite may replace it.
+    if Gear.FOREVER then
+        local ammo = M.CreateFrame("Button", "CharacterAmmoSlot", items)
+        rawset(ammo, "GetID", function() return 0 end)
+        ammo.slotName = "AmmoSlot"
+    end
     function W:openCharacter()
         sheet:Show(); doll:Show()
         sheet:__fire("OnShow"); doll:__fire("OnShow")

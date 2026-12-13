@@ -96,11 +96,13 @@ in [smoke-tests.md](smoke-tests.md) §12 for the owner's eye.
 The port's first step (the 2026-11-08 design, `superpowers/specs/2026-11-08-forever-port-design.md`)
 makes the addon Forever-compatible; these wait for step 2 or for an open probe.
 
-- **The ammo slot** (ruling D1) is not in the slot table yet: it needs a stack-aware equip path
-  (tusharsaxena/OutfitterReborn#1). The slot's arrow, and a click on the empty slot, open the addon's own
-  ammo picker (the owner's report, 2026-11-28; Blizzard's flyout lists no ammo), so ammo can be switched
-  from the sheet out of combat, but no outfit saves or wears it. The picker cannot empty the slot: the
-  client keeps the slot naming a type while any of it is carried (`forever-quirks.md`).
+- **The ammo slot** (ruling D1, tusharsaxena/OutfitterReborn#1) is in outfits, opt-in per outfit, but
+  an outfit cannot empty it (the client keeps it naming a carried type), the Equipment Manager's sets
+  never hold it (probe P11), and the bank's deposit and withdraw lists leave an outfit's ammo out. It
+  changes out of combat only, as every swap does. The slot's arrow, and a click on the empty slot, open
+  the addon's own ammo picker (the owner's report, 2026-11-28; Blizzard's flyout lists no ammo). The
+  picker cannot empty the slot either: the client keeps the slot naming a type while any of it is
+  carried (`forever-quirks.md`).
 - **The sheet is the player's to open** (the owner's report, 2026-11-09). Forever's CharacterFrame
   OnShow compares the player frame's secret health values, which raises when addon code opened it.
   `/or show`, the minimap menu's and the broker menu's *Open outfit window* keep the wish and print

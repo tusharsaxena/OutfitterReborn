@@ -184,7 +184,10 @@ test("rename: the name field only, 140 px shorter, and Done renames", function()
     NS.OutfitDialog.OpenRename(id)
     local f = NS.OutfitDialog.Frame()
     assertEqual(f.name:GetText(), "Old")
-    assertEqual(tall - f.height, 140)
+    -- WoW Forever's new-outfit dialog is one 24 px row taller (the ammo check, OR#1); rename is 110.
+    local FOREVER = dofile("tests/_kit/mock_client.lua").current() == "forever"
+    assertEqual(tall - f.height, FOREVER and 164 or 140)
+    assertEqual(f.height, 110, "the rename height")
     assertFalse(f.radios.current:IsShown(), "the build radios show in rename mode")
     f.name:SetText("Other")
     assertFalse(NS.OutfitDialog.Done())

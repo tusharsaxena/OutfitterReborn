@@ -364,7 +364,7 @@ Total.
 - keybinds: NS.BINDINGS is Bindings.xml's order, Show window first, each with a tooltip
 - keybinds: Bindings.xml is the addon's own category, no header, no default, labeled
 - keybinds: the category's title is the brand constant, never a locale string
-- keybinds: each button is plain, named, hidden and registered for the down edge
+- keybinds: each button is plain (Forever's window key secure), named, hidden and down-edge only
 - keybinds: the Show window press runs the launcher's Show window handler
 - keybinds: a press while stood down refuses through the one helper, with the verb's line
 - keybinds: the General page ends in the Keybindings tab, after Master controls
@@ -443,10 +443,12 @@ Total.
 - file budget: the counter and the filter measure what the gate claims (mutation self-test)
 - file budget: every authored .lua is under 1000 lines
 
-### test_removed_apis.lua (2)
+### test_removed_apis.lua (4)
 
 - removed APIs: the scanner catches a retired name in code and lets a comment through (mutation self-test)
 - removed APIs: no live file names a retired API, event or library
+- flyout calls: the scanner catches a call in code and lets a comment through (mutation self-test)
+- flyout calls: no addon file calls EquipmentFlyoutPopoutButton_OnClick, EquipmentFlyout_Hide or EquipmentFlyout_Show
 
 ### test_mock_gear.lua (27)
 
@@ -478,18 +480,19 @@ Total.
 - mock gear: a case installs a fake and leaves it in place
 - mock gear: the next case sees the original again (restored when the last case ended)
 
-### test_slots.lua (17)
+### test_slots.lua (18)
 
 - slots: NS.ItemData is published by defaults/Items.lua
-- slots: SLOT_NAMES is the legacy durability-first order, all 18 (19 with Forever's ranged slot)
+- slots: SLOT_NAMES is the legacy durability-first order, all 18 (20 with Forever's ranged and ammo)
 - slots: SLOT_ORDER is SLOT_NAMES' reverse index, and the legacy one
 - slots: every slot has exactly one label source, a GlobalString key or an L string
 - slots: INVTYPE_TO_SLOT is the legacy inventory-type map, as { slot, meta }
 - slots: the slot table is picked per client: Forever adds the ranged slot, Retail's is unchanged
+- slots: STACK_SLOTS is Forever's ammo slot alone, and AMMO_FIRED_BY maps bows, guns and crossbows
 - slots: every INVTYPE_TO_SLOT target is one of the 18 slots
 - slots: the alternate-slot tables are the legacy ones
 - slots: SLOT_SWAP pairs the two rings, the two trinkets and the two hands
-- slots: UNEQUIP_EXEMPT is the shirt and the tabard
+- slots: UNEQUIP_EXEMPT is the shirt and the tabard (and Forever's ammo slot)
 - slots: ALIASES load as the legacy (Alliance) table
 - slots: ApplyFactionAliases swaps the Argent Lance to the Horde lance, and back (quirk 23)
 - slots: IGNORED_UNUSED holds the legacy ids
@@ -831,7 +834,7 @@ Total.
 - secrets states: a secret icon falls through to the spell; a secret spell id matches nothing
 - secrets states: the last mana reading survives a secret sample
 
-### test_quickslots.lua (21)
+### test_quickslots.lua (18)
 
 - quickslots: NS.QuickSlots and its sort are published
 - quickslots: the hooks are post-hooks, built once however often the addon stands up
@@ -846,16 +849,13 @@ Total.
 - quickslots: a special entry anywhere but first stays where the flyout put it
 - quickslots: items already on the player leave the flyout; bag and bank items stay
 - quickslots: off, the flyout gets Blizzard's order back once
-- quickslots: an empty slot, or an item on the cursor, opens the flyout; a plain click does not
-- quickslots: a click on the button the flyout is open on closes it
-- quickslots: an empty slot opened, closed and clicked again opens again
-- quickslots: a lock left set by a flyout closed elsewhere does not swallow the open
+- quickslots: a sheet slot's click opens and closes nothing (#4)
 - quickslots: a location reads its link through the seam; a secret, void or bogus one is nil
 - quickslots: every hook body stands down with the addon and comes back with it
 - quickslots: quickSlots.enabled off silences every hook body; on brings them back
 - quickslots: the stand-down owns nothing to tear down: no event, no timer, no frame
 
-### test_drawer.lua (35)
+### test_drawer.lua (36)
 
 - drawer: with the doll shown a left-column flyout's buttonFrame is anchored TOPRIGHT to the slot's TOPLEFT
 - drawer: a right-column flyout's first item is level with its slot, past the arrow
@@ -868,7 +868,8 @@ Total.
 - drawer: another host's flyout after a left-column one keeps that host's own anchor
 - drawer: SetReversed on a left-column arrow mirrors its coords
 - drawer: with the doll hidden the flyout keeps Blizzard's anchors
-- drawer: hiding the doll restores the left-column arrows and closes a locked flyout
+- drawer: hiding the doll restores the left-column arrows; a locked flyout's arrow waits for it to close (#4)
+- drawer: a waiting arrow stays when the drawer comes back, and settles at the regen after a close in lockdown (#4)
 - drawer: the doll shown with the window closed turns the drawer outward
 - drawer: window.drawer off keeps Blizzard's drawer with the doll shown
 - drawer: stood down nothing is moved
@@ -914,6 +915,27 @@ Total.
 - ammo picker: only the worn type carried opens nothing and says there is no other
 - ammo picker: it hangs off the arrow as Blizzard's flyout does, the glow on the slot at its size
 - ammo picker: its rim takes the flyout's tint while the window shows, and gets its own back
+
+### test_ammo_outfits.lua (18)
+
+- ammo outfits: the worn ammo is the cache's AmmoSlot, and the carried stacks are cached gear
+- ammo outfits: an outfit's ammo plans one change, its type's carried stack onto slot 0
+- ammo outfits: an empty marker in the ammo slot plans nothing (the slot cannot be emptied)
+- ammo outfits: the bank lists move gear, never an outfit's ammo stack
+- ammo outfits: wearing an outfit with arrows drops their stack on slot 0; the stack stays in its bag
+- ammo outfits: an outfit wearing no ammo leaves the worn ammo alone
+- ammo outfits: a wear asked for in combat touches no ammo, and wears it once combat ends
+- ammo outfits: the ammo picker equips through the same stack drop
+- ammo outfits: ammo is on by default for a hunter and for a ranged weapon that fires it
+- ammo outfits: on Retail there is no ammo slot and no ammo default
+- ammo outfits: the new-outfit dialog's ammo check opens checked for a hunter and saves the worn type
+- ammo outfits: the check opens unchecked for a mage, and Empty and Best for ignore it
+- ammo outfits: the seeded Normal holds a hunter's ammo; Birthday Suit never holds the slot
+- ammo outfits: an outfit without the ammo slot is still Complete (the slot is opt-in)
+- ammo outfits: an optimizer rebuild keeps the outfit's own ammo
+- ammo outfits: a type no bag carries is in the missing-items report
+- ammo outfits: Odds 'n Ends lists no ammo stack
+- ammo outfits: the Equipment Manager mirror never sets or clears the ammo slot (probe P11)
 
 ### test_equip_bracket.lua (33)
 
@@ -1339,7 +1361,7 @@ Total.
 - dock: on Retail the sheet button is a plain Button with no template
 - dock: the window is built at its own 1.25 scale, and the alone spot centers its scaled size
 
-### test_dock_forever.lua (10)
+### test_dock_forever.lua (12)
 
 - dock (Forever): the button sits below the last mode tab in the strip's look
 - dock (Forever): with the client's template the button is a LargeSideTabButtonTemplate CheckButton
@@ -1351,6 +1373,8 @@ Total.
 - dock (Forever): a strip re-laid while the sheet is open places the button again (R2-1)
 - dock (Forever): a stand-down between a strip re-lay and its next frame leaves the follow live (ORB-10)
 - dock (Forever): Open with the character sheet closed keeps the wish and says so, never opening it
+- dock (Forever): the window key's secure action follows the sheet, out of lockdown only (OR#2)
+- dock (Forever): the window key opens the closed sheet and the window, then closes both (OR#2)
 
 ### test_list_model.lua (8)
 
@@ -1550,7 +1574,7 @@ Total.
 - parity: the menu sorts as legacy's, and a renamed or refiled row by the same rule
 - parity: a class row is offered to its own class only, as the legacy menu filtered it
 
-### test_preview.lua (36)
+### test_preview.lua (37)
 
 - preview: NS.Preview publishes the §8 surface and starts off
 - preview: the placeholders are seven Test Outfits in two rows, each stamped placeholder and preview:<n>
@@ -1588,6 +1612,7 @@ Total.
 - preview bar: show, toggle and the key bring a dismissed bar back, never writing bar.shown
 - preview bar: the dismissal ends with test mode; the bar follows bar.shown, and a new session shows it
 - preview bar: the dismissal ends with the General switch; a bar the player had on comes back
+- preview: test mode never draws the player's real name or realm, on the bar or in the window
 
 ### test_preview_place.lua (8)
 
@@ -2020,9 +2045,9 @@ Total.
 | test_locale.lua | 18 |
 | test_glyphs.lua | 2 |
 | test_file_budget.lua | 2 |
-| test_removed_apis.lua | 2 |
+| test_removed_apis.lua | 4 |
 | test_mock_gear.lua | 27 |
-| test_slots.lua | 17 |
+| test_slots.lua | 18 |
 | test_zones.lua | 40 |
 | test_itemlink.lua | 42 |
 | test_item_match.lua | 20 |
@@ -2034,9 +2059,10 @@ Total.
 | test_companion.lua | 25 |
 | test_states.lua | 29 |
 | test_secrets_states.lua | 6 |
-| test_quickslots.lua | 21 |
-| test_drawer.lua | 35 |
+| test_quickslots.lua | 18 |
+| test_drawer.lua | 36 |
 | test_ammo_picker.lua | 19 |
+| test_ammo_outfits.lua | 18 |
 | test_equip_bracket.lua | 33 |
 | test_tooltips.lua | 23 |
 | test_stack.lua | 27 |
@@ -2054,7 +2080,7 @@ Total.
 | test_triggers_pvp.lua | 7 |
 | test_sheet.lua | 29 |
 | test_dock.lua | 51 |
-| test_dock_forever.lua | 10 |
+| test_dock_forever.lua | 12 |
 | test_list_model.lua | 8 |
 | test_rows_secure.lua | 29 |
 | test_slot_enables.lua | 29 |
@@ -2063,7 +2089,7 @@ Total.
 | test_outfit_icons.lua | 17 |
 | test_broker.lua | 18 |
 | test_triggers_parity.lua | 13 |
-| test_preview.lua | 36 |
+| test_preview.lua | 37 |
 | test_preview_place.lua | 8 |
 | test_preview_samples.lua | 5 |
 | test_window_settings.lua | 22 |
@@ -2087,4 +2113,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1729** |
+| **Total** | **1751** |

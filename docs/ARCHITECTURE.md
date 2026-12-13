@@ -230,7 +230,8 @@ owed: [`taint.md`](taint.md).
 - The sheet button copies each host sheet's tab, so it inherits that sheet's quirks: Chonky's tab row
   sits about 18 px right-heavy with it, and the EllesmereUI label takes EllesmereUI's face when it is
   placed, not when EllesmereUI changes it.
-- On WoW Forever outfits do not hold ammo yet (the slot has the ammo picker only), triggers match one spell
+- On WoW Forever ammo cannot be emptied from an outfit's ammo slot (the client keeps the slot naming a
+  carried type), Equipment Manager outfits never hold ammo (probe P11), triggers match one spell
   rank's ID, and `/or show`, the window key and the broker menu's *Open outfit window* cannot open a
   closed sheet (they keep the wish and say so); the port's step-1 limits are in `known-limitations.md`.
 

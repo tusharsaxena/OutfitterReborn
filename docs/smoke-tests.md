@@ -963,3 +963,21 @@ Result column is the owner's to fill.
 | OR2-3 (stood down, WoW Forever) | `/or disable`, the sheet closed. Press the key; then `/or enable` and press it again | Disabled: the sheet stays closed and chat says the addon is disabled. Enabled again: the press opens the sheet and the window. No Lua error | |
 | OR2-4 (combat, WoW Forever) | The sheet closed, enter combat (a training dummy) and press the key; then open the sheet with `C` in combat and press the key; leave combat and press it with the sheet closed | In combat a press with the sheet closed opens it (the window follows when combat ends, with the usual line). A press on a sheet opened in combat may close it (one stale press is accepted). After combat the key opens the sheet and window again. No `ADDON_ACTION_BLOCKED` or Lua error | |
 | OR2-5 (unchanged paths, both clients) | WoW Forever: the sheet closed, `/or show`, then the minimap menu's *Show window*. Retail: the sheet closed, press the key, then `/or show` | Forever: both still print *Open the character sheet to see the outfit window.* and open nothing; the next sheet open brings the window. Retail: the key and `/or show` open the sheet and the window as before, and the key stays bound after `/reload` on both clients | |
+
+## 38. Ammo in outfits (OR-1, #1, WoW Forever, 2026-12-14)
+
+The in-client checks of item OR-1 (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`; ruling D1 and
+the owner's ruling 2026-12-13: ammo is opt-in per outfit, on by default for new outfits saved on a
+hunter or a character whose ranged weapon fires ammo, and a missing type shows in the missing-items
+report). WoW Forever only: a hunter with a bow or crossbow, a stack of arrows, and a gun with a stack of
+bullets in the bags (or two kinds of arrows). Unrun: the builder never marks a step passed. The Result
+column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| OR1-1 (save) | Wear the bow and the arrows. Open the outfit window, click *New Outfit*, keep *Current items*, look at *Include worn ammo*, name it "Arrows" and click Done. Do the same on a mage (or a character with no ranged weapon) | On the hunter the check is ticked; on the mage it is unticked. The dialog is one row taller than on Retail and nothing overlaps. With the hunter's "Arrows" selected, the ammo slot on the sheet has a ticked checkbox in the outfit's look, the same size as the other slots' boxes and not hiding the ammo count | |
+| OR1-2 (wear) | Equip the gun and switch the ammo slot to bullets (the ammo picker). Make an outfit "Bullets" from that. Wear "Arrows", then "Bullets", then "Arrows" again | Each wear swaps the ranged weapon and the ammo together: the ammo slot shows the outfit's ammo with its full count, the stack stays where it was in the bags, nothing is left on the cursor, and no Lua error | |
+| OR1-3 (combat) | Wearing "Bullets", pull a target dummy and press the "Arrows" outfit's key (or click its bar button) in combat; then leave combat | Nothing changes in combat and no `ADDON_ACTION_BLOCKED` names OutfitterReborn. When combat ends the bow and the arrows go on | |
+| OR1-4 (opt-in) | Select "Arrows" and untick the ammo slot's box; wear "Bullets", then "Arrows". Tick it again. Then make an outfit from *Current items* with *Include worn ammo* unticked and wear it after "Bullets" | With the box unticked, wearing "Arrows" leaves the bullets in the ammo slot. Ticking it records the ammo now worn. The unticked outfit never touches the ammo slot | |
+| OR1-5 (missing) | Sell or bank every stack of the arrows, then hover "Arrows" in the outfit window and type `/or missing` | The tooltip's *Missing:* line names the arrows, the row shows the missing mark, and `/or missing` lists them. Wearing "Arrows" prints that it can't find them and leaves the ammo slot as it is | |
+| OR1-6 (Equipment Manager and Birthday Suit) | Wear "Birthday Suit"; then save "Arrows" in the Equipment Manager (row mark or gear menu) and wear it from there | Birthday Suit takes the gear off but leaves the ammo slot alone. An Equipment Manager outfit shows no box on the ammo slot and never changes it (Blizzard's sets do not store ammo) | |

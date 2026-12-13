@@ -15,7 +15,8 @@ local ID = NS.ItemData
 -- (inventory id 18, probe P5) after the two hands, where the Classic Outfitter had it (owner ruling
 -- D2). The order is load-bearing: the change engine equips in it, so the slots that carry durability
 -- go first. Every slot walk loops over this table, so the engine needs no per-client branch.
--- The ammo slot (0, ruling D1) is not here yet: it needs the stack-aware equip path first.
+-- WoW Forever's ammo slot (inventory id 0, ruling D1, tusharsaxena/OutfitterReborn#1) comes last: it
+-- carries no durability, and it is a STACK SLOT (STACK_SLOTS below), worn as a carried type.
 local SLOTS_ARMOR = {
     -- First priority goes to armor
     "HeadSlot", "ShoulderSlot", "ChestSlot", "WristSlot", "HandsSlot", "WaistSlot", "LegsSlot", "FeetSlot",
@@ -36,6 +37,21 @@ ID.SLOT_NAMES = NS.PerClient({
     retail  = slotList({ "MainHandSlot", "SecondaryHandSlot" }),
     forever = slotList({ "MainHandSlot", "SecondaryHandSlot", "RangedSlot" }),
 })
+if NS.CLIENT == "forever" then ID.SLOT_NAMES[#ID.SLOT_NAMES + 1] = "AmmoSlot" end
+
+-- The slots worn as a reference to a carried type rather than as an item moved out of the bags:
+-- WoW Forever's ammo slot (docs/forever-quirks.md, the ammo slot). Ammo dropped on it stays in its
+-- bag and the slot names its type, so an outfit stores it by item id, the change engine equips it
+-- through NS.Moves.EquipStack (pick the stack up, drop it on the slot) and never empties it (no
+-- client call clears it while the type is carried), Blizzard's equipment sets never hold it (probe
+-- P11), the optimizer, the bank moves and Odds 'n Ends leave it out, and a new outfit holds it only
+-- when O.AmmoByDefault says so (the owner's ruling, 2026-12-13). Empty on Retail.
+ID.STACK_SLOTS = NS.PerClient({ retail = {}, forever = { AmmoSlot = true } })
+
+-- What a ranged weapon fires: Enum.ItemWeaponSubclass (Bows 2, Guns 3, Crossbows 18) ->
+-- Enum.ItemProjectileSubclass (Arrow 2, Bullet 3). Thrown weapons and wands fire none. Read by the
+-- ammo picker's list and by O.AmmoByDefault.
+ID.AMMO_FIRED_BY = { [2] = 2, [3] = 3, [18] = 2 }
 
 -- slot name -> its index in SLOT_NAMES
 ID.SLOT_ORDER = {}
@@ -50,7 +66,10 @@ ID.SLOT_LABEL_KEYS = {
     HandsSlot = "HANDSSLOT", WaistSlot = "WAISTSLOT", LegsSlot = "LEGSSLOT", FeetSlot = "FEETSLOT",
     MainHandSlot = "MAINHANDSLOT", SecondaryHandSlot = "SECONDARYHANDSLOT",
 }
-if NS.CLIENT == "forever" then ID.SLOT_LABEL_KEYS.RangedSlot = "RANGEDSLOT" end
+if NS.CLIENT == "forever" then
+    ID.SLOT_LABEL_KEYS.RangedSlot = "RANGEDSLOT"
+    ID.SLOT_LABEL_KEYS.AmmoSlot = "AMMOSLOT"
+end
 ID.SLOT_LABELS = {
     Finger0Slot  = L["First finger"],
     Finger1Slot  = L["Second finger"],
@@ -89,6 +108,8 @@ do
     for _, invType in ipairs({ "INVTYPE_RANGED", "INVTYPE_RANGEDRIGHT", "INVTYPE_THROWN", "INVTYPE_RELIC" }) do
         ID.INVTYPE_TO_SLOT[invType] = { slot = rangedSlot }
     end
+    -- WoW Forever's ammo goes in the ammo slot (a stack slot); Retail has no ammo.
+    if NS.CLIENT == "forever" then ID.INVTYPE_TO_SLOT.INVTYPE_AMMO = { slot = "AmmoSlot" } end
 end
 
 -- The second slot an item of a paired type may also go in (Outfitter.lua:937-952). HALF names the
@@ -112,8 +133,10 @@ ID.SLOT_SWAP = {
 }
 
 -- Slots an "unequip the outfit" leaves alone: taking them off looks like a bug, not an outfit change
--- (OutfitterOutfits.lua:198-210).
+-- (OutfitterOutfits.lua:198-210). WoW Forever's ammo slot too: it cannot be emptied while its type is
+-- carried, and a Complete outfit need not hold it (it is opt-in per outfit, OR#1).
 ID.UNEQUIP_EXEMPT = { ShirtSlot = true, TabardSlot = true }
+if NS.CLIENT == "forever" then ID.UNEQUIP_EXEMPT.AmmoSlot = true end
 
 -- Items that stand in for each other when an outfit's item is missing (Outfitter.lua:960-970).
 local ARGENT_LANCE, ALLIANCE_LANCE, HORDE_LANCE = 46106, 46069, 46070

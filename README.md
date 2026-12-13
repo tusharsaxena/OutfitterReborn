@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1729%2F1729_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1751%2F1751_passing-green)
 
 ![Outfitter Reborn: Your gear, one click or one trigger away](https://media.forgecdn.net/attachments/2385/704/outfitterreborn-showcase-gif.gif)
 
@@ -63,7 +63,7 @@ The ten *Wear outfit* keys put a Complete outfit on and an Accessory on or off, 
 On WoW Forever a few things differ:
 
 - The way in is the last button of the side-tab strip on the character frame's right edge, below *Statistics* (in Chonky's tab row when its *Skin Character Tabs* is on). The game won't let an addon open the sheet cleanly, so `/or show` and the minimap and broker menus ask you to open it, and the window comes with it. The *Toggle outfit window* key and a left-click on the broker open the sheet and the window together.
-- Outfits can hold the ranged slot, but not ammo yet. The ammo slot's arrow lists the ammo your ranged weapon fires, and a click switches to it out of combat.
+- Outfits can hold the ranged slot and the ammo slot. Ammo is up to each outfit: a new outfit made from *Current items* holds your worn ammo when *Include worn ammo* is ticked, which it is by default on a hunter or when your ranged weapon fires ammo, and the ammo slot's box on the sheet turns it on or off later. Wearing the outfit switches to its kind of ammo out of combat, and a kind you no longer carry shows as missing. The ammo slot's arrow lists the ammo your ranged weapon fires, and a click switches to it out of combat. Blizzard's equipment sets don't store ammo.
 - Stat rebuilds offer spell damage, healing, attack power, mana per five, hit and defense instead of haste, versatility and mastery.
 - The PvP triggers are *Battleground*, Alterac Valley, Arathi Basin and Warsong Gulch. Triggers for things Forever lacks (quest vehicles, pet battles, arenas, Tree of Life and the like) are left out, and *Target* matches a player by full name.
 - A new install starts on the *WoW Forever* skin.
