@@ -31,7 +31,8 @@ each line is `superpowers/specs/2026-11-03-outfitter-feature-inventory.md` (INV)
   simple search or a genetic search, with Pawn or WeightsWatcher scales when one is installed.
 - **Tooltips.** An item's tooltip says which outfits use it, and items can be compared against what
   the outfits already use.
-- **Quick slots.** Clicking an empty slot, or dropping an item on one, opens the item flyout.
+- **Quick slots.** A slot's item flyout, opened with its arrow, lists the items you aren't wearing,
+  best first. Clicking a slot no longer opens it (#4).
 - **Ka0s surfaces.** A settings panel (General, Outfit Bar, Outfit Window, Profiles), a skin from LibKa0s-Skin, a
   minimap button and LibDataBroker launcher, the debug console and the diagnostics report, a test mode
   that fills the outfit bar and the outfit window with sample outfits (the window alone when the sheet

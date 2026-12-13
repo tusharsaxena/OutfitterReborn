@@ -258,7 +258,7 @@ L["Restore every Outfit Bar setting to its default. The bar's position is reset 
 
 -- The Outfit Window page (settings/OutfitWindow.lua, smoke round 3 E11)
 L["Outfit Window"] = "Outfit Window"
-L["Restore every Outfit Window setting to its default, the item flyout's click-to-open included."] = "Restore every Outfit Window setting to its default, the item flyout's click-to-open included."
+L["Restore every Outfit Window setting to its default, the item flyout's sorting included."] = "Restore every Outfit Window setting to its default, the item flyout's sorting included."
 L["Character sheet"] = "Character sheet"
 L["Outfit window"] = "Outfit window"
 L["List"] = "List"
@@ -271,8 +271,8 @@ L["While an outfit is selected in the window, puts a check box on each character
 L["Gap from the character sheet (px)"] = "Gap from the character sheet (px)"
 L["Space between the character sheet's right edge and the outfit window, in pixels."] = "Space between the character sheet's right edge and the outfit window, in pixels."
 L["Item flyouts"] = "Item flyouts"
-L["Open the item flyout when you click an empty slot or drop an item on it"] = "Open the item flyout when you click an empty slot or drop an item on it"
-L["Shows the items that fit a character-sheet slot, so you can pick one to put on. The slot arrows are the next setting, and they work with this one off."] = "Shows the items that fit a character-sheet slot, so you can pick one to put on. The slot arrows are the next setting, and they work with this one off."
+L["Sort the item flyout and leave out what you're wearing"] = "Sort the item flyout and leave out what you're wearing"
+L["When you open a character-sheet slot's flyout with its arrow, lists the items that fit it best first and leaves out the ones you already wear. On WoW Forever it also lets a click on the ammo slot open the ammo picker. The slot arrows are the next setting, and they work with this one off."] = "When you open a character-sheet slot's flyout with its arrow, lists the items that fit it best first and leaves out the ones you already wear. On WoW Forever it also lets a click on the ammo slot open the ammo picker. The slot arrows are the next setting, and they work with this one off."
 L["Show the flyout arrows and open flyouts outward"] = "Show the flyout arrows and open flyouts outward"
 L["Shows the flyout arrow on every character-sheet slot and opens every flyout away from the character: the left column to the left, the right column to the right, the bottom row down. It works with or without the outfit window. With it off, the arrows and flyouts stay as the game draws them."] = "Shows the flyout arrow on every character-sheet slot and opens every flyout away from the character: the left column to the left, the right column to the right, the bottom row down. It works with or without the outfit window. With it off, the arrows and flyouts stay as the game draws them."
 L["Show Odds 'n ends"] = "Show Odds 'n ends"

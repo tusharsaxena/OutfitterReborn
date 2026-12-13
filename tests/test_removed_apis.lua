@@ -14,6 +14,8 @@
 -- Live means what the client loads: every file the TOC lists (walked from the TOC, never a hand list),
 -- the TOC itself and Bindings.xml. A Lua comment may name a retired API to say why it is not called;
 -- code and strings may not.
+--
+-- Its second scan: no addon file calls Blizzard's flyout functions (#4), at the end of the file.
 
 local T = _G.OUTFITTERREBORN_TEST
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
@@ -99,5 +101,52 @@ test("removed APIs: no live file names a retired API, event or library", functio
         end
         for _, what in ipairs(retiredNames(text)) do found[#found + 1] = rel .. ": " .. what end
     end
+    assertEqual(#found, 0, table.concat(found, "; "))
+end)
+
+-- ── Blizzard's flyout functions, never called (#4) ───────────────────────────────────────────────
+--
+-- The owner's ruling 2026-12-13 (tusharsaxena/OutfitterReborn#4; review 2026-11-29 F-001 / C-1): no
+-- Blizzard flyout function is called from addon code, because a call from a hook body runs it with
+-- this addon's taint and its writes (`flyoutLocked`, `flyout.button`, `button.location`) can later
+-- block an in-combat pick (ADDON_ACTION_BLOCKED on PickupInventoryItem). Comments may name them.
+
+local FLYOUT_CALLS = {
+    { "%f[%w_]EquipmentFlyoutPopoutButton_OnClick%f[^%w_]", "EquipmentFlyoutPopoutButton_OnClick" },
+    { "%f[%w_]EquipmentFlyout_Hide%f[^%w_]", "EquipmentFlyout_Hide" },
+    { "%f[%w_]EquipmentFlyout_Show%f[^%w_]", "EquipmentFlyout_Show" },
+}
+
+--- The forbidden flyout names a stripped source carries, one per hit.
+local function flyoutCalls(code)
+    local hits = {}
+    for _, row in ipairs(FLYOUT_CALLS) do
+        if code:find(row[1]) then hits[#hits + 1] = row[2] end
+    end
+    return hits
+end
+
+test("flyout calls: the scanner catches a call in code and lets a comment through (mutation self-test)", function()
+    -- red under: flyoutCalls returning {}, or a pattern without its frontier.
+    assertEqual(#flyoutCalls("if popout.flyoutLocked then EquipmentFlyoutPopoutButton_OnClick(popout) end"), 1)
+    assertEqual(#flyoutCalls("local hide = _G[\"EquipmentFlyout_Hide\"]"), 1, "a string may not")
+    assertEqual(#flyoutCalls("EquipmentFlyout_Show(button)"), 1)
+    assertEqual(#flyoutCalls("hooksecurefunc(\"EquipmentFlyout_UpdateItems\", f); EquipmentFlyout_HideAll()"), 0,
+        "near-misses are not hits")
+    assertEqual(#flyoutCalls(stripLuaComments("-- EquipmentFlyout_Hide ran tainted (#4)\nlocal x = 1\n")), 0,
+        "a comment may name one")
+end)
+
+test("flyout calls: no addon file calls EquipmentFlyoutPopoutButton_OnClick, EquipmentFlyout_Hide or EquipmentFlyout_Show", function()
+    local found, scanned = {}, 0
+    for _, rel in ipairs(T.loadedAddonFiles) do
+        rel = rel:gsub("\\", "/")
+        if rel:find("%.lua$") and not rel:find("^libs/") then
+            scanned = scanned + 1
+            local code = stripLuaComments(assert(read(rel), rel .. " is live but not on disk"))
+            for _, what in ipairs(flyoutCalls(code)) do found[#found + 1] = rel .. ": " .. what end
+        end
+    end
+    assertTrue(scanned > 20, "the TOC walk listed almost nothing; nothing below can fail")
     assertEqual(#found, 0, table.concat(found, "; "))
 end)

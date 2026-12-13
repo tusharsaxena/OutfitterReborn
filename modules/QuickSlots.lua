@@ -1,14 +1,13 @@
 local _, NS = ...
 -- modules/QuickSlots.lua — NS.QuickSlots: the equipment flyout hooks (design §7.9, INV §3.11).
 --
--- Clicking a character-sheet slot with an item on the cursor, or clicking an empty slot, forces the
--- Blizzard flyout open; clicking the slot the flyout is open on closes it. The flyout lists only the
--- items that are not already worn (bag and bank items stay), sorted by upgrade track, then item
--- level, then name (modules/QuickSlots_Sort.lua, which extends this table with QS.Sort).
+-- The Blizzard flyout, opened with a slot's own arrow, lists only the items that are not already worn
+-- (bag and bank items stay), sorted by upgrade track, then item level, then name
+-- (modules/QuickSlots_Sort.lua, which extends this table with QS.Sort).
 --
--- HOOKS, NEVER REPLACEMENTS (design §7.0 rule 3, skinning-§7). The slot buttons take HookScript on
--- PostClick. The legacy code replaced the flyout's getItemsFunc and postGetItemsFunc
--- (OutfitterQuickSlots.lua:17-36).
+-- HOOKS, NEVER REPLACEMENTS (design §7.0 rule 3, skinning-§7). The legacy code replaced the flyout's
+-- getItemsFunc and postGetItemsFunc (OutfitterQuickSlots.lua:17-36) and forced the flyout open from
+-- the slot's PostClick.
 --
 -- NOTHING OF BLIZZARD'S LIST IS WRITTEN (the owner's ADDON_ACTION_BLOCKED, 2026-11-27, FLY-TAINT-01).
 -- Until then post-hooks on getItemsFunc and postGetItemsFunc filtered and sorted Blizzard's own tables
@@ -22,17 +21,18 @@ local _, NS = ...
 -- grid in that order. A position and a shown flag carry no taint into a click. The order is per page
 -- (Blizzard pages its own list before the hook sees it).
 --
--- THE CLICK-TO-OPEN AND THE LOCKED-FLYOUT HIDE ARE TAINTED (review 2026-11-29 F-001; kept by owner
--- ruling 2026-11-29, tracked in tusharsaxena/OutfitterReborn#4; the accepted deviation
--- DEV-TAINT-QS-CLICK, docs/ARCHITECTURE.md -> Documented deviations, against events-frames-taint-§10,
--- anti-pattern #131). postClick (a HookScript body)
--- calls EquipmentFlyoutPopoutButton_OnClick and EquipmentFlyout_Hide, and showArrows calls
--- EquipmentFlyout_Hide, so Blizzard's flyout handlers run with this addon's taint and write
--- `flyoutLocked`, `flyout.button`, `button.id` and `button.location` tainted
+-- NO BLIZZARD FLYOUT FUNCTION IS CALLED (owner ruling 2026-12-13, tusharsaxena/OutfitterReborn#4;
+-- review 2026-11-29 F-001 / C-1; events-frames-taint-§10, anti-pattern #131). The slot click-to-open
+-- and the drawer's locked-flyout close called EquipmentFlyoutPopoutButton_OnClick and
+-- EquipmentFlyout_Hide from hook bodies, so Blizzard's handlers wrote `flyoutLocked`,
+-- `flyout.button`, `button.id` and `button.location` with this addon's taint
 -- (wow-ui-source@ab5cb85:Interface/AddOns/Blizzard_FrameXML/EquipmentFlyout.lua:627, :167, :282,
--- :286, :101-104). A later in-combat pick from that slot's flyout can then be blocked
--- (ADDON_ACTION_BLOCKED on PickupInventoryItem). Opening the flyout with the slot's own arrow, a
--- player click, runs Blizzard's handler untainted. Smoke T-1 is the client check.
+-- :286, :101-104) and a later in-combat pick could be blocked (ADDON_ACTION_BLOCKED on
+-- PickupInventoryItem). Both are gone: a flyout opens and closes only through the slot's own arrow,
+-- a player click, and an arrow the drawer no longer wants waits for its locked flyout to close before
+-- it hides (showArrows, settleArrows). tests/test_removed_apis.lua fails on any live call of
+-- EquipmentFlyoutPopoutButton_OnClick, EquipmentFlyout_Hide or EquipmentFlyout_Show. Smoke T-1 is the
+-- client check.
 --
 -- BUILT ONCE, ON THE FIRST STAND-UP (Resume, which the login's OnEnable runs; design §5.12). The hooks
 -- cannot be removed, so a stand-down leaves them installed and every body reads the gate first: the
@@ -52,8 +52,9 @@ local _, NS = ...
 --     hides a locked flyout (EquipmentFlyout.lua:598-612). So DrawerSync shows every slot's own
 --     `button.popoutButton`, weapons included, per button (never ShowAll/HideAll, which write
 --     flyoutLocked from this context), and hides them again when the doll goes, unless the pane is
---     shown (its arrows are Blizzard's). A locked flyout is closed through EquipmentFlyout_Hide first,
---     whose OnHide clears the lock and the reversal (:98-107), so no flyout outlives its arrow. A
+--     shown (its arrows are Blizzard's). A locked flyout's arrow is left shown until the flyout
+--     closes (its OnHide, :100-108, clears the lock; an EquipmentFlyoutFrame OnHide HookScript then
+--     hides the arrow), so no flyout outlives its arrow and none is closed from here (#4). A
 --     HideAll post-hook shows them again while still wanted (leaving the Equipment Manager tab); it
 --     never reopens a flyout. Alpha is never touched, so EllesmereUI's "hide slot flyout arrows"
 --     setting keeps working;
@@ -85,7 +86,7 @@ local _, NS = ...
 -- lists and clicks only. Each global hook is installed only when the client has the function.
 --
 -- CLIENT READS beyond this file's luacheck stanza go through `_G` by name, read at call time:
--- CursorHasItem, EquipmentFlyoutFrame, EquipmentFlyout_UpdateItems,
+-- EquipmentFlyoutFrame, EquipmentFlyout_UpdateItems,
 -- EquipmentFlyoutPopoutButton_SetReversed, EquipmentFlyoutPopoutButton_HideAll,
 -- EquipmentFlyoutPopoutButton_RefreshVisualState, PaperDollFrame, and the
 -- ITEM_INVENTORY_LOCATION_*, EQUIPMENTFLYOUT_BORDERWIDTH and EFITEM_HEIGHT numbers (each with the
@@ -212,41 +213,15 @@ end
 
 -- ── the slot buttons ──────────────────────────────────────────────────────────────────────────
 
--- Whether the flyout is showing for `button`.
-local function flyoutOpenOn(button)
-    local flyout = _G.EquipmentFlyoutFrame
-    if not flyout then return false end
-    return flyout:IsVisible() and flyout.button == button
-end
-
--- The popout's own click handler toggles on its flyoutLocked: locked, it unlocks, hides the flyout
--- and turns the arrow back; unlocked, it locks, shows the flyout and reverses the arrow. Every open
--- and every close of a locked flyout goes through it, so the lock and the arrow stay consistent. A
--- bare EquipmentFlyout_Hide leaves the lock set, and the next click on the slot would then only
--- unlock it. Called from this HookScript body, the handler runs with this addon's taint, so the
--- `flyoutLocked`, `flyout.button` and `button.location` it writes are tainted (see the header,
--- F-001; kept by owner ruling, #4 and DEV-TAINT-QS-CLICK, against events-frames-taint-§10).
-local function postClick(button)
+-- The ammo slot's click (WoW Forever): the ammo picker, this addon's own frame (QuickSlots_Ammo.lua).
+-- It is the only slot click this addon acts on. The 18 sheet slots' click-to-open is gone (owner
+-- ruling 2026-12-13, tusharsaxena/OutfitterReborn#4, review 2026-11-29 F-001 / C-1): it called
+-- EquipmentFlyoutPopoutButton_OnClick and EquipmentFlyout_Hide from this HookScript body, so
+-- Blizzard's flyout ran with this addon's taint. A flyout now opens and closes only through the
+-- slot's own arrow, a player click.
+local function ammoClick(button)
     if not active() then return end
-    if slotOf[button] == "AmmoSlot" then return QS.Ammo.SlotClick(button) end
-    local popout = button.popoutButton
-    if flyoutOpenOn(button) then
-        if popout and popout.flyoutLocked then
-            EquipmentFlyoutPopoutButton_OnClick(popout)
-        else
-            EquipmentFlyout_Hide()
-        end
-        return
-    end
-    -- If there's an item on the cursor after clicking or the slot is empty then open the flyout.
-    local cursorHasItem = _G.CursorHasItem
-    local cursorItem = type(cursorHasItem) == "function" and Secrets.PlainTruth(cursorHasItem()) == true
-    local empty = not Compat.InventoryItemLink(button.id or button:GetID())
-    if not popout or not (cursorItem or empty) then return end
-    -- A lock left set by a flyout closed some other way would make this click its unlock: clear it
-    -- through the handler first, so the open always opens (the legacy PostClick forced it open).
-    if popout.flyoutLocked then EquipmentFlyoutPopoutButton_OnClick(popout) end
-    EquipmentFlyoutPopoutButton_OnClick(popout)
+    return QS.Ammo.SlotClick(button)
 end
 
 
@@ -523,21 +498,53 @@ local function equipmentPaneShown()
     if type(pane) ~= "table" or type(pane.IsShown) ~= "function" then return false end
     return Secrets.PlainTruth(pane:IsShown()) == true
 end
--- Every slot's own arrow shown, or hidden with a locked flyout on it closed first (its OnHide clears
--- the lock). Per button, never ShowAll/HideAll. Hides nothing while the Equipment Manager pane shows.
--- That EquipmentFlyout_Hide runs from addon code, so its OnHide's lock and button writes are tainted
--- (the header's F-001 paragraph; DEV-TAINT-QS-CLICK).
+-- Arrows whose hide waits on their locked flyout closing: popout -> true (#4).
+local pendingHide = {}
+
+-- Every slot's own arrow shown, or hidden. Per button, never ShowAll/HideAll. Hides nothing while the
+-- Equipment Manager pane shows. An arrow whose flyout is locked open is never hidden here, and its
+-- flyout is never closed from addon code (owner ruling 2026-12-13, #4; review 2026-11-29 F-001 / C-1:
+-- EquipmentFlyout_Hide called from here ran the flyout's OnHide with this addon's taint). Its hide
+-- waits in pendingHide for the flyout to close the player's way (the arrow, Escape, the doll hiding:
+-- the flyout's parent is PaperDollFrame, EquipmentFlyout.lua:329 and PaperDollFrame.lua:350), and
+-- settleArrows does it then.
 local function showArrows(want)
     if not want and equipmentPaneShown() then return end
     for button in pairs(slotOf) do
         local popout = button.popoutButton
         if popout and want then
+            pendingHide[popout] = nil
             popout:Show()
+        elseif popout and popout.flyoutLocked then
+            pendingHide[popout] = true
         elseif popout then
-            if popout.flyoutLocked and type(EquipmentFlyout_Hide) == "function" then EquipmentFlyout_Hide() end
+            pendingHide[popout] = nil
             popout:Hide()
         end
     end
+end
+
+-- The deferred hides: each waiting arrow whose flyout is no longer locked is hidden now. Dropped
+-- unhidden when the drawer is on again or the Equipment Manager pane shows (its arrows are
+-- Blizzard's). Never in combat lockdown; the regen's DrawerSync settles them.
+local function settleArrows()
+    if next(pendingHide) == nil or locked() then return end
+    local keep = drawerOn or equipmentPaneShown()
+    for popout in pairs(pendingHide) do
+        if keep then
+            pendingHide[popout] = nil
+        elseif not popout.flyoutLocked then
+            pendingHide[popout] = nil
+            popout:Hide()
+        end
+    end
+end
+
+-- EquipmentFlyoutFrame's OnHide (a HookScript, after Blizzard's own cleared the lock,
+-- EquipmentFlyout.lua:100-108): the deferred arrow hides, and nothing else. It reads no stand-down
+-- latch on purpose: a waiting hide is the drawer's put-back, which the stand-down owes as well.
+local function onFlyoutHide()
+    settleArrows()
 end
 
 -- ── the flyout's border tint (smoke round 3 E1; deviation DEV-SKIN-FLYOUT-TINT) ──────────────────
@@ -679,7 +686,10 @@ function QS.DrawerSync()
     if not installed or locked() then return end
     QS.TintSync()
     local want = drawerWanted()
-    if want == drawerOn then return placeFlyout() end
+    if want == drawerOn then
+        settleArrows()
+        return placeFlyout()
+    end
     drawerOn = want
     for button, slot in pairs(slotOf) do
         if FOREVER_DRAWER then
@@ -738,15 +748,16 @@ function QS.Install()
     installed = true
     for _, slotName in ipairs(NS.ItemData.SLOT_NAMES) do
         local button = _G["Character" .. slotName]
-        if button then
-            slotOf[button] = slotName
-            button:HookScript("PostClick", postClick)
-        end
+        if button then slotOf[button] = slotName end
     end
     local ammo = ammoArrow()
     if ammo then
         slotOf[ammo] = "AmmoSlot"
-        ammo:HookScript("PostClick", postClick)
+        ammo:HookScript("PostClick", ammoClick)
+    end
+    local flyout = _G.EquipmentFlyoutFrame
+    if type(flyout) == "table" and type(flyout.HookScript) == "function" then
+        flyout:HookScript("OnHide", onFlyoutHide)
     end
     NS.Skin.OnLooksChanged(QS.TintSync)
     if type(hooksecurefunc) ~= "function" then return end

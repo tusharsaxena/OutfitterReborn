@@ -6,9 +6,9 @@
 -- so a location unpacks through Compat.FlyoutLocationData, its link comes through the container
 -- read, and its name, level and track through the C_Item reads the case answers. Then the upgrade
 -- answer (a raise reads as "the game won't say", and the headroom fallback takes over), the untracked
--- banding, the specials and "place in bags", the equipped-item filter, the PostClick that opens or
--- closes the flyout, the secret or void location, and the two gates every hook body reads: the latch
--- and `quickSlots.enabled`. The outward drawer's cases are tests/test_drawer.lua.
+-- banding, the specials and "place in bags", the equipped-item filter, the slot click that no longer
+-- opens or closes the flyout (#4), the secret or void location, and the two gates every hook body
+-- reads: the latch and `quickSlots.enabled`. The outward drawer's cases are tests/test_drawer.lua.
 --
 -- THE FLYOUT STAND-IN. The mock's PaperDollItemsFrame.flyoutSettings gets the two functions the
 -- client's flyout calls, marked hookable (the mock's hooksecurefunc would then really post-hook it,
@@ -226,8 +226,6 @@ test("quickslots: the hooks are post-hooks, built once however often the addon s
     QS(NS).SetEnabled(true)
     -- red under: dropping the `installed` guard in QuickSlots.Install (each stand-up hooks again).
     assertEqual(updateHooks(), 1, "a second stand-up hooked the flyout again")
-    M.__slotButtons.LegsSlot:__fire("PostClick", "LeftButton", false)
-    assertEqual(#M.__flyout.clicked, 1, "a second stand-up hooked the slot button again")
 end)
 
 test("quickslots: a client without the flyout functions builds the slot hooks and raises nothing", function()
@@ -245,8 +243,8 @@ test("quickslots: a client without the flyout functions builds the slot hooks an
     -- red under: dropping the member check in QuickSlots.lua's hookFlyout.
     QS(inst.NS).Resume()
     assertEqual(flyoutHooks(inst.mocks), 0)
-    assertEqual(type(inst.mocks.__slotButtons.HeadSlot:GetScript("PostClick")), "function",
-        "the slot buttons are hooked regardless")
+    assertEqual(inst.mocks.__slotButtons.HeadSlot:GetScript("PostClick"), nil,
+        "no sheet slot carries a click hook (#4)")
 end)
 
 -- ── the sort, against the legacy capture ─────────────────────────────────────────────────────────
@@ -425,69 +423,28 @@ end)
 
 -- ── PostClick ────────────────────────────────────────────────────────────────────────────────────
 
-test("quickslots: an empty slot, or an item on the cursor, opens the flyout; a plain click does not", function()
-    local _, _, M = flyoutInstance("secret_slots")
-    local rec, buttons = M.__flyout, M.__slotButtons
-    buttons.ChestSlot:__fire("PostClick", "LeftButton", false)
-    -- red under: opening the flyout on every click (dropping the cursor / empty-slot condition).
-    assertEqual(#rec.clicked, 0, "a click on a filled slot with an empty cursor leaves the flyout shut")
-    buttons.LegsSlot:__fire("PostClick", "LeftButton", false)
-    assertEqual(#rec.clicked, 1, "an empty slot opens the flyout")
-    assertTrue(rec.clicked[1] == buttons.LegsSlot.popoutButton, "through the slot's own popout button")
-    M.CursorHasItem = function() return true end
-    buttons.ChestSlot:__fire("PostClick", "LeftButton", false)
-    assertEqual(#rec.clicked, 2, "an item on the cursor opens the flyout")
-    M.CursorHasItem = function() return false end
-    -- The helm's link is a secret: it reads as an empty slot (Q12), so the click opens the flyout.
-    buttons.HeadSlot:__fire("PostClick", "LeftButton", false)
-    assertEqual(#rec.clicked, 3, "a secret link reads as an empty slot")
-    assertEqual(rec.hidden, 0)
-end)
-
-test("quickslots: a click on the button the flyout is open on closes it", function()
+-- The owner's ruling 2026-12-13 (#4; review 2026-11-29 F-001 / C-1): the click-to-open is dropped, so
+-- no Blizzard flyout handler runs with this addon's taint. A flyout opens and closes only through the
+-- slot's own arrow.
+test("quickslots: a sheet slot's click opens and closes nothing (#4)", function()
     local _, _, M = flyoutInstance("secret_slots")
     local rec, buttons = M.__flyout, M.__slotButtons
     local flyout = M.EquipmentFlyoutFrame
+    -- An empty slot (the secret Legs link reads as one), an item on the cursor, a filled slot.
+    M.CursorHasItem = function() return true end
+    for _, slot in ipairs({ "LegsSlot", "ChestSlot", "HeadSlot" }) do
+        -- red under: the PostClick hook back on the 18 sheet slots (QuickSlots.Install).
+        assertEqual(buttons[slot]:GetScript("PostClick"), nil, slot .. " carries a click hook")
+        buttons[slot]:__fire("PostClick", "LeftButton", false)
+    end
+    assertEqual(#rec.clicked, 0, "a slot click opened the flyout through Blizzard's popout handler")
     flyout:Show()
     flyout.button = buttons.LegsSlot
-    buttons.LegsSlot:__fire("PreClick", "LeftButton", false)
+    buttons.LegsSlot.popoutButton.flyoutLocked = true
     buttons.LegsSlot:__fire("PostClick", "LeftButton", false)
-    -- red under: dropping the open-on-this-button branch (the empty Legs slot would open it again).
-    assertEqual(rec.hidden, 1, "the open flyout is closed")
-    assertEqual(#rec.clicked, 0, "and not reopened")
-    flyout:Show()
-    flyout.button = buttons.ChestSlot
-    buttons.LegsSlot:__fire("PostClick", "LeftButton", false)
-    assertEqual(rec.hidden, 1, "a flyout open on another button is not this click's to close")
-    assertEqual(#rec.clicked, 1, "the empty slot opens its own")
-end)
-
-test("quickslots: an empty slot opened, closed and clicked again opens again", function()
-    local _, _, M = flyoutInstance("secret_slots")
-    local legs = M.__slotButtons.LegsSlot
-    local flyout = M.EquipmentFlyoutFrame
-    legs:__fire("PostClick", "LeftButton", false)
-    assertTrue(flyout:IsVisible() and flyout.button == legs, "the first click opens it")
-    legs:__fire("PostClick", "LeftButton", false)
-    assertFalse(flyout:IsVisible(), "the second closes it")
-    -- red under: closing with a bare EquipmentFlyout_Hide (the lock stays set, and this click only
-    -- unlocks it: the flyout stays shut).
-    assertFalse(legs.popoutButton.flyoutLocked, "the close cleared the popout's lock")
-    assertFalse(legs.popoutButton.reversed, "and turned its arrow back")
-    legs:__fire("PostClick", "LeftButton", false)
-    assertTrue(flyout:IsVisible() and flyout.button == legs, "the third opens it again")
-end)
-
-test("quickslots: a lock left set by a flyout closed elsewhere does not swallow the open", function()
-    local _, _, M = flyoutInstance("secret_slots")
-    local legs = M.__slotButtons.LegsSlot
-    legs:__fire("PostClick", "LeftButton", false)
-    M.EquipmentFlyout_Hide()                    -- Escape, or another frame closing it: the lock stays
-    assertTrue(legs.popoutButton.flyoutLocked)
-    legs:__fire("PostClick", "LeftButton", false)
-    -- red under: one popout click for the open (it reads the stale lock and only unlocks).
-    assertTrue(M.EquipmentFlyoutFrame:IsVisible(), "the click opened the flyout")
-    assertTrue(legs.popoutButton.flyoutLocked)
+    assertEqual(rec.hidden, 0, "a slot click closed the flyout from addon code")
+    assertEqual(#rec.clicked, 0)
+    assertTrue(flyout:IsShown() and buttons.LegsSlot.popoutButton.flyoutLocked, "Blizzard's flyout is as it was")
 end)
 
 -- ── the location read ────────────────────────────────────────────────────────────────────────────
@@ -517,32 +474,29 @@ end)
 
 -- ── the gates ────────────────────────────────────────────────────────────────────────────────────
 
--- Every hook body's effect at once: the filter, the sort and the click.
+-- Every hook body's effect at once: the filter and the sort.
 local function hooksActed(M)
     M.EQUIPMENTFLYOUT_PLACEINBAGS_LOCATION = PLACE_IN_BAGS
     local drawn = openWith(M, "LegsSlot", { PLACE_IN_BAGS, bagLoc(0, 2), PLAYER + 5 })
     local filtered = #drawn == 2
     local sorted = drawn[#drawn] == PLACE_IN_BAGS
     M.EquipmentFlyout_Hide()
-    local before = #M.__flyout.clicked
-    M.__slotButtons.LegsSlot:__fire("PostClick", "LeftButton", false)
-    return filtered, sorted, #M.__flyout.clicked > before
+    return filtered, sorted
 end
 
 test("quickslots: every hook body stands down with the addon and comes back with it", function()
     local _, NS, M = flyoutInstance("secret_slots")
-    local filtered, sorted, opened = hooksActed(M)
-    assertTrue(filtered and sorted and opened, "the hooks act while standing up; nothing below can fail")
+    local filtered, sorted = hooksActed(M)
+    assertTrue(filtered and sorted, "the hooks act while standing up; nothing below can fail")
     NS.ApplyEnabled(false)
     assertTrue(NS.IsStoodDown())
-    filtered, sorted, opened = hooksActed(M)
+    filtered, sorted = hooksActed(M)
     -- red under: dropping the `NS.IsStoodDown()` check from the shared gate in modules/QuickSlots.lua.
     assertFalse(filtered, "the filter ran while stood down")
     assertFalse(sorted, "the sort ran while stood down")
-    assertFalse(opened, "PostClick opened the flyout while stood down")
     NS.ApplyEnabled(true)
-    filtered, sorted, opened = hooksActed(M)
-    assertTrue(filtered and sorted and opened, "the hooks act again after the stand-up")
+    filtered, sorted = hooksActed(M)
+    assertTrue(filtered and sorted, "the hooks act again after the stand-up")
     assertEqual(flyoutHooks(M), 0, "the flyout's settings stay unhooked")
 end)
 
@@ -550,15 +504,14 @@ test("quickslots: quickSlots.enabled off silences every hook body; on brings the
     local _, NS, M = flyoutInstance("secret_slots")
     NS.db.profile.quickSlots.enabled = false
     QS(NS).SetEnabled(false)
-    local filtered, sorted, opened = hooksActed(M)
+    local filtered, sorted = hooksActed(M)
     -- red under: dropping the `quickSlots.enabled` read from the shared gate.
     assertFalse(filtered, "the filter ran with quick slots off")
     assertFalse(sorted, "the sort ran with quick slots off")
-    assertFalse(opened, "PostClick opened the flyout with quick slots off")
     NS.db.profile.quickSlots.enabled = true
     QS(NS).SetEnabled(true)
-    filtered, sorted, opened = hooksActed(M)
-    assertTrue(filtered and sorted and opened, "the hooks act again with quick slots on")
+    filtered, sorted = hooksActed(M)
+    assertTrue(filtered and sorted, "the hooks act again with quick slots on")
 end)
 
 test("quickslots: the stand-down owns nothing to tear down: no event, no timer, no frame", function()

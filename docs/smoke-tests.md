@@ -123,7 +123,7 @@ re-vendor's adoptions (2026-12-09).
 | B2 | Test mode | The bar and the window fill with sample outfits under a Test mode strip each; nothing is worn |
 | B3 | Bank open: deposit, withdraw, `missing` | Items move; the missing list (in the debug console since RP1) is right |
 | B4 | An item's tooltip | Lists the outfits that use it; comparisons draw (O34, O41) |
-| B5 | Click an empty slot | The flyout opens, sorted |
+| B5 | Click a slot's arrow (since #4 a click on the slot itself opens nothing) | The flyout opens, sorted |
 | B6 | With Pawn, then WeightsWatcher, loaded: open Rebuild (optimize) and pick each addon's stat category | Pawn lists one stat per visible scale and WeightsWatcher one per active weight; values match the addon's own tooltip; hiding a Pawn scale removes it the next time the list opens; nothing errors without either addon |
 
 ## 8. Locales and coexistence
@@ -746,18 +746,17 @@ Pre-flight, for every row:
 - Defaults: `/or resetall`, confirm, `/reload`. `quickSlots.enabled` and `window.drawer` are on.
 - A target dummy for combat (any capital city's training dummies).
 
-### 30.1 T-1: the quick-slot click-to-open (F-001, `DEV-TAINT-QS-CLICK`), Retail
+### 30.1 T-1: the quick-slot click-to-open (F-001), Retail
 
-Click-to-open is **kept** by owner ruling (design D1; tracked in
-[#4](https://github.com/tusharsaxena/OutfitterReborn/issues/4)), so the review's fix is not applied and
-this row expects no fix. It confirms the tracked risk: its result is the re-check trigger of
-`DEV-TAINT-QS-CLICK` ([ARCHITECTURE.md](ARCHITECTURE.md#documented-deviations)). Record whether the
-block reproduces.
+Click-to-open was kept at first (design D1) and recorded as the accepted deviation
+`DEV-TAINT-QS-CLICK`. The owner dropped it on 2026-12-13
+([#4](https://github.com/tusharsaxena/OutfitterReborn/issues/4), review fix C-1), and the deviation is
+retired. T-1 is now a regression check: expect no block. The rows of §36 cover the rest of #4.
 
 | # | Do | See | Result |
 |---|---|---|---|
-| T-1a (repro) | Retail, default settings. Open the character sheet (`C`) and take the off-hand off so its slot is empty. Left-click the empty off-hand slot (the flyout opens: click-to-open). Click away to close it. Hit the dummy until in combat. Click the off-hand slot's **arrow** and pick a weapon from the flyout | Record what happens. *Interface action failed because of an AddOn*, BugSack's `ADDON_ACTION_BLOCKED` on `PickupInventoryItem` blaming OutfitterReborn, or a `taint.log` line naming `flyoutLocked` or `location` tainted by OutfitterReborn confirms the block, which trips the deviation's re-check (note it here and on #4). An equip with none of those is a non-reproduction this session, not a pass of the fix | |
-| T-1b (workaround) | `/reload` (or a session with no slot click yet). Open the sheet, open the off-hand flyout with its **arrow** only, enter combat and pick a weapon from it | The weapon equips. No blocked action, no BugSack entry, no OutfitterReborn line in `taint.log` | |
+| T-1a (regression, #4) | Retail, default settings. Open the character sheet (`C`) and take the off-hand off so its slot is empty. Left-click the empty off-hand slot, then click it again holding an item on the cursor (put the item back after). Open the off-hand flyout with its **arrow**, close it with the arrow. Hit the dummy until in combat. Click the off-hand slot's **arrow** and pick a weapon from the flyout | The slot clicks open no flyout. The in-combat pick equips the weapon. No *Interface action failed because of an AddOn*, no BugSack `ADDON_ACTION_BLOCKED` on `PickupInventoryItem` blaming OutfitterReborn, and no `taint.log` line naming `flyoutLocked` or `location` tainted by OutfitterReborn | |
+| T-1b (a fresh session) | `/reload`. Open the sheet, open the off-hand flyout with its **arrow** only, enter combat and pick a weapon from it | The weapon equips. No blocked action, no BugSack entry, no OutfitterReborn line in `taint.log` | |
 
 ### 30.2 T-2: a stand-down in combat puts the drawer back after combat (F-002)
 
@@ -834,7 +833,7 @@ T-1 (30.1) is the taint repro. After the full pass:
 
 | ID | Tested? | Pass/Fail | Notes |
 |---|---|---|---|
-| T-1 (F-001, confirm the tracked risk; record whether it reproduces) | | | |
+| T-1 (F-001, a regression check since #4: expect no block) | | | |
 | T-2 (F-002) | | | |
 | T-3 (F-003, OR-10) | | | |
 | T-4 (F-004) | | | |
@@ -930,3 +929,21 @@ which. Unrun: the builder never marks a step passed. The Result column is the ow
 | RV132-OR-1 (load, both clients) | `/reload`, open the character sheet and the outfit window, then open the settings from the minimap button and click through every settings page and its tabs | No Lua error. The window, the bar and every settings tab look and work as before the re-vendor | |
 | RV132-OR-2 (LibKa0s#138, both clients) | `/or test` with the character sheet closed, then open it; hover every sample on the bar and in the window | Only the sample outfits and their tooltips show. Your character's name and realm appear nowhere in anything the addon draws (Blizzard's own character sheet title is not the addon's) | |
 | RV132-OR-3 (LibKa0s#136, both clients) | `/or perf start`, `/or perf measure a`, wait 20 s, `/or perf finish`, `/or perf report` | The report's context lines start with `client:` naming the client and its interface number. On WoW Forever the `who:` line shows your full regional name (first name and surname) and the realm ruleset, not `Name-` | |
+
+## 36. Quick slots without click-to-open (OR-4, #4, 2026-12-13)
+
+The in-client checks of item OR-4 (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`; owner ruling
+2026-12-13: drop click-to-open). No Blizzard flyout function is called from addon code any more, and a
+locked flyout's arrow hides only after that flyout closes. Retail and WoW Forever unless a row says
+which. Unrun: the builder never marks a step passed. The Result column is the owner's to fill. T-1
+(§30.1) is the in-combat regression check.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| OR4-1 (slot clicks, both clients) | Default settings. Open the character sheet. Left-click an empty slot; left-click a filled slot while holding an item from the bags on the cursor; then click a filled slot with an empty cursor | No click opens Blizzard's flyout. The held item drops into the slot as the game does it. No Lua error | |
+| OR4-2 (arrow open and close, both clients) | Open a slot's flyout with its arrow; click the arrow again; open it again and press Escape; open it again and click another slot's arrow | Each arrow click toggles the flyout, Escape closes it, and the second arrow moves the flyout to its own slot. The list is sorted with worn items left out, as before. No Lua error | |
+| OR4-3 (sheet closed with a flyout open, both clients) | With *Show the flyout arrows and open flyouts outward* on, open a left-column slot's flyout with its arrow and leave it open. Close the character sheet (`C`), then reopen it | The flyout closes with the sheet and does not come back on its own. On reopening every arrow is shown, turned outward, and none is stuck in its open (reversed) look. No Lua error | |
+| OR4-4 (drawer turned off with a flyout open, Retail) | The sheet open, the drawer on. Open a slot's flyout with its arrow. With it still open, `/or set window.drawer false` | The open flyout and its arrow stay; every other arrow hides at once. Close the flyout with its arrow: that arrow hides then. `/or set window.drawer true` brings every arrow back. No Lua error | |
+| OR4-5 (Equipment Manager pane, Retail) | The drawer on, a slot's flyout open with its arrow. Click the Equipment Manager tab, then back to the character stats tab | Blizzard's own handling: the flyout closes when the pane hides, and the arrows show again afterward (the drawer is still on). No arrow is left hidden or stuck open. No Lua error | |
+| OR4-6 (ammo slot, WoW Forever, a hunter) | Pick up a stack of ammo from the bags and left-click the ammo slot with it on the cursor (or left-click the slot while it is empty); close the picker; then click the ammo slot's arrow | Both still open the addon's ammo picker (not Blizzard's flyout), and a pick equips out of combat as before | |
+| OR4-7 (settings text, both clients) | Settings > Outfit Window > Character sheet: hover the first *Item flyouts* row, then the page's Defaults button | The row reads *Sort the item flyout and leave out what you're wearing*, and its tooltip says the flyout opens with the slot's arrow. Defaults names "the item flyout's sorting". Unticking the row gives Blizzard's own order with worn items back in | |

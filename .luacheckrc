@@ -158,9 +158,11 @@ table.insert(files["modules/Sheet.lua"].read_globals, "CHARACTERFRAME_EXPANDED_W
 for _, f in ipairs({ "modules/QuickSlots.lua", "modules/QuickSlots_Sort.lua" }) do
     files[f] = {
         read_globals = {
-            "PaperDollItemsFrame", "EquipmentFlyout_Hide", "EquipmentFlyoutPopoutButton_OnClick", "hooksecurefunc",
-            -- P4.18 handback: the cursor, the flyout frame and its location bits.
-            "CursorHasItem", "EquipmentFlyoutFrame", "EQUIPMENTFLYOUT_FIRST_SPECIAL_LOCATION",
+            -- No Blizzard flyout function is called (#4): the click-to-open and the locked-flyout close
+            -- are gone, so EquipmentFlyout_Hide and EquipmentFlyoutPopoutButton_OnClick are not read.
+            "PaperDollItemsFrame", "hooksecurefunc",
+            -- P4.18 handback: the flyout frame and its location bits.
+            "EquipmentFlyoutFrame", "EQUIPMENTFLYOUT_FIRST_SPECIAL_LOCATION",
             "EQUIPMENTFLYOUT_PLACEINBAGS_LOCATION", "ITEM_INVENTORY_LOCATION_PLAYER", "ITEM_INVENTORY_LOCATION_BAGS",
             "ITEM_INVENTORY_LOCATION_BANK",
         },
