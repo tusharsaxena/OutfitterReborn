@@ -430,9 +430,14 @@ function O.ClearSlot(id, slot)
     return true
 end
 
+-- A stack slot (WoW Forever's ammo, OR#1) with nothing worn stays unused: the slot cannot be emptied,
+-- so its empty marker is never stored (O.TrimStackSlots' rule; OR-REV), and what the outfit already
+-- holds there is kept.
 local function setSlot(rec, slot, on)
+    local item = on and wornRecord(slot)
+    if item and ID.STACK_SLOTS[slot] and (item.id == nil or item.id == 0) then return end
     if on then
-        kindOf(rec).SetItem(rec, slot, wornRecord(slot))
+        kindOf(rec).SetItem(rec, slot, item)
     else
         kindOf(rec).ClearSlot(rec, slot)
     end

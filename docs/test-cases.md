@@ -918,7 +918,7 @@ Total.
 - ammo picker: it hangs off the arrow as Blizzard's flyout does, the glow on the slot at its size
 - ammo picker: its rim takes the flyout's tint while the window shows, and gets its own back
 
-### test_ammo_outfits.lua (18)
+### test_ammo_outfits.lua (20)
 
 - ammo outfits: the worn ammo is the cache's AmmoSlot, and the carried stacks are cached gear
 - ammo outfits: an outfit's ammo plans one change, its type's carried stack onto slot 0
@@ -938,6 +938,8 @@ Total.
 - ammo outfits: a type no bag carries is in the missing-items report
 - ammo outfits: Odds 'n Ends lists no ammo stack
 - ammo outfits: the Equipment Manager mirror never sets or clears the ammo slot (probe P11)
+- ammo outfits: the ammo box with no ammo worn records nothing, and All leaves the slot out
+- ammo outfits: the last arrows shot away make no temporary outfit and record nothing
 
 ### test_equip_bracket.lua (33)
 
@@ -2068,7 +2070,7 @@ Total.
 | test_quickslots.lua | 18 |
 | test_drawer.lua | 36 |
 | test_ammo_picker.lua | 19 |
-| test_ammo_outfits.lua | 18 |
+| test_ammo_outfits.lua | 20 |
 | test_equip_bracket.lua | 33 |
 | test_tooltips.lua | 23 |
 | test_stack.lua | 27 |
@@ -2119,4 +2121,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1757** |
+| **Total** | **1759** |

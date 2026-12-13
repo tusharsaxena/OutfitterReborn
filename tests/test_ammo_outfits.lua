@@ -305,3 +305,40 @@ test("ammo outfits: the Equipment Manager mirror never sets or clears the ammo s
     NS.Compat.EMSaveSet = save
     assertEqual(saves, 0, "no set saved")
 end)
+
+-- ── no empty marker in the ammo slot (OR-REV) ─────────────────────────────────────────────────
+--
+-- The slot cannot be emptied while its type is carried, so an outfit never stores an empty marker
+-- there (O.TrimStackSlots' rule). A checkbox, the footer's All and the Watch would otherwise store one
+-- when no ammo is worn or the last stack is shot away: the box would then read "?" for good.
+
+test("ammo outfits: the ammo box with no ammo worn records nothing, and All leaves the slot out", function()
+    if not FOREVER then T.skip(FOREVER_ONLY) end
+    local NS, M = world("HUNTER", "bow_ranged", nil)
+    local id = NS.Outfits.Create("Box", { HeadSlot = { id = 0 } })
+    NS.Outfits.SetSlotEnabled(id, "AmmoSlot", true)
+    -- red under: setSlot storing wornRecord's empty marker in a stack slot.
+    assertNil(NS.Outfits.Get(id).items.AmmoSlot, "an empty marker stored in the ammo slot")
+    NS.Outfits.SetAllSlotsEnabled(id, true)
+    assertNil(NS.Outfits.Get(id).items.AmmoSlot, "All stored an empty ammo marker")
+    assertTrue(NS.Outfits.Get(id).items.ChestSlot ~= nil, "All still set the other slots")
+    -- An outfit that holds arrows keeps them through All with none worn.
+    local held = NS.Outfits.Create("Held", { AmmoSlot = carried(NS, M, "ammo_arrow_high") })
+    NS.Outfits.SetAllSlotsEnabled(held, true)
+    assertEqual(NS.Outfits.Get(held).items.AmmoSlot.id, DB.ammo_arrow_high.id, "All dropped the outfit's ammo")
+end)
+
+test("ammo outfits: the last arrows shot away make no temporary outfit and record nothing", function()
+    if not FOREVER then T.skip(FOREVER_ONLY) end
+    local NS, M = world("HUNTER", "bow_ranged", "ammo_arrow_low")
+    local id = NS.Outfits.Create("Arrows", { AmmoSlot = carried(NS, M, "ammo_arrow_low") })
+    NS.Stack.Wear(id, { now = true })
+    local depth = #NS.db.char.stack
+    M.__gear.ammo = nil                      -- the slot reads empty: no stack of the type is left
+    M.__fire("PLAYER_EQUIPMENT_CHANGED", AMMO_SLOT, false)
+    M.__fireTimers()
+    NS.Equip.Batch(NS.Stack.OnInventoryChanged)
+    -- red under: a Watch diff that treats an emptied stack slot as a hand swap.
+    assertEqual(#NS.db.char.stack, depth, "a temporary outfit for the spent ammo")
+    assertEqual(NS.Outfits.Get(id).items.AmmoSlot.id, DB.ammo_arrow_low.id, "the outfit keeps its ammo")
+end)

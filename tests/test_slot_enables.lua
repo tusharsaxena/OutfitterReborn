@@ -182,8 +182,9 @@ test("slot enables: All and None are named for what they do", function()
     M.OutfitterRebornSlotsAll:__fire("OnClick", "LeftButton")
     local n = 0
     for _ in pairs(NS.Outfits.Get(id).items) do n = n + 1 end
-    -- red under: swap the two buttons' handlers (the old OutfitterEnableAll/None swap).
-    assertEqual(n, N_SLOTS, "All did not enable every slot")
+    -- red under: swap the two buttons' handlers (the old OutfitterEnableAll/None swap). On WoW Forever
+    -- this character wears no ammo, so All leaves the ammo slot out (no empty marker there, OR-REV).
+    assertEqual(n, N_SLOTS - (FOREVER and 1 or 0), "All did not enable every slot")
     M.OutfitterRebornSlotsNone:__fire("OnClick", "LeftButton")
     assertEqual(next(NS.Outfits.Get(id).items), nil, "None did not clear every slot")
 end)
