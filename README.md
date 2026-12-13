@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1728%2F1728_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1729%2F1729_passing-green)
 
 ![Outfitter Reborn: Your gear, one click or one trigger away](https://media.forgecdn.net/attachments/2385/704/outfitterreborn-showcase-gif.gif)
 
@@ -126,7 +126,7 @@ Please raise them on GitHub rather than in comments, so they're all in one place
 
 | Version | Date | Highlights |
 | --- | --- | --- |
-| 2.0.0 | 2026-12-10 | - Rebuilt as Ka0s Outfitter Reborn in a new `OutfitterReborn` folder that runs on WoW Forever as well as Retail from one download, with a settings page under Settings → AddOns, skins, a minimap button and a debug console<br>- Replaced scripts with more than seventy built-in triggers, each with its own settings dialog<br>- Outfits, settings and key bindings from 1.0.0 no longer carry over, though Blizzard equipment sets come back as outfits; the old `Outfitter_*` functions were removed, so OutfitterFu, FishingBuddy and ArkInventory outfit support and `/script` macros that used them stopped working (macros can use `/or wear`)<br>- Moved the outfit window alongside the character sheet, opened from a matching tab on the stock sheet, EllesmereUI and ChonkyCharacterSheet, and turned the outfit bar into a small window with its own layout options<br>- Added a test mode that fills the outfit bar and window with sample outfits to place and skin, and on Forever an ammo-slot arrow that switches to other ammo in your bags |
+| 2.0.0 | 2026-12-13 | - Rebuilt as Ka0s Outfitter Reborn in a new `OutfitterReborn` folder that runs on WoW Forever as well as Retail from one download, with a settings page under Settings → AddOns, skins, a minimap button and a debug console<br>- Replaced scripts with more than seventy built-in triggers, each with its own settings dialog<br>- Outfits, settings and key bindings from 1.0.0 no longer carry over, though Blizzard equipment sets come back as outfits; the old `Outfitter_*` functions were removed, so OutfitterFu, FishingBuddy and ArkInventory outfit support and `/script` macros that used them stopped working (macros can use `/or wear`)<br>- Moved the outfit window alongside the character sheet, opened from a matching tab on the stock sheet, EllesmereUI and ChonkyCharacterSheet, and turned the outfit bar into a small window with its own layout options<br>- Added a test mode that fills the outfit bar and window with sample outfits to place and skin, and on Forever an ammo-slot arrow that switches to other ammo in your bags |
 | 1.0.0 | 2026-09-16 | - First release as Outfitter Reborn, for Midnight 12.1<br>- Character sheet slot checkboxes are visible again<br>- Equipment updates no longer stop for the session after a secret-value error<br>- Battleground and arena outfits work again, one per map, in any language<br>- New outfits for Silvershard Mines, Temple of Kotmogu, Deepwind Gorge, Seething Shore, Deephaul Ravine, Ashran and every current arena<br>- Removing a Complete outfit falls back to the right outfit<br>- Fixed the Spirit Regen preset, which never compiled, and the Resting preset's category<br>- Retired what the game removed: void storage, TankPoints, gem capture, some preset scripts<br>- Added `/outfitter zone`, and documented four commands that already worked |
 
 ## Credits
