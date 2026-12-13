@@ -69,7 +69,7 @@ The libraries load first, each in its own folder under `libs/`, and are vendored
 | `core/WidgetsSetup.lua` | `NS.MakeDropdown`, `NS.OpenMenu` (the whole tree to the library's cascading menu, keep-open toggles and radios, each handing its tick to the library's `selected` so a ticked row draws its tick in the column and its label in the menu's selected color, act-and-close buttons; MenuUtil on a degraded install), `NS.CloseMenu`, `NS.CloseMenuFrom`, `NS.IconText`, `NS.MakeTestStrip` (docked through `opts.dock`), `NS.TEST_STRIP_HEIGHT`, `NS.MakeFooter`, `NS.FOOTER_HEIGHT`, `NS.HeaderButtons` (every window's title-bar marks, a hand-built strip on a degraded install), `NS.HEADER` (LibKa0s-Widgets) |
 | `core/SecureQueue.lua` | `NS.SecureQueue`: a protected write runs now or waits out combat lockdown, latest per key |
 | `core/LifecycleSetup.lua` | `NS.lifecycle`, the one stand-down latch with its `disabled` and `perf` holds, `NS.ApplyEnabled`, `NS.IsStoodDown`, `NS.StoodDownRefusal` (LibKa0s-Lifecycle) |
-| `core/PerfSetup.lua` | `NS.Perf`, the performance harness over `OutfitterRebornPerfDB` with its ten fixed buckets (LibKa0s-Perf; [performance.md](performance.md)) |
+| `core/PerfSetup.lua` | `NS.Perf`, the performance harness over `OutfitterRebornPerfDB` with its eleven fixed buckets (LibKa0s-Perf; [performance.md](performance.md)) |
 | `core/DebugLogSetup.lua` | `NS.DebugLog`, the console with its init summary and diagnostics hook, `NS.Debug` and the `DebugOnce`/`DebugChanged`/`DebugAtEnable` gates ([debug.md](debug.md)) |
 | `core/LauncherSetup.lua` | `NS.Launcher` (one LDB object, minimap button and broker row), the 15 binding buttons (Toggle outfit window, Toggle outfit bar, ten wear keys, automation on and off, update), `NS.BINDINGS` and the `BINDING_*` globals (LibKa0s-Launcher) |
 | `core/OutfitterReborn.lua` | `NewAddon`, the `NS.Print` reclaim, `OnInitialize` (DB, migrations, the profile's skin, the enabled hold, launcher, options, slash) |
@@ -248,7 +248,7 @@ secret guard. The suite runs under both kit profiles (`docs/testing.md`).
 | `tests/skin_surfaces.lua` | The skin-switch suite's painted surfaces (skinning-§1) |
 | `tests/prose_waivers.lua` | What the US-English gate must not correct here, per file and per word |
 | `tests/perf.lua` | The offline perf scenarios, outside the gate |
-| `tests/perf_scenes.lua` | The drivers of the ten bracketed paths, shared by `tests/perf.lua` and `test_perf_harness` |
+| `tests/perf_scenes.lua` | The drivers of the eleven bracketed paths, shared by `tests/perf.lua` and `test_perf_harness` |
 | `tests/fixtures/legacy/` | Legacy behavior captured from the fork at `7ea3dc3` by `tools/legacy_capture.lua`; generated, never hand-edited |
 | `tests/_kit/` | The LibKa0s test kit, vendored byte-identical; never edited |
 | `tools/legacy_capture.lua` | Writes `tests/fixtures/legacy/` from a worktree of the fork |

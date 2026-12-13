@@ -44,5 +44,5 @@ is `/dev-copilot:bump-version`'s, read from the release run's `manifest.json`.
 
 The first bundle was written by a `--suite lint --suite tests` run in the documentation commit of the
 scaffold (P3), before the port, and is the first row of [`RESULTS.md`](RESULTS.md). It records the
-uncommitted tree of that commit. No release run has been made; the 1.1.0 release record comes after the
-port and the P5 gate.
+uncommitted tree of that commit. The release record is [`20261210-233427/`](20261210-233427/), the
+2.0.0 release run, green on all four suites.
