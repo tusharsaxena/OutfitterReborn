@@ -297,6 +297,7 @@ the bundle is frozen once the run completes. `docs/perf-analysis/` holds its REA
 |---|---|
 | [`window-chrome.md`](window-chrome.md) | The window chrome: both test strips, the footer, the title-bar marks on every window and dialog, and where each tooltip the addon places goes |
 | [`validate-seeds.md`](validate-seeds.md) | The seed-validation contract `/dev-copilot:validate-seeds OutfitterReborn <retail\|forever>` runs: the tool, the id kinds and tables, the ruling precedent, the steps and the gate |
+| [`curseforge.json`](curseforge.json) | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
 
 The fork's `users-manual.md` was retired in P10: its player content is the README (the one
 player-facing document, documentation-§1), and its slash-command table was a second copy of

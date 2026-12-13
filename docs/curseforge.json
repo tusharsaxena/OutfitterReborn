@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "categories": {
+    "main": "Bags & Inventory",
+    "additional": []
+  },
+  "flags": {
+    "allowComments": true,
+    "unlisted": false,
+    "projectPages": false,
+    "thirdPartyDistribution": true,
+    "automaticPackaging": true
+  },
+  "wiki": "",
+  "donation": null,
+  "socials": [],
+  "relations": [
+    {
+      "project": "EllesmereUI",
+      "type": "Optional Dependency"
+    },
+    {
+      "project": "Pawn",
+      "type": "Optional Dependency"
+    },
+    {
+      "project": "WeightsWatcher",
+      "type": "Optional Dependency"
+    }
+  ],
+  "logo": {
+    "sha256": "704b9e94896c907e7f0c5dbf5d55d68114ce48064c7a52379108f3bc4729d7d3",
+    "date": "2026-12-13"
+  }
+}
