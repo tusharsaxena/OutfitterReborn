@@ -47,7 +47,7 @@ Mode `commit`: one commit per fix, each updating this ledger. A row's Commit is 
 
 | Row | Status | Commit | Gate (Retail / Forever / luacheck) | Smoke rows |
 |---|---|---|---|---|
-| TS-1 | Done (red first: both new cases failed before the code change) | `git log --grep '^TS-1: '` | 1701 passed, 0 failed, 77 skipped / 1722 passed, 0 failed, 56 skipped / 0 warnings, 0 errors | TSM-OR-6, TSM-OR-7 |
-| TS-2 | Pending | | | TSM-OR-8 |
+| TS-1 | Done (red first: both new cases failed before the code change) | c0f1a5a | 1701 passed, 0 failed, 77 skipped / 1722 passed, 0 failed, 56 skipped / 0 warnings, 0 errors | TSM-OR-6, TSM-OR-7 |
+| TS-2 | Done (additive pin: green before any code change, as the fix list expected; seen red in a scratch copy under a PREVIEW_CHANGED handler that unfolds the bar) | `git log --grep '^TS-2: '` | 1702 passed, 0 failed, 77 skipped / 1723 passed, 0 failed, 56 skipped / 0 warnings, 0 errors | TSM-OR-8 |
 | TS-3 | Pending | | | TSM-OR-9 |
 | TS-4 | Pending | | | none |

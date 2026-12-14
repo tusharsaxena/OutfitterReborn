@@ -1527,7 +1527,7 @@ Total.
 - bar: the Layout tab's Grouping row is Grouped or Collapsed, and Collapsed hides every label row
 - bar: Collapsed draws every shown outfit as one group with no labels; Grouped keeps a row per category
 
-### test_bar_fold.lua (14)
+### test_bar_fold.lua (15)
 
 - bar fold (characterization): expanded, the rows show under the band and the bar is as tall as its layout
 - bar fold (characterization): a redraw leaves the saved place alone and anchors at it
@@ -1536,6 +1536,7 @@ Total.
 - bar fold: the band carries the stock minimize mark, inward of settings, in its tips
 - bar fold: a click folds the bar to its band and a second gives the rows and the height back
 - bar fold: in test mode the bar folds to its band and the strip under it
+- bar fold: test mode started on a folded bar shows the band and the strip, the seven samples come with the expand, and the end leaves it folded
 - bar fold: the folded state persists: a write from elsewhere folds the bar and turns the face
 - bar fold: a profile already folded comes up folded
 - bar fold: at a bottom corner the band stays put, and a drag while folded saves the expanded place
@@ -2115,7 +2116,7 @@ Total.
 | test_slot_enables.lua | 29 |
 | test_bar.lua | 47 |
 | test_bar_look.lua | 13 |
-| test_bar_fold.lua | 14 |
+| test_bar_fold.lua | 15 |
 | test_outfit_icons.lua | 17 |
 | test_broker.lua | 18 |
 | test_triggers_parity.lua | 13 |
@@ -2143,4 +2144,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1777** |
+| **Total** | **1778** |
