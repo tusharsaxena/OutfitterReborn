@@ -49,5 +49,21 @@ Mode `commit`: one commit per fix, each updating this ledger. A row's Commit is 
 |---|---|---|---|---|
 | TS-1 | Done (red first: both new cases failed before the code change) | c0f1a5a | 1701 passed, 0 failed, 77 skipped / 1722 passed, 0 failed, 56 skipped / 0 warnings, 0 errors | TSM-OR-6, TSM-OR-7 |
 | TS-2 | Done (additive pin: green before any code change, as the fix list expected; seen red in a scratch copy under a PREVIEW_CHANGED handler that unfolds the bar) | d5fb697 | 1702 passed, 0 failed, 77 skipped / 1723 passed, 0 failed, 56 skipped / 0 warnings, 0 errors | TSM-OR-8 |
-| TS-3 | Done (additive pin: green before any code change; seen red in a scratch copy under a PostClick that skips the open-on-sheet branch in test mode, so the toggle handler closes the press) | `git log --grep '^TS-3: '` | 1702 passed, 0 failed, 78 skipped / 1724 passed, 0 failed, 56 skipped / 0 warnings, 0 errors | TSM-OR-9 |
-| TS-4 | Pending | | | none |
+| TS-3 | Done (additive pin: green before any code change; seen red in a scratch copy under a PostClick that skips the open-on-sheet branch in test mode, so the toggle handler closes the press) | b3366ea | 1702 passed, 0 failed, 78 skipped / 1724 passed, 0 failed, 56 skipped / 0 warnings, 0 errors | TSM-OR-9 |
+| TS-4 | Done (a doc line; no case) | `git log --grep '^TS-4: '` | 1702 passed, 0 failed, 78 skipped / 1724 passed, 0 failed, 56 skipped / 0 warnings, 0 errors | none |
+
+## Result
+
+Matrix totals over the 26 focus rows per client (`02_COVERAGE.md`, *Totals*), before and after:
+
+| | Retail before | Retail after | Forever before | Forever after |
+|---|---|---|---|---|
+| `T`, pinned by a case or smoke row | 9 | 11 (+P2, B4) | 10 | 13 (+P2, B4, K5) |
+| `T` reachable but unpinned | 1 (B4) | 0 | 2 (B4, K5) | 0 |
+| `—` gap | 1 (P2) | 0 | 1 (P2) | 0 |
+| `n/a` for test mode | 15 | 15, each now named in `docs/scope.md` (TS-4) | 13 | 13, as Retail |
+
+P7 (the lightning) now reads the live rule rather than display flags. Smoke rows owed, Results blank:
+TSM-OR-6 to TSM-OR-9 in `docs/smoke-tests.md` section 43. Side findings SF-1 and SF-2 were left alone;
+no upstream items. The next `/dev-copilot:bump-version` asks Step 1b's question, and this bundle and its
+`TS-<n>:` commits are the evidence for a *Refreshed* answer.
