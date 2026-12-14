@@ -388,11 +388,16 @@ test("trigger data: the aura and form tables are design §6.10's, each naming a 
     -- red under: Evocation's 12051 kept (no consumer; design §6.8 "Pseudo-events that disappear").
     -- Shadowmeld is 20580 on WoW Forever (probe P4), 58984 on Retail.
     -- red under: Retail's 58984 kept on Forever (a night elf's Shadowmeld would never feed STEALTH).
-    assertEqual(mapList(D().AURA_SPELL_STATE), FOREVER and "20580=STEALTH,2645=GHOST_WOLF,5215=STEALTH,5384=FEIGN_DEATH"
+    -- Forever's Prowl ranks 2 and 3 (6783, 9913) feed STEALTH too (owner ruling D10, 2026-12-14).
+    -- red under: the rank ids missing on Forever, or leaking onto Retail (Retail must not change).
+    assertEqual(mapList(D().AURA_SPELL_STATE), FOREVER
+        and "20580=STEALTH,2645=GHOST_WOLF,5215=STEALTH,5384=FEIGN_DEATH,6783=STEALTH,9913=STEALTH"
         or "2645=GHOST_WOLF,5215=STEALTH,5384=FEIGN_DEATH,58984=STEALTH", "AURA_SPELL_STATE")
     -- red under: 33891 kept on Forever, a FORM_TREE state no trigger there reads (clients-§4).
+    -- Forever's Stealth ranks 2 to 4 (1785 to 1787) and Dire Bear Form (9634) are there alone (D10).
     assertEqual(mapList(D().FORM_SPELL_STATE), FOREVER
-        and "1784=STEALTH,24858=FORM_MOONKIN,5487=FORM_BEAR,768=FORM_CAT,783=FORM_TRAVEL"
+        and "1784=STEALTH,1785=STEALTH,1786=STEALTH,1787=STEALTH,24858=FORM_MOONKIN,5487=FORM_BEAR,"
+            .. "768=FORM_CAT,783=FORM_TRAVEL,9634=FORM_BEAR"
         or "1784=STEALTH,24858=FORM_MOONKIN,33891=FORM_TREE,5487=FORM_BEAR,768=FORM_CAT,783=FORM_TRAVEL",
         "FORM_SPELL_STATE")
     for _, t in ipairs({ D().AURA_ICON_STATE, D().AURA_SPELL_STATE, D().FORM_SPELL_STATE, D().FORM_MAYBE_IN_COMBAT }) do

@@ -21,7 +21,8 @@ retired by section 29 (ISF-OR-01, 2026-11-25), where this addon stops reading Fo
 is the 2026-11-29 audit and review remediation, one batched pass the owner runs before its merge.
 Section 31 is the LibKa0s v1.124.0 re-vendor's adoptions (2026-12-01). Section 32 is the test and sim
 mode re-look (2026-12-09): what the sample outfits now draw. Section 33 is the LibKa0s v1.130.0
-re-vendor's adoptions (2026-12-09).
+re-vendor's adoptions (2026-12-09). Section 40 is the owner's ruling D10 (2026-12-14): every spell
+rank on WoW Forever.
 
 ## Sign-off
 
@@ -1025,17 +1026,32 @@ column is the owner's to fill.
 | OR3-29 *The Multiphase Survey* (Retail) | With the quest, enter Nagrand (Draenor); complete it or leave | On in Nagrand while on the quest, off after | |
 | OR3-30 *Quest Turn-in* (both clients; under Activities on WoW Forever) | Talk to a quest giver to turn in a completed quest | On at the turn-in window, off when it closes | |
 | OR3-31 *Druid: Caster Form* (both clients) | Shift into a form and back to caster | On in caster form (about 0.1 s late), off in a form | |
-| OR3-32 *Druid: Bear Form* (both clients) | Shift into Bear Form. On WoW Forever at level 40 or above also shift into Dire Bear Form | On in Bear Form. On WoW Forever record whether Dire Bear Form wears it: the audit expects it not to (9634 unmapped, awaiting the owner's D10 ruling) | |
+| OR3-32 *Druid: Bear Form* (both clients) | Shift into Bear Form. On WoW Forever at level 40 or above also shift into Dire Bear Form | On in Bear Form. On WoW Forever also on in Dire Bear Form (9634, owner ruling D10; §40 D10-1) | |
 | OR3-33 *Druid: Cat Form* (both clients) | Shift into Cat Form and out | On in the form, off out of it | |
 | OR3-34 *Druid: Travel Form* (both clients) | The same with Travel Form | As OR3-33 | |
 | OR3-35 *Druid: Moonkin Form* (both clients) | The same with Moonkin Form | As OR3-33 | |
 | OR3-36 *Druid: Tree of Life* (Retail) | Cast Incarnation: Tree of Life | On while it lasts, off after | |
-| OR3-37 *Druid: Prowl* (both clients) | Prowl. On WoW Forever with Prowl rank 2 or 3 trained, Prowl again | On while prowling. On WoW Forever record whether rank 2 or 3 wears it: the audit expects it not to (6783, 9913, awaiting D10) | |
+| OR3-37 *Druid: Prowl* (both clients) | Prowl. On WoW Forever with Prowl rank 2 or 3 trained, Prowl again | On while prowling. On WoW Forever also on at rank 2 or 3 (6783, 9913, owner ruling D10; §40 D10-2) | |
 | OR3-38 *Rogue: Lockpicking* (both clients) | Hover a locked lockbox that is orange or red to you | On while hovering. Record the box's tooltip lines on Retail if it does not fire (the wording is unverified there) | |
-| OR3-39 *Rogue: Stealth* (both clients) | Stealth and unstealth. On WoW Forever with Stealth rank 2 or higher, stealth again | On while stealthed. On WoW Forever record whether rank 2 to 4 wears it: the audit expects it not to (1785 to 1787, awaiting D10) | |
+| OR3-39 *Rogue: Stealth* (both clients) | Stealth and unstealth. On WoW Forever with Stealth rank 2 or higher, stealth again | On while stealthed. On WoW Forever also on at rank 2 to 4 (1785 to 1787, owner ruling D10; §40 D10-3) | |
 | OR3-40 *Shaman: Ghost Wolf* (both clients) | Cast Ghost Wolf and cancel it | On in the form, off after | |
 | OR3-41 *Hunter: Feign Death* (both clients) | Feign Death and stand up | On while feigning, off after | |
 | OR3-42 *Chosen Specializations* (Retail) | Tick one spec; switch to it, then to another | On about 0.5 s after switching to the ticked spec, off after switching away | |
 | OR3-43 *Spirit Regeneration* (WoW Forever, a mana user) | Cast a spell that costs mana, then wait 5 s without casting | Off during the five seconds after the cast, back on after them | |
 | OR3-44 spec rows (Retail; WoW Forever) | Retail: an outfit on your second spec's row; switch spec. WoW Forever: the seeded spec outfit; `/reload` | Retail: on about 0.5 s after the switch, off on switching back. Forever: the class's one spec row is under the class's category and wears its outfit at login | |
 | OR3-45 zones (Retail) | Enter a battleground and an arena with an outfit on *Battleground*, *Arena* and that map's row | The map's outfit is worn over the generic one, and `/or zone` shows the map id and the active ids (T4) | |
+
+## 40. Every spell rank on WoW Forever (OR-D10, owner ruling D10, 2026-12-14)
+
+The owner's ruling D10 (2026-12-14, "need more than just rank 1"): the built-in form and aura triggers
+match every rank WoW Forever has, not only rank 1. The rank ids are Forever-only keys in
+`defaults/TriggerData.lua`, taken from the frozen 1.60.1 DB2 (`seed-research/2026-11-15-forever/`);
+Retail's tables are unchanged. Run with `/or debug on`. Unrun: the builder never marks a step passed.
+The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| D10-1 *Druid: Bear Form* (WoW Forever, a druid level 40 or above) | Give an outfit *Druid: Bear Form*. Shift into Dire Bear Form, then back to caster | The outfit is on in Dire Bear Form and off in caster form. No Lua error | |
+| D10-2 *Druid: Prowl* (WoW Forever, a druid with Prowl rank 2 or 3) | Give an outfit *Druid: Prowl*. Prowl with the highest rank, then break it | On while prowling, off after. No Lua error | |
+| D10-3 *Rogue: Stealth* (WoW Forever, a rogue with Stealth rank 2 or higher) | Give an outfit *Rogue: Stealth*, with *Enable auto loot while equipped* on. Stealth with the highest rank, then unstealth | On while stealthed (auto loot on), off after (auto loot back as it was). No Lua error | |
+| D10-4 Retail unchanged (Retail, a druid and a rogue) | Bear Form, Prowl and Stealth with outfits on their triggers | Each is on in its form or aura and off after, as OR3-32, OR3-37 and OR3-39 | |

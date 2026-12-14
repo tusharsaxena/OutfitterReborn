@@ -20,13 +20,18 @@ D.AURA_ICON_STATE = {
 -- A player aura's spellID -> the state it sets (Outfitter.lua:1114-1120). Evocation (12051) is gone:
 -- nothing consumed its state. Prowl (5215) is new (O27): before it only Shadowmeld fed STEALTH.
 -- Shadowmeld's ID is per client (probe P4): 58984 on Retail, 20580 on WoW Forever. The other IDs are
--- the same rank-1 spells on both; Forever's higher ranks wait for step 2's data (ruling D10).
+-- the same rank-1 spells on both. WoW Forever keeps each vanilla rank as its own spell id, and every
+-- rank matches (owner ruling D10, 2026-12-14): its higher ranks are per-client keys, nil on Retail, so
+-- the event-time lookup stays one table index and Retail's table is unchanged. Each rank id is a
+-- same-name candidate of docs/seed-research/2026-11-15-forever (wago.tools wowf 1.60.1.70938).
 D.AURA_SPELL_STATE = {
     [2645]  = "GHOST_WOLF",   -- Ghost Wolf
     [5384]  = "FEIGN_DEATH",  -- Feign Death
     [5215]  = "STEALTH",      -- Prowl
 }
 D.AURA_SPELL_STATE[NS.PerClient({ retail = 58984, forever = 20580 })] = "STEALTH" -- Shadowmeld
+D.AURA_SPELL_STATE[6783] = NS.PerClient({ forever = "STEALTH" })     -- rank 2 Prowl
+D.AURA_SPELL_STATE[9913] = NS.PerClient({ forever = "STEALTH" })     -- rank 3 Prowl
 
 -- A shapeshift form's spellID (GetShapeshiftFormInfo's 4th return) -> the state it sets
 -- (Outfitter.lua:1297-1307). A druid with no form active is FORM_CASTER, which has no spell.
@@ -40,6 +45,13 @@ D.FORM_SPELL_STATE = {
 }
 -- Tree of Life is Retail's alone (clients-§4): WoW Forever has no DRUID_TREE trigger, so no FORM_TREE.
 D.FORM_SPELL_STATE[33891] = NS.PerClient({ retail = "FORM_TREE" })   -- Incarnation: Tree of Life
+-- WoW Forever's other ranks and the level-40 bear (owner ruling D10, 2026-12-14; the AURA_SPELL_STATE
+-- note above): Stealth ranks 2 to 4, and Dire Bear Form, its own spell superseding Bear Form 5487
+-- (SkillLineAbility, skill line 134), so FORM_BEAR, and with it FORM_MAYBE_IN_COMBAT, covers it.
+D.FORM_SPELL_STATE[1785] = NS.PerClient({ forever = "STEALTH" })     -- rank 2 Stealth
+D.FORM_SPELL_STATE[1786] = NS.PerClient({ forever = "STEALTH" })     -- rank 3 Stealth
+D.FORM_SPELL_STATE[1787] = NS.PerClient({ forever = "STEALTH" })     -- rank 4 Stealth
+D.FORM_SPELL_STATE[9634] = NS.PerClient({ forever = "FORM_BEAR" })   -- Dire Bear Form
 
 -- Forms that mean the player may be in combat before PLAYER_REGEN_DISABLED says so (the legacy
 -- MaybeInCombat flag on Bear Form): the producer calls PS.SetMaybeInCombat(true) on entering one.

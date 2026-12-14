@@ -92,12 +92,12 @@ client (clients-§4): it has no picker entry, no schema row and no descriptor.
 | `QUEST_MULTIPHASE_SURVEY` *The Multiphase Survey* | Questing | untested | meaningless (D6), absent | none |
 | `QUEST_TURNIN` *Quest Turn-in* | Questing (Retail); Questing → Activities (Forever) | untested | untested | on Forever Questing's only row, so filed under Activities there; description rewritten |
 | `DRUID_CASTER` *Druid: Caster Form* | the class | untested | untested | none |
-| `DRUID_BEAR` *Druid: Bear Form* | the class | untested | **broken from level 40**: Dire Bear Form is its own spell, 9634, superseding 5487 (DB2 SkillLineAbility, skill line 134), and `FORM_SPELL_STATE` has no 9634 | kept visible: it works below 40. The id waits on the owner's D10 ruling (see *Owed to the owner*) |
+| `DRUID_BEAR` *Druid: Bear Form* | the class | untested | **broken from level 40**: Dire Bear Form is its own spell, 9634, superseding 5487 (DB2 SkillLineAbility, skill line 134), and `FORM_SPELL_STATE` has no 9634 | kept visible: it works below 40. The id waits on the owner's D10 ruling (see *Owed to the owner*). *D10 ruled 2026-12-14: 9634 ships as a Forever key (OR-D10); the verdict is now untested* |
 | `DRUID_CAT`, `DRUID_TRAVEL`, `DRUID_MOONKIN` | the class | untested | untested; each is one rank on Forever (768, 783, 24858 in the DB2) | descriptions made consistent |
 | `DRUID_TREE` *Druid: Tree of Life* | the class | untested | meaningless (a TBC talent), absent | description: "Tree of Life form" |
-| `DRUID_PROWL` *Druid: Prowl* | the class | untested | works for Prowl rank 1 and Shadowmeld (F2-6); **broken for Prowl ranks 2 and 3** (6783, 9913) | kept visible; the ids wait on D10 |
+| `DRUID_PROWL` *Druid: Prowl* | the class | untested | works for Prowl rank 1 and Shadowmeld (F2-6); **broken for Prowl ranks 2 and 3** (6783, 9913) | kept visible; the ids wait on D10. *Ruled 2026-12-14: both ship as Forever keys (OR-D10); now untested* |
 | `LOCKPICKING` *Rogue: Lockpicking* | Activities → the class | untested; the lockbox tooltip's wording since Legion's lockpicking change is not verified | untested (P15: skill line 633 has a name) | refiled beside the rogue's Stealth, under the class's name |
-| `ROGUE_STEALTH` *Rogue: Stealth* | the class | untested | **broken past rank 1**: Stealth is 1784 to 1787 (skill line 39), and only 1784 maps | kept visible; the ids wait on D10 |
+| `ROGUE_STEALTH` *Rogue: Stealth* | the class | untested | **broken past rank 1**: Stealth is 1784 to 1787 (skill line 39), and only 1784 maps | kept visible; the ids wait on D10. *Ruled 2026-12-14: 1785 to 1787 ship as Forever keys (OR-D10); now untested* |
 | `SHAMAN_GHOST_WOLF` *Shaman: Ghost Wolf* | the class | untested | untested (2645 is the Forever spell) | none |
 | `HUNTER_FEIGN_DEATH` *Hunter: Feign Death* | the class | untested | untested (5384) | none |
 
@@ -188,7 +188,8 @@ on that client.
   Forever player spells in the DB2 tables. `tools/seeds/rulings_forever.json` holds them as `needs
   owner review` rejects, waiting on D10, so this audit did not add them. Accepting them is a
   per-client addition to `FORM_SPELL_STATE` and `AURA_SPELL_STATE` plus a re-ruling, and would turn
-  the three *broken* verdicts into *untested*.
+  the three *broken* verdicts into *untested*. *Ruled 2026-12-14 ("need more than just rank 1"): done
+  in OR-D10, the rejects re-ruled accept citing owner ruling D10; smoke `smoke-tests.md` §40.*
 - **Every *untested* verdict** has a smoke row in `smoke-tests.md` §39, one per trigger. The zone
   rows share one family and one table, so a battleground, an arena and the generic rows stand for the
   rest.

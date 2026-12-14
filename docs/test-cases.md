@@ -1259,13 +1259,14 @@ Total.
 - quest: bound, the shipped conditions answer the binder's events
 - quest: the four content quests and Pet Battle exist on Retail only; Quest Turn-in on both
 
-### test_triggers_class.lua (11)
+### test_triggers_class.lua (12)
 
 - class: caster form wears 0.1 s late on the shapeshift layer and comes off for a shape
 - class: each shape wears its own outfit on the shapeshift layer, Tree of Life included
 - class: leaving a shape in combat waits two seconds; a Complete outfit stays unless unequipComplete
 - class: a manual wear of a shape outfit tags the shapeshift layer; a stun's shift is not the player's
 - class: Prowl and Shadowmeld feed the druid's Prowl outfit
+- class: on WoW Forever every rank feeds its trigger (D10): Dire Bear Form, Prowl and Stealth
 - class: rogue Stealth wears its outfit, turning auto loot on only while worn and only when asked
 - class: Ghost Wolf and Feign Death wear their outfits on the aura and take them off when it fades
 - class: each class is offered its own class triggers and no other class's
@@ -2084,7 +2085,7 @@ Total.
 | test_triggers_general.lua | 20 |
 | test_triggers_trade.lua | 21 |
 | test_triggers_quest.lua | 14 |
-| test_triggers_class.lua | 11 |
+| test_triggers_class.lua | 12 |
 | test_triggers_pvp.lua | 7 |
 | test_sheet.lua | 29 |
 | test_dock.lua | 51 |
@@ -2121,4 +2122,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1759** |
+| **Total** | **1760** |

@@ -75,6 +75,13 @@ class TestParse(unittest.TestCase):
         self.assertEqual(by[("AURA_SPELL_STATE", 58984)].clients, ("retail",))
         self.assertEqual(by[("AURA_SPELL_STATE", 20580)].clients, ("forever",))
         self.assertEqual(by[("FORM_SPELL_STATE", 33891)].clients, ("retail",))
+        # Forever's rank ids, accepted by owner ruling D10 (2026-12-14), are Forever's alone.
+        # red under: the per-client value regex reading FORM_SPELL_STATE only (Prowl's ranks unparsed).
+        for lst, sid in (("AURA_SPELL_STATE", 6783), ("AURA_SPELL_STATE", 9913), ("FORM_SPELL_STATE", 1785),
+                         ("FORM_SPELL_STATE", 1786), ("FORM_SPELL_STATE", 1787), ("FORM_SPELL_STATE", 9634)):
+            self.assertEqual(by[(lst, sid)].clients, ("forever",), "%s:%d" % (lst, sid))
+        self.assertEqual(by[("FORM_SPELL_STATE", 9634)].name, "Dire Bear Form")
+        self.assertNotIn(6783, {s.id for s in seeds.for_flavor(got, "retail")})
         self.assertEqual(by[("Zones.BG_EOTS", 566)].clients, ("retail",))
         self.assertEqual(by[("Zones.BG_AV", 30)].clients, seeds.BOTH)
         self.assertEqual(by[("ICONS.Triggers", 136041)].clients, ("retail",))

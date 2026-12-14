@@ -21,8 +21,9 @@ The roster's Clients value for the addon is `Retail · Forever`, so both flavors
 own client's product (clients-§10); a flavor checks only the ids its client reads. A list or row
 marked `clients = { "retail" }`, or picked per client through `NS.PerClient`, is checked on that
 client alone: the quest NPCs, Vashj'ir, Find Fish, the cooking pets and the Retail-only zone and
-trigger rows are Retail's; `FOREVER_DIFFICULTY_GROUPS`, Forever's Shadowmeld and the `SPIRIT_REGEN` row's icon (`clients = FOREVER`,
-the OR-3 trigger audit) are Forever's.
+trigger rows are Retail's; `FOREVER_DIFFICULTY_GROUPS`, Forever's Shadowmeld, the Forever rank keys of the
+spell tables (Prowl 6783 and 9913, Stealth 1785 to 1787, Dire Bear Form 9634, owner ruling D10) and the
+`SPIRIT_REGEN` row's icon (`clients = FOREVER`, the OR-3 trigger audit) are Forever's.
 
 What the tool reads, per id kind, and the table that answers it:
 
@@ -56,8 +57,8 @@ What the tool reads, per id kind, and the table that answers it:
   2. the owner's rulings D1 to D10 in
      [`superpowers/specs/2026-11-08-forever-port-design.md`](superpowers/specs/2026-11-08-forever-port-design.md):
      D3 (Forever's zones are the generic battleground, AV, WSG and AB), D7 (Forever's difficulty
-     groups), D10 (spell ranks: a base spell or per-rank lists per client, open until probes P3
-     and P4);
+     groups), D10 (spell ranks, ruled 2026-12-14, "need more than just rank 1": every rank of a
+     shipped spell matches, through per-rank ids per client);
   3. the seed files' own header notes: the difficulty ids `TriggerData.lua` leaves out (O24), the
      Zones.lua wear order and `PROBE Pn` markers, the per-client notes;
   4. legacy parity: every row from the legacy addon at `7ea3dc3` (cited `Outfitter.lua:N` beside
@@ -66,7 +67,8 @@ What the tool reads, per id kind, and the table that answers it:
 - **What "accept" means here.** Accept an id the DB2 clearly supports that the list's own rule
   admits on that client and that has a mechanical place in the file. Everything else is rejected,
   or kept, with its reason.
-- **What to reject.** A rank or variant while D10 is open; an id on a client the owner's ruling
+- **What to reject.** A variant that is not a rank of a shipped spell (D10 admits ranks only); an id
+  on a client the owner's ruling
   gives no row or group (D3, D7); an internal or test row; anything a header note leaves out.
 - **Evidence.** Each candidate's and flag's own rows, in the bundle's `raw/*.csv.gz`, and the
   smoke rows (`smoke-tests.md` sections 14 to 18) that settle the open probes. A probe still open
@@ -171,8 +173,13 @@ python3 tools/seeds/seeds.py rule --tsv <scratchpad>/rulings.tsv --bundle docs/s
 
 Nuances:
 
-- **Ranks wait for D10.** Forever keeps each vanilla rank as its own id (Prowl 5215, 6783, 9913;
-  Stealth 1784 to 1787). Until D10 is ruled, a rank is a reject with `needs owner review`.
+- **Every rank is accepted (owner ruling D10, 2026-12-14).** Forever keeps each vanilla rank as its
+  own id (Prowl 5215, 6783, 9913; Stealth 1784 to 1787). A same-name candidate that is a higher rank
+  of a shipped spell, on the same player line with the list's aura, is accepted citing "owner ruling
+  D10, 2026-12-14", and so is a form that supersedes a shipped one (Dire Bear Form 9634 over Bear Form
+  5487). Ship it by hand as a Forever-only key, `D.<LIST>[<id>] = NS.PerClient({ forever = "<STATE>" })
+  -- rank N <Name>`, so Retail's table is unchanged and the event-time read stays one index; then
+  re-derive.
 - **The open probes decide the ids.** P17 (which difficulty and map ids a Forever dungeon and
   battleground answer) and P18 (the 20- and 40-player raid ids) are smoke rows F2-3 to F2-5. The
   Forever build has several rows of each name; none is accepted before the probe reports.

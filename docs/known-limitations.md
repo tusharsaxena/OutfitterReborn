@@ -111,12 +111,14 @@ makes the addon Forever-compatible; these wait for step 2 or for an open probe.
   character micro button (#2, `taint.md`). The key's action can only change out of combat: a sheet
   opened or closed in combat leaves it stale until combat ends, so one press may close the sheet or
   print the hint instead.
-- **Spell ranks** (D10): a trigger keyed by a Retail spell ID matches only that rank's ID. The OR-3
-  trigger audit (`superpowers/specs/2026-12-14-trigger-audit-design.md`) confirmed what that costs on
-  WoW Forever from its 1.60.1 DB2 tables: *Druid: Bear Form* never fires in Dire Bear Form (9634, from
-  level 40), *Rogue: Stealth* past rank 1 (1785 to 1787) and *Druid: Prowl* past rank 1 (6783, 9913).
-  The ids are recorded as `needs owner review` rejects in `tools/seeds/rulings_forever.json`, waiting
-  on the owner's D10 ruling.
+- **Spell ranks** (D10, ruled 2026-12-14): the built-in form and aura triggers match every rank WoW
+  Forever has in its 1.60.1 DB2 tables: *Druid: Bear Form* also fires in Dire Bear Form (9634),
+  *Druid: Prowl* at ranks 2 and 3 (6783, 9913) and *Rogue: Stealth* at ranks 2 to 4 (1785 to 1787),
+  each a Forever-only key in `defaults/TriggerData.lua`. The other spell-keyed triggers (Ghost Wolf,
+  Feign Death, Cat, Travel and Moonkin Form, Shadowmeld) have one rank there. A rank a later Forever
+  build adds is found by `validate-seeds forever` and ships by the same ruling. The *Spellcast* and
+  *Has Buff* lists are the player's own: they match the ids listed, so a ranked spell lists each rank
+  the player wants matched.
 - **No Forever seed data:** no Forever spec outfits, optimizer weights for the vanilla stats, or
   gathering and lockpicking tooltip wording beyond Retail's.
 - **Spec cases on the forever kit profile** run on the mock's Retail spec lists (three or four per

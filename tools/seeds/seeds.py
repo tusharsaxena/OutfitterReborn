@@ -125,10 +125,9 @@ WEAPON_OR_ARMOR = (2, 4)   # Item.ClassID: Weapon, Armor (shields and held off-h
 
 # THE HAND CANDIDATES: ids the mechanical rules cannot propose, proposed where the file's own rules
 # would file them. Each still needs a ruling. (flavor, list, id, why)
-HAND_CANDIDATES = (
-    ("forever", "FORM_SPELL_STATE", 9634,
-     "Dire Bear Form replaces Bear Form at level 40 on a vanilla client (its own form, not a rank of 5487)"),
-)
+# Dire Bear Form (forever, FORM_SPELL_STATE, 9634) was the first: accepted by owner ruling D10
+# (2026-12-14) and shipped as a Forever key, so a shipped id the derive checks, no longer proposed.
+HAND_CANDIDATES: tuple = ()
 
 CANDIDATE_RULINGS = ("accept", "reject")
 FLAG_RULINGS = ("keep", "remove")
@@ -218,10 +217,12 @@ def parse_trigger_data(text: str, file: str) -> list:
                     value=m.group(3), perClient=True))
     for sid, value, comment in keyed(block(text, "D.FORM_SPELL_STATE = {")):
         out.append(Seed("FORM_SPELL_STATE", "spell", sid, comment, BOTH, file, aura="shapeshift", value=value))
-    for m in re.finditer(r"D\.FORM_SPELL_STATE\[(\d+)\]\s*=\s*NS\.PerClient\(\{\s*(\w+)\s*=\s*(\"\w+\")\s*\}\)"
+    # One client's value on a shared key: Tree of Life (Retail's), and Forever's rank ids (owner ruling
+    # D10, 2026-12-14), in either spell table.
+    for m in re.finditer(r"D\.(AURA|FORM)_SPELL_STATE\[(\d+)\]\s*=\s*NS\.PerClient\(\{\s*(\w+)\s*=\s*(\"\w+\")\s*\}\)"
                          r"\s*--\s*(.*)", text):
-        out.append(Seed("FORM_SPELL_STATE", "spell", m.group(1), m.group(4), (m.group(2),), file,
-                        aura="shapeshift", value=m.group(3), perClient=True))
+        out.append(Seed(m.group(1) + "_SPELL_STATE", "spell", m.group(2), m.group(5), (m.group(3),), file,
+                        aura="shapeshift" if m.group(1) == "FORM" else "any", value=m.group(4), perClient=True))
     region = text[text.index("local ARGENT_EITHER"):text.index("setmetatable(D.ARGENT_MOUNTS")]
     for sid, _v, comment in keyed(region):
         out.append(Seed("ARGENT_MOUNTS", "creature", sid, comment, RETAIL, file))

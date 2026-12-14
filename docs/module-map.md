@@ -217,6 +217,7 @@ by `tools/seeds/seeds.py` (clients-§10), under the contract in [`validate-seeds
 | Retail-only params | arena, Vashj'ir, Find Fish, Cooking's fire pets | absent | `defaults/Triggers.lua`, `modules/Triggers.lua` (`buildParams`) |
 | The Tree of Life state | `FORM_TREE` | absent | `defaults/TriggerData.lua`, `modules/States.lua` |
 | Shadowmeld (P4) | 58984 | 20580 | `defaults/TriggerData.lua` |
+| Spell ranks (D10, ruled 2026-12-14) | one id per form or aura | every rank matches: Prowl 6783 and 9913, Stealth 1785 to 1787 and Dire Bear Form 9634 are Forever-only keys beside rank 1 | `defaults/TriggerData.lua` (`AURA_SPELL_STATE`, `FORM_SPELL_STATE`) |
 | Titan's Grip | spec 2 grips | never | `modules/PlayerState.lua` (`TITANS_GRIP_SPEC`) |
 | `TARGET` names | `Name-Realm` | `First Surname` (regional names) | `Compat.UnitCharacterName` |
 | Bank containers | the character tabs (`CharacterBankTab_1..6`, 6 to 11); the warband tabs are not scanned (O19) | the character tabs (`CharacterBankTab_1..9`, 6 to 14); the keyring is not scanned, and there is no warband bank | LibKa0s-Compat `ContainerGroups().bank`, through `Compat.BankBagIDs` |

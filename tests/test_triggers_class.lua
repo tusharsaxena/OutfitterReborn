@@ -229,6 +229,41 @@ test("class: Prowl and Shadowmeld feed the druid's Prowl outfit", function()
     assertEqual(log(s), "wear " .. id, "Shadowmeld")
 end)
 
+-- WoW Forever keeps each vanilla rank as its own spell id (owner ruling D10, 2026-12-14: every rank
+-- matches). On Retail the same ids are no player spell, so they must wear nothing there.
+test("class: on WoW Forever every rank feeds its trigger (D10): Dire Bear Form, Prowl and Stealth", function()
+    local s = scene("DRUID", 1, function(NS)
+        return { bear = create(NS, "Bear", "DRUID_BEAR"), prowl = create(NS, "Prowl", "DRUID_PROWL") }
+    end)
+    clear(s)
+    s.W:setForms({ { spellID = 9634 } }, 1)
+    settle(s)
+    -- red under: no 9634 in FORM_SPELL_STATE on Forever (a level-40 druid's bear outfit never fires).
+    assertEqual(log(s), FOREVER and shifted(s.ids.bear) or "", "Dire Bear Form")
+    s.W:setForms({ { spellID = 9634 } }, 0)
+    settle(s)
+    for _, rank in ipairs({ 6783, 9913 }) do
+        clear(s)
+        s.W:setAuras("player", "HELPFUL", { aura(rank) })
+        settle(s)
+        -- red under: no Prowl rank 2 or 3 in AURA_SPELL_STATE on Forever.
+        assertEqual(log(s), FOREVER and ("wear " .. s.ids.prowl) or "", "Prowl " .. rank)
+        s.W:setAuras("player", "HELPFUL", {})
+        settle(s)
+    end
+    local r = scene("ROGUE", 1, function(NS) return { o = create(NS, "Stealth", "ROGUE_STEALTH") } end)
+    for _, rank in ipairs({ 1785, 1786, 1787 }) do
+        clear(r)
+        r.W:setForms({ { spellID = rank } }, 1)
+        settle(r)
+        -- red under: no Stealth rank 2 to 4 in FORM_SPELL_STATE on Forever.
+        assertEqual(r.st.worn[r.ids.o] == true, FOREVER, "Stealth " .. rank)
+        r.W:setForms({ { spellID = rank } }, 0)
+        settle(r)
+        assertNil(r.st.worn[r.ids.o], "Stealth " .. rank .. " off")
+    end
+end)
+
 -- ── the rogue, the shaman, the hunter ─────────────────────────────────────────────────────────
 
 test("class: rogue Stealth wears its outfit, turning auto loot on only while worn and only when asked", function()

@@ -231,8 +231,9 @@ owed: [`taint.md`](taint.md).
   sits about 18 px right-heavy with it, and the EllesmereUI label takes EllesmereUI's face when it is
   placed, not when EllesmereUI changes it.
 - On WoW Forever ammo cannot be emptied from an outfit's ammo slot (the client keeps the slot naming a
-  carried type), Equipment Manager outfits never hold ammo (probe P11), triggers match one spell
-  rank's ID, and `/or show`, the window key and the broker menu's *Open outfit window* cannot open a
+  carried type), Equipment Manager outfits never hold ammo (probe P11), a *Spellcast* or *Has Buff*
+  list matches only the rank ids it lists (the built-in form and aura triggers match every rank, D10),
+  and `/or show`, the window key and the broker menu's *Open outfit window* cannot open a
   closed sheet (they keep the wish and say so); the port's step-1 limits are in `known-limitations.md`.
 
 The full list, with the client checks still owed: [`known-limitations.md`](known-limitations.md).
