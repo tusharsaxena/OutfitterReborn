@@ -1371,7 +1371,7 @@ Total.
 - dock: on Retail the sheet button is a plain Button with no template
 - dock: the window is built at its own 1.25 scale, and the alone spot centers its scaled size
 
-### test_dock_forever.lua (12)
+### test_dock_forever.lua (13)
 
 - dock (Forever): the button sits below the last mode tab in the strip's look
 - dock (Forever): with the client's template the button is a LargeSideTabButtonTemplate CheckButton
@@ -1385,6 +1385,7 @@ Total.
 - dock (Forever): Open with the character sheet closed keeps the wish and says so, never opening it
 - dock (Forever): the window key's secure action follows the sheet, out of lockdown only (OR#2)
 - dock (Forever): the window key opens the closed sheet and the window, then closes both (OR#2)
+- dock (Forever): in test mode the window key opens the sheet and docks the alone window on it, still the samples; a second press closes both and test mode stays on (OR#2)
 
 ### test_list_model.lua (8)
 
@@ -2110,7 +2111,7 @@ Total.
 | test_triggers_pvp.lua | 7 |
 | test_sheet.lua | 29 |
 | test_dock.lua | 51 |
-| test_dock_forever.lua | 12 |
+| test_dock_forever.lua | 13 |
 | test_list_model.lua | 8 |
 | test_rows_secure.lua | 29 |
 | test_slot_enables.lua | 29 |
@@ -2144,4 +2145,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1778** |
+| **Total** | **1779** |
