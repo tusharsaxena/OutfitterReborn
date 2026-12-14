@@ -1055,3 +1055,13 @@ The Result column is the owner's to fill.
 | D10-2 *Druid: Prowl* (WoW Forever, a druid with Prowl rank 2 or 3) | Give an outfit *Druid: Prowl*. Prowl with the highest rank, then break it | On while prowling, off after. No Lua error | |
 | D10-3 *Rogue: Stealth* (WoW Forever, a rogue with Stealth rank 2 or higher) | Give an outfit *Rogue: Stealth*, with *Enable auto loot while equipped* on. Stealth with the highest rank, then unstealth | On while stealthed (auto loot on), off after (auto loot back as it was). No Lua error | |
 | D10-4 Retail unchanged (Retail, a druid and a rogue) | Bear Form, Prowl and Stealth with outfits on their triggers | Each is on in its form or aura and off after, as OR3-32, OR3-37 and OR3-39 | |
+
+## 41. LibKa0s v1.133.0 re-vendor (RV133-OR, 2026-12-14)
+
+The in-client check of the v1.133.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`,
+item RV133-OR, bundle `docs/revendor/2026-12-14-v1.133.0/`). Unrun: the builder never marks a step passed.
+The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| RV133-OR-1 debug console minimize (both clients) | `/reload`, then `/or debug`. Click the minimize mark (between Clear and the settings mark), then click it again | No Lua error. The title bar reads Copy, Clear, minimize, settings, close. The console folds to its title bar without moving, and expands back to the height it had | |
