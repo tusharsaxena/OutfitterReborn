@@ -1,0 +1,9 @@
+TS-REV (independent review, 2026-12-15): PASS, no defects, no fix commits.
+- TS-1: the sample trigger records (QUEST_TURNIN, FISHING; both ids exist on both clients, and QUEST_TURNIN goes under QUEST on Retail and TRADE on Forever) reach the live render path: OutfitMenu recOf falls back to sampleOf only in test mode, and outfitMarks applies the live lightning rule. Bar.LiveSource and the trigger engine never see samples. Both new cases fail without the data.
+- TS-2: the folded-bar case runs the real NS.Preview and the seven samples. The strip shows on the folded band, the fold is kept, and the strip is gone after Stop.
+- TS-3: the Forever-only window-key case skips on Retail, as its neighbors do.
+- TS-4: the scope.md line cites smoke rows OR1, OR3-4 and D10, which all exist.
+- Smoke rows TSM-OR-6..9 have blank Results. The 02_COVERAGE totals add up to 26 per client, and docs/test-cases.md matches a regenerated list.
+- Nothing under libs/ or tests/_kit/ changed. Every touched file is eol=crlf, and the largest is 540 lines.
+- Gate: Retail 1702 passed / 0 failed / 78 skipped; Forever 1724 / 0 / 56; luacheck 0/0 over 212 files; seeds pytest 17 passed.
+- OR-3b (7f327e3) is already on master and was not touched.
