@@ -50,7 +50,7 @@ Total.
 - load order: the domain files load data first, then parameters, families, conditions, registry, binder
 - load order: the domain lines carry their LOAD-BEARING notes
 
-### test_database.lua (14)
+### test_database.lua (15)
 
 - database: the schemaVersion stamp survives the logout strip
 - database: a raising step holds the stamp where the last good step left it
@@ -59,6 +59,7 @@ Total.
 - database: a step already stamped never runs again
 - database: step 2 drops the retired window.foreverdb from every stored profile (ISF-OR-01)
 - database: step 3 removes a trigger that left this client, one line per outfit, every character
+- database: step 3 leaves an outfit with no trigger, or one it does not list, alone
 - database: step 3 maps a renamed id to its new one, params and state included, with no line
 - database: a profile reset gives the defaults at the current shape, and keeps db.char
 - database: nothing reads the legacy gOutfitter_* SavedVariables (R4)
@@ -1651,13 +1652,15 @@ Total.
 - test place: test mode's end puts a bar the player had on back at its saved place
 - test place: Reset position in test mode moves the bar to its starting place, as it says
 
-### test_preview_samples.lua (5)
+### test_preview_samples.lua (7)
 
 - preview: the bar draws Test Outfit 1's worn highlight under each bar.worn.style, and none on the other samples
 - preview window: Test Outfit 6 draws the dimmed automation mark and the Disabled name
 - preview window: Test Outfit 7's name draws in the banked color
 - preview: Test Outfit 7 draws its glyph in its color on the bar and the window
 - preview: on Forever's spec shape (no spec icon) Test Outfit 3 draws the default icon on the bar and the window
+- preview menu: a sample's Automation names its own trigger in the client's regrouped picker
+- preview window: a sample's lightning follows the live rule, so auto off dims Test Outfit 2
 
 ### test_window_settings.lua (22)
 
@@ -2054,7 +2057,7 @@ Total.
 | test_skeleton.lua | 15 |
 | test_toc.lua | 5 |
 | test_loadorder.lua | 13 |
-| test_database.lua | 14 |
+| test_database.lua | 15 |
 | test_packaging.lua | 17 |
 | test_vendor_sync.lua | 3 |
 | test_secrets.lua | 43 |
@@ -2118,7 +2121,7 @@ Total.
 | test_triggers_parity.lua | 13 |
 | test_preview.lua | 37 |
 | test_preview_place.lua | 8 |
-| test_preview_samples.lua | 5 |
+| test_preview_samples.lua | 7 |
 | test_window_settings.lua | 22 |
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 35 |
@@ -2140,4 +2143,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1774** |
+| **Total** | **1777** |

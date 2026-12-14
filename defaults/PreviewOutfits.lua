@@ -12,9 +12,13 @@ local _, NS = ...
 -- through NS.Icon; with the library absent it is nil and the sample draws the default.
 -- The display fields show one row feature each, and Test Outfit 6, like a real outfit with its
 -- trigger switched off, two: `worn` (the window's worn box and the bar's worn highlight, TS-1), and,
--- on the window only, `triggered` (the lightning), `dimmed` (the lightning at the dimmed alpha, TS-2),
--- `em` (the Equipment Manager mark) and `status` (the name's color and, for "disabled", the
--- *(Disabled)* suffix; "banked" TS-3). Each record is stamped `placeholder = true` (every write path in modules/Bar_Buttons.lua
+-- on the window only, `em` (the Equipment Manager mark) and `status` (the name's color and, for
+-- "disabled", the *(Disabled)* suffix; "banked" TS-3). Two samples carry a real `trigger` record,
+-- read on the live path (docs/test-sim/2026-12-14 TS-1): the window's lightning by the live rule
+-- (shown with an id, dimmed by `disabled` or Switch outfits automatically off) and the browse-only
+-- outfit menu's Automation rows. Test Outfit 2's QUEST_TURNIN files under Questing on Retail and
+-- Activities on WoW Forever (the OR-3 regroup); Test Outfit 6's FISHING is a trigger with settings,
+-- switched off. Both ids exist on both clients. Each record is stamped `placeholder = true` (every write path in modules/Bar_Buttons.lua
 -- and modules/Window_Rows.lua checks it first) and `id = "preview:<n>"`, which NS.Outfits.Get never
 -- resolves (C28), on the first Rows() read.
 
@@ -23,13 +27,13 @@ local L = NS.L
 local rows = {
     { categoryID = "Complete", outfits = {
         { name = L["Test Outfit 1"], icon = 132276, worn = true },
-        { name = L["Test Outfit 2"], icon = 1376041, triggered = true },
+        { name = L["Test Outfit 2"], icon = 1376041, trigger = { id = "QUEST_TURNIN" } },
         { name = L["Test Outfit 3"], builtin = "SPEC_1" },
     } },
     { categoryID = "Accessory", outfits = {
         { name = L["Test Outfit 4"], icon = 132261, em = true },
         { name = L["Test Outfit 5"], status = "missing" },
-        { name = L["Test Outfit 6"], icon = 136245, triggered = true, dimmed = true, status = "disabled" },
+        { name = L["Test Outfit 6"], icon = 136245, trigger = { id = "FISHING", disabled = true }, status = "disabled" },
         { name = L["Test Outfit 7"], icon = NS.Icon("ph:t-shirt"), iconColor = "33ccff", status = "banked" },
     } },
 }

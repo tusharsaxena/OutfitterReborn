@@ -27,7 +27,8 @@ local _, NS = ...
 -- render, and at PLAYER_REGEN_DISABLED (modules/Dock.lua).
 --
 -- A SAMPLE ROW (test mode, smoke round 2 design G7; the entry's `placeholder`) draws its record's
--- display fields (worn, triggered, dimmed, em, status) instead of the live state, and every handler refuses
+-- display fields (worn, em, status) instead of the live state, and its lightning from its record's
+-- `trigger` by the live rule (docs/test-sim/2026-12-14 TS-1), and every handler refuses
 -- it quietly: the row click, the worn box (which takes its drawn state back) and the EM mark. Its gear
 -- opens the sample's browse-only outfit menu (smoke round 3 E4: every data row disabled, in
 -- NS.OutfitMenu). Its tooltip is the bar's sample line. Only item rows arm, and test mode lists none.
@@ -277,13 +278,14 @@ function RENDER.category(row, e)
     row.label:Show()
 end
 
--- What an outfit row's marks say: the live state, or a sample's display fields (test mode).
+-- What an outfit row's marks say: the live state, or for a sample (test mode) its display fields for
+-- the worn box and the EM mark. The lightning reads the record's trigger by one rule for both.
 -- @return boolean worn, boolean em, boolean trigger shown, boolean trigger dimmed
 local function outfitMarks(e, rec)
-    if e.placeholder then return rec.worn == true, rec.em == true, rec.triggered == true, rec.dimmed == true end
     local trigger = rec.trigger
     local shown = (trigger and trigger.id) and true or false
     local dim = shown and (NS.GetSetting("auto.enabled") == false or trigger.disabled == true)
+    if e.placeholder then return rec.worn == true, rec.em == true, shown, dim end
     return NS.Stack.IsWorn(e.id), NS.Outfits.IsEM(e.id), shown, dim
 end
 

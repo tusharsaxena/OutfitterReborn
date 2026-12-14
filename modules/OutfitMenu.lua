@@ -28,7 +28,9 @@ local _, NS = ...
 --   Outfit bar  Show in outfit bar; Change icon... (one ellipsis: the legacy label doubled it).
 --
 -- A SAMPLE'S MENU (test mode, smoke round 3 E4). While NS.Preview is on, a sample outfit's gear opens
--- the same four sections for its `preview:<n>` record (NS.PreviewOutfits.Get), written to a
+-- the same four sections for its `preview:<n>` record (NS.PreviewOutfits.Get), whose reads (recOf: the
+-- Automation rows' trigger, its ticks) answer the sample's own record (docs/test-sim/2026-12-14
+-- TS-1), written to a
 -- browse-only level (browseOnly below): titles, dividers and the submenu rows pass through, so every
 -- level cascades as usual, and every row that would change data is built DISABLED around a no-op,
 -- with the tooltip L["Not available in test mode"], whatever the fill does to it afterwards. No click
@@ -75,9 +77,18 @@ end
 -- A store in the Equipment Manager (the Save in equipment manager pick, which keeps the menu open)
 -- replaces the outfit with a new record: every row reads and writes through `live`, so the rows built
 -- for the id the menu opened on follow it to its replacement (NS.EM.Current).
+-- In test mode a `preview:<n>` id answers its sample record (sampleOf), so the Automation rows read
+-- the sample's trigger as they read a real one's.
 local NO_RECORD = {}
 local function live(id) return NS.EM.Current(id) end
-local function recOf(id) return NS.Outfits.Get(live(id)) or NO_RECORD end
+
+-- The sample record behind `id` while test mode is on, else nil.
+local function sampleOf(id)
+    if NS.Preview.IsActive() ~= true then return nil end
+    return NS.PreviewOutfits.Get(id)
+end
+
+local function recOf(id) return NS.Outfits.Get(live(id)) or sampleOf(id) or NO_RECORD end
 
 -- ── General ───────────────────────────────────────────────────────────────────────────────────
 
@@ -317,12 +328,6 @@ local function fillAll(root, rec)
     fillRebuild(root, rec)
     fillAutomation(root, rec)
     fillBar(root, rec)
-end
-
--- The sample record behind `id` while test mode is on, else nil.
-local function sampleOf(id)
-    if NS.Preview.IsActive() ~= true then return nil end
-    return NS.PreviewOutfits.Get(id)
 end
 
 --- Open the context menu for outfit `id` at the cursor.
