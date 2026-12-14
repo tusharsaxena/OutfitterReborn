@@ -67,8 +67,8 @@ What the tool reads, per id kind, and the table that answers it:
 - **What "accept" means here.** Accept an id the DB2 clearly supports that the list's own rule
   admits on that client and that has a mechanical place in the file. Everything else is rejected,
   or kept, with its reason.
-- **What to reject.** A variant that is not a rank of a shipped spell (D10 admits ranks only); an id
-  on a client the owner's ruling
+- **What to reject.** A variant that is neither a rank of a shipped spell nor a form superseding one
+  (D10 admits those alone); an id on a client the owner's ruling
   gives no row or group (D3, D7); an internal or test row; anything a header note leaves out.
 - **Evidence.** Each candidate's and flag's own rows, in the bundle's `raw/*.csv.gz`, and the
   smoke rows (`smoke-tests.md` sections 14 to 18) that settle the open probes. A probe still open
