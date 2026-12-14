@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1763%2F1763_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1774%2F1774_passing-green)
 
 ![Outfitter Reborn: Your gear, one click or one trigger away](https://media.forgecdn.net/attachments/2385/704/outfitterreborn-showcase-gif.gif)
 
@@ -52,7 +52,7 @@ Click an outfit to put it on. While it stays on top, every slot on the sheet get
 
 Right-click an outfit for everything else: rename or delete it, bind it to one of ten *Wear outfit* keys, give it a title to switch to, update it to what you have on, rebuild it for one or more stats, change its icon (its gear, your bags, the game's icons or a colored glyph), or put it on the outfit bar. With the bank open, *Bank* deposits or withdraws the outfit, or every other outfit. *Automation* holds the trigger: pick one from General, Activities, PvP, Questing, your class or your specializations (each client lists only the triggers that work there), and *Trigger settings...* sets what it watches (zones, a buff, a target, whether to skip dungeons, battlegrounds or PvP). *Turn trigger off* parks it without losing those settings, and *Disable outfit in combat* keeps it quiet while you fight. Item tooltips name the outfits that use an item (General → Behavior → *Tooltips*).
 
-The outfit bar puts your outfits on screen as buttons. Turn it on with *Show outfit bar* on the Outfit Bar page, `/or bar show` or the *Toggle outfit bar* key. Left-click a button to wear the outfit (again to take an Accessory off) or right-click it for the outfit menu. Drop an item on a button to build a new outfit around it, or Alt-drop it to make it the button's icon. Drag the bar by its header, which carries a lock, a gear for its settings and a close button; `/or lock` and `/or unlock` work too, and *Reset position* on General → Master controls rescues it from off screen.
+The outfit bar puts your outfits on screen as buttons. Turn it on with *Show outfit bar* on the Outfit Bar page, `/or bar show` or the *Toggle outfit bar* key. Left-click a button to wear the outfit (again to take an Accessory off) or right-click it for the outfit menu. Drop an item on a button to build a new outfit around it, or Alt-drop it to make it the button's icon. Drag the bar by its header, which carries a lock, a minimize button, a gear for its settings and a close button. Minimize folds the bar down to its header and stays that way until you expand it again, and it never moves the bar. `/or lock` and `/or unlock` work too, and *Reset position* on General → Master controls rescues it from off screen.
 
 `/or test`, also on Master controls and the minimap menu, fills the bar and window with sample outfits under a *Test mode* strip so you can place and style them before you have real ones. Nothing is equipped, and the samples show every state an outfit can be in: worn, triggered, disabled, missing items, banked and so on. With the sheet closed the window stands mid-screen beside the bar. Sample menus open with every change disabled, and closing the window or bar hides it for that session only. Test mode ends when you turn it off, enter combat or reset all settings.
 

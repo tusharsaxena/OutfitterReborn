@@ -336,7 +336,11 @@ subcategories, below options-ui-§4's five-subpanel trigger, so this is complian
 `settings/OptionsSetup.lua` (H21); the macro-conditional wrapper is host routing, not a dispatcher fork
 (H25); the quick slots' flyout post-hooks (`modules/QuickSlots.lua`) are not a skin path, since
 `skinning-§7` governs what a skin paints and `events-frames-taint-§3` binds only an addon that
-replaces a Blizzard frame (the design's D11, ruled out by the 2026-11-04 audit).
+replaces a Blizzard frame (the design's D11, ruled out by the 2026-11-04 audit); the outfit window carries no minimize mark, by ruling D2 of the M6 rollout (Ka0sAddonsCommonTasks
+`docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`: always docked, its test-mode stand-alone place is a
+preview), and the outfit bar's fold (MIN-OR, ruling D8) keeps a bar saved at a bottom corner from
+dropping its band by anchoring it as high above the saved place as the rows it folded away; the saved
+place itself is never written for a fold (standalone-windows, *The minimize mark*).
 
 ### Files over the 1500-line cap
 

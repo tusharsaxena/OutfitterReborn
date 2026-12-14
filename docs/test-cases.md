@@ -281,7 +281,7 @@ Total.
 - settings: General's strip draws Behavior's Tooltips before Outfit changes, each heading once
 - settings: the flyout and tooltip rows react through their modules
 - settings: Delete all outfits closes Behavior with no heading and asks through the popup
-- settings: the Outfit Bar page's tabs and rows, the position row never drawn
+- settings: the Outfit Bar page's tabs and rows, the position and folded rows never drawn
 - settings: the Outfit Bar page's strip puts Worn outfit highlight under Icons > Size and highlight
 - settings: the Outfit Bar page's Reset position writes the Master button's path, bar.position's default
 - settings: the global reset confirms with options-ui-§12's one wording, verbatim
@@ -1526,11 +1526,22 @@ Total.
 - bar: the Layout tab's Grouping row is Grouped or Collapsed, and Collapsed hides every label row
 - bar: Collapsed draws every shown outfit as one group with no labels; Grouped keeps a row per category
 
-### test_bar_fold.lua (3)
+### test_bar_fold.lua (14)
 
 - bar fold (characterization): expanded, the rows show under the band and the bar is as tall as its layout
 - bar fold (characterization): a redraw leaves the saved place alone and anchors at it
 - bar fold (characterization): the bar has no resize grip; its size is its layout's
+- bar fold: bar.folded is a profile row, default off and never drawn, so an existing profile comes up expanded
+- bar fold: the band carries the stock minimize mark, inward of settings, in its tips
+- bar fold: a click folds the bar to its band and a second gives the rows and the height back
+- bar fold: in test mode the bar folds to its band and the strip under it
+- bar fold: the folded state persists: a write from elsewhere folds the bar and turns the face
+- bar fold: a profile already folded comes up folded
+- bar fold: at a bottom corner the band stays put, and a drag while folded saves the expanded place
+- bar fold: the bar has no secure child, so it folds in combat
+- bar fold: the minimize mark holds the bar at full alpha under the pointer, as the other marks do
+- bar fold: without the library there is no mark and no fold, whatever the profile says
+- bar fold: Bar_Layout folded answers the band's height, the expanded width and no blocks
 
 ### test_outfit_icons.lua (17)
 
@@ -1820,12 +1831,12 @@ Total.
 ### test_titlebar.lua (12)
 
 - title bar: the outfit window's close and gear carry tooltips and the skin's rest and hover colors
-- title bar: the outfit bar's close, settings and lock carry tooltips and the skin's rest and hover colors
+- title bar: the outfit bar's close, settings, minimize and lock carry tooltips and the skin's rest and hover colors
 - title bar: every dialog's close carries a tooltip and the skin's rest and hover colors
 - title bar: the bar's lock keeps its body line, and the drag strip's tip takes gtip.title
 - title bar: the outfit window's marks are W.HeaderButtons', settings beside the close
 - title bar: the outfit window's settings mark opens the settings panel, never while stood down
-- title bar: the outfit bar's marks read lock, settings, close on the band
+- title bar: the outfit bar's marks read lock, minimize, settings, close on the band
 - title bar: the outfit bar's settings mark opens the bar's settings page
 - title bar: every dialog is a companion: W.HeaderButtons' close alone, no settings mark, no waiver
 - title bar: without the library a companion strip is the close alone, and needs no reason
@@ -2101,7 +2112,7 @@ Total.
 | test_slot_enables.lua | 29 |
 | test_bar.lua | 47 |
 | test_bar_look.lua | 13 |
-| test_bar_fold.lua | 3 |
+| test_bar_fold.lua | 14 |
 | test_outfit_icons.lua | 17 |
 | test_broker.lua | 18 |
 | test_triggers_parity.lua | 13 |
@@ -2129,4 +2140,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1763** |
+| **Total** | **1774** |

@@ -54,6 +54,11 @@ local _, NS = ...
 -- re-anchor a profile switch needs: a new profile carries its own `windows.bar`) and a skin change
 -- (NS.Skin.OnLooksChanged: the band's height and the skin's colors move with it).
 --
+-- FOLDED (MIN-OR, ruling D8): the header's minimize mark folds the bar to its band (modules/Bar_Chrome.lua,
+-- `bar.folded`). Render then lays no rows, keeps the expanded width and, at a bottom corner, anchors the
+-- band where the expanded bar's top was; SavePosition saves the expanded bar's place, so a fold, an
+-- expand and a drag while folded never move the band or rewrite the saved place for the fold's sake.
+--
 -- A MENU THE BAR OPENED GOES WITH IT. A right click opens the outfit menu on the shared popup
 -- (NS.OpenMenu), which no Hide of the bar reaches; every path that hides the bar (`/or bar hide` and
 -- `toggle`, the Toggle outfit bar key and the header's close X, through `bar.shown`, or in test mode
@@ -92,7 +97,7 @@ local GROW_X = { right = 1, left = -1 }
 local GROW_Y = { down = -1, up = 1 }
 
 local st = { active = false, inCombat = false, inPetBattle = false, hovered = false, timer = nil,
-             testDismissed = false, testPlace = nil }
+             testDismissed = false, testPlace = nil, foldShift = 0 }
 local bar, rows = nil, {}
 local mod   -- the module's own bus target, with AceTimer and the pet-battle events on it
 
@@ -174,7 +179,7 @@ function Bar.LayoutSpec(counts, strip)
         size = num(NS.GetSetting("bar.icons.size"), 32), spacing = num(NS.GetSetting("bar.layout.spacing"), D.spacing),
         padding = num(NS.GetSetting("bar.layout.padding"), D.padding), perLine = num(NS.GetSetting("bar.layout.perLine"), 0),
         vertical = NS.GetSetting("bar.vertical") == true, labelH = Bar.LabelHeight(), top = Bar.HeaderHeight(strip),
-        minWidth = Bar.Layout.MIN_WIDTH, gx = gx, gy = gy, counts = counts,
+        minWidth = Bar.Layout.MIN_WIDTH, gx = gx, gy = gy, counts = counts, folded = Bar.Folded(),
     }
 end
 
@@ -262,6 +267,8 @@ local function ensureFrame()
         local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         label:SetWordWrap(false)
         rows[i] = { frame = row, pool = NS.Pool.New(), label = label }
+        -- The fold's body (modules/Bar_Chrome.lua): hidden with it.
+        if f.foldBody then f.foldBody[#f.foldBody + 1] = row end
     end
     return f
 end
@@ -286,11 +293,15 @@ end
 
 -- ── render ────────────────────────────────────────────────────────────────────────────────────
 
+--- Anchor the bar at place `p`. Folded at a bottom corner, the bar stands as high above it as the
+--- rows it folded away (st.foldShift, in the bar's units), so its band stays where it was; the saved
+--- place is the expanded bar's and is never rewritten for a fold.
 local function anchor(p)
     bar:ClearAllPoints()
     local s = num(bar:GetEffectiveScale(), 1)
     if s <= 0 then s = 1 end
-    bar:SetPoint(p.point, UIParent, p.point, (num(p.x, 0)) / s, (num(p.y, 0)) / s)
+    local dy = p.point:find("^BOTTOM") and st.foldShift or 0
+    bar:SetPoint(p.point, UIParent, p.point, (num(p.x, 0)) / s, (num(p.y, 0)) / s + dy)
 end
 
 --- Row `row`'s category label over block `b` (truncated to its width), justified to the side the
@@ -359,10 +370,12 @@ function Bar.Render(source, strip)
     local spec = Bar.LayoutSpec(counts, strip)
     local g = Bar.Layout.Compute(spec)
     local style = Bar.IconStyle()
-    for i, row in ipairs(list) do
-        placeRow(rows[i], g.blocks[i], row.outfits, spec.size, style)
-        placeLabel(rows[i], g.blocks[i], spec, row.categoryID)
+    -- Folded, the layout answers no blocks: the band (and the strip) alone, at the expanded width.
+    for i, b in ipairs(g.blocks) do
+        placeRow(rows[i], b, list[i].outfits, spec.size, style)
+        placeLabel(rows[i], b, spec, list[i].categoryID)
     end
+    st.foldShift = g.expandedHeight - g.height
     bar:SetSize(g.width, g.height)
     bar:SetScale(scale())
     anchor(placed())
@@ -397,6 +410,7 @@ function Bar.Refresh()
     Bar.SetTitle(preview and strip == nil)
     bar:Show()
     Bar.SetLocked(locked())
+    Bar.SetFoldFace(Bar.Folded())
     Bar.ApplyAlpha()
     if Bar.CornerDisagrees() then Bar.SavePosition() end
     return true
@@ -493,7 +507,8 @@ function Bar.SavePosition()
     if not bar then return nil end
     local s, u = num(bar:GetEffectiveScale(), 1), num(UIParent:GetEffectiveScale(), 1)
     local left, right = num(bar:GetLeft(), 0) * s, num(bar:GetRight(), 0) * s
-    local top, bottom = num(bar:GetTop(), 0) * s, num(bar:GetBottom(), 0) * s
+    -- Folded, the bottom edge the place keeps is the expanded bar's (anchor above).
+    local top, bottom = num(bar:GetTop(), 0) * s, (num(bar:GetBottom(), 0) - st.foldShift) * s
     local uLeft, uRight = num(UIParent:GetLeft(), 0) * u, num(UIParent:GetRight(), 0) * u
     local uTop, uBottom = num(UIParent:GetTop(), 0) * u, num(UIParent:GetBottom(), 0) * u
     local gx = GROW_X[NS.GetSetting("bar.layout.growH")] or (((left + right) >= (uLeft + uRight)) and -1 or 1)

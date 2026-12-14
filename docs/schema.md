@@ -24,7 +24,7 @@ profile = {
   equip      = { muteSounds = true, showErrors = true, announceKeys = true },
   tooltip    = { usedBy = true, compare = true },
   quickSlots = { enabled = true },
-  bar        = { shown = false, vertical = false, combatAlpha = 1.0,
+  bar        = { shown = false, folded = false, vertical = false, combatAlpha = 1.0,
                  layout = { mode = "grouped", perLine = 0, padding = 8, spacing = 4, growH = "auto", growV = "auto" },
                  icons  = { size = 32, borderShow = true, borderStyle = "Solid", borderSize = 1,
                             borderColor = { r = 0, g = 0, b = 0, a = 1 }, useClassColorBorder = false,
@@ -72,6 +72,11 @@ global = { schemaVersion = 0, minimap = { hide = false }, skinNotice = {} },
   new values; and removed `bar.showBackground` (E6). A stored `bar.showBackground` stays in the
   saved variables and is never read, the bar always drawing one of its two backgrounds; no
   migration step was needed, so `NS.SCHEMA_VERSION` is still 1.
+- **`bar.folded`** (MIN-OR, 2026-12-14; standalone-windows, *The minimize mark*): the outfit bar's
+  header minimize mark folds it to its band and writes this row, as the lock writes `locked`. A new
+  key with default `false`, so a profile that never wrote it comes up expanded and no migration step
+  was needed. It is a `skipRender` row (never drawn; `/or get|set|reset bar.folded` reach it), and a
+  fold never writes `bar.position`.
 - **Session-only state stays out:** `NS.State.debug`, `NS.State.testMode`, `NS.State.legacyLoaded`
   (`core/State.lua`) are reset by every `/reload`.
 

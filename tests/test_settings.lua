@@ -188,12 +188,12 @@ end)
 
 -- ── Outfit Bar (design §4.2) ──────────────────────────────────────────────────────────────────
 
-test("settings: the Outfit Bar page's tabs and rows, the position row never drawn", function()
+test("settings: the Outfit Bar page's tabs and rows, the position and folded rows never drawn", function()
     local out = {}
     for _, r in ipairs(NS.SchemaForPage("bar")) do out[#out + 1] = (r.path or "(" .. r.type .. ")") .. "=" .. r.group end
     -- red under: a layout row registered on the Display tab
     assertEqual(table.concat(out, ","), "bar.shown=Display,"
-        .. "bar.combatAlpha=Display,bar.position=Display,"
+        .. "bar.combatAlpha=Display,bar.position=Display,bar.folded=Display,"
         .. "bar.layout.mode=Layout,bar.vertical=Layout,bar.layout.perLine=Layout,bar.layout.growH=Layout,bar.layout.growV=Layout,"
         .. "bar.layout.padding=Layout,bar.layout.spacing=Layout,"
         .. "bar.icons.size=Icons,bar.worn.style=Icons,bar.icons.borderShow=Icons,bar.icons.borderStyle=Icons,bar.icons.borderSize=Icons,"

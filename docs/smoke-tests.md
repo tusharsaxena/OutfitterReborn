@@ -1065,3 +1065,20 @@ The Result column is the owner's to fill.
 | # | Do | See | Result |
 |---|---|---|---|
 | RV133-OR-1 debug console minimize (both clients) | `/reload`, then `/or debug`. Click the minimize mark (between Clear and the settings mark), then click it again | No Lua error. The title bar reads Copy, Clear, minimize, settings, close. The console folds to its title bar without moving, and expands back to the height it had | |
+
+## 42. The outfit bar folds to its band (MIN-OR, ruling D8, 2026-12-14)
+
+The in-client checks of the outfit bar's minimize mark (Ka0sAddonsCommonTasks
+`docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, ruling D8; standalone-windows, *The minimize mark*).
+Retail and WoW Forever unless a row says which. Unrun: the builder never marks a step passed. The Result
+column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| MIN-OR-1 the mark (both clients) | `/or bar show`. Look at the bar's Outfits band, then hover each mark on it | The band reads, left to right after the title: lock, minimize, settings, close. The minimize mark's tooltip says *Minimize window*. Hovering it holds the bar at full opacity, as the other marks do | |
+| MIN-OR-2 fold and expand (both clients) | Click the minimize mark, then click it again | Folded, only the Outfits band shows, at the same width and in the same place; the mark turns to expand and its tooltip says *Expand window*. Expanded, every outfit button and label is back where it was. No Lua error | |
+| MIN-OR-3 bottom corner (both clients) | Drag the bar to the bottom half of the screen so it grows up, fold it, drag the folded band a little, then expand it | Folding and expanding never move the band. After the drag the expanded bar opens from where you dropped the band, not lower or higher | |
+| MIN-OR-4 it stays folded (both clients) | Fold the bar, `/reload`, then switch to another profile and back on the Profiles page | After the reload the bar is still folded. A profile that never folded its bar shows it expanded; switching back shows the first profile's bar folded again, in its saved place | |
+| MIN-OR-5 in combat (both clients) | Fold or expand the bar in combat (attack a training dummy) | It folds and expands in combat; no blocked-action message and no Lua error | |
+| MIN-OR-6 test mode (both clients) | `/or test`, fold the bar, then end test mode | Folded in test mode the band keeps the amber test strip under it. After test mode the bar is still folded (the fold is the profile's, like the lock) | |
+| MIN-OR-7 the window has none (both clients) | Open the character sheet with the outfit window docked; also `/or test` with the sheet closed | The outfit window carries no minimize mark, docked or in test mode's stand-alone place (ruling D2) | |

@@ -109,6 +109,7 @@ on the right, and the header drags it. Tabs in declaration order:
 | `bar.shown` | `false` | Show outfit bar |
 | `bar.combatAlpha` | `1.0` (0 to 1, step 0.05) | Opacity in combat (%) |
 | `bar.position` | `TOPLEFT 200 -200` | Outfit bar position (`skipRender`; encodes `profile.windows.bar`) |
+| `bar.folded` | `false` | Outfit bar minimized (`skipRender`; the header's minimize mark writes it, MIN-OR) |
 | *(after the tab)* | button | Reset position: `NS.ApplyDefault` on `bar.position`, the Master button's twin |
 
 ### Layout
@@ -174,7 +175,7 @@ on every skin switch).
 **No second switches** (options-ui-§15): scale, opacity, the lock, Reset position and General
 visibility are the Master controls' and govern this one frame. The header's lock writes `locked`
 and its close writes `bar.shown = false`, the same rows (in test mode the close only dismisses the
-bar for that test session and writes nothing); hiding the bar in combat is General
+bar for that test session and writes nothing); its minimize mark writes `bar.folded`; hiding the bar in combat is General
 visibility, which the combat opacity row's tooltip points to. Every color has its FromSkin
 companion, default on (skinning-§6).
 

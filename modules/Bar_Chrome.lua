@@ -20,10 +20,11 @@ local _, NS = ...
 -- and `title.height` (flush and 25 px under EllesmereUI, NS.SkinBandGeometry), or a host holder 1 px
 -- in when the library is absent (DpsRace modules/Style.lua:559-575 bandOf). The title,
 -- L["Outfits"], is LEFT; the marks are RIGHT, W.HeaderButtons' strip (NS.HeaderButtons; AD-86-OR,
--- LibKa0s#86, standalone-windows' *Title-bar controls*), left to right extras · settings · close:
--- the lock (the Master `locked` row, through the one seam, its art closed or open by state), the
--- settings mark (the bar's settings page) and the close (NS.MakeCloseButton through Bar.Close, which
--- writes `bar.shown = false`, or in test mode dismisses the bar for that test session). Each is an
+-- LibKa0s#86, standalone-windows' *Title-bar controls*), left to right extras · minimize · settings ·
+-- close: the lock (the Master `locked` row, through the one seam, its art closed or open by state), the
+-- minimize mark (below), the settings mark (the bar's settings page) and the close (NS.MakeCloseButton
+-- through Bar.Close, which writes `bar.shown = false`, or in test mode dismisses the bar for that test
+-- session). Each is an
 -- 18 px mark with 12 px art, 6 px from the band's right edge and 6 apart, laid by S.Header from the
 -- strip's offsets (or by hand on the host band): icon.tint at rest, text.link under the pointer, the
 -- X close.hot, each with its tooltip above it in gtip.title (the lock's keeps its second line,
@@ -31,6 +32,18 @@ local _, NS = ...
 -- bar unless locked, saves the place on release, and a right click opens the bar's settings page;
 -- its tooltip is placed and colored the same way (NS.ShowTitleTip).
 -- The separate drag handle above the bar is retired.
+--
+-- THE FOLD (MIN-OR; ruling D8 of Ka0sAddonsCommonTasks docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md,
+-- standalone-windows' *The minimize mark*). The stock minimize mark (`spec.minimize`) and one W.Fold
+-- (NS.MakeFold) fold the bar to its band, Bar.HeaderHeight with the test strip under it while one shows.
+-- The state is `bar.folded`, a profile row written through the seam like the lock, so a profile without
+-- it comes up expanded. The fold sets no height (`resize = false`): its onFold re-lays the bar through
+-- Bar_Layout (Bar.Refresh), which draws no rows while folded, keeps the expanded width, and keeps a bar
+-- saved at a bottom corner from dropping its band (modules/Bar.lua). It never writes `bar.position`.
+-- The bar's buttons are insecure, so it folds in combat (no `secure`), and it has no resize grip. The
+-- marks are built once, so the fold keeps the mark's face on a click; a write from elsewhere (`/or set`,
+-- a profile switch) turns it on the next draw, and only when it changed (Bar.SetFoldFace). Without the
+-- library there is no Fold, no mark and no fold, whatever the profile says.
 --
 -- THE TEST STRIP hangs flush under the band, placed there by the library's docking (`dock = "title"`,
 -- the band as its title bar; AD-88-OR, preview-mode's *Where the strip sits*), never anchored here,
@@ -47,7 +60,7 @@ local _, NS = ...
 --
 -- CALLS (at call time): NS.Skin (Shell through NS.ApplySkin, and again for Show border's `noBorder`, Band, Header, CloseButton, BarBorder,
 -- Resolve, Color, HudFont, HudFontSize, HudLabelColor), NS.SkinBandGeometry, NS.ResolveColor, NS.HeaderButtons, NS.MakeTestStrip,
--- NS.ShowTitleTip, NS.HideTitleTip, NS.SetByPath, NS.OpenOptionsPanel.
+-- NS.MakeFold, NS.ShowTitleTip, NS.HideTitleTip, NS.SetByPath, NS.OpenOptionsPanel.
 
 local Bar = NS.Bar
 
@@ -111,20 +124,53 @@ end
 
 -- ── the controls ──────────────────────────────────────────────────────────────────────────────
 
---- The marks (AD-86-OR): lock · settings · close, made on `header` and laid on the band by
---- placeHeader. The lock carries its title as its `tip` (`__tip`, as every mark does) and keeps its
---- two-line tooltip, hooked over the strip's own one-line tip and hover paint.
+--- Whether the bar is folded to its band: the profile's `bar.folded`, read only while the bar has a
+--- fold (the library's), so a stored fold never strands a bar that has no mark to expand it.
+--- @return boolean
+function Bar.Folded()
+    local f = Bar.Frame()
+    return f ~= nil and f.fold ~= nil and setting("bar.folded") == true
+end
+
+--- The fold (see the header), once, before the marks: the body is the row frames, which
+--- modules/Bar.lua's ensureFrame adds to `f.foldBody` as it makes them.
+local function buildFold(f)
+    f.foldBody = {}
+    f.fold = NS.MakeFold(f, {
+        resize = false,
+        body = f.foldBody,
+        get = function() return setting("bar.folded") == true end,
+        set = function(_, down) NS.SetByPath("bar.folded", down) end,
+        -- Every lay-out re-lays the bar: a write from elsewhere leaves the fold's own record behind.
+        onFold = function() Bar.Refresh() end,
+    })
+end
+
+--- The minimize mark's face for `folded`, turned only when it differs (the marks are not rebuilt).
+--- @param folded boolean
+function Bar.SetFoldFace(folded)
+    local f = Bar.Frame()
+    local mark = f and f.minimize
+    if not (mark and type(mark.GetMinimized) == "function") then return end
+    if mark:GetMinimized() ~= (folded == true) then mark:SetMinimized(folded == true) end
+end
+
+--- The marks (AD-86-OR, MIN-OR): lock · minimize · settings · close, made on `header` and laid on the
+--- band by placeHeader. The lock carries its title as its `tip` (`__tip`, as every mark does) and keeps
+--- its two-line tooltip, hooked over the strip's own one-line tip and hover paint. The minimize mark is
+--- the library's, given the fold; none without it.
 local function marks(f, header)
     local hb = NS.HeaderButtons(header, {
         frame = f, place = false,
         close = function() Bar.Close() end,
         settings = function() NS.OpenOptionsPanel("bar") end,
         settingsTip = L["Open settings"],
+        minimize = f.fold and { fold = f.fold, tip = L["Minimize window"], expandTip = L["Expand window"] } or nil,
         extras = { { key = "lock", icon = locked() and "lock" or "unlock",
                      tip = L["Lock or unlock the outfit bar"],
                      onClick = function() NS.SetByPath("locked", not locked()) end } },
     })
-    f.close, f.settingsButton, f.lock = hb.close, hb.settings, hb.extras.lock
+    f.close, f.settingsButton, f.lock, f.minimize = hb.close, hb.settings, hb.extras.lock, hb.minimize
     if f.lock then
         f.lock:HookScript("OnEnter", function(self)
             NS.ShowTitleTip(self, L["Lock or unlock the outfit bar"],
@@ -133,7 +179,7 @@ local function marks(f, header)
         f.lock:HookScript("OnLeave", function(self) NS.HideTitleTip(self) end)
     end
     -- Hooked, so each mark's own hover paint stays: the bar keeps full alpha under every mark.
-    for _, b in ipairs({ f.close or false, f.settingsButton or false, f.lock or false }) do
+    for _, b in ipairs({ f.close or false, f.settingsButton or false, f.lock or false, f.minimize or false }) do
         if b then
             b:HookScript("OnEnter", function() Bar.HoverIn() end)
             b:HookScript("OnLeave", function() Bar.HoverOut() end)
@@ -214,6 +260,7 @@ function Bar.BuildChrome(f)
     -- Shell paints `frame.title` in the skin's title face and color.
     f.chrome.title = f.title
     NS.ApplySkin(f.chrome)
+    buildFold(f)
     marks(f, header)
     f.drag = dragStrip(f, header)
     placeHeader(f)

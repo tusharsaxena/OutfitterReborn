@@ -8,7 +8,7 @@
 --   - its colors in every shipped skin, Ka0s Default first: `icon.tint` at rest for every control,
 --     the close X included; under the pointer `text.link` for a mark (the window's gear, the bar's
 --     lock) and `close.hot` for the close.
--- The windows: the outfit window (close, settings gear), the outfit bar (close, settings, lock) and
+-- The windows: the outfit window (close, settings gear), the outfit bar (close, settings, minimize, lock) and
 -- the four dialogs (close). Since AD-86-OR (LibKa0s#86) every one builds its marks with W.HeaderButtons
 -- (NS.HeaderButtons, core/WidgetsSetup.lua): the strip cases at the end pin the order, the pitch, the
 -- settings mark's click and the dialogs' recorded opt-out. The library's own windows (console, copy,
@@ -106,7 +106,7 @@ test("title bar: the outfit window's close and gear carry tooltips and the skin'
     })
 end)
 
-test("title bar: the outfit bar's close, settings and lock carry tooltips and the skin's rest and hover colors", function()
+test("title bar: the outfit bar's close, settings, minimize and lock carry tooltips and the skin's rest and hover colors", function()
     -- red under: modules/Bar_Chrome.lua's lock painted by S.CloseButton (close.hot on hover) or its
     -- tooltip owned at ANCHOR_TOP in the tooltip's own color.
     local NS, M, Skin = live()
@@ -115,6 +115,7 @@ test("title bar: the outfit bar's close, settings and lock carry tooltips and th
         { name = "the bar's close", btn = f.close, close = true },
         { name = "the bar's settings", btn = f.settingsButton },
         { name = "the bar's lock", btn = f.lock },
+        { name = "the bar's minimize", btn = f.minimize },
     })
 end)
 
@@ -205,25 +206,27 @@ test("title bar: the outfit window's settings mark opens the settings panel, nev
     assertEqual(#opened, 1, "the settings mark opened the panel while stood down")
 end)
 
-test("title bar: the outfit bar's marks read lock, settings, close on the band", function()
+test("title bar: the outfit bar's marks read lock, minimize, settings, close on the band", function()
     -- red under: modules/Bar_Chrome.lua's hand-laid lock and close at a 22 px pitch, no settings mark.
     local _, M, f = shownBar()
     local hb = f.headerButtons
-    assertEqual(strip(hb), "lock,settings,close")
+    -- MIN-OR: the stock minimize mark sits inward of settings (WidgetsHeader minor 5).
+    assertEqual(strip(hb), "lock,minimize,settings,close")
     assertTrue(hb.close == f.close and hb.extras.lock == f.lock and hb.settings == f.settingsButton,
         "the bar keeps its marks")
     local H = M.LibStub("LibKa0s-Widgets-1.0").HEADER
     local pitch = H.SIZE + H.GAP
     assertEqual(hb.offsets.close, -H.PAD)
     assertEqual(hb.offsets.settings, -(H.PAD + pitch))
-    assertEqual(hb.offsets.lock, -(H.PAD + 2 * pitch))
+    assertEqual(hb.offsets.minimize, -(H.PAD + 2 * pitch))
+    assertEqual(hb.offsets.lock, -(H.PAD + 3 * pitch))
     -- The drag strip stops short of the innermost mark (the lock), 2 px clear of it.
     local dp
     for _, q in ipairs(f.drag.__pts) do
         if q[1] == "BOTTOMRIGHT" then dp = q end
     end
     assertTrue(dp ~= nil, "the drag strip has no BOTTOMRIGHT point")
-    assertEqual(dp[4], -(H.PAD + 2 * pitch + H.SIZE + 2))
+    assertEqual(dp[4], -(H.PAD + 3 * pitch + H.SIZE + 2))
 end)
 
 test("title bar: the outfit bar's settings mark opens the bar's settings page", function()

@@ -13,8 +13,9 @@ NS.defaults = {
         quickSlots = { enabled = true },
         -- The outfit bar (smoke round 2 design G6): 32 px icons 4 px apart, padding 8 from the edge
         -- (smoke round 3 E8); one line per category unless perLine wraps it; grow
-        -- direction "auto" follows the saved corner.
-        bar        = { shown = false, vertical = false, combatAlpha = 1.0,
+        -- direction "auto" follows the saved corner. `folded`: the header's minimize mark folds the bar
+        -- to its band (MIN-OR); stored like the lock, so a profile without it comes up expanded.
+        bar        = { shown = false, folded = false, vertical = false, combatAlpha = 1.0,
                        layout = { mode = "grouped", perLine = 0, padding = 8, spacing = 4, growH = "auto", growV = "auto" },
                        icons  = { size = 32, borderShow = true, borderStyle = "Solid", borderSize = 1,
                                   borderColor = { r = 0, g = 0, b = 0, a = 1 }, useClassColorBorder = false,
