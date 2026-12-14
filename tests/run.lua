@@ -202,6 +202,7 @@ local SUITES = {
 
     { name = "test_bar" },
     { name = "test_bar_look" },
+    { name = "test_bar_fold" },
     { name = "test_outfit_icons" },
     { name = "test_broker" },
 

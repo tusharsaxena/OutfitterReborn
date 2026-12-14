@@ -1526,6 +1526,12 @@ Total.
 - bar: the Layout tab's Grouping row is Grouped or Collapsed, and Collapsed hides every label row
 - bar: Collapsed draws every shown outfit as one group with no labels; Grouped keeps a row per category
 
+### test_bar_fold.lua (3)
+
+- bar fold (characterization): expanded, the rows show under the band and the bar is as tall as its layout
+- bar fold (characterization): a redraw leaves the saved place alone and anchors at it
+- bar fold (characterization): the bar has no resize grip; its size is its layout's
+
 ### test_outfit_icons.lua (17)
 
 - icons: NS.OutfitIcon and NS.Outfits.SetIcon are published, and char.emIcons defaults empty
@@ -2095,6 +2101,7 @@ Total.
 | test_slot_enables.lua | 29 |
 | test_bar.lua | 47 |
 | test_bar_look.lua | 13 |
+| test_bar_fold.lua | 3 |
 | test_outfit_icons.lua | 17 |
 | test_broker.lua | 18 |
 | test_triggers_parity.lua | 13 |
@@ -2122,4 +2129,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1760** |
+| **Total** | **1763** |
