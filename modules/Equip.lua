@@ -328,10 +328,14 @@ local function needsEmptyThenEquip(change, slots)
 end
 
 -- One change (OutfitterEquipment.lua:501-528): equip into the slot (emptying it first when the bag
--- types say so), move a ForMoves item out, or empty the slot.
+-- types say so), move a ForMoves item out, or empty the slot. A stack slot (WoW Forever's ammo, OR#1)
+-- takes its stack through NS.Moves.EquipStack and is never emptied first: the worn type stays in
+-- its bag, so there is nothing to make room for.
 local function executeChange(change, slots, errKey)
     local Moves = NS.Moves
-    if change.to then
+    if change.to and NS.ItemData.STACK_SLOTS[change.slot] then
+        Moves.EquipStack(change.to, change.slotID)
+    elseif change.to then
         if needsEmptyThenEquip(change, slots) then
             Moves.ToEmpty({ slotID = change.slotID, slotName = change.slot }, slots, errKey)
         end

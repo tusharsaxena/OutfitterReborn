@@ -15,6 +15,11 @@ local _, NS = ...
 -- icon of a block sits at the corner the bar grows away from, and so does the first block: a bar
 -- growing left is right-aligned, one growing up is bottom-aligned. The header stays at the top.
 --
+-- FOLDED (`spec.folded`, the header's minimize mark: MIN-OR, standalone-windows' *The minimize mark*)
+-- the bar is its band and the test strip, `top` px high, at the width it has expanded (so the band and
+-- its marks do not move), with no blocks; `expandedHeight` is the height it has expanded, which the bar
+-- reads to keep a bar saved at a bottom corner from dropping its band.
+--
 -- COORDINATES are the bar's TOPLEFT, x to the right and y DOWN, so a frame is placed with
 -- SetPoint("TOPLEFT", bar, "TOPLEFT", x, -y) whatever corner the bar itself is anchored at.
 
@@ -22,9 +27,10 @@ local Bar = NS.Bar
 local Layout = {}
 Bar.Layout = Layout
 
---- The narrowest the bar draws while it has a header: the title and its three 18 px marks (lock,
---- settings, close: 6 + 3 x 18 + 2 x 6 = 72 px from the right edge, AD-86-OR; 110 held two).
-Layout.MIN_WIDTH = 136
+--- The narrowest the bar draws while it has a header: the title and its four 18 px marks (lock,
+--- minimize, settings, close: 6 + 4 x 18 + 3 x 6 = 96 px from the right edge, MIN-OR; 136 held three,
+--- 110 two), with the same 64 px left for the title.
+Layout.MIN_WIDTH = 160
 
 local function count(v, low)
     v = tonumber(v) or low
@@ -93,7 +99,7 @@ local function normalize(spec)
     return {
         size = count(spec.size, 1), spacing = count(spec.spacing, 0), padding = count(spec.padding, 0),
         perLine = count(spec.perLine, 0), labelH = count(spec.labelH, 0), top = count(spec.top, 0),
-        minWidth = count(spec.minWidth, 0), vertical = spec.vertical == true,
+        minWidth = count(spec.minWidth, 0), vertical = spec.vertical == true, folded = spec.folded == true,
         gx = (tonumber(spec.gx) or 1) < 0 and -1 or 1, gy = (tonumber(spec.gy) or -1) > 0 and 1 or -1,
         counts = type(spec.counts) == "table" and spec.counts or {},
     }
@@ -115,10 +121,12 @@ local function placeBlock(b, i, blocks, s, W, H, cw)
     end
 end
 
---- The bar's size and every block's place: { width, height, blocks = { { x, y, w, h, label = { x,
---- y, w }, icons = { { x, y }, ... } }, ... } }, the icons' points in the bar's coordinates.
+--- The bar's size and every block's place: { width, height, expandedHeight, blocks = { { x, y, w, h,
+--- label = { x, y, w }, icons = { { x, y }, ... } }, ... } }, the icons' points in the bar's
+--- coordinates. Folded, the height is `top` and there are no blocks (see the header).
 --- @param spec table  size, spacing, padding, perLine, vertical, labelH, top, minWidth, gx, gy,
----   counts (each category's icon count, in display order; the empty ones left out by the caller)
+---   counts (each category's icon count, in display order; the empty ones left out by the caller),
+---   folded
 --- @return table
 function Layout.Compute(spec)
     local s = normalize(spec or {})
@@ -130,11 +138,12 @@ function Layout.Compute(spec)
     local cw, ch = contentSize(blocks, s)
     local W = math.max(2 * s.padding + cw, s.minWidth)
     local H = s.top + 2 * s.padding + ch
+    if s.folded then return { width = W, height = s.top, expandedHeight = H, blocks = {} } end
     cw = W - 2 * s.padding
     for i, b in ipairs(blocks) do
         placeBlock(b, i, blocks, s, W, H, cw)
         b.icons = iconPoints(b, s)
         for _, p in ipairs(b.icons) do p.x, p.y = b.x + p.x, b.y + p.y end
     end
-    return { width = W, height = H, blocks = blocks }
+    return { width = W, height = H, expandedHeight = H, blocks = blocks }
 end

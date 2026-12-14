@@ -24,7 +24,7 @@ profile = {
   equip      = { muteSounds = true, showErrors = true, announceKeys = true },
   tooltip    = { usedBy = true, compare = true },
   quickSlots = { enabled = true },
-  bar        = { shown = false, vertical = false, combatAlpha = 1.0,
+  bar        = { shown = false, folded = false, vertical = false, combatAlpha = 1.0,
                  layout = { mode = "grouped", perLine = 0, padding = 8, spacing = 4, growH = "auto", growV = "auto" },
                  icons  = { size = 32, borderShow = true, borderStyle = "Solid", borderSize = 1,
                             borderColor = { r = 0, g = 0, b = 0, a = 1 }, useClassColorBorder = false,
@@ -72,6 +72,11 @@ global = { schemaVersion = 0, minimap = { hide = false }, skinNotice = {} },
   new values; and removed `bar.showBackground` (E6). A stored `bar.showBackground` stays in the
   saved variables and is never read, the bar always drawing one of its two backgrounds; no
   migration step was needed, so `NS.SCHEMA_VERSION` is still 1.
+- **`bar.folded`** (MIN-OR, 2026-12-14; standalone-windows, *The minimize mark*): the outfit bar's
+  header minimize mark folds it to its band and writes this row, as the lock writes `locked`. A new
+  key with default `false`, so a profile that never wrote it comes up expanded and no migration step
+  was needed. It is a `skipRender` row (never drawn; `/or get|set|reset bar.folded` reach it), and a
+  fold never writes `bar.position`.
 - **Session-only state stays out:** `NS.State.debug`, `NS.State.testMode`, `NS.State.legacyLoaded`
   (`core/State.lua`) are reset by every `/reload`.
 
@@ -79,7 +84,7 @@ Where each of the fork's keys went is the design's §3.2 table.
 
 ## Migrations
 
-`NS.SCHEMA_VERSION = 2`. `NS:RunMigrations()` (`core/Database.lua`) runs from `OnInitialize`, before
+`NS.SCHEMA_VERSION = 3`. `NS:RunMigrations()` (`core/Database.lua`) runs from `OnInitialize`, before
 anything reads `NS.db.profile`. A reset profile is the defaults, already at the current shape, so a
 reset runs no step (the stamp is account-wide, in `db.global`):
 
@@ -87,6 +92,7 @@ reset runs no step (the stamp is account-wide, in `db.global`):
 |---|---|---|
 | 1 | 0 → 1 | The fresh 2.0.0 store: a no-op |
 | 2 | 1 → 2 | Every stored profile (`scope = "profile"`) drops `window.foreverdb`, the retired *Describe missing items from ForeverDB* switch (SF-OR-02, removed by ISF-OR-01: only Drop Watcher reads ForeverDB) |
+| 3 | 2 → 3 | Every stored character (`scope = "char"`) has the outfits whose trigger the OR-3 audit took off this client migrated by `NS.MigrateOutfitTriggers` (`modules/Outfits_Schema.lua`) from `NS.TriggerCatalog.MOVED` (`defaults/Triggers.lua`): *Chosen Specializations* (`TALENT_TREE`) on WoW Forever and *Spirit Regeneration* (`SPIRIT_REGEN`) on Retail. Each such outfit loses the trigger, its params and its saved state, with one chat line naming it; the outfit itself is unchanged. A renamed id would be followed instead, params and state included; the audit renamed none |
 
 - A step runs only when `global.schemaVersion` is below its `to`, and the runner advances the stamp
   only after the step returns, so a step that raises runs again at the next login.

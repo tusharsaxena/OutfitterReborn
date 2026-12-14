@@ -47,10 +47,15 @@ local MANA = Enum and Enum.PowerType and Enum.PowerType.Mana or 0
 local SPIRIT_KEY, TOOLTIP_KEY = "STATE:SPIRIT_REGEN", "TOOLTIP"
 
 --- The non-zone state ids, in a fixed order (design §6.10). FORM_TREE is Retail's alone: WoW Forever
---- has no Tree of Life, so neither the state nor its trigger exists there (clients-§4).
+--- has no Tree of Life, so neither the state nor its trigger exists there (clients-§4). SPIRIT_REGEN is
+--- WoW Forever's alone (the OR-3 audit): Retail has no five-second rule, so it has no SPIRIT_REGEN
+--- trigger, and the Spirit watch, which runs only on that trigger's demand, never starts there.
 S.STATES = { "MOUNTED", "SWIMMING", "DINING", "SPIRIT_REGEN", "STEALTH", "GHOST_WOLF", "FEIGN_DEATH",
              "FORM_CASTER", "FORM_BEAR", "FORM_CAT", "FORM_TRAVEL", "FORM_MOONKIN" }
-if NS.PerClient({ retail = true }) then S.STATES[#S.STATES + 1] = "FORM_TREE" end
+if NS.PerClient({ retail = true }) then
+    table.remove(S.STATES, 4)                                  -- SPIRIT_REGEN
+    S.STATES[#S.STATES + 1] = "FORM_TREE"
+end
 
 local known = {}
 for _, id in ipairs(S.STATES) do known[id] = true end

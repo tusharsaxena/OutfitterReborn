@@ -229,6 +229,41 @@ test("class: Prowl and Shadowmeld feed the druid's Prowl outfit", function()
     assertEqual(log(s), "wear " .. id, "Shadowmeld")
 end)
 
+-- WoW Forever keeps each vanilla rank as its own spell id (owner ruling D10, 2026-12-14: every rank
+-- matches). On Retail the same ids are no player spell, so they must wear nothing there.
+test("class: on WoW Forever every rank feeds its trigger (D10): Dire Bear Form, Prowl and Stealth", function()
+    local s = scene("DRUID", 1, function(NS)
+        return { bear = create(NS, "Bear", "DRUID_BEAR"), prowl = create(NS, "Prowl", "DRUID_PROWL") }
+    end)
+    clear(s)
+    s.W:setForms({ { spellID = 9634 } }, 1)
+    settle(s)
+    -- red under: no 9634 in FORM_SPELL_STATE on Forever (a level-40 druid's bear outfit never fires).
+    assertEqual(log(s), FOREVER and shifted(s.ids.bear) or "", "Dire Bear Form")
+    s.W:setForms({ { spellID = 9634 } }, 0)
+    settle(s)
+    for _, rank in ipairs({ 6783, 9913 }) do
+        clear(s)
+        s.W:setAuras("player", "HELPFUL", { aura(rank) })
+        settle(s)
+        -- red under: no Prowl rank 2 or 3 in AURA_SPELL_STATE on Forever.
+        assertEqual(log(s), FOREVER and ("wear " .. s.ids.prowl) or "", "Prowl " .. rank)
+        s.W:setAuras("player", "HELPFUL", {})
+        settle(s)
+    end
+    local r = scene("ROGUE", 1, function(NS) return { o = create(NS, "Stealth", "ROGUE_STEALTH") } end)
+    for _, rank in ipairs({ 1785, 1786, 1787 }) do
+        clear(r)
+        r.W:setForms({ { spellID = rank } }, 1)
+        settle(r)
+        -- red under: no Stealth rank 2 to 4 in FORM_SPELL_STATE on Forever.
+        assertEqual(r.st.worn[r.ids.o] == true, FOREVER, "Stealth " .. rank)
+        r.W:setForms({ { spellID = rank } }, 0)
+        settle(r)
+        assertNil(r.st.worn[r.ids.o], "Stealth " .. rank .. " off")
+    end
+end)
+
 -- ── the rogue, the shaman, the hunter ─────────────────────────────────────────────────────────
 
 test("class: rogue Stealth wears its outfit, turning auto loot on only while worn and only when asked", function()
@@ -277,11 +312,14 @@ test("class: each class is offered its own class triggers and no other class's",
         -- red under: Finalize building DRUID_TREE on Forever (no Tree of Life there, clients-§4).
         DRUID = "DRUID_BEAR,DRUID_CASTER,DRUID_CAT,DRUID_MOONKIN,DRUID_PROWL,DRUID_TRAVEL"
             .. (FOREVER and "" or ",DRUID_TREE"),
-        ROGUE = "ROGUE_STEALTH", SHAMAN = "SHAMAN_GHOST_WOLF", HUNTER = "HUNTER_FEIGN_DEATH", WARRIOR = "",
+        ROGUE = "LOCKPICKING,ROGUE_STEALTH", SHAMAN = "SHAMAN_GHOST_WOLF", HUNTER = "HUNTER_FEIGN_DEATH", WARRIOR = "",
     }
     for class, want in pairs(mine) do
         local ids = {}
-        for _, d in ipairs(s.NS.Triggers.List("CLASS", class)) do ids[#ids + 1] = d.id end
+        for _, d in ipairs(s.NS.Triggers.List("CLASS", class)) do
+            -- On WoW Forever the class's one spec row files under CLASS too (the OR-3 audit).
+            if not d.id:find("^SPEC_") then ids[#ids + 1] = d.id end
+        end
         table.sort(ids)
         assertEqual(table.concat(ids, ","), want, class)
     end
@@ -304,14 +342,17 @@ test("class: SPEC_1..N are generated for every class, named '<class>: <spec>', a
             assertTrue(d ~= nil, token .. " SPEC_" .. i)
             assertEqual(d.name, c[1] .. ": " .. spec[2])
             assertEqual(d.class, token)
-            assertEqual(d.category, "SPEC")
+            -- red under: T.SPEC_CATEGORY not per client (Forever files its spec row under CLASS, OR-3).
+            assertEqual(d.category, FOREVER and "CLASS" or "SPEC")
             assertEqual(d.family, "spec")
             assertTrue(d.initial, "evaluated at bind")
         end
         -- red under: specRows building MAX_SPECS rows whatever the class has (a warrior would get a SPEC_4).
         assertNil(Tr.Get("SPEC_" .. (#c[2] + 1)), token .. ": no spec past its own")
         local ids = {}
-        for _, d in ipairs(Tr.List("SPEC", token)) do ids[#ids + 1] = d.id end
+        for _, d in ipairs(Tr.List(Tr.SPEC_CATEGORY, token)) do
+            if d.family == "spec" then ids[#ids + 1] = d.id end            -- TALENT_TREE shares SPEC (OR-3)
+        end
         assertEqual(#ids, #c[2], token .. " lists its own")
     end
 end)

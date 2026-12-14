@@ -1,7 +1,7 @@
 local _, NS = ...
 -- settings/OutfitBar.lua — the Outfit Bar settings page, `bar` (design §4.2, smoke round 2 design G6),
--- registered between General and Profiles. Tabs: Display (what shows, and the bar's one anchor row,
--- `bar.position`, never drawn), Layout (orientation, wrap, padding, spacing, grow direction), Icons
+-- registered between General and Profiles. Tabs: Display (what shows, the bar's one anchor row,
+-- `bar.position`, and its folded state, `bar.folded`, neither drawn), Layout (orientation, wrap, padding, spacing, grow direction), Icons
 -- (their size, the worn outfit's highlight and their border), Labels (each category's, a composed font block) and Frame (the background and the
 -- border, options-ui-§16's composed blocks).
 --
@@ -115,6 +115,11 @@ NS.RegisterSchemaRows({
       validate = function(v) return decode(v) ~= nil end,
       get = function() return encode(storedPosition()) end,
       set = function(v) NS.db.profile.windows.bar = decode(v) end },
+    -- Never drawn: the header's minimize mark folds the bar to its band and writes this row, the lock
+    -- pattern (standalone-windows, *The minimize mark*; MIN-OR). A fold never touches `bar.position`.
+    { path = "bar.folded", page = PAGE, group = DISPLAY, type = "bool", skipRender = true,
+      label = L["Outfit bar minimized"], default = DB.folded,
+      tooltip = L["The outfit bar shows only its Outfits band. The minimize mark on the band switches it."] },
 })
 
 -- ── Layout ─────────────────────────────────────────────────────────────────────────────────────

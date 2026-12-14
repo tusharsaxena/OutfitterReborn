@@ -61,7 +61,7 @@ local TITLE_DELAY = 0.5
 function OM.CategoryLabel(category)
     if category == "CLASS" then return Compat.PlayerClassName() or L["Class"] end
     local labels = { GENERAL = L["General"], TRADE = L["Activities"], PVP = L["PvP"], QUEST = L["Questing"],
-                     ENTERTAIN = L["Entertainment"], SPEC = L["Specialization"] }
+                     SPEC = L["Specialization"] }
     return labels[category] or tostring(category)
 end
 

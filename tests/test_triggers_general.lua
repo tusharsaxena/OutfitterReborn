@@ -84,19 +84,36 @@ local function log(st) return table.concat(st.log, ",") end
 
 -- ── the wiring ────────────────────────────────────────────────────────────────────────────────
 
+-- Per client since the OR-3 audit (clients-§4): TALENT_TREE is Retail's alone (WoW Forever has one
+-- class-wide spec), SPIRIT_REGEN WoW Forever's alone (Retail has no five-second rule).
+local ABSENT_HERE = FOREVER and { TALENT_TREE = true } or { SPIRIT_REGEN = true }
+local function onlyOn(id)
+    if ABSENT_HERE[id] then T.skip(id .. " is absent on this client (clients-§4, the OR-3 audit)") end
+end
+
 test("general: each bespoke id resolves to this file's condition; SPIRIT_REGEN stays a family row", function()
     local NS = fresh()
     for _, id in ipairs(IDS) do
         local fn = NS.TriggerConditions[id]
         assertEqual(type(fn), "function", id .. " has a condition")
         -- red under: a Cond entry Finalize does not pick up (the descriptor keeps no condition).
-        assertTrue(NS.Triggers.Get(id).condition == fn, id .. " is resolved from NS.TriggerConditions")
+        if ABSENT_HERE[id] then
+            assertNil(NS.Triggers.Get(id), id .. " is absent on this client")
+        else
+            assertTrue(NS.Triggers.Get(id).condition == fn, id .. " is resolved from NS.TriggerConditions")
+        end
     end
     assertNil(NS.TriggerConditions.SPIRIT_REGEN, "SPIRIT_REGEN has no bespoke condition")
-    assertEqual(NS.Triggers.Get("SPIRIT_REGEN").family, "smartUnequip")
+    if FOREVER then
+        assertEqual(NS.Triggers.Get("SPIRIT_REGEN").family, "smartUnequip")
+    else
+        -- red under: SPIRIT_REGEN built on Retail, which has no five-second rule (OR-3).
+        assertNil(NS.Triggers.Get("SPIRIT_REGEN"), "no SPIRIT_REGEN on Retail")
+    end
 end)
 
 test("general: SPIRIT_REGEN equips on its state and unequips half a second later, only its own", function()
+    onlyOn("SPIRIT_REGEN")
     local NS = fresh()
     assertEqual(call(NS, "SPIRIT_REGEN", {}, "STATE", "SPIRIT_REGEN", true), "equip")
     local action, delay = call(NS, "SPIRIT_REGEN", { did = true }, "STATE", "SPIRIT_REGEN", false)
@@ -424,6 +441,7 @@ end)
 -- ── TALENT_TREE ───────────────────────────────────────────────────────────────────────────────
 
 test("general: TALENT_TREE equips for an enabled spec and unequips for another, half a second late", function()
+    onlyOn("TALENT_TREE")
     local NS = fresh(function(M) M.__world:setClass("DRUID", 2) end)
     local action, delay = call(NS, "TALENT_TREE", { params = { spec2 = true } }, "ACTIVE_PLAYER_SPECIALIZATION_CHANGED")
     assertEqual(action, "equip")

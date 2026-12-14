@@ -20,18 +20,20 @@ level and parent on the outfit window (events-frames-taint-§2).
 
 - **Nothing is written into a Blizzard frame or table** (skinning-§7). The fork's
   `PaperDollSidebarTabs` nudge, `CharacterLevelText:Hide()` and `StackSplitFrame:Hide()` are gone, and
-  the flyout's function replacement became `hooksecurefunc`. Two accepted exceptions, both in the
+  the flyout's function replacement became `hooksecurefunc`. One accepted exception, in the
   register in [ARCHITECTURE.md](ARCHITECTURE.md#documented-deviations): the equipment flyout's rim
-  tint, `DEV-SKIN-FLYOUT-TINT` (below), and the quick slots' click-to-open and locked-flyout hide,
-  which call Blizzard's flyout handlers from addon code, so those handlers write the flyout's lock,
-  button and item locations tainted, `DEV-TAINT-QS-CLICK` (below; events-frames-taint-§10, anti-pattern
-  #131).
+  tint, `DEV-SKIN-FLYOUT-TINT` (below).
+- **No Blizzard flyout function is called from addon code** (events-frames-taint-§10, anti-pattern
+  #131; tusharsaxena/OutfitterReborn#4). `EquipmentFlyoutPopoutButton_OnClick`, `EquipmentFlyout_Show`
+  and `EquipmentFlyout_Hide` run from a hook body would write the flyout's lock, button and item
+  locations tainted (below), so none is called; `tests/test_removed_apis.lua` fails on a live call.
 - **Hooks are post-hooks**: `hooksecurefunc`, `HookScript` and `TooltipDataProcessor` post-calls,
   never a replaced function. None can be unhooked, so every hook body checks `NS.IsStoodDown()` first.
 - **Prefixed names.** Frames are `OutfitterReborn*` and popups `OUTFITTERREBORN_*`, so a legacy
   install's `OutfitterFrame`, `OutfitterItem0..13` and `OUTFITTER_*` never collide.
-- **Key bindings are insecure.** The 15 binding buttons are plain hidden buttons with `CLICK`
-  bindings; a press refuses through `NS.StoodDownRefusal()` before anything else.
+- **Key bindings are insecure, but one.** The 15 binding buttons are plain hidden buttons with `CLICK`
+  bindings; a press refuses through `NS.StoodDownRefusal()` before anything else. On WoW Forever the
+  *Toggle outfit window* key's button is secure (below, #2); its PostClick refuses the same way.
 
 ## The secure surfaces
 
@@ -81,9 +83,10 @@ never moves Blizzard's or another addon's tabs.
 
 ### The equipment flyout (the quick slots and the outward drawer)
 
-`modules/QuickSlots.lua` meets Blizzard's equipment flyout through post-hooks, and calls two of its
-handlers from them (the click-to-open and the locked-flyout hide, below): `HookScript`
-PostClick on the paper doll's 18 slot buttons (`Character<Slot>`) and `hooksecurefunc` on the globals
+`modules/QuickSlots.lua` meets Blizzard's equipment flyout through post-hooks only, and calls none of
+its handlers (#4, below): a `HookScript` OnHide on `EquipmentFlyoutFrame` (the drawer's deferred arrow
+hide), a `HookScript` PostClick on WoW Forever's ammo slot alone (the addon's own ammo picker) and
+`hooksecurefunc` on the globals
 `EquipmentFlyout_UpdateItems`, `EquipmentFlyoutPopoutButton_SetReversed`,
 `EquipmentFlyoutPopoutButton_HideAll` and (Forever) `EquipmentFlyoutPopoutButton_RefreshVisualState`
 (wow-ui-source@297d7aa:Interface/AddOns/Blizzard_FrameXML/EquipmentFlyout.lua:238, :598, :633;
@@ -102,16 +105,14 @@ works the order out in its own table (`QS.FlyoutOrder`), hides a button whose it
 and anchors the rest to Blizzard's grid cells (`QS.ArrangeFlyout`). A position and a shown flag
 carry no taint into a click, so it also runs in combat. The order is per page.
 
-**The click-to-open and the locked-flyout hide are not untainted (review 2026-11-29 F-001; kept by
-owner ruling 2026-11-29, tracked in
-[tusharsaxena/OutfitterReborn#4](https://github.com/tusharsaxena/OutfitterReborn/issues/4); the
-accepted deviation `DEV-TAINT-QS-CLICK` in [ARCHITECTURE.md](ARCHITECTURE.md) -> Documented
-deviations, against events-frames-taint-§10 and anti-pattern #131).** The slot buttons' `HookScript` PostClick body (`postClick`) opens the flyout on an
-empty slot or with an item on the cursor by calling `EquipmentFlyoutPopoutButton_OnClick`, and closes
-an open one with it or with `EquipmentFlyout_Hide`; the drawer's `showArrows` calls
-`EquipmentFlyout_Hide` on a locked flyout before it hides that arrow. A hook body runs with this
-addon's taint, and so does every Blizzard function it calls, so these writes are tainted
-(wow-ui-source@ab5cb85:Interface/AddOns/Blizzard_FrameXML/EquipmentFlyout.lua):
+**The click-to-open and the locked-flyout close are gone (owner ruling 2026-12-13,
+[tusharsaxena/OutfitterReborn#4](https://github.com/tusharsaxena/OutfitterReborn/issues/4); review
+2026-11-29 F-001, its fix C-1; events-frames-taint-§10 and anti-pattern #131).** The slot buttons'
+`HookScript` PostClick body opened the flyout on an empty slot or with an item on the cursor by calling
+`EquipmentFlyoutPopoutButton_OnClick`, and closed an open one with it or with `EquipmentFlyout_Hide`;
+the drawer's `showArrows` called `EquipmentFlyout_Hide` on a locked flyout before it hid that arrow. A
+hook body runs with this addon's taint, and so does every Blizzard function it calls, so these writes
+were tainted (wow-ui-source@ab5cb85:Interface/AddOns/Blizzard_FrameXML/EquipmentFlyout.lua):
 
 - `EquipmentFlyoutPopoutButton_OnClick` writes `self.flyoutLocked` (:623, :627) and calls
   `EquipmentFlyout_Show`, which writes `flyout.button = itemButton` (:167);
@@ -119,18 +120,19 @@ addon's taint, and so does every Blizzard function it calls, so these writes are
 - `EquipmentFlyout_OnHide` writes `popoutButton.flyoutLocked = false` and `self.button = nil`
   (:101-104).
 
-Blizzard's own readers keep them tainted afterwards (`EquipmentFlyout_OnUpdate` reads `flyoutLocked`
-every frame, :80-81; `EquipmentFlyout_OnEvent` re-shows from `self.button`, :109-117). In combat a pick
-from that flyout reads the tainted `self.location` and `self.id` in `PaperDollFrameItemFlyoutButton_OnClick`
+In combat a pick from that flyout read the tainted `self.location` and `self.id` in
+`PaperDollFrameItemFlyoutButton_OnClick`
 (wow-ui-source@ab5cb85:Interface/AddOns/Blizzard_UIPanels_Game/Mainline/PaperDollFrame.lua:2043-2048)
-and goes on to `EquipmentManager_RunAction` and `PickupInventoryItem`, which the client can block as
-`ADDON_ACTION_BLOCKED` blamed on this addon: the FLY-TAINT-01 symptom by another route. `postClick`
-reads no `InCombatLockdown()`, and an open out of combat leaves the lock tainted on that slot's arrow
-for the session. The kit models no taint (`tests/test_quickslots.lua` replaces the handler with a
-recorder), so only the client can confirm it: smoke T-1 of the 2026-11-29 review ([smoke-tests.md](smoke-tests.md) §30.1). Workaround: open
-the flyout with the slot's own arrow (a player click runs Blizzard's handler untainted), not a slot
-click. The compliant fix the review proposes (remove the forced open and close, C-1) removes a
-documented feature, so it waits on #4.
+and went on to `EquipmentManager_RunAction` and `PickupInventoryItem`, which the client can block as
+`ADDON_ACTION_BLOCKED` blamed on this addon. Now the 18 slot buttons carry no hook, so a flyout opens
+and closes only through the slot's own arrow or Blizzard's own paths (a player click, Escape, the
+doll's hide: the flyout is parented to `PaperDollFrame`, EquipmentFlyout.lua:329 and
+PaperDollFrame.lua:350), and Blizzard's handler runs untainted. The drawer no longer closes a locked
+flyout either: `showArrows` leaves that arrow shown and records it, and the `EquipmentFlyoutFrame`
+OnHide hook hides it once Blizzard's own OnHide has cleared the lock (`settleArrows`, which reads no
+latch because the hide is the drawer's put-back; out of lockdown,
+or at the next `DrawerSync`). The kit models no taint, so the client check is smoke T-1
+([smoke-tests.md](smoke-tests.md) §30.1), now a regression check: an in-combat pick is not blocked.
 
 **The flyout's rim tint** (smoke round 3 E1, the accepted deviation `DEV-SKIN-FLYOUT-TINT`,
 skinning-§7; owner ruling 2026-11-05). It is the one place this addon colors a Blizzard frame.
@@ -169,8 +171,8 @@ shows"; 2026-11-05 G3). On Retail:
   `button.popoutButton`, weapons included, **per button with Show and Hide**, and never calls
   `ShowAll` or `HideAll`, which write `flyoutLocked` from this context. When the window goes it hides
   them again, unless the Equipment Manager pane is shown (those arrows are Blizzard's); a locked
-  flyout is closed through `EquipmentFlyout_Hide` first, so none outlives its arrow (that call runs
-  tainted, `DEV-TAINT-QS-CLICK`, above). Alpha is never
+  flyout's arrow stays until that flyout closes the player's way, then the `EquipmentFlyoutFrame` OnHide
+  hook hides it, so none outlives its arrow and none is closed from here (#4, above). Alpha is never
   touched, so EllesmereUI's *Hide Slot Flyout Arrows* keeps working.
 - **The `HideAll` post-hook** shows them again while the window still wants them (leaving the
   Equipment Manager tab with the window open). It only shows arrows; it never reopens a flyout.
@@ -216,9 +218,7 @@ gone. The stand-down calls it through `NS.SecureQueue` (`quickslots.drawer`): ou
 at once, and in lockdown it waits for `PLAYER_REGEN_ENABLED` on the queue the stand-down keeps, since
 Dock's regen and the doll hooks are down with the addon. While stood down the Forever ammo arrow's
 click and `Ammo.Open` refuse, so the picker registers nothing. No Blizzard function is replaced, and
-the drawer's own writes touch no Blizzard table; the exception is the `EquipmentFlyout_Hide` that
-`showArrows` calls on a locked flyout, whose OnHide writes the lock and the button tainted
-(`DEV-TAINT-QS-CLICK`, above).
+the drawer's own writes touch no Blizzard table, and it calls no Blizzard flyout function (#4, above).
 
 ### Opening the character sheet on WoW Forever
 
@@ -227,7 +227,29 @@ values (F-UI `Camelot/CharacterFrame.lua:710-729` -> `TextStatusBar.lua:110`). U
 raises: "attempt to compare a secret number value (execution tainted by 'OutfitterReborn')". So no
 code path here opens a closed CharacterFrame on Forever. `NS.Dock.Open` keeps the wish and prints
 the hint instead (`OPENS_SHEET`). Switching tabs on an open frame fires no OnShow and stays
-allowed.
+allowed. Two player clicks open it untainted: the broker's secure click (below) and the window key.
+
+### The window key's secure click on WoW Forever (#2)
+
+On Forever, `OutfitterRebornToggleWindow` (the *Toggle outfit window* binding's target, the same name
+on both clients so no key unbinds) is a hidden `SecureActionButtonTemplate` button built by
+`core/LauncherSetup.lua`. Retail keeps the plain button, since addon code may open the sheet there.
+
+- While the sheet is closed and the addon stands up, its action is `type = "click"` on
+  `CharacterMicroButton`, so the key press, a hardware event, runs Blizzard's `ToggleCharacter`
+  untainted. While the sheet is open, or the addon is stood down, the action is cleared, so the press
+  never closes an open sheet and a stood-down key opens nothing.
+- It is registered for the down edge only with `useOnKeyDown = true`, so the action and the plain
+  keys act on the same edge.
+- Its PreClick notes whether the sheet was closed. Its PostClick, addon code, asks the refusal helper,
+  then opens the window when the press opened the sheet (`NS.Dock.Open`), and otherwise runs the
+  launcher's Show window handler (`NS.Dock.Toggle(true)`).
+- The action follows CharacterFrame's OnShow and OnHide (`NS.WindowKey.Install`, from `Dock.Install`),
+  and Dock's stand-down and stand-up, through `NS.SecureQueue` (`windowkey.action`): in lockdown the
+  write waits for `PLAYER_REGEN_ENABLED`, and the queued write reads the sheet's state when it runs.
+  So a sheet opened or closed in combat leaves the action stale for that fight: one press can click
+  the micro button on an open sheet (closing it, and the window with it) or open nothing and print the
+  hint. Combat's end puts it right.
 
 ### The broker's secure click
 

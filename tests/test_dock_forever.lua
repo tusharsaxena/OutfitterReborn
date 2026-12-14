@@ -228,3 +228,72 @@ test("dock (Forever): Open with the character sheet closed keeps the wish and sa
     M.__world:openCharacter()
     assertTrue(NS.Dock.IsShown(), "the sheet's next show brings the window")
 end)
+
+-- ── OR#2: the Toggle outfit window key opens a closed sheet through a secure click ─────────────────
+-- core/LauncherSetup.lua: on Forever OutfitterRebornToggleWindow is a SecureActionButtonTemplate
+-- button whose action clicks CharacterMicroButton while the sheet is closed, cleared while it is open
+-- or the addon is stood down, and kept in step out of lockdown only (the regen replay).
+
+local function withMicro(M)
+    M.CharacterMicroButton = M.CreateFrame("Button", "CharacterMicroButton", M.UIParent)
+end
+
+--- The client's run of a key press on the secure button: PreClick, the secure action (a "click" action
+--- clicks its clickbutton, here the micro button's ToggleCharacter), PostClick.
+local function pressKey(M)
+    local key = M.OutfitterRebornToggleWindow
+    key:__fire("PreClick", "LeftButton", true)
+    if key:GetAttribute("type") == "click" and key:GetAttribute("clickbutton") == M.CharacterMicroButton then
+        M.ToggleCharacter()
+    end
+    key:__fire("PostClick", "LeftButton", true)
+end
+
+test("dock (Forever): the window key's secure action follows the sheet, out of lockdown only (OR#2)", function()
+    if not FOREVER then T.skip(FOREVER_ONLY) end
+    local NS, M = scene({ mutate = withMicro })
+    local key = M.OutfitterRebornToggleWindow
+    M.__world:closeCharacter()
+    -- red under: the plain button (no action), or one that never arms.
+    assertEqual(key:GetAttribute("type"), "click", "the closed sheet arms the micro-button click")
+    assertEqual(key:GetAttribute("clickbutton"), M.CharacterMicroButton)
+    M.__world:openCharacter()
+    -- red under: no OnShow hook (the key would click the micro button and close the open sheet).
+    assertEqual(key:GetAttribute("type"), nil, "an open sheet clears the action")
+    assertEqual(key:GetAttribute("clickbutton"), nil)
+    -- In lockdown the attribute cannot change; combat's end replays the sheet's state.
+    M.__world:setCombat(true)
+    M.__world:closeCharacter()
+    assertEqual(key:GetAttribute("type"), nil, "the write waited out lockdown")
+    M.__world:setCombat(false)
+    assertEqual(key:GetAttribute("type"), "click", "the regen replay armed it")
+    -- Stood down, the secure click is inert; standing up arms it again.
+    NS.SetByPath("enabled", false)
+    assertEqual(key:GetAttribute("type"), nil, "a stood-down addon leaves the key inert")
+    NS.SetByPath("enabled", true)
+    assertEqual(key:GetAttribute("type"), "click")
+end)
+
+test("dock (Forever): the window key opens the closed sheet and the window, then closes both (OR#2)", function()
+    if not FOREVER then T.skip(FOREVER_ONLY) end
+    local NS, M = scene({ mutate = withMicro })
+    M.__world:closeCharacter()
+    NS.Dock.Close()
+    M.__resetPrinted()
+    pressKey(M)
+    assertTrue(M.CharacterFrame:IsShown(), "the secure click opened the sheet")
+    -- red under: the PostClick toggling the window shut again, or Dock.Open's hint.
+    assertTrue(NS.Dock.IsShown(), "the press opened the window on the sheet")
+    assertFalse(table.concat(M.__printed(), "\n"):find("Open the character sheet", 1, true) ~= nil,
+        "the hint printed on a press that opened the sheet")
+    pressKey(M)
+    assertFalse(NS.Dock.IsShown(), "the second press closed the window")
+    assertFalse(M.CharacterFrame:IsShown(), "and the sheet with it, as the launcher's Show window does")
+    -- Stood down: the press opens nothing and says the refusal line.
+    NS.SetByPath("enabled", false)
+    M.__resetPrinted()
+    pressKey(M)
+    assertFalse(M.CharacterFrame:IsShown(), "a stood-down key opened the sheet")
+    assertTrue(table.concat(M.__printed(), "\n"):find("is disabled", 1, true) ~= nil, "no refusal line")
+    NS.SetByPath("enabled", true)
+end)

@@ -3,32 +3,6 @@
  "buildCreated": "2026-11-13 01:36:09",
  "candidates": [
   {
-   "id": 6783,
-   "key": "AURA_SPELL_STATE:6783",
-   "list": "AURA_SPELL_STATE",
-   "name": "Prowl",
-   "notes": [
-    "twin of 5215",
-    "lines: Feral Combat",
-    "auras: 16, 33"
-   ],
-   "source": "same-name",
-   "target": null
-  },
-  {
-   "id": 9913,
-   "key": "AURA_SPELL_STATE:9913",
-   "list": "AURA_SPELL_STATE",
-   "name": "Prowl",
-   "notes": [
-    "twin of 5215",
-    "lines: Feral Combat",
-    "auras: 16, 33"
-   ],
-   "source": "same-name",
-   "target": null
-  },
-  {
    "id": 184,
    "key": "DIFFICULTY_GROUPS.NONE:184",
    "list": "DIFFICULTY_GROUPS.NONE",
@@ -254,57 +228,6 @@
     "MaxPlayers 10"
    ],
    "source": "difficulty",
-   "target": null
-  },
-  {
-   "id": 1785,
-   "key": "FORM_SPELL_STATE:1785",
-   "list": "FORM_SPELL_STATE",
-   "name": "Stealth",
-   "notes": [
-    "twin of 1784",
-    "lines: Subtlety",
-    "auras: 16, 33, 36"
-   ],
-   "source": "same-name",
-   "target": null
-  },
-  {
-   "id": 1786,
-   "key": "FORM_SPELL_STATE:1786",
-   "list": "FORM_SPELL_STATE",
-   "name": "Stealth",
-   "notes": [
-    "twin of 1784",
-    "lines: Subtlety",
-    "auras: 16, 33, 36"
-   ],
-   "source": "same-name",
-   "target": null
-  },
-  {
-   "id": 1787,
-   "key": "FORM_SPELL_STATE:1787",
-   "list": "FORM_SPELL_STATE",
-   "name": "Stealth",
-   "notes": [
-    "twin of 1784",
-    "lines: Subtlety",
-    "auras: 16, 33, 36"
-   ],
-   "source": "same-name",
-   "target": null
-  },
-  {
-   "id": 9634,
-   "key": "FORM_SPELL_STATE:9634",
-   "list": "FORM_SPELL_STATE",
-   "name": "Dire Bear Form",
-   "notes": [
-    "hand: Dire Bear Form replaces Bear Form at level 40 on a vanilla client (its own form, not a rank of 5487)",
-    "auras: 4, 36, 77, 110, 668"
-   ],
-   "source": "hand",
    "target": null
   },
   {
@@ -668,14 +591,14 @@
  "flavor": "forever",
  "handMissing": [],
  "product": "wowf",
- "shipped": 92,
+ "shipped": 98,
  "shippedByKind": {
   "difficulty": 3,
   "icon": 24,
   "item": 40,
   "map": 8,
   "skillline": 8,
-  "spell": 9
+  "spell": 15
  },
  "sources": [
   {

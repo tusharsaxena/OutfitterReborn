@@ -32,22 +32,13 @@ open issues (§14); a row here leaves when its check passes or its owner rules.
 - **Smart unequip forgets across `/reload`** (O9): a trigger that equipped an outfit before a reload
   will not remove it after one, because "did equip" is runtime state.
 - **Rename no longer emits worn and removed events** (O16); no trigger relies on them.
-
-## Accepted risks
-
-- **A quick-slot click can leave the slot's flyout tainted for combat** (review 2026-11-29 F-001,
-  kept by owner ruling 2026-11-29, tracked in
-  [tusharsaxena/OutfitterReborn#4](https://github.com/tusharsaxena/OutfitterReborn/issues/4); the
-  accepted deviation `DEV-TAINT-QS-CLICK` in [ARCHITECTURE.md](ARCHITECTURE.md#documented-deviations),
-  against events-frames-taint-§10 and anti-pattern #131).
-  Clicking an empty character-sheet slot, or a slot with an item on the cursor, opens Blizzard's
-  equipment flyout from this addon's code, so the flyout's lock and item locations are written
-  tainted ([taint.md](taint.md)). A later pick from that slot's flyout in combat (a weapon swap) can
-  then fail with "Interface action failed because of an AddOn" (`ADDON_ACTION_BLOCKED` on
-  `PickupInventoryItem`, blamed on Outfitter Reborn). **Workaround:** open the flyout with the slot's
-  arrow (shown beside every slot while the drawer is on), not a slot click, before swapping in
-  combat; a `/reload` clears taint already left. Smoke T-1 of the 2026-11-29 review is the client
-  check ([smoke-tests.md](smoke-tests.md) §30.1).
+- **A slot click no longer opens the item flyout** (owner ruling 2026-12-13,
+  [tusharsaxena/OutfitterReborn#4](https://github.com/tusharsaxena/OutfitterReborn/issues/4); review
+  2026-11-29 F-001). The fork forced Blizzard's flyout open when you clicked an empty slot or a slot
+  with an item on the cursor. Doing that from addon code left the flyout tainted, so a later weapon swap
+  from it in combat could be blocked. Open a flyout with the slot's arrow (shown beside every slot while
+  *Show the flyout arrows and open flyouts outward* is on). WoW Forever's ammo slot keeps its click: it
+  opens the addon's own ammo picker, not Blizzard's flyout.
 
 ## The character sheet and its hosts
 
@@ -105,18 +96,29 @@ in [smoke-tests.md](smoke-tests.md) §12 for the owner's eye.
 The port's first step (the 2026-11-08 design, `superpowers/specs/2026-11-08-forever-port-design.md`)
 makes the addon Forever-compatible; these wait for step 2 or for an open probe.
 
-- **The ammo slot** (ruling D1) is not in the slot table yet: it needs a stack-aware equip path
-  (tusharsaxena/OutfitterReborn#1). The slot's arrow, and a click on the empty slot, open the addon's own
-  ammo picker (the owner's report, 2026-11-28; Blizzard's flyout lists no ammo), so ammo can be switched
-  from the sheet out of combat, but no outfit saves or wears it. The picker cannot empty the slot: the
-  client keeps the slot naming a type while any of it is carried (`forever-quirks.md`).
+- **The ammo slot** (ruling D1, tusharsaxena/OutfitterReborn#1) is in outfits, opt-in per outfit, but
+  an outfit cannot empty it (the client keeps it naming a carried type), the Equipment Manager's sets
+  never hold it (probe P11), and the bank's deposit and withdraw lists leave an outfit's ammo out. It
+  changes out of combat only, as every swap does. The slot's arrow, and a click on the empty slot, open
+  the addon's own ammo picker (the owner's report, 2026-11-28; Blizzard's flyout lists no ammo). The
+  picker cannot empty the slot either: the client keeps the slot naming a type while any of it is
+  carried (`forever-quirks.md`).
 - **The sheet is the player's to open** (the owner's report, 2026-11-09). Forever's CharacterFrame
   OnShow compares the player frame's secret health values, which raises when addon code opened it.
-  `/or show`, the *Toggle outfit window* key, the minimap menu's and the broker menu's *Open outfit
-  window* keep the wish and print *Open the character sheet to see the outfit window.*; the next sheet
-  open brings the window. The broker display's left-click opens it through a secure click. A secure
-  key binding could open it the same way; not built.
-- **Spell ranks** (D10): a trigger keyed by a Retail spell ID matches only that rank's ID.
+  `/or show`, the minimap menu's and the broker menu's *Open outfit window* keep the wish and print
+  *Open the character sheet to see the outfit window.*; the next sheet open brings the window. The
+  broker display's left-click and the *Toggle outfit window* key open it through a secure click on the
+  character micro button (#2, `taint.md`). The key's action can only change out of combat: a sheet
+  opened or closed in combat leaves it stale until combat ends, so one press may close the sheet or
+  print the hint instead.
+- **Spell ranks** (D10, ruled 2026-12-14): the built-in form and aura triggers match every rank WoW
+  Forever has in its 1.60.1 DB2 tables: *Druid: Bear Form* also fires in Dire Bear Form (9634),
+  *Druid: Prowl* at ranks 2 and 3 (6783, 9913) and *Rogue: Stealth* at ranks 2 to 4 (1785 to 1787),
+  each a Forever-only key in `defaults/TriggerData.lua`. The other spell-keyed triggers (Ghost Wolf,
+  Feign Death, Cat, Travel and Moonkin Form, Shadowmeld) have one rank there. A rank a later Forever
+  build adds is found by `validate-seeds forever` and ships by the same ruling. The *Spellcast* and
+  *Has Buff* lists are the player's own: they match the ids listed, so a ranked spell lists each rank
+  the player wants matched.
 - **No Forever seed data:** no Forever spec outfits, optimizer weights for the vanilla stats, or
   gathering and lockpicking tooltip wording beyond Retail's.
 - **Spec cases on the forever kit profile** run on the mock's Retail spec lists (three or four per

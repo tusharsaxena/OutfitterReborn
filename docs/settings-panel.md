@@ -15,7 +15,7 @@ there is no LoadOnDemand split (H21; the comment is in `settings/OptionsSetup.lu
 |---|---|
 | General | Master controls, item tooltips and how outfits change (automatic changes, equip behavior), the skin, and key bindings |
 | Outfit Bar | Whether the bar shows, opacity in combat; its layout (Grouped or Collapsed), the icons (their size, how they mark the worn outfit, their border), category labels, and its window frame (background and border) |
-| Outfit Window | The character sheet's button and slot check boxes and the window's gap from the sheet; the sheet's item flyout (click-to-open and the flyout arrows); which item sections the list shows and which marks an outfit row draws |
+| Outfit Window | The character sheet's button and slot check boxes and the window's gap from the sheet; the sheet's item flyout (its sort and worn-item filter, and the flyout arrows); which item sections the list shows and which marks an outfit row draws |
 | Profiles | AceDB profiles: settings only; outfits belong to each character |
 
 ## Landing page
@@ -68,7 +68,7 @@ handler is the one route, so the panel, `/or auto`, the key bindings and a profi
 it the same way. The act is drawn by `NS.GENERAL_AFTER_GROUP["Behavior"]`, after the tab's last row
 (options-ui-§7). Tooltips comes first so the act follows *Outfit changes*, the subject it belongs to
 (settings rework 2026-12-09). Until that rework the tooltip rows were a tab of their own and the
-flyout's click-to-open row (`quickSlots.enabled`) closed this tab under a *Character sheet* heading;
+flyout's row (`quickSlots.enabled`, then the click-to-open, which #4 dropped) closed this tab under a *Character sheet* heading;
 it is now on Outfit Window > Character sheet > Item flyouts.
 
 The General Defaults tooltip names what it resets: Master controls, Behavior and the skin, then
@@ -109,6 +109,7 @@ on the right, and the header drags it. Tabs in declaration order:
 | `bar.shown` | `false` | Show outfit bar |
 | `bar.combatAlpha` | `1.0` (0 to 1, step 0.05) | Opacity in combat (%) |
 | `bar.position` | `TOPLEFT 200 -200` | Outfit bar position (`skipRender`; encodes `profile.windows.bar`) |
+| `bar.folded` | `false` | Outfit bar minimized (`skipRender`; the header's minimize mark writes it, MIN-OR) |
 | *(after the tab)* | button | Reset position: `NS.ApplyDefault` on `bar.position`, the Master button's twin |
 
 ### Layout
@@ -174,7 +175,7 @@ on every skin switch).
 **No second switches** (options-ui-§15): scale, opacity, the lock, Reset position and General
 visibility are the Master controls' and govern this one frame. The header's lock writes `locked`
 and its close writes `bar.shown = false`, the same rows (in test mode the close only dismisses the
-bar for that test session and writes nothing); hiding the bar in combat is General
+bar for that test session and writes nothing); its minimize mark writes `bar.folded`; hiding the bar in combat is General
 visibility, which the combat opacity row's tooltip points to. Every color has its FromSkin
 companion, default on (skinning-§6).
 
@@ -189,7 +190,7 @@ its own get/set are its storage.
 `settings/OutfitWindow.lua`, page `window` (smoke round 3 E11): everything configurable about the
 docked outfit window and the sheet surfaces it brings. The Master controls govern the bar only, so
 the window takes no scale, opacity or lock here (it draws at its own fixed 1.25, `NS.Window.SCALE`).
-The Defaults tooltip says it resets every Outfit Window setting, the item flyout's click-to-open
+The Defaults tooltip says it resets every Outfit Window setting, the item flyout's sorting
 included. Tabs in declaration order:
 
 ### Character sheet
@@ -199,13 +200,13 @@ included. Tabs in declaration order:
 | Outfit window | `window.sheetButton` | `true` | Show the button on the character sheet: off, the button stays hidden (still anchored); the window opens from the minimap button, a key binding or `/or show` |
 | Outfit window | `window.slotBoxes` | `true` | Show slot check boxes: off, no box shows for any selection |
 | Outfit window | `window.dockGap` | `0` (0 to 40) | Gap from the character sheet (px): sheet units right of the dock's edge; never the alone test window |
-| Item flyouts | `quickSlots.enabled` | `true` | Open the item flyout when you click an empty slot or drop an item on it: reacts with `NS.QuickSlots.SetEnabled(v)`; the hook bodies read the row themselves |
+| Item flyouts | `quickSlots.enabled` | `true` | Sort the item flyout and leave out what you're wearing: the flyout's order and worn-item filter, and on WoW Forever the ammo slot's click (the ammo picker). A slot click no longer opens Blizzard's flyout (#4), so the key keeps its old name. Reacts with `NS.QuickSlots.SetEnabled(v)`; the hook bodies read the row themselves |
 | Item flyouts | `window.drawer` | `true` | Show the flyout arrows and open flyouts outward, on the character sheet whether or not the window is open (Forever smoke feedback S7): off, the arrows and flyouts stay Blizzard's |
 
 The two *Item flyouts* rows are two states of the sheet's item flyout, side by side since the settings
-rework 2026-12-09 moved `quickSlots.enabled` here from General > Behavior: the click row is the
-flyout's lists and clicks, the drawer row its arrows and where it opens. Neither depends on the other
-or on the outfit window, so neither carries a `disabledIf`; their tooltips say so. The click row's
+rework 2026-12-09 moved `quickSlots.enabled` here from General > Behavior: the sort row is the
+flyout's lists (and the Forever ammo slot's click), the drawer row its arrows and where it opens. Neither depends on the other
+or on the outfit window, so neither carries a `disabledIf`; their tooltips say so. The sort row's
 literal is declared in `settings/OutfitWindow.lua`, since a page's rows sort by declaration order.
 
 ### List

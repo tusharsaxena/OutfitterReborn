@@ -107,9 +107,11 @@ local function scoredByAll(info, resolved, job)
     return true
 end
 
+-- WoW Forever's ammo is no candidate (a stack slot, OR#1): an optimized outfit leaves the slot as worn.
 local function isCandidate(info, resolved, job)
     local II = NS.ItemInfo
-    return info.slot ~= nil and II.Bind(info) ~= "boe" and II.Usable(info) and scoredByAll(info, resolved, job)
+    return info.slot ~= nil and not NS.ItemData.STACK_SLOTS[info.slot] and II.Bind(info) ~= "boe"
+        and II.Usable(info) and scoredByAll(info, resolved, job)
 end
 
 local function candidates(cache, resolved, job)

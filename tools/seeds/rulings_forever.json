@@ -1,11 +1,11 @@
 {
   "AURA_SPELL_STATE:6783": {
-    "reason": "needs owner review: a higher Prowl rank on the Feral Combat line (MOD_STEALTH); ruling D10 (one base spell or per-rank lists per client) waits on probes P3/P4, and the TriggerData.lua note says Forever's higher ranks wait for that data",
-    "ruling": "reject"
+    "reason": "owner ruling D10, 2026-12-14 (every rank matches): Prowl rank 2 on the Feral Combat line (MOD_STEALTH), shipped as a Forever-only key through NS.PerClient feeding STEALTH",
+    "ruling": "accept"
   },
   "AURA_SPELL_STATE:9913": {
-    "reason": "needs owner review: a higher Prowl rank on the Feral Combat line (MOD_STEALTH); ruling D10 (one base spell or per-rank lists per client) waits on probes P3/P4, and the TriggerData.lua note says Forever's higher ranks wait for that data",
-    "ruling": "reject"
+    "reason": "owner ruling D10, 2026-12-14 (every rank matches): Prowl rank 3 on the Feral Combat line (MOD_STEALTH), shipped as a Forever-only key through NS.PerClient feeding STEALTH",
+    "ruling": "accept"
   },
   "DIFFICULTY_GROUPS.NONE:184": {
     "reason": "needs owner review: a Normal party row; PROBE P17 (smoke F2-3) decides which id a Forever dungeon answers, and this build has six (1, 184, 198, 201, 207, 215)",
@@ -84,20 +84,20 @@
     "ruling": "reject"
   },
   "FORM_SPELL_STATE:1785": {
-    "reason": "needs owner review: a higher Stealth rank on the Subtlety line (shapeshift aura 36); ruling D10 (one base spell or per-rank lists per client) waits on probes P3/P4, and the TriggerData.lua note says Forever's higher ranks wait for that data",
-    "ruling": "reject"
+    "reason": "owner ruling D10, 2026-12-14 (every rank matches): Stealth rank 2 on the Subtlety line (shapeshift aura 36), shipped as a Forever-only key through NS.PerClient feeding STEALTH",
+    "ruling": "accept"
   },
   "FORM_SPELL_STATE:1786": {
-    "reason": "needs owner review: a higher Stealth rank on the Subtlety line (shapeshift aura 36); ruling D10 (one base spell or per-rank lists per client) waits on probes P3/P4, and the TriggerData.lua note says Forever's higher ranks wait for that data",
-    "ruling": "reject"
+    "reason": "owner ruling D10, 2026-12-14 (every rank matches): Stealth rank 3 on the Subtlety line (shapeshift aura 36), shipped as a Forever-only key through NS.PerClient feeding STEALTH",
+    "ruling": "accept"
   },
   "FORM_SPELL_STATE:1787": {
-    "reason": "needs owner review: a higher Stealth rank on the Subtlety line (shapeshift aura 36); ruling D10 (one base spell or per-rank lists per client) waits on probes P3/P4, and the TriggerData.lua note says Forever's higher ranks wait for that data",
-    "ruling": "reject"
+    "reason": "owner ruling D10, 2026-12-14 (every rank matches): Stealth rank 4 on the Subtlety line (shapeshift aura 36), shipped as a Forever-only key through NS.PerClient feeding STEALTH",
+    "ruling": "accept"
   },
   "FORM_SPELL_STATE:9634": {
-    "reason": "needs owner review: Dire Bear Form (Feral Combat, shapeshift aura 36) is the bear a level-40 vanilla druid wears, so FORM_BEAR misses it; a Forever-only key needs the NS.PerClient shape and ruling D10 (one base spell or per-rank lists per client) waits on probes P3/P4, and the TriggerData.lua note says Forever's higher ranks wait for that data",
-    "ruling": "reject"
+    "reason": "owner ruling D10, 2026-12-14 (every rank matches): Dire Bear Form (Feral Combat, shapeshift aura 36) supersedes Bear Form at level 40, shipped as a Forever-only key through NS.PerClient feeding FORM_BEAR",
+    "ruling": "accept"
   },
   "Zones.NEW:2997": {
     "reason": "needs owner review: Forever's Map has Darkspear Islands as InstanceType 3; ruling D3 lists only AV, WSG and AB for Forever, so a row is the owner's call; the generic Battleground row already matches it by instance type",

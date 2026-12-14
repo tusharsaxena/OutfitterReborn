@@ -51,12 +51,20 @@ local function holdsBothHands(item)
     return item ~= nil and item.id ~= 0 and NS.ItemInfo.UsesBothHands(item)
 end
 
+-- A stack slot (WoW Forever's ammo, OR#1) reading empty: its last stack was spent (shot away or
+-- sold), never a hand swap, since no client call empties the slot. It is neither recorded nor put in
+-- the temporary outfit, and it does not hold back SWAP_COMPLETE (OR-REV).
+local function spentStack(slot, item)
+    return ID.STACK_SLOTS[slot] == true and (item == nil or item.id == 0)
+end
+
 -- The slots whose item changed since `prev` (GetNewItemsOutfit), each with what is worn there now.
 local function diffAgainst(prev, now)
     local out, any = {}, false
     local skipOffHand = holdsBothHands(prev.MainHandSlot)
     for _, slot in ipairs(ID.SLOT_NAMES) do
-        if not (slot == OFF_HAND and skipOffHand) and not sameCopy(prev[slot], now[slot]) then
+        if not (slot == OFF_HAND and skipOffHand) and not spentStack(slot, now[slot])
+            and not sameCopy(prev[slot], now[slot]) then
             out[slot] = now[slot]
             any = true
         end
@@ -79,7 +87,7 @@ end
 
 local function sameOutfit(a, b, cache)
     for _, slot in ipairs(ID.SLOT_NAMES) do
-        if not matches(cache, b, slot, a[slot]) then return false end
+        if not spentStack(slot, a[slot]) and not matches(cache, b, slot, a[slot]) then return false end
     end
     return true
 end

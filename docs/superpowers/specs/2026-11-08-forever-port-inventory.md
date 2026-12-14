@@ -420,7 +420,8 @@ already. **OK.** Outfitter stores no `Name-Realm` key of its own (grep: no `GetR
 - **D9. The stat list.** *Recommendation:* step 1 drops HAS, VER and MAS on Forever (absent, not zero rows). Step 2
   adds the vanilla stats once P14 shows the keys `GetItemStats` returns.
 - **D10. Rank handling.** *Recommendation:* for forms and auras, match by base spell if P3/P4 show Forever maps
-  ranks to a base. Otherwise keep per-client ID lists (step 2 seed).
+  ranks to a base. Otherwise keep per-client ID lists (step 2 seed). *Ruled 2026-12-14: per-client ID lists,
+  every rank (see the design's D10 row).*
 
 ## 3. Proposed scope
 

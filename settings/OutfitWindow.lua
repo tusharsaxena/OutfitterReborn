@@ -3,15 +3,15 @@ local _, NS = ...
 -- between Outfit Bar and Profiles. Everything configurable about the docked outfit window and the
 -- character-sheet surfaces it brings. Tabs: Character sheet, in two subsections (settings rework
 -- 2026-12-09): Outfit window (the sheet's button, the slot check boxes, the gap between the sheet and
--- the window) and Item flyouts (the flyout's click-to-open, the flyout arrows' drawer); and List (which
+-- the window) and Item flyouts (the flyout's sort and worn-item filter, the flyout arrows' drawer); and List (which
 -- item sections the window lists, which marks an outfit row draws, and the default outfit icon).
 --
 -- NO SECOND SWITCHES (options-ui-§15). Each row is a state no other row holds. The Master controls
 -- govern the outfit bar only (the window follows the character sheet, O14), so the window takes no
 -- scale, opacity or lock here. The two Item flyouts rows are two states of the character sheet's
--- flyout: `quickSlots.enabled` is its lists and clicks, `window.drawer` its arrows and where it opens.
+-- flyout: `quickSlots.enabled` is its lists (and the Forever ammo slot's click), `window.drawer` its arrows and where it opens.
 -- Both follow the paper doll whether or not the outfit window is open (Forever smoke S7,
--- modules/QuickSlots.lua), so neither takes a disabledIf. The click row's literal lives here, not
+-- modules/QuickSlots.lua), so neither takes a disabledIf. The list row's literal lives here, not
 -- restamped in settings/General.lua, because a page's rows sort by declaration order: one declared in
 -- an earlier file would sort ahead of every row here and split the Item flyouts run in two. The page
 -- draws no color, so no FromSkin companion is owed (skinning-§6), and no font, border or bar block, so
@@ -63,9 +63,9 @@ NS.RegisterSchemaRows({
       startsLine = true, label = L["Gap from the character sheet (px)"], default = D.dockGap,
       tooltip = L["Space between the character sheet's right edge and the outfit window, in pixels."] },
     { path = "quickSlots.enabled", page = PAGE, group = SHEET, subgroup = FLYOUTS, type = "bool",
-      label = L["Open the item flyout when you click an empty slot or drop an item on it"],
+      label = L["Sort the item flyout and leave out what you're wearing"],
       default = NS.defaults.profile.quickSlots.enabled,
-      tooltip = L["Shows the items that fit a character-sheet slot, so you can pick one to put on. The slot arrows are the next setting, and they work with this one off."],
+      tooltip = L["When you open a character-sheet slot's flyout with its arrow, lists the items that fit it best first and leaves out the ones you already wear. On WoW Forever it also lets a click on the ammo slot open the ammo picker. The slot arrows are the next setting, and they work with this one off."],
       -- The hook bodies read the row themselves, so a profile switch needs no call.
       onChange = function(v) NS.QuickSlots.SetEnabled(v) end },
     { path = "window.drawer", page = PAGE, group = SHEET, subgroup = FLYOUTS, type = "bool",
@@ -129,7 +129,7 @@ NS.WINDOW_PAGE = {
     key             = PAGE,
     title           = L["Outfit Window"],
     panelName       = "OutfitterRebornWindowPanel",
-    defaultsTooltip = L["Restore every Outfit Window setting to its default, the item flyout's click-to-open included."],
+    defaultsTooltip = L["Restore every Outfit Window setting to its default, the item flyout's sorting included."],
     afterGroup      = { [LIST] = afterList },
 }
 

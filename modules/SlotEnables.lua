@@ -63,8 +63,13 @@ local COLUMN = {
     MainHandSlot = "BOTTOM", SecondaryHandSlot = "BOTTOM",
 }
 -- WoW Forever's ranged slot (ruling D2) sits in the bottom row after the off-hand, its box on the
--- slot's TOPRIGHT corner like the main hand's. Smoke: the box clears the off-hand's.
-if NS.CLIENT == "forever" then COLUMN.RangedSlot = "BOTTOM" end
+-- slot's TOPRIGHT corner like the main hand's. Smoke: the box clears the off-hand's. Its ammo slot
+-- (OR#1) is the bottom row's last, its box on the TOPRIGHT corner too; an Equipment Manager outfit
+-- cannot hold ammo (Blizzard's sets do not store it, probe P11), so the box hides for one.
+if NS.CLIENT == "forever" then
+    COLUMN.RangedSlot = "BOTTOM"
+    COLUMN.AmmoSlot = "BOTTOM"
+end
 SE.COLUMN = COLUMN
 local BOX_TOPLEFT = { SecondaryHandSlot = true }
 local BOX_SIZE, BOX_INSET = 14, 2
@@ -226,7 +231,9 @@ function SE.Update()
     local sel = NS.Stack.Selected()
     if not sel then return end
     local cache = NS.Inventory.Cache()
+    local em = NS.Outfits.IsEM(sel)
     for _, cb in ipairs(order) do
+        cb:SetShown(not (em and NS.ItemData.STACK_SLOTS[cb.slot]))
         local state = NS.Outfits.SlotState(sel, cb.slot, cache)
         cb.state = state
         cb:SetChecked(state == "on")

@@ -21,6 +21,12 @@ local _, NS = ...
 -- off-hand clear (B2: it re-inserted one on every visit); there are no classes, so no constructor
 -- returns an undefined global (B4); and the four swap fixes have one spelling (the legacy
 -- FixSlotSwapChange call named a fixSlotSwapChange method).
+--
+-- STACK SLOTS (NS.ItemData.STACK_SLOTS: WoW Forever's ammo slot, OR#1). An outfit's ammo plans like
+-- any other item: Find picks the first carried stack of its id, and the change carries that bag
+-- location as `to` (Equip executes it through NS.Moves.EquipStack). An empty marker there plans
+-- nothing: the client cannot empty the slot while its type is carried. ForMoves leaves the slot out:
+-- the bank lists move gear, not a stack of a consumable.
 
 local Changes = {}
 NS.Changes = Changes
@@ -95,6 +101,7 @@ local function addSlot(env, work, slot, glitch)
     local current = env.worn(slot)
     -- Under the glitch the off hand reads empty: the TGFix change already takes it off.
     if glitch and slot == OH then current = nil end
+    if isEmptyMarker(item) and NS.ItemData.STACK_SLOTS[slot] then return end
     local change = newChange(slot, item.name)
     addUnique(change, current, -1)
     if isEmptyMarker(item) then
@@ -153,7 +160,7 @@ function Changes.ForMoves(items, cache, filter, pass)
     pass = pass or cache:BeginPass()
     local out, phantom = {}, NS.ItemData.PHANTOM_IDS
     for _, slot in ipairs(NS.ItemData.SLOT_NAMES) do
-        local item = items and items[slot]
+        local item = not NS.ItemData.STACK_SLOTS[slot] and items and items[slot]
         if item and not isEmptyMarker(item) and not phantom[item.id] then
             local info = cache:FindOrAlt(item, pass)
             if info and (filter == nil or filter(info)) then

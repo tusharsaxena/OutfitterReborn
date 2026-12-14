@@ -67,8 +67,9 @@ local FOREVER = dofile("tests/_kit/mock_client.lua").current() == "forever"
 
 test("triggers: CATEGORY_ORDER, ids unique SCREAMING_SNAKE, categories and real classFiles", function()
     local C = NS.TriggerCatalog
-    assertEqual(table.concat(C.CATEGORY_ORDER, ","), "GENERAL,TRADE,PVP,QUEST,ENTERTAIN,CLASS")
-    local cats, seen = {}, {}
+    -- red under: ENTERTAIN back in the order (the OR-3 audit merged its two rows into GENERAL).
+    assertEqual(table.concat(C.CATEGORY_ORDER, ","), "GENERAL,TRADE,PVP,QUEST,CLASS")
+    local cats, seen = { SPEC = true }, {}                  -- TALENT_TREE files with the spec rows (OR-3)
     for _, c in ipairs(C.CATEGORY_ORDER) do cats[c] = true end
     for _, row in ipairs(C.rows) do
         assertTrue(row.id:find("^%u[%u%d_]*$") ~= nil, row.id .. " is not SCREAMING_SNAKE")
@@ -80,11 +81,13 @@ test("triggers: CATEGORY_ORDER, ids unique SCREAMING_SNAKE, categories and real 
         assertTrue(type(row.desc) == "string" and row.desc ~= "", row.id .. " has a description")
         assertTrue((row.family ~= nil) ~= (BESPOKE[row.id] == true), row.id .. ": a family XOR a bespoke condition")
     end
-    -- 40 static rows + 33 zone rows = the 73 static ports of design §6.8. WoW Forever builds 34 of
-    -- the 40 (the four content quests, Pet Battle and Tree of Life are Retail's, clients-§4) + 4 zones.
+    -- 40 static rows + 33 zone rows = the 73 static ports of design §6.8. Retail builds 39 of the 40
+    -- (SPIRIT_REGEN is Forever's, the OR-3 audit) + 33 zones. WoW Forever builds 33 of the 40 (the four
+    -- content quests, Pet Battle, Tree of Life and, since OR-3, TALENT_TREE are Retail's, clients-§4)
+    -- + 4 zones.
     assertEqual(#C.rows, 40)
     for _, z in ipairs(NS.Zones.rows) do assertNil(seen[z.id], z.id .. " is also a catalog row") end
-    assertEqual(#NS.Triggers.All(), FOREVER and 38 or 73, "no spec rows without a class (the shared instance)")
+    assertEqual(#NS.Triggers.All(), FOREVER and 37 or 72, "no spec rows without a class (the shared instance)")
 end)
 
 test("triggers: every event is a pseudo key or UPPER_SNAKE, and every state one is produced", function()
@@ -119,7 +122,7 @@ test("triggers: no pseudo key reaches RegisterEvent when every descriptor is bou
         ns.Outfits.Create("Outfit " .. n, {}, { trigger = desc.id })
     end
     assertEqual(ns.TriggerBinder.BindAll(), n, "every descriptor bound")
-    assertTrue(#names > 20, "game events were registered")
+    assertTrue(#names > 15, "game events were registered: " .. #names)
     for _, e in ipairs(names) do
         assertFalse(ns.Triggers.IsPseudo(e), e .. " reached RegisterEvent")
         assertTrue(e:find(":", 1, true) == nil, e .. " reached RegisterEvent")
@@ -221,11 +224,14 @@ test("triggers: List and Categories offer class rows to their class only, sorted
         for i, d in ipairs(list) do out[i] = d.id end
         return table.concat(out, ",")
     end
-    assertEqual(table.concat(T2.Categories("WARRIOR"), ","), "GENERAL,TRADE,PVP,QUEST,ENTERTAIN")
-    assertEqual(table.concat(T2.Categories("DRUID"), ","), "GENERAL,TRADE,PVP,QUEST,ENTERTAIN,CLASS")
+    -- The OR-3 regroup: TALENT_TREE is SPEC's on Retail (and absent on WoW Forever), and Forever has no
+    -- QUEST category (Quest Turn-in, its only row there, files under TRADE).
+    assertEqual(table.concat(T2.Categories("WARRIOR"), ","), FOREVER and "GENERAL,TRADE,PVP" or "GENERAL,TRADE,PVP,QUEST,SPEC")
+    assertEqual(table.concat(T2.Categories("DRUID"), ","),
+        FOREVER and "GENERAL,TRADE,PVP,CLASS" or "GENERAL,TRADE,PVP,QUEST,CLASS,SPEC")
     -- red under: visible() ignoring `class`.
-    assertTrue(not ids(T2.List("TRADE", "WARRIOR")):find("LOCKPICKING"), "a rogue's row for a warrior")
-    assertTrue(ids(T2.List("TRADE", "ROGUE")):find("LOCKPICKING") ~= nil)
+    assertTrue(not ids(T2.List("CLASS", "WARRIOR")):find("LOCKPICKING"), "a rogue's row for a warrior")
+    assertTrue(ids(T2.List("CLASS", "ROGUE")):find("LOCKPICKING") ~= nil)
     local names, prev = T2.List("TRADE", "ROGUE"), ""
     for _, d in ipairs(names) do
         assertTrue(d.name:lower() >= prev, d.name .. " out of order")
@@ -260,10 +266,11 @@ test("triggers: SPEC_1..N are named '<class>: <spec>', and retried until the spe
     local d = ns.Triggers.Get("SPEC_2")
     assertEqual(d.name, "Druid: Feral")
     assertEqual(d.class, "DRUID")
-    assertEqual(d.category, "SPEC")
+    assertEqual(d.category, FOREVER and "CLASS" or "SPEC")      -- Forever's one spec files under CLASS (OR-3)
     assertTrue(d.initial, "evaluated at bind")
     assertNil(ns.Triggers.Get("SPEC_5"))
-    assertEqual(table.concat(ns.Triggers.Categories("DRUID"), ","), "GENERAL,TRADE,PVP,QUEST,ENTERTAIN,CLASS,SPEC")
+    assertEqual(table.concat(ns.Triggers.Categories("DRUID"), ","),
+        FOREVER and "GENERAL,TRADE,PVP,CLASS" or "GENERAL,TRADE,PVP,QUEST,CLASS,SPEC")
     assertTrue(M ~= nil)
 
     -- red under: building the spec rows once at Finalize only (a login with the data late keeps none).
@@ -596,4 +603,90 @@ test("triggers: SavePet and RestorePet put the cook's pet back, or dismiss the o
     M.C_PetJournal.SummonPetByGUID("BattlePet-0-000000000003")
     E.RestorePet(ctx)
     assertEqual(table.concat(calls, ","), "summon BattlePet-0-000000000001,dismiss BattlePet-0-000000000003")
+end)
+
+-- ── the OR-3 audit (docs/superpowers/specs/2026-12-14-trigger-audit-design.md) ──────────────────
+
+-- Every catalog row's clients after the audit, as its verdict table gives them: "both", "retail" or
+-- "forever". A row that moves to or from a client changes this table and the spec's table together.
+local AUDIT_CLIENTS = {
+    IN_DUNGEON = "both", INSTANCE_DIFFICULTY = "both", HAS_BUFF = "both", TARGET = "both",
+    TRINKET_QUEUE = "both", FEET_QUEUE = "both", IN_ZONES = "both", TALENT_TREE = "retail",
+    SPIRIT_REGEN = "forever", SPELLCAST = "both", DANCE = "both", COMPANION = "both",
+    GATHER_HERBALISM = "both", GATHER_MINING = "both", GATHER_SKINNING = "both", RIDING = "both",
+    SWIMMING = "both", FISHING = "both", DINING = "both", FALLING = "both", RESTING = "both",
+    COOKING = "both", PET_BATTLE = "retail", PVP_FLAGGED = "both",
+    QUEST_ARGENT_TOURNAMENT = "retail", QUEST_VIGILANCE_ON_WINGS = "retail", QUEST_FLAME_LEVIATHAN = "retail",
+    QUEST_MULTIPHASE_SURVEY = "retail", QUEST_TURNIN = "both",
+    DRUID_CASTER = "both", DRUID_BEAR = "both", DRUID_CAT = "both", DRUID_TRAVEL = "both",
+    DRUID_MOONKIN = "both", DRUID_TREE = "retail", DRUID_PROWL = "both", LOCKPICKING = "both",
+    ROGUE_STEALTH = "both", SHAMAN_GHOST_WOLF = "both", HUNTER_FEIGN_DEATH = "both",
+}
+
+test("triggers: each catalog row exists on exactly the clients the OR-3 audit's verdict table gives", function()
+    local here = FOREVER and "forever" or "retail"
+    local rows = {}
+    for _, row in ipairs(NS.TriggerCatalog.rows) do
+        rows[row.id] = true
+        local want = AUDIT_CLIENTS[row.id]
+        assertTrue(want ~= nil, row.id .. " has no verdict in the audit table")
+        -- red under: SPIRIT_REGEN's `clients = FOREVER` or TALENT_TREE's `clients = RETAIL` dropped.
+        assertEqual(NS.Triggers.Get(row.id) ~= nil, want == "both" or want == here, row.id .. " on " .. here)
+    end
+    for id in pairs(AUDIT_CLIENTS) do assertTrue(rows[id] == true, id .. " is in the audit table but not a row") end
+end)
+
+-- The game events the triggers register, each found by the audit in BOTH clients' generated API
+-- documentation (Blizzard_APIDocumentationGenerated: wow-ui-source@ff5f9e7, live 12.1.7, and
+-- @733304d, forever 1.60.1). A new event is verified there before it joins this list.
+local VERIFIED_EVENTS = {}
+for _, e in ipairs({
+    "ACTIVE_PLAYER_SPECIALIZATION_CHANGED", "GROUP_ROSTER_UPDATE", "PET_BATTLE_CLOSE",
+    "PET_BATTLE_OPENING_DONE", "PLAYER_DIFFICULTY_CHANGED", "PLAYER_ENTERING_WORLD", "PLAYER_FLAGS_CHANGED",
+    "PLAYER_REGEN_ENABLED", "PLAYER_TALENT_UPDATE", "PLAYER_TARGET_CHANGED", "PLAYER_UPDATE_RESTING",
+    "QUEST_FINISHED", "QUEST_LOG_UPDATE", "QUEST_PROGRESS", "TRADE_SKILL_CLOSE", "TRADE_SKILL_SHOW",
+    "UNIT_ENTERED_VEHICLE", "UNIT_EXITED_VEHICLE", "UNIT_SPELLCAST_START", "UPDATE_MOUSEOVER_UNIT",
+    "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "ZONE_CHANGED_NEW_AREA",
+}) do VERIFIED_EVENTS[e] = true end
+
+test("triggers: every game event a trigger registers is one the OR-3 audit verified on both clients", function()
+    local ns = finalized(nil, function(M) M.__world:setClass("DRUID", 1) end)
+    for _, desc in ipairs(ns.Triggers.All()) do
+        for _, e in ipairs(desc.events) do
+            -- red under: a row given an event the audit never checked against the frozen API docs.
+            if not ns.Triggers.IsPseudo(e) then
+                assertTrue(VERIFIED_EVENTS[e] == true, desc.id .. ": " .. e .. " is not in the verified list")
+            end
+        end
+    end
+end)
+
+test("triggers: after the OR-3 regroup only a per-class category holds three rows or fewer", function()
+    -- The owner's ruling (2026-12-13): only a category of three rows or fewer merges. CLASS and SPEC are
+    -- per class, so they may be short; every shared category is longer than three on its client.
+    local ns = finalized(nil, function(M) M.__world:setClass("DRUID", 1) end)
+    for _, cat in ipairs(ns.Triggers.Categories("DRUID")) do
+        if cat ~= "CLASS" and cat ~= "SPEC" then
+            -- red under: ENTERTAIN back with its two rows, or Quest Turn-in alone under QUEST on Forever.
+            assertTrue(#ns.Triggers.List(cat, "DRUID") > 3, cat .. " holds " .. #ns.Triggers.List(cat, "DRUID"))
+        end
+    end
+end)
+
+test("triggers: C.MOVED removes an id only on a client the catalog leaves it off, and maps to real rows", function()
+    local byId = {}
+    for _, row in ipairs(NS.TriggerCatalog.rows) do byId[row.id] = row end
+    for id, entry in pairs(NS.TriggerCatalog.MOVED) do
+        assertTrue(byId[id] ~= nil, id .. " is a catalog row (ids stay stable: the owner's ruling)")
+        assertEqual(type(entry.name), "string", id .. " names itself for the chat line")
+        for _, client in ipairs({ "retail", "forever" }) do
+            local to = entry[client]
+            if to == false then
+                -- red under: removing a stored trigger on a client where it still works.
+                assertEqual(AUDIT_CLIENTS[id] == "both" or AUDIT_CLIENTS[id] == client, false, id .. " on " .. client)
+            elseif to ~= nil then
+                assertTrue(byId[to] ~= nil, id .. " maps to " .. tostring(to) .. ", which is no row")
+            end
+        end
+    end
 end)

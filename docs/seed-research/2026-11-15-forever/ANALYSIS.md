@@ -53,9 +53,22 @@ Shadowmeld 20580 (probe P4), Lockpicking 633 and the three Classic battleground 
 ## Re-check next time
 
 - The D10 ruling and probes P3, P4: once ruled, the rank candidates above become accepts or stay
-  rejected by that ruling.
+  rejected by that ruling. *Ruled 2026-12-14, see the addendum below.*
 - Smoke F2-3 to F2-5: each reports the difficulty or map id an instance answered; the matching
   candidate here is then added to its group by hand, the rest rejected on the probe.
 - Any new InstanceType 3 map (a Forever battleground) and any new Difficulty row.
 - Whether the shared item and zone tables should split per client (clients-§5), which would turn the
   25 item keeps and 5 zone keeps into removals from Forever's half.
+
+## Addendum, 2026-12-14: owner ruling D10
+
+The owner ruled D10 on 2026-12-14 ("need more than just rank 1"): every rank matches. The six rank
+rejects above were re-ruled `accept` citing "owner ruling D10, 2026-12-14" (`seeds.py rule`), and
+`RULINGS.md` was regenerated (`seeds.py report`) while `candidates.json` still proposed them, so it
+shows the six accepts against the 27 candidates of this run. They were shipped by hand as Forever-only
+keys in `defaults/TriggerData.lua` (`NS.PerClient({ forever = ... })`; `apply` has no mechanical place
+in the shared spell tables), Dire Bear Form left `HAND_CANDIDATES`, and `candidates.json` was
+re-derived with `--replay` from this bundle's `raw/` (no new build): 98 shipped ids, 21 candidates, 30
+flags, the six now shipped ids with no flag (each name and aura as above). Nothing else changed.
+No other shipped spell id has a rank on this build: Ghost Wolf 2645, Feign Death 5384, Shadowmeld
+20580 and the forms 5487, 768, 783 and 24858 drew no same-name candidate.

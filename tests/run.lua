@@ -25,7 +25,7 @@ do
         "SkinPaintNav.lua",
         "SkinEUI.lua", "SkinAce.lua",
         "Widgets.lua", "WidgetsDropdown.lua", "WidgetsDragHandle.lua", "WidgetsCopyWindow.lua",
-        "WidgetsDragPlace.lua",
+        "WidgetsDragPlace.lua", "WidgetsFramePick.lua",
         "DebugLog.lua", "DebugLogDiagnostics.lua", "DebugLogGates.lua", "DebugLogWindow.lua",
         "Slash.lua", "SlashParse.lua", "Launcher.lua",
         "Options.lua", "OptionsRegistry.lua", "OptionsWidgets.lua", "OptionsFlow.lua", "OptionsTabs.lua",
@@ -165,6 +165,7 @@ local SUITES = {
     { name = "test_quickslots" },
     { name = "test_drawer" },
     { name = "test_ammo_picker" },
+    { name = "test_ammo_outfits" },
 
     { name = "test_equip_bracket" },
 
@@ -201,6 +202,7 @@ local SUITES = {
 
     { name = "test_bar" },
     { name = "test_bar_look" },
+    { name = "test_bar_fold" },
     { name = "test_outfit_icons" },
     { name = "test_broker" },
 

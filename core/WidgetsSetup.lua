@@ -12,7 +12,7 @@ local addonName, NS = ...
 -- NS.OpenMenu; it replaces LibDropdown and the MC2 menus, design §7.5), the dialogs' dropdowns
 -- (NS.MakeDropdown, §7.6), the outfit bar's and the window's test strips (NS.MakeTestStrip, §7.7, H17)
 -- the outfit window's footer (NS.MakeFooter) and the title-bar marks of every window this addon
--- draws, the outfit window, the outfit bar and the dialogs (NS.HeaderButtons, AD-86-OR). The seam exports no copy window: the diagnostics
+-- draws, the outfit window, the outfit bar and the dialogs (NS.HeaderButtons, AD-86-OR), and the outfit bar's fold to its band (NS.MakeFold, MIN-OR). The seam exports no copy window: the diagnostics
 -- report is copied from the debug console's own Copy button.
 --
 -- THE POPUP IS A PROCESS-WIDE SINGLETON parented to UIParent, so hiding a window does not reach it.
@@ -24,7 +24,7 @@ local addonName, NS = ...
 -- anchor. The outfit bar does that from every path that hides it (modules/Bar.lua hideFrames), so a
 -- menu the window opened stays up when the bar goes.
 --
--- DEGRADED (the library absent): NS.MakeDropdown, NS.MakeTestStrip and NS.MakeFooter answer nil, and
+-- DEGRADED (the library absent): NS.MakeDropdown, NS.MakeTestStrip, NS.MakeFooter and NS.MakeFold answer nil, and
 -- the caller draws no control rather than a dead one (the window lays its footer's buttons on a bare
 -- frame of FOOTER_HEIGHT instead); NS.HeaderButtons builds the same strip by hand (the close through
 -- NS.MakeCloseButton, which then answers nil, so the marks beside it alone); NS.OpenMenu hands the same `fill` to the client's
@@ -422,7 +422,8 @@ end
 --- wrapper, read at call time). `spec` is W.HeaderButtons' own: `close` (the click, or false),
 --- `companion` (true: a companion window, no settings mark and no reason, standalone-windows v2.119.0),
 --- `settings` (nil, a function, or false with `settingsOptOut`), `settingsTip`, `extras`, `point`,
---- `y`, `place`, `frame`. Without the library the same strip is built by hand (hostStrip above).
+--- `y`, `place`, `frame`, `minimize` (WidgetsHeader minor 5: `{ fold, tip, expandTip }`, the stock
+--- minimize mark; the degraded strip draws none). Without the library the same strip is built by hand (hostStrip above).
 --- @param bar table the frame the marks are made on and, unless `place = false`, anchored to
 --- @param spec table
 --- @return table hb { close, settings, extras, order, offsets, right, optOut, companion }, also `(spec.frame or bar).headerButtons`
@@ -433,4 +434,19 @@ function NS.HeaderButtons(bar, spec)
     o.makeClose = function(parent, onClick) return NS.MakeCloseButton(parent, onClick) end
     if W and type(W.HeaderButtons) == "function" then return W.HeaderButtons(bar, o) end
     return hostStrip(bar, o)
+end
+
+-- ── the fold ─────────────────────────────────────────────────────────────────────────────────────
+
+--- A window's fold to its header (LibKa0s-Widgets-1.0's W.Fold, WidgetsHeader minor 5;
+--- standalone-windows' *The minimize mark*, MIN-OR): handed to NS.HeaderButtons as
+--- `minimize = { fold = fold }`. `spec` is W.Fold's own (header, body, grip, get, set, secure, onFold,
+--- resize). Nil when the library is absent, or carries no Fold: the window then draws no minimize mark
+--- and never folds, so a stored folded state cannot strand it without a way back.
+--- @param frame table the window
+--- @param spec table
+--- @return table|nil
+function NS.MakeFold(frame, spec)
+    if not (W and type(W.Fold) == "function") then return nil end
+    return W.Fold(frame, spec)
 end

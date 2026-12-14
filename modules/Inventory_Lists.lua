@@ -70,9 +70,9 @@ function Inv.Missing(rec)
     return missing, banked
 end
 
---- Odds 'n Ends: the cached items no outfit uses, less IGNORED_UNUSED and warbound items. Every
---- outfit's items are claimed in one pass first, so two copies serve two outfits and a deleted
---- outfit frees its items at once (B9).
+--- Odds 'n Ends: the cached items no outfit uses, less IGNORED_UNUSED and warbound items, and less
+--- WoW Forever's ammo (a stack slot's consumable, OR#1). Every outfit's items are claimed in one pass
+--- first, so two copies serve two outfits and a deleted outfit frees its items at once (B9).
 --- @return table[] infos
 function Inv.Unused()
     local cache = Inv.Cache()
@@ -83,9 +83,10 @@ function Inv.Unused()
             if item and item.id ~= 0 then cache:FindOrAlt(item, pass) end
         end
     end)
-    local ignored, out = NS.ItemData.IGNORED_UNUSED, {}
+    local ignored, stack, out = NS.ItemData.IGNORED_UNUSED, NS.ItemData.STACK_SLOTS, {}
     for _, info in ipairs(cache.all) do
-        if not pass.claimed[info] and not ignored[info.id] and NS.ItemInfo.Bind(info) ~= "warbound" then
+        if not pass.claimed[info] and not ignored[info.id] and not stack[info.slot]
+            and NS.ItemInfo.Bind(info) ~= "warbound" then
             out[#out + 1] = info
         end
     end

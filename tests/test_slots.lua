@@ -9,17 +9,20 @@ local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.asse
 local function data() return T.NS.ItemData end
 
 -- The suite's client profile. WoW Forever's slot table is Retail's (the legacy one) with the ranged
--- slot after the two hands, and its ranged inventory types go there (rulings D2; probe P5).
+-- slot after the two hands, and its ranged inventory types go there (rulings D2; probe P5), and the
+-- ammo slot last, which INVTYPE_AMMO goes in (ruling D1, OR#1).
 local FOREVER = dofile("tests/_kit/mock_client.lua").current() == "forever"
 local RANGED_TYPES = { INVTYPE_RANGED = true, INVTYPE_RANGEDRIGHT = true, INVTYPE_THROWN = true, INVTYPE_RELIC = true }
 
--- The legacy slot list, with the ranged slot inserted after SecondaryHandSlot on WoW Forever.
+-- The legacy slot list, with the ranged slot inserted after SecondaryHandSlot and the ammo slot
+-- appended on WoW Forever.
 local function wantSlotNames()
     local out = {}
     for _, name in ipairs(T.legacy.slots.slotNames) do
         out[#out + 1] = name
         if FOREVER and name == "SecondaryHandSlot" then out[#out + 1] = "RangedSlot" end
     end
+    if FOREVER then out[#out + 1] = "AmmoSlot" end
     return out
 end
 
@@ -44,10 +47,10 @@ test("slots: NS.ItemData is published by defaults/Items.lua", function()
     assertEqual(type(data().SLOT_NAMES), "table", "SLOT_NAMES")
 end)
 
-test("slots: SLOT_NAMES is the legacy durability-first order, all 18 (19 with Forever's ranged slot)", function()
+test("slots: SLOT_NAMES is the legacy durability-first order, all 18 (20 with Forever's ranged and ammo)", function()
     local want = wantSlotNames()
     local got = data().SLOT_NAMES
-    assertEqual(#got, FOREVER and 19 or 18, "slot count")
+    assertEqual(#got, FOREVER and 20 or 18, "slot count")
     assertEqual(#got, #want, "legacy slot count")
     for i, name in ipairs(want) do assertEqual(got[i], name, "slot " .. i) end
 end)
@@ -55,7 +58,7 @@ end)
 test("slots: SLOT_ORDER is SLOT_NAMES' reverse index, and the legacy one", function()
     local names, order = data().SLOT_NAMES, data().SLOT_ORDER
     for i, name in ipairs(names) do assertEqual(order[name], i, name) end
-    -- red under: an extra entry in SLOT_ORDER (e.g. `AmmoSlot = 19`) -- the index would still agree
+    -- red under: an extra entry in SLOT_ORDER (e.g. a stray `AmmoSlot` on Retail) -- the index would still agree
     -- with every SLOT_NAMES entry above, and only the key-set comparison sees the stray.
     local wantOrder = {}
     for i, name in ipairs(wantSlotNames()) do wantOrder[name] = i end
@@ -89,8 +92,12 @@ end)
 
 test("slots: INVTYPE_TO_SLOT is the legacy inventory-type map, as { slot, meta }", function()
     local want = T.legacy.slots.invTypeToSlot
-    local got = data().INVTYPE_TO_SLOT
-    -- red under: drop INVTYPE_RELIC (or add a stray INVTYPE_AMMO) from the table.
+    local got = {}
+    for k, v in pairs(data().INVTYPE_TO_SLOT) do got[k] = v end
+    -- WoW Forever's ammo is the one type the legacy (Retail) map never had (OR#1).
+    assertEqual(got.INVTYPE_AMMO and got.INVTYPE_AMMO.slot, FOREVER and "AmmoSlot" or nil, "INVTYPE_AMMO")
+    got.INVTYPE_AMMO = nil
+    -- red under: drop INVTYPE_RELIC (or add a stray INVTYPE_AMMO on Retail) from the table.
     assertEqual(keyList(got), keyList(want), "the inventory types")
     for invType, w in pairs(want) do
         local slot = (FOREVER and RANGED_TYPES[invType]) and "RangedSlot" or w.SlotName
@@ -104,14 +111,24 @@ test("slots: the slot table is picked per client: Forever adds the ranged slot, 
     local retail = "HeadSlot,ShoulderSlot,ChestSlot,WristSlot,HandsSlot,WaistSlot,LegsSlot,FeetSlot,"
         .. "MainHandSlot,SecondaryHandSlot,"
         .. "BackSlot,NeckSlot,ShirtSlot,TabardSlot,Finger0Slot,Finger1Slot,Trinket0Slot,Trinket1Slot"
-    -- red under: RangedSlot in Retail's list (Retail's client raises on the name), or missing on Forever.
-    assertEqual(names, FOREVER and retail:gsub("SecondaryHandSlot,", "SecondaryHandSlot,RangedSlot,") or retail)
+    -- red under: RangedSlot or AmmoSlot in Retail's list (Retail's client raises on both names), or
+    -- either missing on Forever.
+    local forever = retail:gsub("SecondaryHandSlot,", "SecondaryHandSlot,RangedSlot,") .. ",AmmoSlot"
+    assertEqual(names, FOREVER and forever or retail)
     assertEqual(data().SLOT_LABEL_KEYS.RangedSlot, FOREVER and "RANGEDSLOT" or nil, "the ranged slot's GlobalString")
     for invType in pairs(RANGED_TYPES) do
         assertEqual(data().INVTYPE_TO_SLOT[invType].slot, FOREVER and "RangedSlot" or "MainHandSlot", invType)
         assertEqual(data().INVTYPE_TO_SLOT[invType].meta, nil, invType .. " has no meta slot")
     end
-    assertEqual(data().SLOT_ORDER.AmmoSlot, nil, "no ammo slot yet (D1 waits for the stack-aware equip path)")
+    assertEqual(data().SLOT_ORDER.AmmoSlot, FOREVER and 20 or nil, "the ammo slot comes last (D1, OR#1)")
+    assertEqual(data().SLOT_LABEL_KEYS.AmmoSlot, FOREVER and "AMMOSLOT" or nil, "the ammo slot's GlobalString")
+end)
+
+test("slots: STACK_SLOTS is Forever's ammo slot alone, and AMMO_FIRED_BY maps bows, guns and crossbows", function()
+    -- red under: a Retail STACK_SLOTS naming AmmoSlot (Retail has none), or a Forever one without it
+    -- (the change engine would then try to empty it, and Blizzard's sets to store it).
+    assertEqual(pairList(data().STACK_SLOTS), FOREVER and "AmmoSlot=true" or "", "STACK_SLOTS")
+    assertEqual(pairList(data().AMMO_FIRED_BY), "18=2,2=2,3=3", "bows and crossbows arrows, guns bullets")
 end)
 
 test("slots: every INVTYPE_TO_SLOT target is one of the 18 slots", function()
@@ -133,8 +150,10 @@ test("slots: SLOT_SWAP pairs the two rings, the two trinkets and the two hands",
         "Finger0Slot=Finger1Slot,MainHandSlot=SecondaryHandSlot,Trinket0Slot=Trinket1Slot", "SLOT_SWAP")
 end)
 
-test("slots: UNEQUIP_EXEMPT is the shirt and the tabard", function()
-    assertEqual(pairList(data().UNEQUIP_EXEMPT), "ShirtSlot=true,TabardSlot=true", "UNEQUIP_EXEMPT")
+test("slots: UNEQUIP_EXEMPT is the shirt and the tabard (and Forever's ammo slot)", function()
+    -- The ammo slot is opt-in per outfit (OR#1): a Complete outfit need not hold it.
+    assertEqual(pairList(data().UNEQUIP_EXEMPT),
+        (FOREVER and "AmmoSlot=true," or "") .. "ShirtSlot=true,TabardSlot=true", "UNEQUIP_EXEMPT")
 end)
 
 test("slots: ALIASES load as the legacy (Alliance) table", function()
@@ -187,9 +206,9 @@ test("slots: the dropped tables stay dropped (design §5.1, INV §18)", function
     -- NS.ItemData is a closed set: a retired table (cUniqueGemItemIDs, cCombatEquipmentSlots,
     -- cArgentDawnTrinkets, cStatIDItems) carried over under any name adds a key here.
     -- red under: an `ID.UNIQUE_GEM_IDS = {}` (or any other new table) in defaults/Items.lua.
-    assertEqual(keyList(data()), "ALIASES,ApplyFactionAliases,CORRECTIONS,FULL_ALT_SLOT,HALF_ALT_SLOT,"
-        .. "IGNORED_UNUSED,INVTYPE_TO_SLOT,PHANTOM_IDS,SLOT_LABELS,SLOT_LABEL_KEYS,SLOT_NAMES,SLOT_ORDER,"
-        .. "SLOT_SWAP,UNEQUIP_EXEMPT", "NS.ItemData's members")
+    assertEqual(keyList(data()), "ALIASES,AMMO_FIRED_BY,ApplyFactionAliases,CORRECTIONS,FULL_ALT_SLOT,"
+        .. "HALF_ALT_SLOT,IGNORED_UNUSED,INVTYPE_TO_SLOT,PHANTOM_IDS,SLOT_LABELS,SLOT_LABEL_KEYS,SLOT_NAMES,"
+        .. "SLOT_ORDER,SLOT_SWAP,STACK_SLOTS,UNEQUIP_EXEMPT", "NS.ItemData's members")
     -- And no addon file names a retired legacy table, by its legacy name.
     local RETIRED = { "cUniqueGemItemIDs", "cCombatEquipmentSlots", "cArgentDawnTrinkets", "cStatIDItems" }
     for _, rel in ipairs(T.loadedAddonFiles) do

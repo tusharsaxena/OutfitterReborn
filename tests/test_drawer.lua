@@ -409,12 +409,29 @@ test("drawer: with the doll hidden the flyout keeps Blizzard's anchors", functio
     sameCoords(popout:GetNormalTexture().coords, ARROW_BACK, "Blizzard's own reversed arrow")
 end)
 
-test("drawer: hiding the doll restores the left-column arrows and closes a locked flyout", function()
+test("drawer: hiding the doll restores the left-column arrows; a locked flyout's arrow waits for it to close (#4)", function()
     if FOREVER then T.skip(RETAIL_ONLY) end
     local NS, M, state = drawerInstance()
     setWindow(NS, state, true)
     local bf = openFlyout(M, "HeadSlot")
+    local closes = 0
+    local hide = M.EquipmentFlyout_Hide
+    M.EquipmentFlyout_Hide = function() closes = closes + 1; hide() end
     setWindow(NS, state, false)
+    local head = M.__slotButtons.HeadSlot.popoutButton
+    -- red under: showArrows closing the locked flyout from addon code (EquipmentFlyout_Hide, #4).
+    assertEqual(closes, 0, "the addon closed Blizzard's flyout")
+    assertTrue(M.EquipmentFlyoutFrame:IsShown() and head.flyoutLocked == true, "the flyout is the player's to close")
+    -- red under: hiding a locked arrow at once (the open flyout would outlive its arrow).
+    assertTrue(head:IsShown(), "the locked flyout's arrow hid before its flyout")
+    assertFalse(M.__slotButtons.NeckSlot.popoutButton:IsShown(), "an unlocked arrow hides at once")
+    -- The flyout closes the player's way (the arrow, Escape, the doll's own hide): Blizzard's OnHide
+    -- clears the lock, then the addon's OnHide hook hides the waiting arrow.
+    hide()
+    M.EquipmentFlyoutFrame:__fire("OnHide")
+    -- red under: no deferred hide (the EquipmentFlyoutFrame OnHide hook, settleArrows).
+    assertFalse(head:IsShown(), "the waiting arrow stayed after its flyout closed")
+    assertEqual(closes, 0)
     for _, slot in ipairs(LEFT_COLUMN) do
         local b = M.__slotButtons[slot]
         local p = b.popoutButton.pts
@@ -422,15 +439,37 @@ test("drawer: hiding the doll restores the left-column arrows and closes a locke
         assertEqual(p[1][1], "LEFT", slot); assertEqual(p[1][2], b, slot); assertEqual(p[1][3], "RIGHT", slot)
         assertEqual(p[1][4], -8, slot); assertEqual(p[1][5], 0, slot)
     end
-    local head = M.__slotButtons.HeadSlot.popoutButton
-    -- red under: hiding a locked arrow without closing its flyout (EquipmentFlyout_Hide unlocks it).
-    assertFalse(M.EquipmentFlyoutFrame:IsShown(), "a locked flyout outlived its hidden arrow")
     assertFalse(head.flyoutLocked == true, "the lock was left set")
     sameCoords(head:GetNormalTexture().coords, ARROW_FWD, "the closed flyout's arrow is Blizzard's unreversed one")
     sameCoords(M.__slotButtons.NeckSlot.popoutButton:GetNormalTexture().coords, ARROW_FWD, "a closed one, unreversed")
     assertEqual(#bf.pts, 1)
     assertEqual(bf.pts[1][1], "TOPLEFT"); assertEqual(bf.pts[1][2], head); assertEqual(bf.pts[1][3], "TOPRIGHT")
     assertEqual(bf.pts[1][4], 0); assertEqual(bf.pts[1][5], -3)
+end)
+
+test("drawer: a waiting arrow stays when the drawer comes back, and settles at the regen after a close in lockdown (#4)", function()
+    local NS, M, state = drawerInstance()
+    setWindow(NS, state, true)
+    openFlyout(M, "HeadSlot")
+    local head = M.__slotButtons.HeadSlot.popoutButton
+    setWindow(NS, state, false)
+    assertTrue(head:IsShown(), "the locked flyout's arrow waits; nothing below can fail")
+    setWindow(NS, state, true)
+    M.EquipmentFlyout_Hide()
+    M.EquipmentFlyoutFrame:__fire("OnHide")
+    -- red under: settleArrows ignoring drawerOn (the drawer's own arrow would be hidden).
+    assertTrue(head:IsShown(), "the drawer is on again: its arrow stays")
+    openFlyout(M, "HeadSlot")
+    setWindow(NS, state, false)
+    M.__lockdown = true
+    M.EquipmentFlyout_Hide()
+    M.EquipmentFlyoutFrame:__fire("OnHide")
+    -- red under: settleArrows without the lockdown guard.
+    assertTrue(head:IsShown(), "an arrow was hidden in lockdown")
+    M.__lockdown = false
+    QS(NS).DrawerSync()               -- Dock's PLAYER_REGEN_ENABLED
+    -- red under: DrawerSync's unchanged branch without settleArrows (the arrow would stay for good).
+    assertFalse(head:IsShown(), "the regen settled the waiting arrow")
 end)
 
 -- Forever smoke feedback S7 (owner, 2026-11-09): the drawer is the paper doll's, not the window's.

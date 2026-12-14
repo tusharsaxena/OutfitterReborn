@@ -141,19 +141,21 @@ local function seedOne(builtin, name, items, opts)
     return id
 end
 
+-- Normal holds WoW Forever's ammo only when O.AmmoByDefault says so (OR#1); Birthday Suit never
+-- does, since the ammo slot cannot be emptied.
 local function wornItems()
     local items = {}
     for _, slot in ipairs(ID.SLOT_NAMES) do
         local info = NS.ItemInfo.FromSlot(slot)
         items[slot] = info and NS.ItemInfo.Snapshot(info) or { id = 0 }
     end
-    return items
+    return O.TrimStackSlots(items, O.AmmoByDefault())
 end
 
 local function nakedItems()
     local items = {}
     for _, slot in ipairs(ID.SLOT_NAMES) do items[slot] = { id = 0 } end
-    return items
+    return O.TrimStackSlots(items, false)
 end
 
 --- One outfit per specialization, "<Class>: <Spec>" with the spec's icon (Outfitter.lua:5776-5800);

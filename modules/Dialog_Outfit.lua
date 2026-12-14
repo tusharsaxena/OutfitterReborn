@@ -11,6 +11,13 @@ local _, NS = ...
 -- at once with `hw`, writes the trigger through NS.SetByPath and, when the trigger has settings,
 -- opens the trigger dialog (INV §7.7).
 --
+-- AMMO (WoW Forever only; tusharsaxena/OutfitterReborn#1, the owner's ruling 2026-12-13). Under the
+-- three builds, an "Include worn ammo" check decides whether a Current items outfit holds the ammo
+-- slot. It opens checked for a hunter and for a character whose ranged weapon fires ammo
+-- (NS.Outfits.AmmoByDefault), and only a Current items build reads it (Empty holds nothing, and the
+-- optimizer never fills the ammo slot). The dialog is one row taller there. Retail has no ammo slot,
+-- so no check.
+--
 -- RENAME (OpenRename, the menu's Rename...). The name field only, 140 px shorter; Done is
 -- NS.Outfits.Rename, whose refusal is the error line.
 --
@@ -27,11 +34,13 @@ NS.OutfitDialog = OD
 local L = NS.L
 local D = NS.Dialogs
 
-local WIDTH, HEIGHT, RENAME_SHORTER = 340, 250, 140
+local WIDTH, BASE_HEIGHT, RENAME_HEIGHT, AMMO_ROW = 340, 250, 110, 24
 local BUILDS = { "empty", "current", "stat" }
+local AMMO = NS.ItemData.STACK_SLOTS.AmmoSlot == true
+local HEIGHT = BASE_HEIGHT + (AMMO and AMMO_ROW or 0)
 
 local frame
-local st = { mode = "new", category = "GENERAL", trigger = "", build = "current", stat = "STA" }
+local st = { mode = "new", category = "GENERAL", trigger = "", build = "current", stat = "STA", ammo = false }
 
 local function trim(s) return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", "")) end
 
@@ -105,6 +114,14 @@ end
 function OD.SetBuild(kind)
     st.build = kind
     for _, k in ipairs(BUILDS) do frame.radios[k]:SetChecked(k == kind) end
+    if frame.ammo then frame.ammo:SetEnabled(kind == "current") end
+end
+
+--- Whether a Current items outfit holds the worn ammo (WoW Forever; a no-op on Retail).
+--- @param on boolean
+function OD.SetAmmo(on)
+    st.ammo = AMMO and on == true
+    if frame.ammo then frame.ammo:SetChecked(st.ammo) end
 end
 
 --- The stat a "stat" build optimizes for.
@@ -121,7 +138,7 @@ local function wornItems()
         local info = NS.ItemInfo.FromSlot(slot)
         items[slot] = info and NS.ItemInfo.Snapshot(info) or { id = 0 }
     end
-    return items
+    return NS.Outfits.TrimStackSlots(items, st.ammo)
 end
 
 -- Create, wear, trigger, and the trigger's settings when it has any (design §7.6 Done).
@@ -221,6 +238,11 @@ local function radios(f)
         f.stat:SetPoint("LEFT", f.radios.stat.label, "RIGHT", 8, 0)
         f.stat.onSelect = function(v) OD.SetStat(v) end
     end
+    if AMMO then
+        f.ammo = D.Check(f, L["Include worn ammo"])
+        f.ammo:SetPoint("TOPLEFT", f, "TOPLEFT", 20, -118 - (#BUILDS + 1) * 22)
+        f.ammo:SetScript("OnClick", function(cb) OD.SetAmmo(cb:GetChecked() == true) end)
+    end
 end
 
 local function footer(f)
@@ -250,7 +272,7 @@ end
 local function showNewParts(on)
     local f = frame
     for _, part in ipairs({ f.pickLabel, f.category, f.trigger, f.buildLabel, f.stat,
-                            f.radios.empty, f.radios.current, f.radios.stat }) do
+                            f.radios.empty, f.radios.current, f.radios.stat, f.ammo or false }) do
         if part then part:SetShown(on) end
     end
 end
@@ -271,6 +293,7 @@ function OD.OpenNew()
     OD.SetCategory("GENERAL")
     OD.SetTrigger("")
     OD.SetBuild("current")
+    OD.SetAmmo(NS.Outfits.AmmoByDefault())
     OD.SetStat("STA")
     frame.name:SetText("")
     setError(nil)
@@ -287,7 +310,7 @@ function OD.OpenRename(id)
     build()
     st.mode, st.id = "rename", id
     frame.title:SetText(L["Rename Outfit"])
-    D.SetHeight(frame, HEIGHT - RENAME_SHORTER)
+    D.SetHeight(frame, RENAME_HEIGHT)
     showNewParts(false)
     frame.name:SetText(rec.name or "")
     setError(nil)

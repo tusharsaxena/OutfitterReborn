@@ -21,7 +21,8 @@ retired by section 29 (ISF-OR-01, 2026-11-25), where this addon stops reading Fo
 is the 2026-11-29 audit and review remediation, one batched pass the owner runs before its merge.
 Section 31 is the LibKa0s v1.124.0 re-vendor's adoptions (2026-12-01). Section 32 is the test and sim
 mode re-look (2026-12-09): what the sample outfits now draw. Section 33 is the LibKa0s v1.130.0
-re-vendor's adoptions (2026-12-09).
+re-vendor's adoptions (2026-12-09). Section 40 is the owner's ruling D10 (2026-12-14): every spell
+rank on WoW Forever.
 
 ## Sign-off
 
@@ -123,7 +124,7 @@ re-vendor's adoptions (2026-12-09).
 | B2 | Test mode | The bar and the window fill with sample outfits under a Test mode strip each; nothing is worn |
 | B3 | Bank open: deposit, withdraw, `missing` | Items move; the missing list (in the debug console since RP1) is right |
 | B4 | An item's tooltip | Lists the outfits that use it; comparisons draw (O34, O41) |
-| B5 | Click an empty slot | The flyout opens, sorted |
+| B5 | Click a slot's arrow (since #4 a click on the slot itself opens nothing) | The flyout opens, sorted |
 | B6 | With Pawn, then WeightsWatcher, loaded: open Rebuild (optimize) and pick each addon's stat category | Pawn lists one stat per visible scale and WeightsWatcher one per active weight; values match the addon's own tooltip; hiding a Pawn scale removes it the next time the list opens; nothing errors without either addon |
 
 ## 8. Locales and coexistence
@@ -746,18 +747,17 @@ Pre-flight, for every row:
 - Defaults: `/or resetall`, confirm, `/reload`. `quickSlots.enabled` and `window.drawer` are on.
 - A target dummy for combat (any capital city's training dummies).
 
-### 30.1 T-1: the quick-slot click-to-open (F-001, `DEV-TAINT-QS-CLICK`), Retail
+### 30.1 T-1: the quick-slot click-to-open (F-001), Retail
 
-Click-to-open is **kept** by owner ruling (design D1; tracked in
-[#4](https://github.com/tusharsaxena/OutfitterReborn/issues/4)), so the review's fix is not applied and
-this row expects no fix. It confirms the tracked risk: its result is the re-check trigger of
-`DEV-TAINT-QS-CLICK` ([ARCHITECTURE.md](ARCHITECTURE.md#documented-deviations)). Record whether the
-block reproduces.
+Click-to-open was kept at first (design D1) and recorded as the accepted deviation
+`DEV-TAINT-QS-CLICK`. The owner dropped it on 2026-12-13
+([#4](https://github.com/tusharsaxena/OutfitterReborn/issues/4), review fix C-1), and the deviation is
+retired. T-1 is now a regression check: expect no block. The rows of §36 cover the rest of #4.
 
 | # | Do | See | Result |
 |---|---|---|---|
-| T-1a (repro) | Retail, default settings. Open the character sheet (`C`) and take the off-hand off so its slot is empty. Left-click the empty off-hand slot (the flyout opens: click-to-open). Click away to close it. Hit the dummy until in combat. Click the off-hand slot's **arrow** and pick a weapon from the flyout | Record what happens. *Interface action failed because of an AddOn*, BugSack's `ADDON_ACTION_BLOCKED` on `PickupInventoryItem` blaming OutfitterReborn, or a `taint.log` line naming `flyoutLocked` or `location` tainted by OutfitterReborn confirms the block, which trips the deviation's re-check (note it here and on #4). An equip with none of those is a non-reproduction this session, not a pass of the fix | |
-| T-1b (workaround) | `/reload` (or a session with no slot click yet). Open the sheet, open the off-hand flyout with its **arrow** only, enter combat and pick a weapon from it | The weapon equips. No blocked action, no BugSack entry, no OutfitterReborn line in `taint.log` | |
+| T-1a (regression, #4) | Retail, default settings. Open the character sheet (`C`) and take the off-hand off so its slot is empty. Left-click the empty off-hand slot, then click it again holding an item on the cursor (put the item back after). Open the off-hand flyout with its **arrow**, close it with the arrow. Hit the dummy until in combat. Click the off-hand slot's **arrow** and pick a weapon from the flyout | The slot clicks open no flyout. The in-combat pick equips the weapon. No *Interface action failed because of an AddOn*, no BugSack `ADDON_ACTION_BLOCKED` on `PickupInventoryItem` blaming OutfitterReborn, and no `taint.log` line naming `flyoutLocked` or `location` tainted by OutfitterReborn | |
+| T-1b (a fresh session) | `/reload`. Open the sheet, open the off-hand flyout with its **arrow** only, enter combat and pick a weapon from it | The weapon equips. No blocked action, no BugSack entry, no OutfitterReborn line in `taint.log` | |
 
 ### 30.2 T-2: a stand-down in combat puts the drawer back after combat (F-002)
 
@@ -834,7 +834,7 @@ T-1 (30.1) is the taint repro. After the full pass:
 
 | ID | Tested? | Pass/Fail | Notes |
 |---|---|---|---|
-| T-1 (F-001, confirm the tracked risk; record whether it reproduces) | | | |
+| T-1 (F-001, a regression check since #4: expect no block) | | | |
 | T-2 (F-002) | | | |
 | T-3 (F-003, OR-10) | | | |
 | T-4 (F-004) | | | |
@@ -918,3 +918,167 @@ addon. Unrun: the builder never marks a step passed. The Result column is the ow
 | # | Do | See | Result |
 |---|---|---|---|
 | PF-S-OR1 (WoW Forever, a hunter with a bow or gun) | Make an outfit of your worn gear. `/or perf start`, `/or perf measure a`, fight a few mobs with Auto Shot for 30 s or more, leave combat, `/or perf finish`, `/reload`, `/or perf report`. Then swap a bag item into a worn slot by hand and move an item between two bags | In the report, `bagSync`'s cost per call (total ms over calls) is below the 0.49 ms of capture 20261210-121303 (record the figure: it settles what a shot costs, one bag alone or one bag plus the worn slots), and a `statePoll` row is present. The outfit window and the outfit's worn mark still follow the hand swap and the bag move. No Lua error | |
+
+## 35. LibKa0s v1.132.0 re-vendor (2026-12-13)
+
+The in-client checks of the v1.132.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`,
+item RV-OR, bundle `docs/revendor/2026-12-13-v1.132.0/`). Retail and WoW Forever unless a row says
+which. Unrun: the builder never marks a step passed. The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| RV132-OR-1 (load, both clients) | `/reload`, open the character sheet and the outfit window, then open the settings from the minimap button and click through every settings page and its tabs | No Lua error. The window, the bar and every settings tab look and work as before the re-vendor | |
+| RV132-OR-2 (LibKa0s#138, both clients) | `/or test` with the character sheet closed, then open it; hover every sample on the bar and in the window | Only the sample outfits and their tooltips show. Your character's name and realm appear nowhere in anything the addon draws (Blizzard's own character sheet title is not the addon's) | |
+| RV132-OR-3 (LibKa0s#136, both clients) | `/or perf start`, `/or perf measure a`, wait 20 s, `/or perf finish`, `/or perf report` | The report's context lines start with `client:` naming the client and its interface number. On WoW Forever the `who:` line shows your full regional name (first name and surname) and the realm ruleset, not `Name-` | |
+
+## 36. Quick slots without click-to-open (OR-4, #4, 2026-12-13)
+
+The in-client checks of item OR-4 (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`; owner ruling
+2026-12-13: drop click-to-open). No Blizzard flyout function is called from addon code any more, and a
+locked flyout's arrow hides only after that flyout closes. Retail and WoW Forever unless a row says
+which. Unrun: the builder never marks a step passed. The Result column is the owner's to fill. T-1
+(§30.1) is the in-combat regression check.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| OR4-1 (slot clicks, both clients) | Default settings. Open the character sheet. Left-click an empty slot; left-click a filled slot while holding an item from the bags on the cursor; then click a filled slot with an empty cursor | No click opens Blizzard's flyout. The held item drops into the slot as the game does it. No Lua error | |
+| OR4-2 (arrow open and close, both clients) | Open a slot's flyout with its arrow; click the arrow again; open it again and press Escape; open it again and click another slot's arrow | Each arrow click toggles the flyout, Escape closes it, and the second arrow moves the flyout to its own slot. The list is sorted with worn items left out, as before. No Lua error | |
+| OR4-3 (sheet closed with a flyout open, both clients) | With *Show the flyout arrows and open flyouts outward* on, open a left-column slot's flyout with its arrow and leave it open. Close the character sheet (`C`), then reopen it | The flyout closes with the sheet and does not come back on its own. On reopening every arrow is shown, turned outward, and none is stuck in its open (reversed) look. No Lua error | |
+| OR4-4 (drawer turned off with a flyout open, Retail) | The sheet open, the drawer on. Open a slot's flyout with its arrow. With it still open, `/or set window.drawer false` | The open flyout and its arrow stay; every other arrow hides at once. Close the flyout with its arrow: that arrow hides then. `/or set window.drawer true` brings every arrow back. No Lua error | |
+| OR4-5 (Equipment Manager pane, Retail) | The drawer on, a slot's flyout open with its arrow. Click the Equipment Manager tab, then back to the character stats tab | Blizzard's own handling: the flyout closes when the pane hides, and the arrows show again afterward (the drawer is still on). No arrow is left hidden or stuck open. No Lua error | |
+| OR4-6 (ammo slot, WoW Forever, a hunter) | Pick up a stack of ammo from the bags and left-click the ammo slot with it on the cursor (or left-click the slot while it is empty); close the picker; then click the ammo slot's arrow | Both still open the addon's ammo picker (not Blizzard's flyout), and a pick equips out of combat as before | |
+| OR4-7 (settings text, both clients) | Settings > Outfit Window > Character sheet: hover the first *Item flyouts* row, then the page's Defaults button | The row reads *Sort the item flyout and leave out what you're wearing*, and its tooltip says the flyout opens with the slot's arrow. Defaults names "the item flyout's sorting". Unticking the row gives Blizzard's own order with worn items back in | |
+
+## 37. The window key opens a closed sheet on WoW Forever (OR-2, #2, 2026-12-14)
+
+The in-client checks of item OR-2 (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`). On WoW
+Forever the *Toggle outfit window* key's button is now a secure click on the character micro button
+while the sheet is closed (`taint.md`, *The window key's secure click*). Bind the key first (General >
+Keybindings, or the client's Keybindings page). Unrun: the builder never marks a step passed. The
+Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| OR2-1 (closed sheet, WoW Forever) | Out of combat, the character sheet closed. Press the *Toggle outfit window* key | The sheet opens on the character tab with the outfit window docked on it. No *Open the character sheet* line in chat, and no Lua error: in particular no `TextStatusBar.lua:110: attempt to compare a secret number value (execution tainted by 'OutfitterReborn')` | |
+| OR2-2 (open sheet, WoW Forever) | Press the key again; open the sheet with `C`, then press the key twice | The first press closes the window and the sheet. With the sheet opened by `C`, the presses open and then close the window (the second press takes the sheet with it). The sheet is never closed by a press that should open the window. No Lua error | |
+| OR2-3 (stood down, WoW Forever) | `/or disable`, the sheet closed. Press the key; then `/or enable` and press it again | Disabled: the sheet stays closed and chat says the addon is disabled. Enabled again: the press opens the sheet and the window. No Lua error | |
+| OR2-4 (combat, WoW Forever) | The sheet closed, enter combat (a training dummy) and press the key; then open the sheet with `C` in combat and press the key; leave combat and press it with the sheet closed | In combat a press with the sheet closed opens it (the window follows when combat ends, with the usual line). A press on a sheet opened in combat may close it (one stale press is accepted). After combat the key opens the sheet and window again. No `ADDON_ACTION_BLOCKED` or Lua error | |
+| OR2-5 (unchanged paths, both clients) | WoW Forever: the sheet closed, `/or show`, then the minimap menu's *Show window*. Retail: the sheet closed, press the key, then `/or show` | Forever: both still print *Open the character sheet to see the outfit window.* and open nothing; the next sheet open brings the window. Retail: the key and `/or show` open the sheet and the window as before, and the key stays bound after `/reload` on both clients | |
+
+## 38. Ammo in outfits (OR-1, #1, WoW Forever, 2026-12-14)
+
+The in-client checks of item OR-1 (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`; ruling D1 and
+the owner's ruling 2026-12-13: ammo is opt-in per outfit, on by default for new outfits saved on a
+hunter or a character whose ranged weapon fires ammo, and a missing type shows in the missing-items
+report). WoW Forever only: a hunter with a bow or crossbow, a stack of arrows, and a gun with a stack of
+bullets in the bags (or two kinds of arrows). Unrun: the builder never marks a step passed. The Result
+column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| OR1-1 (save) | Wear the bow and the arrows. Open the outfit window, click *New Outfit*, keep *Current items*, look at *Include worn ammo*, name it "Arrows" and click Done. Do the same on a mage (or a character with no ranged weapon) | On the hunter the check is ticked; on the mage it is unticked. The dialog is one row taller than on Retail and nothing overlaps. With the hunter's "Arrows" selected, the ammo slot on the sheet has a ticked checkbox in the outfit's look, the same size as the other slots' boxes and not hiding the ammo count | |
+| OR1-2 (wear) | Equip the gun and switch the ammo slot to bullets (the ammo picker). Make an outfit "Bullets" from that. Wear "Arrows", then "Bullets", then "Arrows" again | Each wear swaps the ranged weapon and the ammo together: the ammo slot shows the outfit's ammo with its full count, the stack stays where it was in the bags, nothing is left on the cursor, and no Lua error | |
+| OR1-3 (combat) | Wearing "Bullets", pull a target dummy and press the "Arrows" outfit's key (or click its bar button) in combat; then leave combat | Nothing changes in combat and no `ADDON_ACTION_BLOCKED` names OutfitterReborn. When combat ends the bow and the arrows go on | |
+| OR1-4 (opt-in) | Select "Arrows" and untick the ammo slot's box; wear "Bullets", then "Arrows". Tick it again. Then make an outfit from *Current items* with *Include worn ammo* unticked and wear it after "Bullets" | With the box unticked, wearing "Arrows" leaves the bullets in the ammo slot. Ticking it records the ammo now worn. The unticked outfit never touches the ammo slot | |
+| OR1-5 (missing) | Sell or bank every stack of the arrows, then hover "Arrows" in the outfit window and type `/or missing` | The tooltip's *Missing:* line names the arrows, the row shows the missing mark, and `/or missing` lists them. Wearing "Arrows" prints that it can't find them and leaves the ammo slot as it is | |
+| OR1-6 (Equipment Manager and Birthday Suit) | Wear "Birthday Suit"; then save "Arrows" in the Equipment Manager (row mark or gear menu) and wear it from there | Birthday Suit takes the gear off but leaves the ammo slot alone. An Equipment Manager outfit shows no box on the ammo slot and never changes it (Blizzard's sets do not store ammo) | |
+| OR1-7 (spent ammo, review OR-REV) | Wear "Arrows" (your only arrows), then shoot until the stack is gone. With the outfit selected and the window open, tick the ammo slot's box while no ammo is worn, then click *All* | Running out makes no temporary outfit and leaves "Arrows" holding its arrows. The ammo box stays unticked with no ammo worn, and *All* ticks every other slot without changing the outfit's ammo | |
+
+## 39. The trigger audit and the picker regroup (OR-3, #3, 2026-12-14)
+
+The in-client checks of item OR-3 (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`; the per-client
+verdicts are in [`superpowers/specs/2026-12-14-trigger-audit-design.md`](superpowers/specs/2026-12-14-trigger-audit-design.md)).
+The owner's ruling (2026-12-13): untested triggers stay visible with a smoke row each, so every
+*untested* verdict has a row below, on the clients its title names. *In Dungeon* (F3-5) is now
+*Instance Type*. Run with `/or debug on`. Unrun: the builder never marks a step passed. The Result
+column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| OR3-1 (picker, Retail, a druid) | Right-click an outfit > *Automation*; open each category in turn. Then New outfit and drop its *Automation:* category picker | Categories, in order: General, Activities, PvP, Questing, Druid, Specialization. No *Entertainment*. General holds *Instance Type*, *Instance Difficulty*, *Has Buff*, *Target*, *Trinket Queue*, *Boot Queue*, *In Zones*, *Spellcast*, *Dance When Worn* and *Summon Pet When Worn*, and no *Spirit Regeneration*. Activities holds *Pet Battle* and no *Spellcast*. Questing holds the four content quests and *Quest Turn-in*. Specialization holds the spec rows and *Chosen Specializations*. No Lua error | |
+| OR3-2 (picker, WoW Forever, a druid) | The same | Categories: General, Activities, PvP, Druid. No *Questing*, *Specialization* or *Entertainment*. General also holds *Spirit Regeneration*. Activities holds *Quest Turn-in* and no *Pet Battle*. Druid holds its forms, *Druid: Prowl* and the one spec row. *Chosen Specializations* appears nowhere. No Lua error | |
+| OR3-3 (picker, both clients, a rogue) | Open the rogue's class category | *Rogue: Lockpicking* sits beside *Rogue: Stealth* (and, on WoW Forever, the spec row). Activities no longer lists it | |
+| OR3-4 (migration, both clients) | Before installing this build: on WoW Forever give an outfit the *Talent Tree* trigger, and on Retail give one *Spirit Regen*. Install the build and log in; then `/reload` | At the first login, one chat line per such outfit names it and says its trigger does nothing on this client and was removed. The outfit keeps its items and icon and shows no automation mark. The `/reload` prints no line again. Other outfits' triggers are untouched | |
+| OR3-5 *Instance Type* (both clients) | An outfit on *Instance Type* with *Equip in 5-man instances* only; enter a dungeon, then leave | The outfit goes on inside and comes off outside. The trigger's settings dialog is titled *Instance Type* | |
+| OR3-6 *Instance Difficulty* (Retail) | An outfit with *Equip in normal dungeons* only; enter a normal dungeon, then a heroic one | On in the normal dungeon, off in the heroic one | |
+| OR3-7 *Has Buff* (both clients) | An outfit listing a buff you can cast on yourself; cast it, let it fade; then repeat in combat | On while the buff is up, off when it fades. In combat (Retail) a secret aura holds the outfit rather than flapping, with no Lua error | |
+| OR3-8 *Target* (both clients) | Already passed (F4-2, F4-5); re-check once with the new name | The picker and dialog read *Target*; targeting a listed creature wears the outfit | |
+| OR3-9 *Trinket Queue* (both clients) | List two on-use trinkets in the upper slot; use the first | When it goes on cooldown the second is equipped within about a second | |
+| OR3-10 *Boot Queue* (both clients) | List two on-use boots (or one boot and your normal boots); use the first | The ready pair is equipped when the used pair goes on cooldown; the row reads *Boot Queue* | |
+| OR3-11 *In Zones* (both clients) | List your current zone, leave it, come back; then list a minimap sub-zone | On inside each, off outside | |
+| OR3-12 *Spellcast* (both clients; it is under General now) | List a spell with a cast time; cast it, then another spell | On when the cast starts, off when another spell is cast | |
+| OR3-13 *Summon Pet When Worn* (both clients) | Pick a companion; wear the outfit | The companion is summoned about 2 s later | |
+| OR3-14 *Herbalism* (both clients) | Hover an herb node that is orange or red to you, then move off | On while hovering, off a second after. Record the node's tooltip lines if it does not fire | |
+| OR3-15 *Mining* (both clients) | The same with a mining node | As OR3-14 | |
+| OR3-16 *Skinning* (both clients) | Hover a skinnable corpse that is orange or red to you | As OR3-14. A gray (trivial) corpse does not fire, by design | |
+| OR3-17 *Riding* (both clients) | Mount, then dismount | On while mounted, off on dismount. Default guards: not in a dungeon or battleground | |
+| OR3-18 *Swimming* (both clients) | Swim, then leave the water | On in the water, off about 2.5 s after leaving it | |
+| OR3-19 *Fishing* (Retail) | Wear the outfit; cast Fishing | Find Fish tracking is selected while worn and restored when removed (T7) | |
+| OR3-20 *Dining* (both clients) | Eat or drink below 85 % health or mana | On while eating or drinking, off when both are above 85 % or the buff ends | |
+| OR3-21 *Falling* (both clients) | Jump off a ledge high enough to fall for a few seconds | On after about 4 s of falling, off on landing | |
+| OR3-22 *Resting* (both clients) | Enter an inn, then leave it | On inside, off outside | |
+| OR3-23 *Cooking* (Retail) | Open the Cooking window, then close it; with *Summon Pierre* on if you own Pierre | On while the window is open (the pet summoned), off when it closes | |
+| OR3-24 *Pet Battle* (Retail; it is under Activities now) | Start and finish a pet battle | On at the battle's start, off at its end | |
+| OR3-25 *PvP Flagged* (both clients) | `/pvp` on, then off once the flag drops | On when flagged, off when not | |
+| OR3-26 *Argent Tournament* (Retail) | Mount an Argent Tournament steed | On while riding it, off after | |
+| OR3-27 *Vigilance on Wings* (Retail) | On the quest, ride an Aviana's Guardian | On while riding, off after | |
+| OR3-28 *Flame Leviathan* (Retail) | Enter a Flame Leviathan encounter vehicle in Ulduar, exit it out of combat | On in the vehicle, off after exiting once combat ends | |
+| OR3-29 *The Multiphase Survey* (Retail) | With the quest, enter Nagrand (Draenor); complete it or leave | On in Nagrand while on the quest, off after | |
+| OR3-30 *Quest Turn-in* (both clients; under Activities on WoW Forever) | Talk to a quest giver to turn in a completed quest | On at the turn-in window, off when it closes | |
+| OR3-31 *Druid: Caster Form* (both clients) | Shift into a form and back to caster | On in caster form (about 0.1 s late), off in a form | |
+| OR3-32 *Druid: Bear Form* (both clients) | Shift into Bear Form. On WoW Forever at level 40 or above also shift into Dire Bear Form | On in Bear Form. On WoW Forever also on in Dire Bear Form (9634, owner ruling D10; §40 D10-1) | |
+| OR3-33 *Druid: Cat Form* (both clients) | Shift into Cat Form and out | On in the form, off out of it | |
+| OR3-34 *Druid: Travel Form* (both clients) | The same with Travel Form | As OR3-33 | |
+| OR3-35 *Druid: Moonkin Form* (both clients) | The same with Moonkin Form | As OR3-33 | |
+| OR3-36 *Druid: Tree of Life* (Retail) | Cast Incarnation: Tree of Life | On while it lasts, off after | |
+| OR3-37 *Druid: Prowl* (both clients) | Prowl. On WoW Forever with Prowl rank 2 or 3 trained, Prowl again | On while prowling. On WoW Forever also on at rank 2 or 3 (6783, 9913, owner ruling D10; §40 D10-2) | |
+| OR3-38 *Rogue: Lockpicking* (both clients) | Hover a locked lockbox that is orange or red to you | On while hovering. Record the box's tooltip lines on Retail if it does not fire (the wording is unverified there) | |
+| OR3-39 *Rogue: Stealth* (both clients) | Stealth and unstealth. On WoW Forever with Stealth rank 2 or higher, stealth again | On while stealthed. On WoW Forever also on at rank 2 to 4 (1785 to 1787, owner ruling D10; §40 D10-3) | |
+| OR3-40 *Shaman: Ghost Wolf* (both clients) | Cast Ghost Wolf and cancel it | On in the form, off after | |
+| OR3-41 *Hunter: Feign Death* (both clients) | Feign Death and stand up | On while feigning, off after | |
+| OR3-42 *Chosen Specializations* (Retail) | Tick one spec; switch to it, then to another | On about 0.5 s after switching to the ticked spec, off after switching away | |
+| OR3-43 *Spirit Regeneration* (WoW Forever, a mana user) | Cast a spell that costs mana, then wait 5 s without casting | Off during the five seconds after the cast, back on after them | |
+| OR3-44 spec rows (Retail; WoW Forever) | Retail: an outfit on your second spec's row; switch spec. WoW Forever: the seeded spec outfit; `/reload` | Retail: on about 0.5 s after the switch, off on switching back. Forever: the class's one spec row is under the class's category and wears its outfit at login | |
+| OR3-45 zones (Retail) | Enter a battleground and an arena with an outfit on *Battleground*, *Arena* and that map's row | The map's outfit is worn over the generic one, and `/or zone` shows the map id and the active ids (T4) | |
+
+## 40. Every spell rank on WoW Forever (OR-D10, owner ruling D10, 2026-12-14)
+
+The owner's ruling D10 (2026-12-14, "need more than just rank 1"): the built-in form and aura triggers
+match every rank WoW Forever has, not only rank 1. The rank ids are Forever-only keys in
+`defaults/TriggerData.lua`, taken from the frozen 1.60.1 DB2 (`seed-research/2026-11-15-forever/`);
+Retail's tables are unchanged. Run with `/or debug on`. Unrun: the builder never marks a step passed.
+The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| D10-1 *Druid: Bear Form* (WoW Forever, a druid level 40 or above) | Give an outfit *Druid: Bear Form*. Shift into Dire Bear Form, then back to caster | The outfit is on in Dire Bear Form and off in caster form. No Lua error | |
+| D10-2 *Druid: Prowl* (WoW Forever, a druid with Prowl rank 2 or 3) | Give an outfit *Druid: Prowl*. Prowl with the highest rank, then break it | On while prowling, off after. No Lua error | |
+| D10-3 *Rogue: Stealth* (WoW Forever, a rogue with Stealth rank 2 or higher) | Give an outfit *Rogue: Stealth*, with *Enable auto loot while equipped* on. Stealth with the highest rank, then unstealth | On while stealthed (auto loot on), off after (auto loot back as it was). No Lua error | |
+| D10-4 Retail unchanged (Retail, a druid and a rogue) | Bear Form, Prowl and Stealth with outfits on their triggers | Each is on in its form or aura and off after, as OR3-32, OR3-37 and OR3-39 | |
+
+## 41. LibKa0s v1.133.0 re-vendor (RV133-OR, 2026-12-14)
+
+The in-client check of the v1.133.0 re-vendor (Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`,
+item RV133-OR, bundle `docs/revendor/2026-12-14-v1.133.0/`). Unrun: the builder never marks a step passed.
+The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| RV133-OR-1 debug console minimize (both clients) | `/reload`, then `/or debug`. Click the minimize mark (between Clear and the settings mark), then click it again | No Lua error. The title bar reads Copy, Clear, minimize, settings, close. The console folds to its title bar without moving, and expands back to the height it had | |
+
+## 42. The outfit bar folds to its band (MIN-OR, ruling D8, 2026-12-14)
+
+The in-client checks of the outfit bar's minimize mark (Ka0sAddonsCommonTasks
+`docs/2026-12-13-ISSUE_BATCH/M6_MINIMIZE_ROLLOUT.md`, ruling D8; standalone-windows, *The minimize mark*).
+Retail and WoW Forever unless a row says which. Unrun: the builder never marks a step passed. The Result
+column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| MIN-OR-1 the mark (both clients) | `/or bar show`. Look at the bar's Outfits band, then hover each mark on it | The band reads, left to right after the title: lock, minimize, settings, close. The minimize mark's tooltip says *Minimize window*. Hovering it holds the bar at full opacity, as the other marks do | |
+| MIN-OR-2 fold and expand (both clients) | Click the minimize mark, then click it again | Folded, only the Outfits band shows, at the same width and in the same place; the mark turns to expand and its tooltip says *Expand window*. Expanded, every outfit button and label is back where it was. No Lua error | |
+| MIN-OR-3 bottom corner (both clients) | Drag the bar to the bottom half of the screen so it grows up, fold it, drag the folded band a little, then expand it | Folding and expanding never move the band. After the drag the expanded bar opens from where you dropped the band, not lower or higher | |
+| MIN-OR-4 it stays folded (both clients) | Fold the bar, `/reload`, then switch to another profile and back on the Profiles page | After the reload the bar is still folded. A profile that never folded its bar shows it expanded; switching back shows the first profile's bar folded again, in its saved place | |
+| MIN-OR-5 in combat (both clients) | Fold or expand the bar in combat (attack a training dummy) | It folds and expands in combat; no blocked-action message and no Lua error | |
+| MIN-OR-6 test mode (both clients) | `/or test`, fold the bar, then end test mode | Folded in test mode the band keeps the amber test strip under it. After test mode the bar is still folded (the fold is the profile's, like the lock) | |
+| MIN-OR-7 the window has none (both clients) | Open the character sheet with the outfit window docked; also `/or test` with the sheet closed | The outfit window carries no minimize mark, docked or in test mode's stand-alone place (ruling D2) | |

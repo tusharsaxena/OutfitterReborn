@@ -34,6 +34,21 @@ function Moves.Pickup(loc)
     return Compat.PickupItemLocation(loc)
 end
 
+--- Equip the carried stack at `loc` into stack slot `slotID` (NS.ItemData.STACK_SLOTS: WoW Forever's
+--- ammo slot, tusharsaxena/OutfitterReborn#1): pick the stack up and drop it on the slot, which is
+--- how the client equips ammo (the slot names the type; the stack goes back to its bag). The cursor
+--- is cleared before and after. A cursor write from addon code, so out of combat only: the change
+--- engine's combat gate holds every update until combat ends, and the ammo picker refuses in
+--- lockdown before it calls this.
+--- @param loc table  the stack's bag location
+--- @param slotID number
+function Moves.EquipStack(loc, slotID)
+    Compat.ClearCursor()   -- holding anything already makes the pickups go wrong
+    Moves.Pickup(loc)
+    Compat.PickupInventoryItem(slotID)
+    Compat.ClearCursor()   -- a refused drop leaves the stack on the cursor
+end
+
 -- ── empty-slot lists ──────────────────────────────────────────────────────────────────────────
 
 -- Append the bag's empty slots to `out`, at most as many as the client says are free.

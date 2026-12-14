@@ -339,4 +339,5 @@ not here; a probe result that contradicts its default becomes an entry below.
   Blizzard's unequip, `PickupInventoryItem(0)` then `PutItemInBackpack()`, lifts the stack and moves it
   but leaves the slot naming the type. Dropping ammo on the slot (`PickupContainerItem` then
   `PickupInventoryItem(0)`) equips it. *Measured:* the owner's probes on 1.60.1, 2026-11-28
-  (`ammo candidates: 0`; `on cursor: true`, `slot now: 11284`). *Used by:* `modules/QuickSlots_Ammo.lua`.
+  (`ammo candidates: 0`; `on cursor: true`, `slot now: 11284`). *Used by:* `modules/QuickSlots_Ammo.lua`,
+  and the outfit engine through `NS.Moves.EquipStack` and `ID.STACK_SLOTS` (`defaults/Items.lua`, #1).

@@ -384,7 +384,11 @@ test("quest: the four content quests and Pet Battle exist on Retail only; Quest 
         assertEqual(ns.Triggers.Get(id) ~= nil, not FOREVER, id .. " is Retail's alone")
     end
     assertTrue(ns.Triggers.Get("QUEST_TURNIN") ~= nil, "Quest Turn-in stays on both clients")
-    assertEqual(table.concat(quest, ","), FOREVER and "QUEST_TURNIN"
-        or "QUEST_ARGENT_TOURNAMENT,QUEST_FLAME_LEVIATHAN,PET_BATTLE,QUEST_TURNIN,QUEST_MULTIPHASE_SURVEY,"
+    -- The OR-3 regroup: Pet Battle is an activity (TRADE), and on WoW Forever Quest Turn-in, Questing's
+    -- only row there, files under TRADE too, so Forever has no QUEST category at all.
+    assertEqual(table.concat(quest, ","), FOREVER and ""
+        or "QUEST_ARGENT_TOURNAMENT,QUEST_FLAME_LEVIATHAN,QUEST_TURNIN,QUEST_MULTIPHASE_SURVEY,"
         .. "QUEST_VIGILANCE_ON_WINGS", "the QUEST picker")
+    assertEqual(ns.Triggers.Get("QUEST_TURNIN").category, FOREVER and "TRADE" or "QUEST")
+    if not FOREVER then assertEqual(ns.Triggers.Get("PET_BATTLE").category, "TRADE") end
 end)

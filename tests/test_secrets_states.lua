@@ -147,6 +147,10 @@ end)
 -- ── Spirit's prevMana ─────────────────────────────────────────────────────────────────────────
 
 test("secrets states: the last mana reading survives a secret sample", function()
+    -- SPIRIT_REGEN is WoW Forever's alone (the OR-3 audit).
+    if dofile("tests/_kit/mock_client.lua").current() ~= "forever" then
+        T.skip("SPIRIT_REGEN is WoW Forever's alone (the OR-3 audit)")
+    end
     withSecrets(function(s)
         local now = 1000
         s.M.GetTime = function() return now end

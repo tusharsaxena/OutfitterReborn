@@ -101,6 +101,11 @@ NS.Equip.Batch(function()  NS.Stack.Wear / Remove (layer, byTrigger)  end) â—„â”
   MaybeInCombat without the combat flag retries on the timer), compiles
   the stack into one wanted item per slot, diffs it against the inventory cache into an ordered change
   list, and executes it with the equip sounds muted (`equip.muteSounds`) and the cursor always cleared.
+  On WoW Forever the ammo slot is a stack slot (`ID.STACK_SLOTS`, #1): its change drops the outfit's
+  ammo type's first carried stack on slot 0 (`NS.Moves.EquipStack`), and an empty marker there plans
+  nothing, since the client cannot empty it while the type is carried.
+  The inventory watch reads an emptied ammo slot as spent ammo, never a hand swap: it records nothing
+  and makes no temporary outfit, and a slot box or *All* with no ammo worn leaves the slot as it was.
 - **The Outfits broker** (`modules/Broker.lua`) is one more reader of the stack: it redraws its text
   and icon from `NS.Stack.Top()` and `NS.OutfitIcon` on the stack and outfit messages, and its menu
   wears and removes through the same `NS.Stack.Wear` / `Remove` calls the window's rows make, so a

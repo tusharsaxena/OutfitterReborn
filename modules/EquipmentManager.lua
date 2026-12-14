@@ -39,6 +39,10 @@ local _, NS = ...
 -- the set from what is worn on the next SWAP_COMPLETE; a pending save is dropped after 10 s, by any
 -- slot edit to the outfit, and by a stand-down.
 --
+-- NO AMMO (probe P11; tusharsaxena/OutfitterReborn#1). Blizzard's sets do not store WoW Forever's
+-- ammo slot, so the slot map leaves NS.ItemData.STACK_SLOTS out (an em outfit never resolves, sets or
+-- clears it) and a set made from a native outfit keeps every slot but its ammo.
+--
 -- CALLS (at call time, no nil guard; design §12): NS.Outfits.Get/Create/Delete/Changed/Items/BindingOf/
 -- SetBinding/SetIcon/EMGlyph/MoveEMGlyphs, NS.Stack.Wear/Select, NS.Inventory.IsBankBag and NS.ItemInfo.
 
@@ -96,7 +100,7 @@ local function slots()
     if slotMap then return slotMap end
     local map, any = { byName = {}, byID = {} }, false
     for _, name in ipairs(ID.SLOT_NAMES) do
-        local sid = Compat.InventorySlotID(name)
+        local sid = not ID.STACK_SLOTS[name] and Compat.InventorySlotID(name)
         if sid then
             map.byName[name], map.byID[sid], any = sid, name, true
         end
@@ -250,7 +254,7 @@ end
 --- Use one slot (the outfit store's SetItem): the set saves what is worn there now, its other slots
 --- as they were. Drops a pending rebuild of this outfit.
 function EM.SetItem(rec, slot, _)
-    if not rec.setID then return false end
+    if not rec.setID or ID.STACK_SLOTS[slot] then return false end
     dropPending(rec.id)
     local on = setSlots(rec)
     markSlots(function(s) return s == slot or on(s) end)
@@ -259,7 +263,7 @@ end
 
 --- Stop using one slot: the set ignores it from now on.
 function EM.ClearSlot(rec, slot)
-    if not rec.setID then return false end
+    if not rec.setID or ID.STACK_SLOTS[slot] then return false end
     dropPending(rec.id)
     local on = setSlots(rec)
     markSlots(function(s) return s ~= slot and on(s) end)

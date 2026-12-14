@@ -35,7 +35,7 @@ them** (marked). The build follows this table.
 | D7 | Instance difficulty | **Open world, normal dungeon, 40-player raid and the 20-player raid row, all in step 1 (departs).** The 20-player ID is confirmed by probe P18 |
 | D8 | Character-sheet button | **The outer side-tab strip (departs; revised by the owner the same day, with a screenshot).** On Forever the button is the last button of the vertical strip outside the character frame's right edge (`CharacterFrame.ModeTabs`, `CharacterFrameModeTab1`..`6`: Character, Reputation, Skills, PvP, Currency, Statistics), below Statistics, drawn with the strip's `LargeSideTabButtonTemplate`. The strip shows whether the inner right pane is expanded or collapsed, so one placement covers both. The button is Outfitter's own frame, anchored below the last shown mode tab; it toggles the Outfitter window and never joins Blizzard's mode switching (`CharacterModeTabButtonMixin`), so it adds no taint. Retail unchanged |
 | D9 | Stats | **Vanilla stats in step 1 (departs):** Haste, Versatility and Mastery absent on Forever; spell damage, healing, attack power, MP5, hit and defense added, with keys confirmed by probe P14 |
-| D10 | Spell ranks | Match by base spell if probes P3/P4 show Forever maps ranks to a base; otherwise per-rank ID lists per client |
+| D10 | Spell ranks | Match by base spell if probes P3/P4 show Forever maps ranks to a base; otherwise per-rank ID lists per client. *Ruled 2026-12-14 (owner: "need more than just rank 1"): every rank matches, through per-rank Forever-only keys in `defaults/TriggerData.lua` taken from the DB2 (commit OR-D10); P3 and P4 never settled a base-spell map, and a key lookup is the cheapest read at event time.* |
 
 ## Design, step 1
 
@@ -65,7 +65,7 @@ Step 1 follows the ConsumableMaster port: Forever-compatible, Retail-only featur
 
 ## Step 2 (later, its own spec)
 
-- Spell-rank IDs or a base-spell matcher (D10).
+- Spell-rank IDs or a base-spell matcher (D10). *Done 2026-12-14: per-rank ids (OR-D10).*
 - Forever's stat list and its optimizer weights (D9).
 - Forever battleground map IDs, and a 20-player raid row (D7).
 - Gathering and lockpicking tooltip wording, and the Cooking profession ID.

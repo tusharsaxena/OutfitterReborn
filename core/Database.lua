@@ -3,7 +3,7 @@ local addonName, NS = ...
 -- and char walks) and the two Schema instances' resolveRoot functions.
 
 -- The runner's target: the highest step's `to` (savedvariables-§1).
-NS.SCHEMA_VERSION = 2
+NS.SCHEMA_VERSION = 3
 
 -- Each step is idempotent against a fresh default store. A step may declare `scope = "profile"`, run
 -- once for every stored profile (`sv.profiles`), or `scope = "char"`, run once for every stored
@@ -17,6 +17,10 @@ local STEPS = {
     { to = 2, scope = "profile", run = function(_, profile)
         if type(profile) == "table" and type(profile.window) == "table" then profile.window.foreverdb = nil end
     end },
+    -- 2 -> 3 (OR-3, the trigger audit): every stored character's outfits whose trigger left this client
+    -- (defaults/Triggers.lua C.MOVED) lose it with one chat line each, or follow a renamed id. Bound at
+    -- call time: modules/Outfits_Schema.lua loads after this file.
+    { to = 3, scope = "char", run = function(_, char) NS.MigrateOutfitTriggers(char) end },
 }
 NS.__migrationSteps = STEPS   -- test seam only
 
