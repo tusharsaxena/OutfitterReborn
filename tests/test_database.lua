@@ -161,6 +161,28 @@ test("database: step 3 removes a trigger that left this client, one line per out
     assertEqual(inst.NS.db.global.schemaVersion, 3)
 end)
 
+test("database: step 3 leaves an outfit with no trigger, or one it does not list, alone", function()
+    local plain = triggerChar("o1", "No trigger", "RESTING")
+    plain.outfits.o1.trigger, plain.outfits.o1.triggerParams, plain.outfits.o1.triggerState = nil, nil, nil
+    local inst, restore = seeded({
+        global = { schemaVersion = 2 },
+        char = { ["Other - Realm"] = plain,
+                 ["Third - Realm"] = triggerChar("o2", "Unlisted", "RESTING") },
+    })
+    -- red under: `to = entry and entry[client]` reads false for an unlisted id, and false ~= nil
+    -- sent a nil trigger to moveTrigger (the 2026-12-14 first-load error at Outfits_Schema.lua:147).
+    initialize(inst)
+    restore()
+    local sv = _G.OutfitterRebornDB
+    assertEqual(sv.char["Other - Realm"].outfits.o1.trigger, nil)
+    assertEqual(sv.char["Other - Realm"].outfits.o1.name, "No trigger")
+    assertEqual(sv.char["Third - Realm"].outfits.o2.trigger.id, "RESTING", "an unlisted id is kept")
+    for _, line in ipairs(inst.mocks.__printed()) do
+        assertFalse(line:find("does nothing on this client", 1, true) ~= nil, "nothing was removed: " .. line)
+    end
+    assertEqual(inst.NS.db.global.schemaVersion, 3)
+end)
+
 test("database: step 3 maps a renamed id to its new one, params and state included, with no line", function()
     local inst, restore = seeded({
         global = { schemaVersion = 2 },

@@ -142,7 +142,10 @@ function NS.MigrateOutfitTriggers(char)
     for _, rec in pairs(outfits) do
         local tr = type(rec) == "table" and rec.trigger
         local entry = type(tr) == "table" and moved[tr.id]
-        local to = entry and entry[NS.CLIENT]
+        -- `to` stays nil unless C.MOVED lists this id: an `and` chain would read false for an outfit
+        -- with no trigger or an unlisted one, and false is a removal here.
+        local to
+        if type(entry) == "table" then to = entry[NS.CLIENT] end
         if to ~= nil then
             moveTrigger(rec, tr.id, to, entry.name)
             n = n + 1
