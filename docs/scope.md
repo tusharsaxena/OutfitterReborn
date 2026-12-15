@@ -57,7 +57,10 @@ each line is `superpowers/specs/2026-11-03-outfitter-feature-inventory.md` (INV)
   lives on the bar, the window, the bindings and `/or wear` (H6).
 - **No simulator.** Nothing simulates a fight or a zone change for preview (H18). Test mode shows
   sample outfits on the bar and the window and equips nothing (H17, reversed for the window by D10
-  on 2026-11-05).
+  on 2026-11-05). Test mode selects no outfit, opens no dialog, equips nothing and writes no saved data,
+  so it cannot show the ammo slot's box, the new-outfit dialog's ammo check, the missing-ammo line, the
+  trigger migration's chat line or the matching of every spell rank on WoW Forever; those are checked
+  live by the OR1, OR3-4 and D10 smoke rows (docs/test-sim/2026-12-14 TS-4).
 - **Nothing Blizzard took away.** Void storage, TankPoints, gem capture, the spellbook half of the
   icon picker, bank-item tooltips, the Has Debuff, Low Health and Championing presets, and Around Town
   stay retired (R6, INV §18).

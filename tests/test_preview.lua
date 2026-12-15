@@ -463,7 +463,7 @@ test("preview window: the list is the seven samples under their headers, no item
     for _, row in ipairs(NS.WindowRows.rows) do assertFalse(row.secure:IsShown(), "a secure child armed") end
     local rows = outfitRows(NS)
     assertEqual(rows[1].name:GetText(), "Test Outfit 1")
-    -- Each sample shows its row feature: 1 worn, 2 triggered, 4 in the Equipment Manager, 5 missing.
+    -- Each sample shows its row feature: 1 worn, 2 with a trigger, 4 in the Equipment Manager, 5 missing.
     assertTrue(rows[1].worn:GetChecked(), "sample 1 is drawn worn")
     assertFalse(rows[2].worn:GetChecked())
     assertTrue(rows[2].trig:IsShown(), "sample 2 shows the trigger mark")

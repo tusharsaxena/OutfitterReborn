@@ -84,7 +84,7 @@ The libraries load first, each in its own folder under `libs/`, and are vendored
 | `defaults/Zones.lua` | `NS.Zones.rows` and `BRAWL_MAP_IDS`: the single zone source, one row per battleground and arena |
 | `defaults/TriggerData.lua` | The aura, form, NPC, difficulty, map, skill-line and pet ID tables the triggers and their state producers read; pure data, every key an ID |
 | `defaults/Triggers.lua` | `NS.TriggerCatalog`: one data row per non-zone trigger, and `CATEGORY_ORDER` |
-| `defaults/PreviewOutfits.lua` | The test-mode sample outfits (five, one row state each: worn, triggered, Equipment Manager, missing items, a spec icon and the default icon), read by `modules/Preview.lua` for the bar and `modules/Window_ListModel.lua` for the window, and by `modules/OutfitMenu.lua` (`Get`) for a sample's browse-only menu; never by the store |
+| `defaults/PreviewOutfits.lua` | The test-mode sample outfits (seven, one row state each: worn, a trigger, a spec icon, Equipment Manager, missing items and the default icon, a trigger switched off with a Disabled name, a banked name and a colored glyph; the two triggers are real `trigger` records, read on the live path by the window's lightning and the menu's Automation rows), read by `modules/Preview.lua` for the bar and `modules/Window_ListModel.lua` for the window, and by `modules/OutfitMenu.lua` (`Get`) for a sample's browse-only menu; never by the store |
 
 ## modules/
 

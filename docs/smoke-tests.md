@@ -1082,3 +1082,16 @@ column is the owner's to fill.
 | MIN-OR-5 in combat (both clients) | Fold or expand the bar in combat (attack a training dummy) | It folds and expands in combat; no blocked-action message and no Lua error | |
 | MIN-OR-6 test mode (both clients) | `/or test`, fold the bar, then end test mode | Folded in test mode the band keeps the amber test strip under it. After test mode the bar is still folded (the fold is the profile's, like the lock) | |
 | MIN-OR-7 the window has none (both clients) | Open the character sheet with the outfit window docked; also `/or test` with the sheet closed | The outfit window carries no minimize mark, docked or in test mode's stand-alone place (ruling D2) | |
+
+## 43. Test and sim mode re-look (2026-12-14)
+
+What test mode shows of the 2026-12-13 batch's features after the re-look (bundle `docs/test-sim/2026-12-14/`,
+the `04_PLAN.md` ledger). Retail and WoW Forever unless a row says which. Unrun: the builder never marks a
+step passed. The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| TSM-OR-6 (TS-1, Retail) | `/or test`. Click Test Outfit 2's gear > *Automation*, open *Questing*; then Test Outfit 6's gear > *Automation* | Test Outfit 2's row reads *Automation: Quest Turn-in*, and *Quest Turn-in* is ticked under *Questing*. Test Outfit 6's reads *Automation: Fishing*; *Fishing...* sits under *Activities*; *Turn trigger off* is ticked. Every row is grayed with *Not available in test mode* | |
+| TSM-OR-7 (TS-1, WoW Forever) | The same on WoW Forever | The categories are General, Activities, PvP and your class; no *Questing*. *Quest Turn-in* is ticked under *Activities* for Test Outfit 2; Test Outfit 6 as on Retail | |
+| TSM-OR-8 (TS-2, both clients) | With test mode off, fold the outfit bar. `/or test`; expand the bar; fold it; end test mode | Test mode starts on the band with the amber strip under it and no buttons. Expanded, the seven sample outfits show. Folded again and test mode ended, the bar stays folded, with no strip | |
+| TSM-OR-9 (TS-3, WoW Forever) | The sheet closed, `/or test` (the window alone mid-screen). Press *Toggle outfit window*; press it again | The first press opens the character sheet with the outfit window docked on it, still listing the sample outfits under the strip. The second closes both. Test mode stays on (the bar keeps its strip). No Lua error | |

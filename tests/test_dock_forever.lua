@@ -1,6 +1,7 @@
 -- tests/test_dock_forever.lua — modules/Dock.lua's sheet button on WoW Forever (ruling D8, OR-F5):
 -- one more tab of the outer side-tab strip, made from LargeSideTabButtonTemplate when the client has
 -- it. Split from tests/test_dock.lua (the file budget). Every case runs on the forever kit profile only.
+-- The last case presses the window key from test mode's alone window (docs/test-sim/2026-12-14 TS-3).
 
 local T = _G.OUTFITTERREBORN_TEST
 local FOREVER = dofile("tests/_kit/mock_client.lua").current() == "forever"
@@ -296,4 +297,45 @@ test("dock (Forever): the window key opens the closed sheet and the window, then
     assertFalse(M.CharacterFrame:IsShown(), "a stood-down key opened the sheet")
     assertTrue(table.concat(M.__printed(), "\n"):find("is disabled", 1, true) ~= nil, "no refusal line")
     NS.SetByPath("enabled", true)
+end)
+
+test("dock (Forever): in test mode the window key opens the sheet and docks the alone window on it, still the samples; a second press closes both and test mode stays on (OR#2)", function()
+    if not FOREVER then T.skip(FOREVER_ONLY) end
+    -- docs/test-sim/2026-12-14 TS-3 (F2): the press from test mode's alone window (the sheet closed,
+    -- the window in the screen center). Additive: the code already behaves, so this pins it.
+    -- red under: a PostClick that runs Dock.Toggle on the alone window (closing it) instead of opening it on the sheet the click opened
+    local NS, M = scene({ mutate = withMicro })
+    M.__sheets.place(M.UIParent, 1920, 1080)
+    M.__sheets.place(M.CharacterFrame, 300, 500)
+    M.__world:closeCharacter()
+    NS.Dock.Close()
+    assertTrue(NS.Preview.Start(), "test mode did not start")
+    local w = M.OutfitterRebornWindow
+    assertTrue(w:IsShown(), "test mode did not show the window alone")
+    local x, top = NS.Dock.AloneSpot()
+    local p = w.__pts[#w.__pts]
+    assertTrue(p[2] == M.UIParent and p[4] == x and p[5] == top, "the window is not at its alone spot")
+    M.__resetPrinted()
+    pressKey(M)
+    assertTrue(M.CharacterFrame:IsShown(), "the secure click did not open the sheet")
+    assertTrue(NS.Dock.IsShown(), "the press closed the alone window")
+    M.OutfitterRebornDockDriver:__fire("OnUpdate", 1)
+    p = w.__pts[#w.__pts]
+    assertFalse(p[4] == x and p[5] == top, "the window stayed at its alone spot")
+    -- docked beside the sheet, at the corner the sheet answers (test_preview's open-sheet cases)
+    assertEqual(p[4], 300); assertEqual(p[5], 500)
+    local ids = {}
+    for _, e in ipairs(NS.Window.entries) do
+        if e.kind == "outfit" then ids[#ids + 1] = e.id end
+    end
+    assertEqual(table.concat(ids, ","), "preview:1,preview:2,preview:3,preview:4,preview:5,preview:6,preview:7",
+        "the docked window does not list the samples")
+    assertFalse(table.concat(M.__printed(), "\n"):find("Open the character sheet", 1, true) ~= nil,
+        "the hint printed on a press that opened the sheet")
+    pressKey(M)
+    assertFalse(NS.Dock.IsShown(), "the second press left the window up")
+    assertFalse(w:IsShown(), "the window went back to its alone spot")
+    assertFalse(M.CharacterFrame:IsShown(), "the second press left the sheet open")
+    assertTrue(NS.Preview.IsActive() == true, "the second press ended test mode")
+    NS.Preview.Stop()
 end)

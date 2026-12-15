@@ -2,7 +2,8 @@
 -- ruling D8; standalone-windows, *The minimize mark*): the outfit bar's minimize mark and its fold to the
 -- "Outfits" band. The characterization cases come first and were green before the change: the expanded
 -- bar's rows and height, a redraw that leaves the saved place alone, and the bar's lack of a resize grip.
--- The fold cases follow: the profile row, the mark, fold and expand, test mode's strip, a write from
+-- The fold cases follow: the profile row, the mark, fold and expand, test mode's strip (and test mode
+-- started on a folded bar through the real NS.Preview, docs/test-sim/2026-12-14 TS-2), a write from
 -- elsewhere, a bottom corner, combat (no secure child), the hover hooks, the degraded load and the layout.
 -- The outfit WINDOW carries no mark (ruling D2: it is always docked to the character sheet).
 --
@@ -142,6 +143,68 @@ test("bar fold: in test mode the bar folds to its band and the strip under it", 
     assertEqual(f.__h, Bar.HeaderHeight(true), "the strip's height is not kept")
     assertTrue(f.strip:IsShown(), "the strip went with the rows")
     assertEqual(#Bar.Buttons(), 0)
+end)
+
+--- A fresh instance with the REAL NS.Preview and the seven real samples (bar_scene fakes the
+--- preview), every frame's SetSize recorded (`__h`), the paint recorder in and the bar resumed and shown.
+local function realPreviewScene()
+    local inst = T.load({ mutate = function(M)
+        M.__gear:load("geared")
+        local prev = M.CreateFrame
+        M.CreateFrame = function(...)
+            local f = prev(...)
+            if type(f) == "table" then
+                rawset(f, "SetSize", function(self, w, h) rawset(self, "__w", w); rawset(self, "__h", h) end)
+            end
+            return f
+        end
+    end })
+    local NS, M = inst.NS, inst.mocks
+    M.__now = 100
+    NS.PlayerState.Resume()
+    NS.Inventory.Resume()
+    NS.Equip.Resume()
+    M.__fireTimers()
+    dofile(T.root .. "/tests/_kit/mock_paint.lua")(M)
+    NS.db.profile.bar.shown = true
+    NS.Bar.Resume()
+    settle(M)
+    return NS, M, NS.Bar
+end
+
+test("bar fold: test mode started on a folded bar shows the band and the strip, the seven samples come with the expand, and the end leaves it folded", function()
+    -- docs/test-sim/2026-12-14 TS-2 (F5): the state a player who folded the bar earlier meets on
+    -- turning test mode on to place it, through NS.Preview.Start and the real samples. Additive: the
+    -- code already behaves, so this pins it rather than closing a gap in code.
+    -- red under: a PREVIEW_CHANGED that unfolds the bar, or a folded layout that draws the sample buttons
+    local NS, M, Bar = realPreviewScene()
+    complete(NS, "A"); accessory(NS, "B")
+    settle(M)
+    local f = Bar.Frame()
+    click(f)
+    settle(M)
+    assertTrue(NS.db.profile.bar.folded == true, "the bar did not fold on live outfits")
+    assertTrue(NS.Preview.Start(), "test mode did not start")
+    settle(M)
+    assertTrue(NS.db.profile.bar.folded == true, "starting test mode unfolded the bar")
+    assertEqual(f.__h, Bar.HeaderHeight(true), "the folded test bar is not its band and strip")
+    assertTrue(f.strip ~= nil and f.strip:IsShown(), "the folded test bar has no strip")
+    assertEqual(#Bar.Buttons(), 0, "the folded test bar drew sample buttons")
+    click(f)
+    settle(M)
+    local ids = {}
+    for _, b in ipairs(Bar.Buttons()) do ids[#ids + 1] = b.outfit.id end
+    table.sort(ids)
+    assertEqual(table.concat(ids, ","), "preview:1,preview:2,preview:3,preview:4,preview:5,preview:6,preview:7",
+        "the expand did not bring the seven samples")
+    assertTrue(f.strip:IsShown(), "the strip went with the expand")
+    click(f)
+    settle(M)
+    NS.Preview.Stop()
+    settle(M)
+    assertTrue(NS.db.profile.bar.folded == true, "the end of test mode unfolded the bar")
+    assertFalse(f.strip ~= nil and f.strip:IsShown(), "the strip outlived test mode")
+    assertEqual(f.__h, Bar.HeaderHeight(), "the folded bar is not its band after test mode")
 end)
 
 test("bar fold: the folded state persists: a write from elsewhere folds the bar and turns the face", function()

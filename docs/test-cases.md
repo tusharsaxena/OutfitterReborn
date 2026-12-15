@@ -50,7 +50,7 @@ Total.
 - load order: the domain files load data first, then parameters, families, conditions, registry, binder
 - load order: the domain lines carry their LOAD-BEARING notes
 
-### test_database.lua (14)
+### test_database.lua (15)
 
 - database: the schemaVersion stamp survives the logout strip
 - database: a raising step holds the stamp where the last good step left it
@@ -59,6 +59,7 @@ Total.
 - database: a step already stamped never runs again
 - database: step 2 drops the retired window.foreverdb from every stored profile (ISF-OR-01)
 - database: step 3 removes a trigger that left this client, one line per outfit, every character
+- database: step 3 leaves an outfit with no trigger, or one it does not list, alone
 - database: step 3 maps a renamed id to its new one, params and state included, with no line
 - database: a profile reset gives the defaults at the current shape, and keeps db.char
 - database: nothing reads the legacy gOutfitter_* SavedVariables (R4)
@@ -1370,7 +1371,7 @@ Total.
 - dock: on Retail the sheet button is a plain Button with no template
 - dock: the window is built at its own 1.25 scale, and the alone spot centers its scaled size
 
-### test_dock_forever.lua (12)
+### test_dock_forever.lua (13)
 
 - dock (Forever): the button sits below the last mode tab in the strip's look
 - dock (Forever): with the client's template the button is a LargeSideTabButtonTemplate CheckButton
@@ -1384,6 +1385,7 @@ Total.
 - dock (Forever): Open with the character sheet closed keeps the wish and says so, never opening it
 - dock (Forever): the window key's secure action follows the sheet, out of lockdown only (OR#2)
 - dock (Forever): the window key opens the closed sheet and the window, then closes both (OR#2)
+- dock (Forever): in test mode the window key opens the sheet and docks the alone window on it, still the samples; a second press closes both and test mode stays on (OR#2)
 
 ### test_list_model.lua (8)
 
@@ -1526,7 +1528,7 @@ Total.
 - bar: the Layout tab's Grouping row is Grouped or Collapsed, and Collapsed hides every label row
 - bar: Collapsed draws every shown outfit as one group with no labels; Grouped keeps a row per category
 
-### test_bar_fold.lua (14)
+### test_bar_fold.lua (15)
 
 - bar fold (characterization): expanded, the rows show under the band and the bar is as tall as its layout
 - bar fold (characterization): a redraw leaves the saved place alone and anchors at it
@@ -1535,6 +1537,7 @@ Total.
 - bar fold: the band carries the stock minimize mark, inward of settings, in its tips
 - bar fold: a click folds the bar to its band and a second gives the rows and the height back
 - bar fold: in test mode the bar folds to its band and the strip under it
+- bar fold: test mode started on a folded bar shows the band and the strip, the seven samples come with the expand, and the end leaves it folded
 - bar fold: the folded state persists: a write from elsewhere folds the bar and turns the face
 - bar fold: a profile already folded comes up folded
 - bar fold: at a bottom corner the band stays put, and a drag while folded saves the expanded place
@@ -1651,13 +1654,15 @@ Total.
 - test place: test mode's end puts a bar the player had on back at its saved place
 - test place: Reset position in test mode moves the bar to its starting place, as it says
 
-### test_preview_samples.lua (5)
+### test_preview_samples.lua (7)
 
 - preview: the bar draws Test Outfit 1's worn highlight under each bar.worn.style, and none on the other samples
 - preview window: Test Outfit 6 draws the dimmed automation mark and the Disabled name
 - preview window: Test Outfit 7's name draws in the banked color
 - preview: Test Outfit 7 draws its glyph in its color on the bar and the window
 - preview: on Forever's spec shape (no spec icon) Test Outfit 3 draws the default icon on the bar and the window
+- preview menu: a sample's Automation names its own trigger in the client's regrouped picker
+- preview window: a sample's lightning follows the live rule, so auto off dims Test Outfit 2
 
 ### test_window_settings.lua (22)
 
@@ -2054,7 +2059,7 @@ Total.
 | test_skeleton.lua | 15 |
 | test_toc.lua | 5 |
 | test_loadorder.lua | 13 |
-| test_database.lua | 14 |
+| test_database.lua | 15 |
 | test_packaging.lua | 17 |
 | test_vendor_sync.lua | 3 |
 | test_secrets.lua | 43 |
@@ -2106,19 +2111,19 @@ Total.
 | test_triggers_pvp.lua | 7 |
 | test_sheet.lua | 29 |
 | test_dock.lua | 51 |
-| test_dock_forever.lua | 12 |
+| test_dock_forever.lua | 13 |
 | test_list_model.lua | 8 |
 | test_rows_secure.lua | 29 |
 | test_slot_enables.lua | 29 |
 | test_bar.lua | 47 |
 | test_bar_look.lua | 13 |
-| test_bar_fold.lua | 14 |
+| test_bar_fold.lua | 15 |
 | test_outfit_icons.lua | 17 |
 | test_broker.lua | 18 |
 | test_triggers_parity.lua | 13 |
 | test_preview.lua | 37 |
 | test_preview_place.lua | 8 |
-| test_preview_samples.lua | 5 |
+| test_preview_samples.lua | 7 |
 | test_window_settings.lua | 22 |
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 35 |
@@ -2140,4 +2145,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1774** |
+| **Total** | **1779** |

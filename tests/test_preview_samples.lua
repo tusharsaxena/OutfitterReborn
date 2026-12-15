@@ -3,7 +3,8 @@
 -- Test Outfit 1's worn highlight on the bar under each Worn outfit highlight value (TS-1), Test
 -- Outfit 6's dimmed automation mark and Disabled name (TS-2), Test Outfit 7's banked name (TS-3) and
 -- its colored glyph (TS-7), and Test Outfit 3 on WoW Forever's spec shape, a class-wide spec with no
--- icon (TS-6). Every sample is fed through the live renderers (Bar.SetButton, RENDER.outfit), so each
+-- icon (TS-6); then each sample's own trigger read on the live path, in the browse-only menu's
+-- regrouped picker per client and the window's lightning (docs/test-sim/2026-12-14 TS-1). Every sample is fed through the live renderers (Bar.SetButton, RENDER.outfit), so each
 -- case here goes red when a sample's field stops reaching its renderer. test_preview pins the sample
 -- set itself, the mode's lifetime and its refusals.
 
@@ -121,11 +122,12 @@ test("preview window: Test Outfit 6 draws the dimmed automation mark and the Dis
     -- red under: a sample set without Test Outfit 6
     assertTrue(row ~= nil and row.entry.id == "preview:6", "no sixth sample row")
     assertTrue(row.trig:IsShown(), "Test Outfit 6 shows the automation mark")
-    -- red under: outfitMarks answering dim = false for a sample
+    -- red under: outfitMarks answering dim = false for a sample (its trigger is switched off)
     assertEqual(row.trig:GetAlpha(), 0.4, "Test Outfit 6's mark is not dimmed")
     assertEqual(row.name:GetText(), "Test Outfit 6 (Disabled)")
     assertEqual(painted[row.name], "of.outfit.disabled")
-    -- Test Outfit 2's mark stays full: the dim is the sample's own field.
+    -- Test Outfit 2's mark stays full while Switch outfits automatically is on: the dim is the
+    -- sample's own trigger (docs/test-sim/2026-12-14 TS-1).
     assertEqual(rows[2].trig:GetAlpha(), 1)
     for i, r in ipairs(rows) do
         if i ~= 6 then assertTrue(painted[r.name] ~= "of.outfit.disabled", "sample " .. i .. " drawn disabled") end
@@ -188,4 +190,68 @@ test("preview: on Forever's spec shape (no spec icon) Test Outfit 3 draws the de
     assertEqual(rows[3].entry.id, "preview:3")
     assertEqual(rows[3].outfitArt:GetTexture(), windowNS.DefaultOutfitIcon())
     assertTrue(rows[3].outfitArt:IsShown(), "the window did not draw the default as edged art")
+end)
+
+-- ── a sample's trigger, read on the live path (docs/test-sim/2026-12-14 TS-1) ─────────────────
+
+local FOREVER = dofile("tests/_kit/mock_client.lua").current() == "forever"
+local menuScene = dofile(T.root .. "/tests/dialog_scene.lua")(T)
+
+local function plain(label) return (tostring(label):gsub("|T.-|t%s*", ""):gsub("%s+$", "")) end
+
+--- The row of `rows` whose plain label is `text` exactly, or nil.
+local function exact(rows, text)
+    for _, r in ipairs(rows or {}) do
+        if r.label and plain(r.label) == text then return r end
+    end
+    return nil
+end
+
+--- The menu tree the sample `id` opens in test mode (its top level's rows).
+local function sampleMenu(NS, ctl, id)
+    ctl.menus = {}
+    assertTrue(NS.OutfitMenu.Open({}, id), id .. "'s menu did not open")
+    return ctl.menus[1].rows
+end
+
+test("preview menu: a sample's Automation names its own trigger in the client's regrouped picker", function()
+    -- F3 (OR-3 regrouped the picker per client): Test Outfit 2's QUEST_TURNIN sits under Questing on
+    -- Retail and under Activities on WoW Forever, which has no Questing; Test Outfit 6's FISHING is a
+    -- trigger with settings, switched off.
+    -- red under: the outfit menu's record reader answering NO_RECORD for a preview id (every sample reads Automation: None)
+    local NS, _, ctl = menuScene()
+    assertTrue(NS.Preview.Start(), "test mode did not start")
+    local auto = exact(sampleMenu(NS, ctl, "preview:2"), "Automation: Quest Turn-in")
+    assertTrue(auto ~= nil and auto.submenu ~= nil, "Test Outfit 2's menu does not name Quest Turn-in")
+    local noTrigger = exact(auto.submenu, "No trigger")
+    assertFalse(noTrigger.selected(noTrigger), "No trigger is ticked on Test Outfit 2")
+    local questing, activities = exact(auto.submenu, "Questing"), exact(auto.submenu, "Activities")
+    local home = FOREVER and activities or questing
+    if FOREVER then assertTrue(questing == nil, "WoW Forever lists a Questing category") end
+    assertTrue(home ~= nil, "no " .. (FOREVER and "Activities" or "Questing") .. " category")
+    local radio = exact(home.submenu, "Quest Turn-in")
+    assertTrue(radio ~= nil, "Quest Turn-in is not in its client's category")
+    assertTrue(radio.selected(radio), "Quest Turn-in is not ticked for Test Outfit 2")
+    assertTrue(radio.disabled == true, "the sample's radio is live in test mode")
+
+    local top6 = sampleMenu(NS, ctl, "preview:6")
+    local auto6 = exact(top6, "Automation: Fishing")
+    assertTrue(auto6 ~= nil, "Test Outfit 6's menu does not name Fishing")
+    assertTrue(exact(exact(auto6.submenu, "Activities").submenu, "Fishing...") ~= nil,
+        "Fishing... is not under Activities")
+    local off = exact(top6, "Turn trigger off")
+    assertTrue(off.selected(off), "Turn trigger off is not ticked for Test Outfit 6")
+    assertTrue(off.disabled == true, "Turn trigger off is live in test mode")
+    NS.Preview.Stop()
+end)
+
+test("preview window: a sample's lightning follows the live rule, so auto off dims Test Outfit 2", function()
+    -- red under: outfitMarks answering a sample's lightning from display flags
+    local _, rows = paintedSamples(function(NS) NS.SetByPath("auto.enabled", false) end)
+    assertTrue(rows[2].trig:IsShown(), "Test Outfit 2 shows no automation mark")
+    assertEqual(rows[2].trig:GetAlpha(), 0.4, "Switch outfits automatically off left Test Outfit 2's mark full")
+    assertEqual(rows[6].trig:GetAlpha(), 0.4)
+    for _, i in ipairs({ 1, 3, 4, 5, 7 }) do
+        assertFalse(rows[i].trig:IsShown(), "sample " .. i .. " shows an automation mark")
+    end
 end)
