@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-1794%2F1794_passing-green)
+![Tests](https://img.shields.io/badge/Tests-1795%2F1795_passing-green)
 
 ![Outfitter Reborn: Your gear, one click or one trigger away](https://media.forgecdn.net/attachments/2385/704/outfitterreborn-showcase-gif.gif)
 

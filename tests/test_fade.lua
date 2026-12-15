@@ -196,6 +196,26 @@ test("fade: a hover during the fade-in leaves the fade alone and it ends at full
     assertTrue(near(f:GetAlpha(), 1), "hovered, the bar rests at full alpha")
 end)
 
+test("fade: a hover-out during the fade-in starts no hover fade, and the fade ends at Master alpha", function()
+    local NS, M, Bar, ctl = barScene.scene({ hidden = true })
+    barScene.complete(NS, "A")
+    NS.SetByPath("alpha", 0.5)
+    barScene.settle(M)
+    W(M).FadeMode("live")
+    NS.db.profile.bar.shown = true
+    Bar.Refresh()
+    local f = Bar.Frame()
+    Bar.HoverIn()
+    local before = #ctl.fades
+    Bar.HoverOut()
+    -- red under: HoverOut without its FadeIsFading guard (UIFrameFadeOut would run from 1 over the
+    -- library's fade-in, two fades fighting for the alpha).
+    assertEqual(#ctl.fades, before, "no hover fade while the show fade runs")
+    assertEqual(W(M).FadeIsFading(f), "in")
+    W(M).FadeStep(1)
+    assertTrue(near(f:GetAlpha(), 0.5), "unhovered, the fade ends at Master alpha")
+end)
+
 -- ── the dialogs ───────────────────────────────────────────────────────────────────────────────
 
 test("fade: a dialog fades in on open and out on close; IsOpen is false from the close", function()
