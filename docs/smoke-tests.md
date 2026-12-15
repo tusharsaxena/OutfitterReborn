@@ -22,7 +22,7 @@ is the 2026-11-29 audit and review remediation, one batched pass the owner runs 
 Section 31 is the LibKa0s v1.124.0 re-vendor's adoptions (2026-12-01). Section 32 is the test and sim
 mode re-look (2026-12-09): what the sample outfits now draw. Section 33 is the LibKa0s v1.130.0
 re-vendor's adoptions (2026-12-09). Section 40 is the owner's ruling D10 (2026-12-14): every spell
-rank on WoW Forever.
+rank on WoW Forever. Section 44 is the fade and its General > Window tab (LibKa0s#98, 2026-12-15).
 
 ## Sign-off
 
@@ -1095,3 +1095,28 @@ step passed. The Result column is the owner's to fill.
 | TSM-OR-7 (TS-1, WoW Forever) | The same on WoW Forever | The categories are General, Activities, PvP and your class; no *Questing*. *Quest Turn-in* is ticked under *Activities* for Test Outfit 2; Test Outfit 6 as on Retail | |
 | TSM-OR-8 (TS-2, both clients) | With test mode off, fold the outfit bar. `/or test`; expand the bar; fold it; end test mode | Test mode starts on the band with the amber strip under it and no buttons. Expanded, the seven sample outfits show. Folded again and test mode ended, the bar stays folded, with no strip | |
 | TSM-OR-9 (TS-3, WoW Forever) | The sheet closed, `/or test` (the window alone mid-screen). Press *Toggle outfit window*; press it again | The first press opens the character sheet with the outfit window docked on it, still listing the sample outfits under the strip. The second closes both. Test mode stays on (the bar keeps its strip). No Lua error | |
+
+## 44. The fade and the Window tab (FF-OR, LibKa0s#98, 2026-12-15)
+
+The in-client checks of the LibKa0s v1.134.0 re-vendor and the fade (Ka0sAddonsCommonTasks
+`docs/2026-12-15-FADE_AND_FOLDED_MARKER/00_PLAN.md`, items FF-1 and FF-2; bundle `docs/revendor/2026-12-15-v1.134.0/`).
+The routed frames: the outfit window (it holds secure children, so it fades in only and hides at once), the
+outfit bar and the dialogs; the library's own windows (the debug console, the perf panel) follow the same tab.
+The folded mode marker (FF-3) changes nothing here: folded, the bar keeps its amber test strip (MIN-OR-6).
+Retail and WoW Forever unless a row says which. Unrun: the builder never marks a step passed. The Result
+column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| FF-OR-1 the Window tab (both clients) | `/or config`, General page | The tabs read Master controls, Behavior, Window, Skin, Keybindings. Window holds *Fade windows and displays* (ticked), *Fade-in duration (s)* and *Fade-out duration (s)*, both at 0.2 | |
+| FF-OR-2 the outfit bar fades (both clients) | `/or bar show`, then `/or bar hide` | The bar fades in over about 0.2 s and settles at the Master opacity; hiding, it fades out and then disappears. No Lua error | |
+| FF-OR-3 bar reversal (both clients) | Bind *Toggle outfit bar*; press it twice quickly while the bar shows | The second press catches the fade-out: the bar fades back in from where it was and never blinks out | |
+| FF-OR-4 bar opacity (both clients) | Set Master controls > opacity to 50 %, `/or bar hide`, `/or bar show`; hover the bar, move away | The bar fades in to half opacity, not full. Hover still brings it to full opacity, and moving away still eases it back down | |
+| FF-OR-5 the outfit window (both clients) | Open the character sheet and the outfit window with the sheet button; close it with the button | The window fades in beside the sheet. It closes at once (it holds secure rows, so it never fades out). Right after a close, one click opens it again | |
+| FF-OR-6 the dialogs (both clients) | On the outfit window, *New outfit*; close it with X. Open it, press Cancel. Open it, press Escape | The dialog fades in and fades out on X and Cancel. Escape closes it at once. No dialog half-shows | |
+| FF-OR-7 dialog reversal (both clients) | Open *New outfit*, press X and click *New outfit* again before it has faded | The dialog fades back in from where it was and stays open, with an empty name | |
+| FF-OR-8 library windows follow (both clients) | `/or debug`, close it with X | The debug console fades in and out with the same timing as the bar | |
+| FF-OR-9 0 s is instant (both clients) | Window tab: set both durations to 0. Repeat FF-OR-2 and FF-OR-6 | The bar and the dialogs appear and vanish at once | |
+| FF-OR-10 the switch off (both clients) | Window tab: untick *Fade windows and displays* | Both sliders gray out. Repeat FF-OR-2, FF-OR-5 and FF-OR-6: nothing fades | |
+| FF-OR-11 per profile (both clients) | Turn the fade off on one profile; switch to another on the Profiles page, then back | The other profile still fades (on, 0.2 s). Back on the first, nothing fades | |
+| FF-OR-12 test mode (both clients) | `/or test` with the sheet closed, then end test mode | The bar (with its amber strip) and the stand-alone window fade in; ending test mode fades the bar out with its strip, which never vanishes before the bar does | |

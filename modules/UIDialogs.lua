@@ -10,6 +10,12 @@ local _, NS = ...
 -- dialog drops its draft. Every close path is a Hide, so the close mark, Escape and CloseAll all
 -- discard; a dialog's Done writes first and hides after.
 --
+-- THE FADE (LibKa0s#98, the General > Window tab). D.Show fades a dialog in and D.Hide fades it out
+-- (core/WidgetsSetup.lua's NS.FadeShow / NS.FadeHide), and D.IsOpen is the LOGICAL state, false from
+-- the start of a fade-out: every dialog's Close, Done, Cancel and IsOpen go through these three, so a
+-- closing dialog refuses Done, and an Open during its fade-out reverses it. OnHide (the draft's drop)
+-- runs at the real Hide, when the fade-out ends. Escape still hides at once (UISpecialFrames).
+--
 -- THE PLACE. A drag stop saves the frame's point in `profile.windows.dialogs[key]` (named non-setting
 -- state, design §3.4); a dialog with none saved opens centered over the outfit window when that is
 -- shown, else over UIParent.
@@ -159,7 +165,7 @@ local function chrome(f, spec)
     NS.ApplySkin(f)
     local hb = NS.HeaderButtons(f, {
         frame = f, point = "TOPRIGHT", y = -4,
-        close = function() f:Hide() end,
+        close = function() D.Hide(f) end,
         companion = true,
     })
     f.close = hb.close
@@ -198,11 +204,22 @@ function D.SetHeight(f, height)
     f.height = height
 end
 
---- Place and show a dialog.
+--- Place and show a dialog, with a fade-in (a fade-out under way reverses).
 function D.Show(f)
     place(f)
-    f:Show()
+    NS.FadeShow(f)
     return f
+end
+
+--- Close a dialog, with a fade-out; its OnHide runs at the real Hide.
+function D.Hide(f)
+    if f then NS.FadeHide(f) end
+end
+
+--- Whether a dialog is open: shown and not fading out.
+--- @return boolean
+function D.IsOpen(f)
+    return f ~= nil and NS.FadeShown(f)
 end
 
 --- Hide every dialog New built (design §7.6: host hide, stand-down, Reset all, Delete all).
@@ -211,7 +228,7 @@ function D.CloseAll(reason)
     D.lastClose = reason
     for _, f in ipairs(frames) do
         -- A `keep` frame (the progress dialog) goes only with the stand-down.
-        if f:IsShown() and not (f.keep and reason ~= "standdown") then f:Hide() end
+        if D.IsOpen(f) and not (f.keep and reason ~= "standdown") then D.Hide(f) end
     end
 end
 

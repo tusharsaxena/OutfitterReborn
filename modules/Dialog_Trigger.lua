@@ -164,7 +164,8 @@ end
 --- Done: validate, then write the draft in one batch. False, with the reasons shown, when refused.
 --- @return boolean
 function TD.Done()
-    if not draft or NS.IsStoodDown() then return false end
+    -- A dialog fading out is closed (D.IsOpen): its draft is dropped at the fade's end, never written.
+    if not draft or not D.IsOpen(frame) or NS.IsStoodDown() then return false end
     collect()
     frame.error:SetText("")
     local entries = {}
@@ -179,7 +180,7 @@ function TD.Done()
             return false
         end
     end
-    frame:Hide()
+    D.Hide(frame)
     return true
 end
 
@@ -237,7 +238,7 @@ local function footer(f)
     f.done:SetScript("OnClick", function() TD.Done() end)
     f.cancel = D.Button(f, 80, 22, L["Cancel"])
     f.cancel:SetPoint("RIGHT", f.done, "LEFT", -6, 0)
-    f.cancel:SetScript("OnClick", function() f:Hide() end)
+    f.cancel:SetScript("OnClick", function() D.Hide(f) end)
 end
 
 -- Every close path is a hide: the draft and the editors go with it.
@@ -274,6 +275,7 @@ function TD.Open(id)
     local rec = NS.Outfits.Get(id)
     if NS.IsStoodDown() or not rec then return false end
     build()
+    -- At once, never faded: the OnHide drops the old draft now, before the new one is set below.
     if frame:IsShown() then frame:Hide() end
     local trig = rec.trigger or {}
     local tid = trig.id or ""
@@ -292,10 +294,10 @@ end
 
 --- Close and discard the draft.
 function TD.Close(_)
-    if frame and frame:IsShown() then frame:Hide() end
+    if D.IsOpen(frame) then D.Hide(frame) end
 end
 
-function TD.IsOpen() return frame ~= nil and frame:IsShown() == true end
+function TD.IsOpen() return D.IsOpen(frame) end
 
 --- The frame, built on first use.
 function TD.Frame() return build() end

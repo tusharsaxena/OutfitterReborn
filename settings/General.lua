@@ -2,9 +2,10 @@ local addonName, NS = ...
 -- settings/General.lua — the General page (its first tab is `Master controls`, options-ui-§15, its last
 -- `Keybindings`, options-ui-§20) and the landing page's spec, NS.LANDING (options-ui-§5).
 --
--- The tabs, in order (design §4.2, settings rework 2026-12-09): Master controls, Behavior, Skin,
--- Keybindings. A schema tab's place is its group's first appearance in NS.Schema, so the Behavior rows
--- register after the Master rows and before the skin rows. The Skin rows land here with the write seam they
+-- The tabs, in order (design §4.2, settings rework 2026-12-09; Window, LibKa0s#98): Master controls,
+-- Behavior, Window, Skin, Keybindings. A schema tab's place is its group's first appearance in
+-- NS.Schema, so the Behavior rows register after the Master rows, then the Window rows, then the skin
+-- rows. The Skin rows land here with the write seam they
 -- need (core/SkinSetup.lua writes every half of a choice through NS.SetByPath). Every reaction calls
 -- its module directly, resolved at CALL time (design §12: by P4.27 every module has landed).
 
@@ -148,6 +149,20 @@ local function afterBehavior(ctx)
     })
 end
 
+-- ── Window ── (LibKa0s#98; options-ui, *The Window tab*) the fade every window and the outfit bar
+-- show and hide with: the library's three rows (Fade windows and displays, Fade-in duration (s),
+-- Fade-out duration (s)), profile-scoped under `general`. Registered after Behavior and before the
+-- skin rows, so the tab takes its place after Master controls and Behavior, before Skin and
+-- Keybindings. No reaction: core/WidgetsSetup.lua registered the profile's table with the library,
+-- which reads it at every show and hide; while the fade is off the composer disables both sliders.
+local WD = D.general
+local windowRows = H.FadeRows({ base = "general", page = PAGE })
+for _, row in ipairs(windowRows) do
+    local key = row.path and row.path:match("^general%.(.+)$")
+    if key and WD[key] ~= nil then row.default = WD[key] end
+end
+NS.RegisterSchemaRows(windowRows)
+
 -- ── Skin ── (skinning-§2/§3, core/SkinSetup.lua) the skin this addon wears, per profile. The tab is
 -- the library's O.AppearanceTab, which draws every row below itself (its choice grids, the Scope's
 -- check boxes, the Font and texture dropdowns), so each row carries `skipRender`; they stay schema
@@ -225,7 +240,7 @@ local function build(mainCategory)
         defaultsButton  = true,
         -- A page reset (options-ui-§13). Defaults never reaches a key: the game keeps them, not the
         -- profile (options-ui-§20).
-        defaultsTooltip = L["Restore every General setting on this profile to its addon default: Master controls, Behavior and the skin."]
+        defaultsTooltip = L["Restore every General setting on this profile to its addon default: Master controls, Behavior, Window and the skin."]
             .. " " .. H.KEYBINDS_UNCHANGED,
     })
     ctx.panel.defaultsOnClick = function() H.RestoreDefaults(PAGE, ctx) end

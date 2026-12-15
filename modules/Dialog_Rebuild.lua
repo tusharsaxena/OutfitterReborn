@@ -143,12 +143,12 @@ end
 --- Done: keep the cfg on the outfit and rebuild it.
 --- @return boolean
 function R.Done()
-    if not (frame and frame:IsShown() and st.id) or NS.IsStoodDown() then return false end
+    if not (D.IsOpen(frame) and st.id) or NS.IsStoodDown() then return false end
     local id, cfg = st.id, R.GetConfig()
     NS.Outfits.SetStat(id, cfg)
     NS.ProgressDialog.Install()
     NS.Optimize.Rebuild(id, cfg)
-    frame:Hide()
+    D.Hide(frame)
     return true
 end
 
@@ -174,7 +174,7 @@ local function build()
     f.done:SetScript("OnClick", function() R.Done() end)
     f.cancel = D.Button(f, 80, 22, L["Cancel"])
     f.cancel:SetPoint("RIGHT", f.done, "LEFT", -6, 0)
-    f.cancel:SetScript("OnClick", function() f:Hide() end)
+    f.cancel:SetScript("OnClick", function() D.Hide(f) end)
     return f
 end
 
@@ -195,9 +195,9 @@ function R.Open(id)
 end
 
 function R.Close(_)
-    if frame and frame:IsShown() then frame:Hide() end
+    if D.IsOpen(frame) then D.Hide(frame) end
 end
 
-function R.IsOpen() return frame ~= nil and frame:IsShown() == true end
+function R.IsOpen() return D.IsOpen(frame) end
 
 function R.Frame() return build() end

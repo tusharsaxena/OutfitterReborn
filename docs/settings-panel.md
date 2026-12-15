@@ -13,7 +13,7 @@ there is no LoadOnDemand split (H21; the comment is in `settings/OptionsSetup.lu
 
 | Page | Covers |
 |---|---|
-| General | Master controls, item tooltips and how outfits change (automatic changes, equip behavior), the skin, and key bindings |
+| General | Master controls, item tooltips and how outfits change (automatic changes, equip behavior), the window fade, the skin, and key bindings |
 | Outfit Bar | Whether the bar shows, opacity in combat; its layout (Grouped or Collapsed), the icons (their size, how they mark the worn outfit, their border), category labels, and its window frame (background and border) |
 | Outfit Window | The character sheet's button and slot check boxes and the window's gap from the sheet; the sheet's item flyout (its sort and worn-item filter, and the flyout arrows); which item sections the list shows and which marks an outfit row draws |
 | Profiles | AceDB profiles: settings only; outfits belong to each character |
@@ -71,8 +71,28 @@ it the same way. The act is drawn by `NS.GENERAL_AFTER_GROUP["Behavior"]`, after
 flyout's row (`quickSlots.enabled`, then the click-to-open, which #4 dropped) closed this tab under a *Character sheet* heading;
 it is now on Outfit Window > Character sheet > Item flyouts.
 
-The General Defaults tooltip names what it resets: Master controls, Behavior and the skin, then
+The General Defaults tooltip names what it resets: Master controls, Behavior, Window and the skin, then
 `H.KEYBINDS_UNCHANGED`.
+
+### Window
+
+The fade (LibKa0s#98, FF-2): the library's three rows from `H.FadeRows({ base = "general", page = "general" })`,
+registered after Behavior and before the skin rows, so the tab sits after Master controls and Behavior and
+before Skin and Keybindings (options-ui, *The Window tab*). Each row's default is read from `defaults/Profile.lua`.
+
+| Path | Default | Label |
+|---|---|---|
+| `general.fade` | `true` | Fade windows and displays |
+| `general.fadeIn` | `0.2` | Fade-in duration (s): 0 to 1 in 0.05 steps, 0 = no fade; disabled while the fade is off |
+| `general.fadeOut` | `0.2` | Fade-out duration (s): the same range; disabled while the fade is off |
+
+No `onChange`: `OnInitialize` registered `profile.general` with the library (`NS.RegisterFade`), which reads it at
+every show and hide. What fades: the outfit window (in only: it holds secure children, so it hides at once), the
+outfit bar (to and from its resting alpha, Master opacity times the combat opacity) and the dialogs, each through
+`core/WidgetsSetup.lua`'s fade seam; and the library's own windows (the debug console, the perf panel, the icon
+browser and the skin picker, those two fading in only). Not faded: the ammo picker (a flyout on its slot, like
+Blizzard's), the slot check boxes over the sheet, the sheet button, menus, tooltips and popups, and the rows and
+buttons inside a window or the bar. Escape hides a dialog or the debug console at once.
 
 ### Skin
 

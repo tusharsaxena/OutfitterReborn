@@ -176,7 +176,7 @@ end
 --- Done: create (or rename). False, with the reason on the error line, when refused.
 --- @return boolean
 function OD.Done()
-    if not (frame and frame:IsShown()) or NS.IsStoodDown() then return false end
+    if not D.IsOpen(frame) or NS.IsStoodDown() then return false end
     local name = nameText()
     if name == "" then return false end
     local ok, why
@@ -189,7 +189,7 @@ function OD.Done()
         setError(why)
         return false
     end
-    frame:Hide()
+    D.Hide(frame)
     return true
 end
 
@@ -253,7 +253,7 @@ local function footer(f)
     f.done:SetScript("OnClick", function() OD.Done() end)
     f.cancel = D.Button(f, 80, 22, L["Cancel"])
     f.cancel:SetPoint("RIGHT", f.done, "LEFT", -6, 0)
-    f.cancel:SetScript("OnClick", function() f:Hide() end)
+    f.cancel:SetScript("OnClick", function() D.Hide(f) end)
 end
 
 local function build()
@@ -321,10 +321,10 @@ end
 
 --- Close without creating or renaming anything.
 function OD.Close(_)
-    if frame and frame:IsShown() then frame:Hide() end
+    if D.IsOpen(frame) then D.Hide(frame) end
 end
 
-function OD.IsOpen() return frame ~= nil and frame:IsShown() == true end
+function OD.IsOpen() return D.IsOpen(frame) end
 
 --- The frame, built on first use (the suites read its controls).
 function OD.Frame() return build() end

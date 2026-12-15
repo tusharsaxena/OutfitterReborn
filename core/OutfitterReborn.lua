@@ -34,6 +34,9 @@ function NS:OnInitialize()
     self:InitDB()
     -- Before anything reads NS.db.profile (savedvariables-§1).
     self:RunMigrations()
+    -- The General > Window tab's fade (core/WidgetsSetup.lua, LibKa0s#98): read at every fade, so a
+    -- write or a profile switch needs nothing else, and the library's own windows read it too.
+    NS.RegisterFade(function() return NS.db and NS.db.profile and NS.db.profile.general end)
     -- The outfit instance rows (modules/Outfits_Schema.lua, design §3.5), on settings/Schema.lua's
     -- library-or-stub; NS.Triggers.Finalize builds the trigger descriptors and adds their
     -- `trigger.<TID>.<key>` rows between the build and the check (design §3.5, §6.7).

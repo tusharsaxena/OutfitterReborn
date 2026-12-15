@@ -1,6 +1,7 @@
 local addonName, NS = ...
 -- core/WidgetsSetup.lua — NS.MakeDropdown / NS.OpenMenu / NS.CloseMenu / NS.CloseMenuFrom / NS.MakeTestStrip /
--- NS.MakeFooter / NS.HeaderButtons from LibKa0s-Widgets-1.0 (BP §6.13).
+-- NS.MakeFooter / NS.HeaderButtons / NS.MakeFold and the fade seam (NS.FadeShow and its kin) from
+-- LibKa0s-Widgets-1.0 (BP §6.13).
 --
 -- A seam, nothing else (library-stack-§7): one file leases the major, so the art the controls draw
 -- is resolved once, here, and every control is handed this addon's skin owner. The library is
@@ -449,4 +450,63 @@ end
 function NS.MakeFold(frame, spec)
     if not (W and type(W.Fold) == "function") then return nil end
     return W.Fold(frame, spec)
+end
+
+-- ── the fade ─────────────────────────────────────────────────────────────────────────────────────
+-- LibKa0s#98 (WidgetsFade minor 1; FF-2 of Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER,
+-- calls C1-C5): this addon's own windows and its HUD display show through the library's fader, so they
+-- fade in on show and out on hide, as the General > Window tab sets (`general.fade`, `general.fadeIn`,
+-- `general.fadeOut`). The routed frames: the outfit window (modules/Dock.lua; it owns secure children,
+-- so it fades in only and hides at once), the outfit bar (modules/Bar.lua, its resting alpha stated as
+-- spec.alpha) and the dialogs (modules/UIDialogs.lua). Every show of a routed frame goes through
+-- NS.FadeShow: a plain Show during a fade-out is invisible to the fader, which would still hide it. A
+-- toggle reads NS.FadeShown, the LOGICAL state (false from the start of a fade-out). Without the
+-- library each call is the plain Show, Hide or IsShown, and NS.Fader answers nil.
+
+--- Register this addon's fade settings with the library (OnInitialize): read at every fade, so a write
+--- or a profile switch needs nothing else. The library's own windows (the debug console, the perf
+--- panel, the icon browser) read the same owner, so they follow the tab too.
+--- @param source function fn() -> { fade, fadeIn, fadeOut }
+function NS.RegisterFade(source)
+    if W and type(W.RegisterFade) == "function" then W.RegisterFade(addonName, source) end
+end
+
+--- Attach (or update) `frame`'s fader with this addon as its owner. `spec` is W.Fader's (alpha, secure,
+--- host). Nil without the library.
+--- @return table|nil
+function NS.Fader(frame, spec)
+    if not (W and type(W.Fader) == "function") then return nil end
+    local o = {}
+    for k, v in pairs(spec or {}) do o[k] = v end
+    o.owner = addonName
+    return W.Fader(frame, o)
+end
+
+--- Show `frame` with a fade-in (a fade-out under way reverses).
+function NS.FadeShow(frame)
+    if W and type(W.FadeShow) == "function" then return W.FadeShow(frame, addonName) end
+    frame:Show()
+    return true
+end
+
+--- Hide `frame` after a fade-out (a fade-in under way reverses).
+function NS.FadeHide(frame)
+    if W and type(W.FadeHide) == "function" then return W.FadeHide(frame, addonName) end
+    frame:Hide()
+    return true
+end
+
+--- Whether `frame` is LOGICALLY shown: shown and not fading out.
+--- @return boolean
+function NS.FadeShown(frame)
+    if frame == nil then return false end
+    if W and type(W.FadeShown) == "function" then return W.FadeShown(frame) == true end
+    return frame:IsShown() == true
+end
+
+--- "in" or "out" while `frame` fades, else nil (always nil without the library).
+--- @return string|nil
+function NS.FadeIsFading(frame)
+    if frame == nil or not (W and type(W.FadeIsFading) == "function") then return nil end
+    return W.FadeIsFading(frame)
 end
