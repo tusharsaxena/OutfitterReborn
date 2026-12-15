@@ -189,6 +189,9 @@ if not lib then
     -- The combat refusal for a host's own confirmation (Options minor 41, options-ui-§2): no settings
     -- window and no combat lock without the library, so nothing is refused.
     Helpers.RefuseInCombat = function() return false end
+    -- The Window tab's fade rows (OptionsAppearance minor 9, LibKa0s#98): a hollow composer, so the
+    -- General page's Window tab is empty without the library, as every other composer here is.
+    Helpers.FadeRows = function() return {} end
     NS.RegisterOptionsPage = function() end
     NS.CreateOptionsPanel  = function() NS.Print(MISSING) end
     NS.OpenOptionsPanel    = NS.CreateOptionsPanel
