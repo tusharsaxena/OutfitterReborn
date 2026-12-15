@@ -6,6 +6,8 @@ NS.defaults = {
     profile = {
         -- Master controls (options-ui-§15): they govern the outfit bar; the docked window has no geometry.
         enabled = true, visibility = "always", scale = 1.0, alpha = 1.0, locked = false,
+        -- The General > Window tab (LibKa0s#98): every window and the outfit bar fade in and out, 0.2 s each.
+        general    = { fade = true, fadeIn = 0.2, fadeOut = 0.2 },
         -- Automatic outfit changes: the triggers bind while this is on.
         auto       = { enabled = true },
         equip      = { muteSounds = true, showErrors = true, announceKeys = true },

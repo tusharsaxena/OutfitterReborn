@@ -216,6 +216,7 @@ local SUITES = {
 
     { name = "test_outfit_menu" },
     { name = "test_dialogs" },
+    { name = "test_fade" },
     { name = "test_trigger_dialog" },
 
     { name = "test_diagnostics" },

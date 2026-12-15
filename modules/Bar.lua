@@ -48,6 +48,11 @@ local _, NS = ...
 -- ALPHA is the Master alpha, times `bar.combatAlpha` in combat (PLAYER_STATE_CHANGED "combat"); at 0
 -- the buttons take no mouse (frame-layering-§4: insecure frames, so legal in combat). The legacy fade
 -- is kept: off the bar, it fades down to its alpha over 0.5 s.
+-- SHOW AND HIDE FADE (LibKa0s#98, the General > Window tab): the bar shows through NS.FadeShow and
+-- hides through NS.FadeHide (core/WidgetsSetup.lua). Its fader's resting alpha is Bar.RestingAlpha,
+-- the alpha ApplyAlpha sets, stated as spec.alpha so a fade-in ends there and a fade-out puts it back.
+-- While a show or hide fade runs, ApplyAlpha and the hover leave the alpha to the fader, which reads
+-- the resting alpha (hover included) at every step.
 --
 -- REBUILDS are coalesced on one 0 s AceTimer flag: OUTFIT_WORN/REMOVED/ADDED/DELETED/EDITED/RENAMED,
 -- SETTINGS_CHANGED for a `bar.*` or Master row, PREVIEW_CHANGED, PROFILE_CHANGED (which is also the
@@ -258,6 +263,8 @@ local function ensureFrame()
     f:SetToplevel(true)
     f:SetScript("OnEnter", function() Bar.HoverIn() end)
     f:SetScript("OnLeave", function() Bar.HoverOut() end)
+    -- The show and hide fade (see the header): an insecure HUD display, so it fades both ways.
+    NS.Fader(f, { alpha = function() return Bar.RestingAlpha() end })
     bar = f
     Bar.BuildChrome(f)
     for i = 1, MAX_ROWS do
@@ -387,8 +394,10 @@ local function hideFrames()
     if not bar then return end
     NS.CloseMenuFrom(Bar.IsButton)
     fadeStop(bar)
-    bar:Hide()
-    if bar.strip then bar.strip:Hide() end
+    NS.FadeHide(bar)
+    -- The test strip is the bar's child: it fades out with it and its own flag drops once the bar is
+    -- down (Refresh sets it before every show either way).
+    if bar.strip and not bar:IsShown() then bar.strip:Hide() end
 end
 
 --- Make the bar what the settings, the latch and test mode say, now. Answers whether it is shown.
@@ -408,7 +417,7 @@ function Bar.Refresh()
     Bar.Render(preview and NS.Preview.Source or Bar.LiveSource, strip ~= nil)
     if strip then strip:Show() elseif bar.strip then bar.strip:Hide() end
     Bar.SetTitle(preview and strip == nil)
-    bar:Show()
+    NS.FadeShow(bar)
     Bar.SetLocked(locked())
     Bar.SetFoldFace(Bar.Folded())
     Bar.ApplyAlpha()
@@ -457,14 +466,23 @@ function Bar.EffectiveAlpha()
     return a
 end
 
+--- The alpha the bar rests at now: full while hovered (and not at 0), else Bar.EffectiveAlpha. The
+--- show and hide fade's resting alpha (spec.alpha, see the header).
+--- @return number
+function Bar.RestingAlpha()
+    local a = Bar.EffectiveAlpha()
+    return (st.hovered and a > 0) and 1 or a
+end
+
 --- Apply the resting alpha (full while hovered); at 0 the buttons and the container take no mouse.
---- A hover-out fade still running is stopped first, or its end alpha would overwrite this one.
+--- A hover-out fade still running is stopped first, or its end alpha would overwrite this one. While
+--- the show or hide fade runs, the alpha is the fader's: it ends a fade-in at Bar.RestingAlpha.
 function Bar.ApplyAlpha()
     if not bar then return end
     fadeStop(bar)
     local a = Bar.EffectiveAlpha()
     local mouse = a > 0
-    bar:SetAlpha((st.hovered and mouse) and 1 or a)
+    if not NS.FadeIsFading(bar) then bar:SetAlpha(Bar.RestingAlpha()) end
     bar:EnableMouse(mouse)
     for _, btn in ipairs(Bar.Buttons()) do btn:EnableMouse(mouse) end
 end
@@ -488,6 +506,8 @@ end
 function Bar.HoverOut()
     if not bar then return end
     st.hovered = false
+    -- A show or hide fade under way owns the alpha; a fade-in ends at the unhovered resting alpha.
+    if NS.FadeIsFading(bar) then return end
     local a = Bar.EffectiveAlpha()
     if a ~= 1 and a > 0 then
         fadeOut(bar, BAR_FADE, 1, a)

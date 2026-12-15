@@ -80,7 +80,7 @@ end
 local function onDone(_, j)
     if frame and j == job then
         job = nil                  -- finished: the hide below has nothing to cancel
-        frame:Hide()
+        D.Hide(frame)
     end
 end
 
@@ -94,6 +94,6 @@ function Pg.Install()
     target:RegisterMessage(NS.MSG.OPTIMIZE_DONE, onDone)
 end
 
-function Pg.IsOpen() return frame ~= nil and frame:IsShown() == true end
+function Pg.IsOpen() return D.IsOpen(frame) end
 
 function Pg.Frame() return build() end

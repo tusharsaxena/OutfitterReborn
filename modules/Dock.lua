@@ -102,9 +102,10 @@ local function locked() return NS.Compat.InCombatLockdown() end
 --- @return table|nil the sheet holder, `OutfitterRebornSheetHolder`, once installed
 function Dock.Holder() return holder end
 
---- @return boolean the window's own shown flag is set
+--- @return boolean the window is LOGICALLY shown (its fader's answer, core/WidgetsSetup.lua NS.FadeShown;
+--- the window fades in only, so this is its own shown flag once any fade-in has begun)
 function Dock.IsShown()
-    return win ~= nil and win:IsShown() == true
+    return win ~= nil and NS.FadeShown(win)
 end
 
 --- The window is on screen: shown, and every parent too. A window parked in the sheet holder
@@ -551,13 +552,17 @@ function Dock.build()
     if Dock.built then return end
     Dock.built = true
     win = NS.Window.Build()
+    -- The fade (LibKa0s#98, C4): the window owns secure children (the rows' SecureActionButtons), so its
+    -- fader is `secure`: it fades in on show and hides at once, never lingering through a fade-out.
+    NS.Fader(win, { secure = true })
     win:HookScript("OnShow", onWindowShow)
     win:HookScript("OnHide", onWindowHide)
     installDrag()
     table.insert(UISpecialFrames, WINDOW_NAME)
 end
 
---- THE ONLY place OutfitterRebornWindow is shown or hidden; never in lockdown.
+--- THE ONLY place OutfitterRebornWindow is shown or hidden; never in lockdown. Both through the fader
+--- (core/WidgetsSetup.lua): it fades in, and as a secure window it hides at once.
 function Dock.Refresh()
     if locked() then return end
     if Dock.ShouldShow() then
@@ -565,11 +570,11 @@ function Dock.Refresh()
         NS.Window.SetTestMode(NS.Preview.IsActive())
         Dock.Attach()
         Dock.ApplyLayers()
-        win:Show()
+        NS.FadeShow(win)
         NS.Window.MarkDirty(true)
         NS.Window.RenderIfDirty()
-    elseif win and win:IsShown() then
-        win:Hide()
+    elseif win and NS.FadeShown(win) then
+        NS.FadeHide(win)
     end
 end
 

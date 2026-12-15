@@ -41,6 +41,27 @@ is built with `companion = true` and carries the close alone, with no gear and n
 (`headerButtons.companion`; the hand-built strip honors the same key). The icon browser is the
 library's own companion. The addon builds no LibKa0s `DragHandle`, so the drag strip's settings mark does not arise.
 
+## The fade
+
+Every window and the outfit bar fade in on show and out on hide (LibKa0s#98, FF-2), as General > Window sets
+(`general.fade`, `general.fadeIn`, `general.fadeOut`; [settings-panel.md](settings-panel.md#window)). Each goes
+through `core/WidgetsSetup.lua`'s seam over the library's fader (`NS.FadeShow`, `NS.FadeHide`, `NS.FadeShown`),
+owner `OutfitterReborn`:
+
+| Frame | Show | Hide | Where |
+|---|---|---|---|
+| The outfit window | fades in | at once: it holds secure children (`secure = true`, call C4) | `modules/Dock.lua` `Dock.Refresh`; `Dock.IsShown` is the logical state |
+| The outfit bar | fades in to its resting alpha, `Bar.RestingAlpha` (Master opacity, times the combat opacity, full while hovered) | fades out, then hides; its test strip goes with it | `modules/Bar.lua` `Bar.Refresh`, `hideFrames` |
+| The dialogs (new outfit, rename, trigger, rebuild, progress) | fades in | fades out; Escape hides at once | `modules/UIDialogs.lua` `D.Show`, `D.Hide`, `D.IsOpen` |
+
+A toggle reads the logical state: a press during a fade-out reverses it. A dialog fading out is closed: its
+Done refuses, and its draft goes at the real Hide. While a show or hide fade runs, the bar's own alpha writes
+and its hover fade wait for the fader, which ends a fade-in at the resting alpha as it stands then. The
+trigger dialog's re-target (Open while open) hides at once, so the old draft goes before the new one is set.
+The combat suspend and the stand-down hide the outfit window with a plain Hide, as before (the fader refuses a
+secure frame in lockdown). The ammo picker, the slot check boxes, the sheet button, menus, tooltips and popups do
+not fade, and neither do the rows and buttons inside a window or the bar (call C8).
+
 ## Tooltip placement
 
 The rules: standalone-windows' *Tooltip placement* and frame-layering-§4 (AD-92-OR, LibKa0s#92,

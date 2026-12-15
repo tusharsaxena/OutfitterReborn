@@ -46,15 +46,16 @@ test("settings: the pages register General first, then Outfit Bar, Outfit Window
     assertEqual(table.concat(order, ","), "general,bar,window,profiles")
 end)
 
-test("settings: General's tabs are Master controls, Behavior, Skin, then Keybindings last", function()
+test("settings: General's tabs are Master controls, Behavior, Window, Skin, then Keybindings last", function()
     -- options-ui-§13/§20: the schema tabs in first-appearance order, the host Keybindings tab last.
     -- The skin rows' group is the library's Skin tab's key ("Appearance"), so the tab takes its place.
     local seen, tabs = {}, {}
     for _, r in ipairs(NS.SchemaForPage("general")) do
         if not seen[r.group] then seen[r.group] = true; tabs[#tabs + 1] = r.group end
     end
-    -- red under: the Behavior rows registered after the skin rows, or a Tooltips group of its own.
-    assertEqual(table.concat(tabs, "|"), NS.Helpers.MASTER_GROUP .. "|Behavior|Appearance",
+    -- red under: the Behavior rows registered after the skin rows, or a Tooltips group of its own; the
+    -- Window tab (FF-2, LibKa0s#98) after Skin, or missing.
+    assertEqual(table.concat(tabs, "|"), NS.Helpers.MASTER_GROUP .. "|Behavior|Window|Appearance",
         "Keybindings is a host tab, not a schema one")
     local tab = NS.Helpers.KeybindingsTab({ bindings = {} })
     assertEqual(tab.key, "Keybindings")
@@ -137,7 +138,7 @@ test("settings: General's strip draws Behavior's Tooltips before Outfit changes,
     -- options-ui-§7: the Delete all act follows the tab's last row, so Outfit changes must come last
     -- for the act to read under the outfit subject, not under the item tooltips (rework P6).
     -- red under: the tooltip rows declared after the Outfit changes rows in settings/General.lua.
-    assertEqual(strip("general"), NS.Helpers.MASTER_GROUP .. "|Behavior[Tooltips,Outfit changes]|Appearance")
+    assertEqual(strip("general"), NS.Helpers.MASTER_GROUP .. "|Behavior[Tooltips,Outfit changes]|Window|Appearance")
 end)
 
 test("settings: the flyout and tooltip rows react through their modules", function()
