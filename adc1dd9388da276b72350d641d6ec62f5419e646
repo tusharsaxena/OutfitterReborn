@@ -1,0 +1,6 @@
+PASS_AFTER_FIX (FF-REV adc1dd9, independent review of master..HEAD)
+- test-coverage: Bar.HoverOut's FadeIsFading guard was untested (mutation left all suites green); FF-REV adds a test_fade case, counts 1795.
+- verified: outfit window (secure, fades in only, hides at once), outfit bar (spec.alpha = Bar.RestingAlpha, reversal), five dialogs via D.Show/D.Hide/D.IsOpen all routed; toggles and Done/IsOpen read the logical state; no per-tick element faded; plain hides left (combat suspend, stand-down, TD.Open re-target, Escape) are justified.
+- verified: General > Window tab after Behavior, before Skin; labels, defaults 0.2/0.2, profile paths general.*, page-scoped so the page reset covers it; NS.RegisterFade in OnInitialize so library windows follow.
+- note: FF-3 skip accepted. The bar keeps its docked test strip under the band while folded (pre-existing AD-88-OR look; C6 changes no visual choice) and no hand-built folded word exists; the window has no fold.
+- verified: libs/LibKa0s and tests/_kit byte-identical to LibKa0s v1.134.0 (media/sounds/callout absent, as on master); smoke rows FF-OR-1..12 blank; gate green on retail (1718/0) and forever (1740/0), luacheck 0/0, eol and file cap suites pass.
