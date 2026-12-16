@@ -174,7 +174,10 @@ the next frame, since the OnShow runs inside the arrow's OnClick and a setter wr
 the click reaching the slot. **The lockdown rule (probe P4):** `SetPropagateMouseClicks` called in combat
 lockdown raised `ADDON_ACTION_BLOCKED` on the arrow, so every arm and disarm setter is treated as
 lockdown-forbidden. Arming refuses in lockdown or combat, and every disarm goes through `NS.SecureQueue`
-(`quickslots.click`): in lockdown it calls no setter at all and finishes at `PLAYER_REGEN_ENABLED`. The
+(`quickslots.click`): in lockdown it calls no setter at all and finishes at `PLAYER_REGEN_ENABLED`, filed
+again on every disarm call so a stand-down (which clears the queue before the modules' Suspend) keeps it.
+The level goes back as its old offset from the slot's level, so a CharacterFrame raised while armed
+leaves the arrow where it belongs. The
 addon can never raise the block; the worst case, a slot still armed if lockdown is already up when
 `PLAYER_REGEN_DISABLED` arrives, keeps the arm for that fight, and a click on it then opens the flyout
 through Blizzard's own secure handlers. Smoke T-1 ([smoke-tests.md](smoke-tests.md) §30.1) and §46 are

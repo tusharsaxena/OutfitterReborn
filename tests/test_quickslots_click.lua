@@ -36,7 +36,7 @@ local function placeSlot(b)
     for k, m in pairs({ l = "GetLeft", r = "GetRight", t = "GetTop", b = "GetBottom" }) do
         rawset(b, m, function() return SLOT[k] end)
     end
-    rawset(b, "GetFrameLevel", function() return SLOT_LEVEL end)
+    rawset(b, "GetFrameLevel", function(self) return rawget(self, "__level") or SLOT_LEVEL end)
     rawset(b, "IsMouseOver", function(self) return rawget(self, "__over") == true end)
 end
 
@@ -79,6 +79,13 @@ local function clickInstance(opts)
         M.IsModifierKeyDown = function() return M.__mods end
         M.__itemLocked = {}
         M.IsInventoryItemLocked = function(id) return M.__itemLocked[id] == true end
+        M.EquipmentFlyoutPopoutButton_HideAll = function() end
+        -- The HideAll post-hook kept, so a case can run it (the kit records a global hook, unrun).
+        local base = M.hooksecurefunc
+        M.hooksecurefunc = function(a, b, c)
+            if a == "EquipmentFlyoutPopoutButton_HideAll" then rawset(M, "__hideAllHook", b) end
+            return base(a, b, c)
+        end
         for _, name in ipairs({ "HeadSlot", "ChestSlot" }) do
             local b = M.__slotButtons[name]
             placeSlot(b)
@@ -90,7 +97,9 @@ local function clickInstance(opts)
     local state = { doll = true }
     NS.Dock.DollVisible = function() return state.doll end
     NS.Dock.IsVisible = function() return false end
+    if opts.beforeResume then opts.beforeResume(M, NS) end
     NS.QuickSlots.Resume()
+    if opts.afterResume then opts.afterResume(M, NS) end
     NS.QuickSlots.DrawerSync()   -- the drawer out, as the doll's OnShow puts it
     return NS, M, state
 end
@@ -356,4 +365,113 @@ test("slot click: the module calls no flyout function, clicks nothing and writes
                            "%.location", "%.button%s*=", "SetModifiedClick", "SetAttribute", "securecall" }) do
         assertNil(code:find(bad), "modules/QuickSlots_Click.lua names " .. bad)
     end
+end)
+
+-- ── the review's findings (2026-12-17) ─────────────────────────────────────────────────────
+
+test("slot click: a stand-down with a disarm pending still restores at regen, and a later hover arms again", function()
+    -- red under: Click.Disarm returning early while pending: the stand-down clears NS.SecureQueue
+    -- before the modules' Suspend (core/LifecycleSetup.lua), so the queued restore was lost and the
+    -- arrow stayed armed after regen, with Refresh never arming again.
+    local NS, M = clickInstance()
+    enter(head(M))
+    local n = writes(head(M))
+    M.__world:setCombat(true)            -- lockdown already up at PLAYER_REGEN_DISABLED: the disarm waits
+    assertEqual(writes(head(M)), n, "a setter ran in lockdown")
+    assertTrue(NS.SetByPath("enabled", false))
+    assertEqual(writes(head(M)), n, "the stand-down wrote in lockdown")
+    M.__world:setCombat(false)
+    assertNil(NS.QuickSlots.Click.Armed(), "the pending disarm was lost at the stand-down")
+    assertRestored(head(M), "after the stand-down's regen")
+    assertEqual(BLOCKED.n, 0, "a setter ran in lockdown")
+    assertTrue(NS.SetByPath("enabled", true))
+    arrowOf(head(M)):Show()               -- the drawer's put-back hid it
+    enter(head(M))
+    assertEqual(NS.QuickSlots.Click.Armed(), head(M), "a hover after the stand-up did not arm")
+    assertArmed(head(M), "re-armed")
+end)
+
+test("slot click: the restored level follows the slot when CharacterFrame was raised while armed", function()
+    -- red under: restore writing the saved absolute level back (Forever: the arrow left D + 3 below
+    -- its slot after the frame and all its descendants were raised by D).
+    if not FOREVER then T.skip("Retail's arrow is above its slot already; its level is never written") end
+    local _, M = clickInstance()
+    enter(head(M))
+    rawset(head(M), "__level", SLOT_LEVEL + 10)     -- bags clicked over the sheet: CharacterFrame raised
+    leave(head(M))
+    assertEqual(rawget(arrowOf(head(M)), "__st").level, SLOT_LEVEL + 10 - 3, "the arrow is not 3 below its slot")
+end)
+
+test("slot click: an arrow put in after Install (no OnLeave hook) is never armed", function()
+    local NS, M = clickInstance()
+    local other = M.CreateFrame("Button", nil, head(M))
+    for k, v in pairs(arrowOf(head(M))) do if type(v) == "function" then rawset(other, k, v) end end
+    other:Show()
+    head(M).popoutButton = other
+    enter(head(M))
+    assertNil(NS.QuickSlots.Click.Armed())
+end)
+
+test("slot click: without an event target (no AceTimer) nothing arms", function()
+    local NS, M = clickInstance({ beforeResume = function(M2)
+        local base = M2.LibStub
+        rawset(M2, "__baseLibStub", base)
+        M2.LibStub = setmetatable({}, { __index = base, __call = function(_, major, silent)
+            if major == "AceTimer-3.0" then return nil end
+            return base(major, silent)
+        end })
+    end, afterResume = function(M2) M2.LibStub = rawget(M2, "__baseLibStub") end })
+    enter(head(M))
+    assertNil(NS.QuickSlots.Click.Armed())
+    assertEqual(writes(head(M)), 0)
+end)
+
+-- The drawer's own disarms, each reached without DrawerSync's leading one.
+test("slot click: the drawer's HideAll post-hook disarms", function()
+    local NS, M = clickInstance()
+    enter(head(M))
+    local hideAll = rawget(M, "__hideAllHook")
+    assertTrue(type(hideAll) == "function", "no HideAll post-hook installed")
+    hideAll()
+    assertNil(NS.QuickSlots.Click.Armed())
+    assertRestored(head(M), "HideAll")
+end)
+
+test("slot click: an arrow hidden once its locked flyout closes (settleArrows) is disarmed first", function()
+    local NS, M = clickInstance()
+    arrowOf(head(M)).flyoutLocked = true
+    assertTrue(NS.SetByPath("window.drawer", false))
+    NS.QuickSlots.DrawerSync()                     -- the head arrow waits for its flyout to close
+    assertTrue(arrowOf(head(M)):IsShown(), "the locked arrow was hidden at once; nothing below proves anything")
+    enter(head(M))
+    assertEqual(NS.QuickSlots.Click.Armed(), head(M), "not armed; the settle proves nothing")
+    arrowOf(head(M)).flyoutLocked = false
+    M.EquipmentFlyoutFrame:__fire("OnHide")        -- no timers fired: the disarm is settleArrows'
+    assertNil(NS.QuickSlots.Click.Armed())
+    assertFalse(arrowOf(head(M)):IsShown())
+    assertRestored(head(M), "settled")
+end)
+
+test("slot click: WoW Forever's DrawerRefresh disarms before it moves the arrows", function()
+    if not FOREVER then T.skip("DrawerRefresh is WoW Forever's") end
+    local NS, M = clickInstance()
+    enter(head(M))
+    NS.QuickSlots.DrawerRefresh()
+    assertNil(NS.QuickSlots.Click.Armed())
+    assertRestored(head(M), "DrawerRefresh")
+end)
+
+test("slot click: the drawer turning on (showArrows(true)) leaves nothing armed", function()
+    -- showArrows(true) is reached from DrawerSync and the HideAll post-hook, each of which disarms
+    -- first as well; this pins the drawer-on path as a whole.
+    local NS, M = clickInstance()
+    assertTrue(NS.SetByPath("window.drawer", false))
+    NS.QuickSlots.DrawerSync()
+    arrowOf(head(M)):Show()                        -- the Equipment Manager pane's arrows
+    enter(head(M))
+    assertEqual(NS.QuickSlots.Click.Armed(), head(M), "not armed; the drawer proves nothing")
+    assertTrue(NS.SetByPath("window.drawer", true))
+    NS.QuickSlots.DrawerSync()
+    assertNil(NS.QuickSlots.Click.Armed())
+    assertRestored(head(M), "drawer on")
 end)

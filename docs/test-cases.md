@@ -942,7 +942,7 @@ Total.
 - ammo outfits: the ammo box with no ammo worn records nothing, and All leaves the slot out
 - ammo outfits: the last arrows shot away make no temporary outfit and record nothing
 
-### test_quickslots_click.lua (35)
+### test_quickslots_click.lua (43)
 
 - slot click: hovering a filled slot arms its arrow over the slot, raised only where it sits below
 - slot click: leaving the slot writes every saved value back exactly
@@ -979,6 +979,14 @@ Total.
 - slot click: the events are held only while a slot is hovered or armed
 - slot click: a stand-down in lockdown leaves the setters alone and restores at regen
 - slot click: the module calls no flyout function, clicks nothing and writes no flyout field
+- slot click: a stand-down with a disarm pending still restores at regen, and a later hover arms again
+- slot click: the restored level follows the slot when CharacterFrame was raised while armed
+- slot click: an arrow put in after Install (no OnLeave hook) is never armed
+- slot click: without an event target (no AceTimer) nothing arms
+- slot click: the drawer's HideAll post-hook disarms
+- slot click: an arrow hidden once its locked flyout closes (settleArrows) is disarmed first
+- slot click: WoW Forever's DrawerRefresh disarms before it moves the arrows
+- slot click: the drawer turning on (showArrows(true)) leaves nothing armed
 
 ### test_equip_bracket.lua (33)
 
@@ -2154,7 +2162,7 @@ Total.
 | test_drawer.lua | 36 |
 | test_ammo_picker.lua | 19 |
 | test_ammo_outfits.lua | 20 |
-| test_quickslots_click.lua | 35 |
+| test_quickslots_click.lua | 43 |
 | test_equip_bracket.lua | 33 |
 | test_tooltips.lua | 23 |
 | test_stack.lua | 27 |
@@ -2207,4 +2215,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1833** |
+| **Total** | **1841** |

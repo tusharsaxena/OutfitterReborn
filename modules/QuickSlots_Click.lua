@@ -25,9 +25,11 @@ local _, NS = ...
 -- of the sheet's slots, not the ammo slot (Forever's arrow there is this addon's own, and its click
 -- is the ammo picker's); it holds an item that is not locked; the cursor is empty; no modifier key is
 -- down; its arrow is shown (the drawer, on by default, or the Equipment Manager pane shows them) and
--- has the propagation setters (a client without them never arms); Blizzard's flyout is not open;
--- and both frames answer plain edges and levels. One slot at a time: arming another disarms the
--- first.
+-- has the propagation setters (a client without them never arms) and is the arrow whose OnLeave was
+-- hooked at Install; Blizzard's flyout is not open; this file has its event target (AceEvent and
+-- AceTimer); and both frames answer plain edges and levels. The level is restored as the offset from
+-- the slot's level it had, so a CharacterFrame raised while armed leaves the arrow where it belongs.
+-- One slot at a time: arming another disarms the first.
 --
 -- DISARMED (every saved value written back exactly) when the pointer leaves the slot (its OnLeave,
 -- or the armed arrow's OnLeave off the slot), on CURSOR_CHANGED (the pick-up itself),
@@ -67,7 +69,7 @@ local EVENTS = { "CURSOR_CHANGED", "MODIFIER_STATE_CHANGED", "PLAYER_EQUIPMENT_C
                  "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }
 
 local installed = false
-local slots = {}          -- the hooked sheet slots -> true
+local slots = {}          -- the hooked sheet slots -> the arrow whose OnLeave was hooked (or true)
 local hovered = nil       -- the slot under the pointer: its OnEnter, no OnLeave since
 local armed = nil         -- { slot, arrow, insets, level, raised, clicks, motion } while armed
 local pending = false     -- a disarm waits on NS.SecureQueue for lockdown to lift
@@ -125,7 +127,8 @@ end
 -- The slot's arrow when it is shown and can be armed (the propagation setters exist), else nil.
 local function armableArrow(slot)
     local arrow = slots[slot] and slot.popoutButton
-    if type(arrow) ~= "table" then return nil end
+    -- Only the arrow whose OnLeave was hooked at Install: a later replacement has no leave hook.
+    if type(arrow) ~= "table" or slots[slot] ~= arrow then return nil end
     for _, m in ipairs({ "SetPropagateMouseClicks", "SetPropagateMouseMotion", "SetHitRectInsets", "SetFrameLevel",
                          "IsShown" }) do
         if type(arrow[m]) ~= "function" then return nil end
@@ -147,7 +150,8 @@ end
 --- @param slot table a sheet slot button
 --- @return table|nil arrow
 function Click.Armable(slot)
-    if not slot or not worldReady() or not filledSlot(slot) then return nil end
+    -- No event target (AceEvent or AceTimer missing): nothing would ever see the pick-up, so never arm.
+    if not target or not slot or not worldReady() or not filledSlot(slot) then return nil end
     return armableArrow(slot)
 end
 
@@ -189,15 +193,23 @@ local function restore()
     armed, pending = nil, false
     if not a then return end
     a.arrow:SetHitRectInsets(a.insets[1], a.insets[2], a.insets[3], a.insets[4])
-    if a.raised then a.arrow:SetFrameLevel(a.level) end
+    -- As an offset from the slot's level now: a raise of CharacterFrame while armed (bags clicked
+    -- above it) shifts every descendant, so the saved absolute level would leave the arrow too low.
+    if a.raised then
+        local now = number(a.slot, "GetFrameLevel")
+        a.arrow:SetFrameLevel(now and math.max(0, now - (a.slotLevel - a.level)) or a.level)
+    end
     a.arrow:SetPropagateMouseClicks(a.clicks)
     a.arrow:SetPropagateMouseMotion(a.motion)
 end
 
 --- Disarm the armed slot, if any: at once out of lockdown; in lockdown no setter is called and the
---- disarm waits on NS.SecureQueue for PLAYER_REGEN_ENABLED.
+--- disarm waits on NS.SecureQueue for PLAYER_REGEN_ENABLED. A pending disarm is filed again on every
+--- call (Run replaces by key, and restore is idempotent): the stand-down clears the queue before the
+--- modules' Suspend, so Click.Suspend's call puts it back, and the queue's own PLAYER_REGEN_ENABLED
+--- drains it even with this file's events dropped.
 function Click.Disarm()
-    if not armed or pending then return end
+    if not armed then return end
     pending = not NS.SecureQueue.Run(KEY, restore)
 end
 
@@ -206,7 +218,8 @@ local function arm(slot, arrow)
     local insets = unionInsets(arrow, slot)
     local level, slotLevel = number(arrow, "GetFrameLevel"), number(slot, "GetFrameLevel")
     if not insets or not level or not slotLevel or locked() then return end
-    armed = { slot = slot, arrow = arrow, insets = savedInsets(arrow), level = level, raised = level <= slotLevel,
+    armed = { slot = slot, arrow = arrow, insets = savedInsets(arrow), level = level, slotLevel = slotLevel,
+              raised = level <= slotLevel,
               clicks = savedFlag(arrow, "GetPropagateMouseClicks"), motion = savedFlag(arrow, "GetPropagateMouseMotion") }
     arrow:SetHitRectInsets(insets[1], insets[2], insets[3], insets[4])
     if armed.raised then arrow:SetFrameLevel(slotLevel + 1) end
@@ -337,10 +350,12 @@ function Click.Install(sheetSlots)
     if AceEvent and AceTimer then target = AceTimer:Embed(AceEvent:Embed({})) end
     for slot, name in pairs(sheetSlots) do
         if name ~= "AmmoSlot" then
-            slots[slot] = true
+            local arrow = rawget(slot, "popoutButton")
+            local hookable = type(arrow) == "table" and type(arrow.HookScript) == "function"
+            slots[slot] = hookable and arrow or true
             hook(slot, "OnEnter", onSlotEnter)
             hook(slot, "OnLeave", onSlotLeave)
-            hook(rawget(slot, "popoutButton"), "OnLeave", onArrowLeave)
+            hook(arrow, "OnLeave", onArrowLeave)
         end
     end
     hook(_G.EquipmentFlyoutFrame, "OnShow", onFlyoutToggle)
