@@ -81,6 +81,11 @@ change is test-first and ends with the green gate ([testing.md](testing.md)). Ev
 3. Add its strings to `locales/enUS_Triggers.lua`.
 4. Pin the condition's verdicts in the trigger suites, against the legacy fixture where the fork had
    the preset.
+5. A row that leaves a client (its `clients`) or an id that changes would leave stored outfits holding
+   an id the registry no longer answers: list it in `C.MOVED` (`defaults/Triggers.lua`; a new id, or
+   `false` to remove it with one chat line) and add a migration step that calls
+   `NS.MigrateOutfitTriggers`, since step 3 has already run on an existing store, with its row in
+   [schema.md](schema.md)'s migration table.
 
 ## Add a battleground or arena
 

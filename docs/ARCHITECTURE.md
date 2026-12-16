@@ -175,7 +175,8 @@ object registers none: each module registers its own in its `Resume()` and drops
   trigger needs them, the zone events, and a 0.5 s mounted and swimming poll.
 - **Dock**: `PLAYER_REGEN_DISABLED`/`ENABLED`, to hide the window for combat. **Bar**: pet battles.
   **QuickSlots_Ammo** (WoW Forever): the bag, equipment and combat-start events, only while the ammo
-  picker is open.
+  picker is open. **QuickSlots_Click**: the cursor, modifier, equipment, item-lock and combat events,
+  only while a sheet slot is hovered or armed (a slot click opens its flyout, OR-CF).
   **Broker**: `PLAYER_REGEN_DISABLED` on its secure click, once built.
   **EquipmentManager**: `EQUIPMENT_SETS_CHANGED`. **ItemStats_Sources**: `ADDON_LOADED`, for a stat
   addon that loads late.
@@ -233,8 +234,9 @@ owed: [`taint.md`](taint.md).
 - On WoW Forever ammo cannot be emptied from an outfit's ammo slot (the client keeps the slot naming a
   carried type), Equipment Manager outfits never hold ammo (probe P11), a *Spellcast* or *Has Buff*
   list matches only the rank ids it lists (the built-in form and aura triggers match every rank, D10),
-  and `/or show`, the window key and the broker menu's *Open outfit window* cannot open a
-  closed sheet (they keep the wish and say so); the port's step-1 limits are in `known-limitations.md`.
+  and `/or show`, the minimap menu's *Show window* and the broker menu's *Open outfit window* cannot open a
+  closed sheet (they keep the wish and say so; the window key and the broker's left-click open it through a
+  secure click, #2); the port's step-1 limits are in `known-limitations.md`.
 
 The full list, with the client checks still owed: [`known-limitations.md`](known-limitations.md).
 

@@ -124,7 +124,7 @@ In combat a pick from that flyout read the tainted `self.location` and `self.id`
 `PaperDollFrameItemFlyoutButton_OnClick`
 (wow-ui-source@ab5cb85:Interface/AddOns/Blizzard_UIPanels_Game/Mainline/PaperDollFrame.lua:2043-2048)
 and went on to `EquipmentManager_RunAction` and `PickupInventoryItem`, which the client can block as
-`ADDON_ACTION_BLOCKED` blamed on this addon. Now the 18 slot buttons carry no hook, so a flyout opens
+`ADDON_ACTION_BLOCKED` blamed on this addon. Now the 18 slot buttons carry no click hook, so a flyout opens
 and closes only through the slot's own arrow or Blizzard's own paths (a player click, Escape, the
 doll's hide: the flyout is parented to `PaperDollFrame`, EquipmentFlyout.lua:329 and
 PaperDollFrame.lua:350), and Blizzard's handler runs untainted. The drawer no longer closes a locked
@@ -133,6 +133,55 @@ OnHide hook hides it once Blizzard's own OnHide has cleared the lock (`settleArr
 latch because the hide is the drawer's put-back; out of lockdown,
 or at the next `DrawerSync`). The kit models no taint, so the client check is smoke T-1
 ([smoke-tests.md](smoke-tests.md) §30.1), now a regression check: an in-combat pick is not blocked.
+
+**A slot click opens its flyout through the slot's own arrow (OR-CF, the owner's request
+2026-12-16/17).** Left-clicking an equipped item on the sheet picks it up and also opens that slot's
+flyout, out of combat, on both clients, and the #4 ruling above still stands: no Blizzard flyout
+function is called, nothing is clicked from code (`:Click()`), and no field of the flyout or its
+buttons is written. `modules/QuickSlots_Click.lua` adds `HookScript` OnEnter and OnLeave on the sheet's
+slot buttons (no click hook) and OnLeave on their arrows, and `HookScript` OnShow and OnHide on
+`EquipmentFlyoutFrame`, `PaperDollFrame` and `CharacterFrame`. While the pointer is over a filled slot,
+out of combat, with an empty cursor, no modifier key down, the slot's arrow shown and the flyout
+closed, it **arms** that slot's own Blizzard arrow (`slot.popoutButton`):
+
+- `SetHitRectInsets` stretches the arrow's hit box over the slot, computed from both frames' live
+  edges at arm time (Retail's arrow overlaps the slot by 8 px; WoW Forever's sits 5 px off it, and the
+  drawer may have moved it outward);
+- on WoW Forever, where F-UI puts the arrow at the slot's level - 3 (`Camelot/PaperDollFrame.lua:1919-1923`),
+  `SetFrameLevel` raises it to the slot's level + 1; Retail's arrow is above its slot already and its
+  level is not written;
+- `SetPropagateMouseClicks(true)` and `SetPropagateMouseMotion(true)` pass the click, the drag and the
+  slot's tooltip on to the slot beneath.
+
+Why this is taint-clean: **one hardware click reaches both of Blizzard's handlers**. The engine
+dispatches the left-button click to the arrow's XML OnClick (`EquipmentFlyoutPopoutButton_OnClick`,
+which locks and opens the flyout) and then to the slot's (`PaperDollItemSlotButton_OnClick`, which
+picks the item up), each from a hardware event and so each untainted. Every flyout write
+(`flyoutLocked`, `flyout.button`, `button.id`, `button.location`) is made by Blizzard's own code, exactly
+as when the player clicks the arrow. **No Lua write reaches the flyout's state**: the addon writes only
+C-side properties (hit rect, level, propagation) of two unprotected frames, which carry no Lua taint.
+The owner's probes on WoW Forever, 2026-12-17: P2, the flyout opens locked with the item on the cursor
+and the tooltip still showing; P3, drag, right-click (use) and shift-click (link) unchanged; P5,
+`issecurevariable` true after the click for the arrow's `flyoutLocked`, `EquipmentFlyoutFrame.button`
+and each shown flyout button's `location` and `id`. Retail is assumed to behave the same (owner
+ruling, 2026-12-17); smoke §46 checks both.
+
+Every saved value is written back exactly on a disarm: the pointer leaving the slot, `CURSOR_CHANGED`
+(the pick-up itself), `MODIFIER_STATE_CHANGED`, `PLAYER_EQUIPMENT_CHANGED`, `ITEM_LOCK_CHANGED`,
+`PLAYER_REGEN_DISABLED` (before lockdown), the drawer re-anchoring, showing or hiding the arrows, the
+paper doll's or CharacterFrame's hide, and the stand-down. The flyout's OnShow and OnHide re-check on
+the next frame, since the OnShow runs inside the arrow's OnClick and a setter written there could stop
+the click reaching the slot. **The lockdown rule (probe P4):** `SetPropagateMouseClicks` called in combat
+lockdown raised `ADDON_ACTION_BLOCKED` on the arrow, so every arm and disarm setter is treated as
+lockdown-forbidden. Arming refuses in lockdown or combat, and every disarm goes through `NS.SecureQueue`
+(`quickslots.click`): in lockdown it calls no setter at all and finishes at `PLAYER_REGEN_ENABLED`, filed
+again on every disarm call so a stand-down (which clears the queue before the modules' Suspend) keeps it.
+The level goes back as its old offset from the slot's level, so a CharacterFrame raised while armed
+leaves the arrow where it belongs. The
+addon can never raise the block; the worst case, a slot still armed if lockdown is already up when
+`PLAYER_REGEN_DISABLED` arrives, keeps the arm for that fight, and a click on it then opens the flyout
+through Blizzard's own secure handlers. Smoke T-1 ([smoke-tests.md](smoke-tests.md) §30.1) and §46 are
+the client checks.
 
 **The flyout's rim tint** (smoke round 3 E1, the accepted deviation `DEV-SKIN-FLYOUT-TINT`,
 skinning-§7; owner ruling 2026-11-05). It is the one place this addon colors a Blizzard frame.

@@ -21,8 +21,9 @@ Every Lua run is bounded by the vendored kit as it loads (memory, time, process 
 
 ## The commit gate
 
-Before **every** commit: `lua tests/run.lua` green, `KA0S_KIT_CLIENT=forever lua tests/run.lua` green
-**and** `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` at 0/0 (testing-§4), plus
+Before **every** commit: `lua tests/run.lua` green, `KA0S_KIT_CLIENT=forever lua tests/run.lua` green,
+the same two with `--jobs auto` green (every suite stands on its own, [Suite order and
+`--jobs`](#suite-order-and---jobs)) **and** `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` at 0/0 (testing-§4), plus
 `python3 -m pytest -q tools/seeds` green (the seed contract's `## Gate`). The runner's
 `--suite lint --suite tests --no-bundle` is the Retail pair and writes nothing;
 `KA0S_KIT_CLIENT=forever tests/_kit/run-automated-tests.sh --suite tests --no-bundle` is the Forever
@@ -101,6 +102,23 @@ places in Lua, and the kit's sighted shadow is what the complexity suite measure
   `test_mock_gear` keeps its frame on the list it returns, and its swap case forces a collection
   between registering and delivering to pin that.
 - Every negative assertion was proven able to fail by mutating the code under test (testing-§12).
+
+## Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`, `-j` for short) fans the suites out to N child runs,
+each with `--shard I/N`. Every shard loads every suite file, so what a suite publishes at load time is
+there, but runs only its own contiguous slice of `SUITES`. `auto` picks N from the machine and its
+free memory, so the slice boundaries move from one machine (and one load) to the next, and **every
+suite has to stand on its own**: it may not lean on state an earlier suite left behind, and it must
+not leave behind state that trips a later one. The kit's only hook is `afterSuite`; there is no
+before-suite hook, so a suite that needs a setting sets it in its own cases and puts it back.
+
+No helper is needed here: `tests/run.lua` already runs `OnInitialize` and `OnEnable` before any suite,
+so a shard starts from the whole login a serial run does, and its `T.test` wrapper restores every fake
+a case installed, pass or fail. To check one suite alone, run it as its own shard:
+`lua tests/run.lua --shard I/N`, where N is the number of entries in `SUITES` and I the suite's place
+in it (and the same with `KA0S_KIT_CLIENT=forever`). Every suite passes that way on both clients, and
+the commit gate's `--jobs auto` runs are what catch a new order dependency.
 
 ## The suites
 
@@ -200,7 +218,7 @@ has no row here, or a row leaves its §9.3 group or order.
 | `test_slot_enables` | The slot checkboxes: one per slot on the character sheet, the tri-state, All and None, the restack to the host strata (the slot buttons' included) and its level cap, the accent edge |
 | `test_outfit_menu` | The outfit context menu: the rows per kind, the bank rows, the binding labels, the title submenu, the trigger switch; the whole tree as cascading levels, keep-open radios and toggles against act-and-close rows, MenuUtil's Refresh; the bar's menu closing on every path that hides the bar, and only the bar's; test mode's browse-only menu for a sample (every data row disabled with its tooltip, the submenus cascading, no click reaching a seam), only in test mode; *Save in equipment manager*'s On/Off radios on the EM mark's path, and every row of the open menu following the outfit across its store |
 | `test_dialogs` | The new-outfit and rename dialogs (a disabled *Done* painted as a disabled button under every skin, FB-OR-03), the popups' data, the icon browser (Change icon...), the row's Equipment Manager mark (one click stores, the full-EM popup, one more unstores) |
-| `test_fade` | The fade (LibKa0s#98, FF-2): the General > Window tab's three rows, their defaults and place before Skin, the profile as the library's config (the library windows follow it), and the fade on the outfit window (in only: it holds secure children), the outfit bar (to and from its resting alpha, reversal, off and 0 s, hover in and out during a fade) and the dialogs (in, out, reversal, CloseAll, a closing dialog refusing Done), in the library's live mode stepped by `FadeStep` |
+| `test_fade` | The fade (LibKa0s#98, FF-2): the General > Window tab's three rows, their defaults and place before Skin, the profile as the library's config (the library windows follow it), and the fade on the outfit window (in only: it holds secure children), the outfit bar (to and from its resting alpha, reversal, off and 0 s, hover in and out during a fade) and the dialogs (in, out, reversal, CloseAll, a closing dialog refusing Done), in the library's live mode stepped by `FadeStep`; and test mode under the fade, through the real `NS.Preview` and its seven samples: the bar fading in with its strip and fading out still marked when test mode ends, a restart reversing it; the bar dismissed for the test session fading out under its strip and back in with it, test mode kept and `bar.shown` never written; test mode's alone window fading in with its strip and hiding at once when test mode ends (docs/test-sim/2026-12-16 TS-1 to TS-3) |
 | `test_trigger_dialog` | The trigger dialog: the draft, validation, Done writes through `SetMany` only, X and Escape discard, the nine field types |
 | `test_bar` | The outfit bar: defaults, buttons, stacking, the icon ladder, alpha and fades, pet battles, the menu, disabled-trigger outfits; the layout arithmetic (per line, padding, spacing, size, grow direction and its saved corner), the window look and header band with lock and close, the test strip docked under the title band (AD-88-OR), the labels, the icon border and the worn highlight |
 | `test_bar_look` | The outfit bar's look, split from `test_bar` for the file budget: the label's face through `S.Resolve` (Ignore fonts included) and its color, the border color's skin companion on the player's plate and icon edge, the button's frame-level rungs and worn-mark overlay, and test mode without the library (no strip room, the title says test mode) |
@@ -216,6 +234,7 @@ has no row here, or a row leaves its §9.3 group or order.
 | `test_drawer` | The outward drawer, the paper doll's since Forever smoke feedback S7: every arrow shown while the doll shows, a locked flyout's arrow hidden only once that flyout closes (#4, never closed from addon code), the `HideAll` post-hook, Retail's flyout level with its slot in both columns and Blizzard's point back, and WoW Forever's arrows and flyouts turned outward by F-UI's own rules (S3's flush arrow, the `RefreshVisualState` post-hook, the restore, the ammo slot's own arrow) |
 | `test_ammo_picker` | WoW Forever's ammo picker: the carried ammo the ranged weapon fires (one entry a type, best first, the worn type left out), the equip dropped on the ammo slot out of combat only, the ammo arrow and the empty slot's click opening it instead of Blizzard's flyout, its close on combat, a pick and the stand-down; Blizzard's flyout art (DEV-SKIN-AMMO-PICKER): the parchment strips, the grid, the anchor off the arrow, the glow at the slot's size and the rim following the flyout tint |
 | `test_ammo_outfits` | WoW Forever's ammo slot in outfits (#1): the worn type and the carried stacks in the cache, the plan (the type's first stack onto slot 0, nothing for an empty marker, no bank move), the wear through `NS.Moves.EquipStack` (the stack staying in its bag) held in combat, the default (a hunter or a ranged weapon that fires ammo), the new-outfit dialog's check, the seeded outfits, completeness, the optimizer's rebuild keeping it, the missing-items report, Odds 'n Ends and the Equipment Manager mirror leaving it out; on Retail, no ammo slot and no check |
+| `test_quickslots_click` | A slot click opens its flyout (OR-CF): hovering a filled sheet slot out of combat arms its own arrow (the hit rect stretched over the slot from the live edges, raised over the slot on WoW Forever, clicks and motion passed on), one slot at a time and idempotent; each refusal (stood down, lockdown or combat, the doll hidden, an empty or locked slot, an item on the cursor, a modifier, the arrow hidden, the flyout open, no propagation setters, an unplain edge, Forever's ammo slot) writes nothing; every disarm trigger writes the saved values back exactly; the flyout's OnShow re-checks on the next frame; a disarm in lockdown calls no setter and finishes at regen; the events held only while a slot is hovered or armed; and no Blizzard flyout function, click or flyout field in the module |
 | `test_tooltips` | The "Used by outfits" line on bag, inventory and hyperlink tooltips (never another unit's), its colors and cache; the compare tooltips (on an outfit window item row, the side its tooltip took; the item post-call placing it again after late growth); the outfit tooltip |
 | `test_skinsetup` | The skin seam: the owner registration, the `of.*` tokens, the choice and the picker |
 | `test_skin` | Only our frames are skinned; the window, bar, dialogs and menus follow a skin switch; a selected entry reads apart (a ticked toggle or radio of a context menu and a picker's selected value paint the menu's selected color in every skin, FB2-OR-01) |

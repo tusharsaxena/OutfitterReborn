@@ -942,6 +942,52 @@ Total.
 - ammo outfits: the ammo box with no ammo worn records nothing, and All leaves the slot out
 - ammo outfits: the last arrows shot away make no temporary outfit and record nothing
 
+### test_quickslots_click.lua (43)
+
+- slot click: hovering a filled slot arms its arrow over the slot, raised only where it sits below
+- slot click: leaving the slot writes every saved value back exactly
+- slot click: an OnLeave with the pointer still inside the slot keeps the arm (a focus change)
+- slot click: arming is idempotent and one slot at a time
+- slot click: no arm with stood down
+- slot click: no arm with combat lockdown
+- slot click: no arm with in combat before lockdown
+- slot click: no arm with the paper doll hidden
+- slot click: no arm with an empty slot
+- slot click: no arm with a locked item
+- slot click: no arm with an item on the cursor
+- slot click: no arm with a modifier down
+- slot click: no arm with the arrow hidden
+- slot click: no arm with the flyout already open
+- slot click: no arm with no propagation setters
+- slot click: no arm with an edge that is not a number
+- slot click: the ammo slot is never armed (its arrow is the ammo picker's)
+- slot click: CURSOR_CHANGED (the pick-up) disarms and writes the saved values back
+- slot click: MODIFIER_STATE_CHANGED disarms and writes the saved values back
+- slot click: PLAYER_EQUIPMENT_CHANGED (the slot emptied) disarms and writes the saved values back
+- slot click: ITEM_LOCK_CHANGED disarms and writes the saved values back
+- slot click: PLAYER_REGEN_DISABLED (before lockdown) disarms and writes the saved values back
+- slot click: the flyout showing (on the next frame) disarms and writes the saved values back
+- slot click: the paper doll hiding disarms and writes the saved values back
+- slot click: the character frame hiding disarms and writes the saved values back
+- slot click: the drawer hiding the arrows disarms and writes the saved values back
+- slot click: the stand-down disarms and writes the saved values back
+- slot click: the flyout's OnShow writes nothing in the same frame (it runs inside the arrow's click)
+- slot click: the hovered slot arms again once a modifier is released or the flyout closes
+- slot click: a disarm in lockdown calls no setter and finishes when lockdown lifts
+- slot click: combat starting already in lockdown leaves the arm for the fight, then puts it back
+- slot click: PLAYER_REGEN_DISABLED before lockdown disarms at once and nothing arms until regen
+- slot click: the events are held only while a slot is hovered or armed
+- slot click: a stand-down in lockdown leaves the setters alone and restores at regen
+- slot click: the module calls no flyout function, clicks nothing and writes no flyout field
+- slot click: a stand-down with a disarm pending still restores at regen, and a later hover arms again
+- slot click: the restored level follows the slot when CharacterFrame was raised while armed
+- slot click: an arrow put in after Install (no OnLeave hook) is never armed
+- slot click: without an event target (no AceTimer) nothing arms
+- slot click: the drawer's HideAll post-hook disarms
+- slot click: an arrow hidden once its locked flyout closes (settleArrows) is disarmed first
+- slot click: WoW Forever's DrawerRefresh disarms before it moves the arrows
+- slot click: the drawer turning on (showArrows(true)) leaves nothing armed
+
 ### test_equip_bracket.lua (33)
 
 - equip bracket: NS.Equip is published with the bracket and no public Begin/End
@@ -1772,7 +1818,7 @@ Total.
 - new outfit and rename: the name box takes the keys when the dialog opens
 - progress: closing the window by Escape or its X cancels the search it shows
 
-### test_fade.lua (16)
+### test_fade.lua (19)
 
 - fade: General > Window carries the library's three rows, profile-scoped, defaults on, 0.2 s and 0.2 s
 - fade: the Window tab sits after Master controls and Behavior, before the Skin tab
@@ -1786,6 +1832,9 @@ Total.
 - fade: with the fade off, or at 0 s, the bar shows and hides at once
 - fade: a hover during the fade-in leaves the fade alone and it ends at full alpha
 - fade: a hover-out during the fade-in starts no hover fade, and the fade ends at Master alpha
+- fade: test mode on a hidden bar fades in with its strip, fades out still marked when it ends, and a restart during the fade-out reverses it under the strip
+- fade: dismissing the bar in test mode fades it out under its strip, and bringing it back fades it in with the strip, test mode on throughout
+- fade: test mode's alone window fades in with its strip and goes at once when test mode ends
 - fade: a dialog fades in on open and out on close; IsOpen is false from the close
 - fade: a dialog reopened during its fade-out reverses it
 - fade: CloseAll fades every open dialog out, and none reads as open
@@ -2113,6 +2162,7 @@ Total.
 | test_drawer.lua | 36 |
 | test_ammo_picker.lua | 19 |
 | test_ammo_outfits.lua | 20 |
+| test_quickslots_click.lua | 43 |
 | test_equip_bracket.lua | 33 |
 | test_tooltips.lua | 23 |
 | test_stack.lua | 27 |
@@ -2147,7 +2197,7 @@ Total.
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 35 |
 | test_dialogs.lua | 27 |
-| test_fade.lua | 16 |
+| test_fade.lua | 19 |
 | test_trigger_dialog.lua | 11 |
 | test_diagnostics.lua | 12 |
 | test_credits.lua | 8 |
@@ -2165,4 +2215,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1795** |
+| **Total** | **1841** |

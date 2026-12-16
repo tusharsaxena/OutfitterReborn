@@ -11,6 +11,12 @@
 -- The kit's mock runs every fade instantly (LIBKA0S_FADE_MODE = "instant"), so every other suite
 -- asserts end states unchanged. The ramp cases here set the library's FadeMode("live") and advance it
 -- with FadeStep; each instance is fresh, so the mode never leaks into another case.
+--
+-- Test mode under the fade (docs/test-sim/2026-12-16, TS-1 to TS-3) runs the real NS.Preview and its
+-- seven samples in the live mode: the bar's strip held through the fade-out when test mode ends and a
+-- restart reversing it (TS-1); the bar dismissed for the test session fading out under its strip and
+-- back in with it, test mode on throughout and `bar.shown` never written (TS-2); and test mode's alone
+-- window fading in with its strip and, its fader secure, hiding at once when test mode ends (TS-3).
 
 local T = _G.OUTFITTERREBORN_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil =
@@ -214,6 +220,118 @@ test("fade: a hover-out during the fade-in starts no hover fade, and the fade en
     assertEqual(W(M).FadeIsFading(f), "in")
     W(M).FadeStep(1)
     assertTrue(near(f:GetAlpha(), 0.5), "unhovered, the fade ends at Master alpha")
+end)
+
+-- ── test mode under the fade (docs/test-sim/2026-12-16 TS-1 to TS-3) ──────────────────────────
+-- The real NS.Preview and the seven real samples (defaults/PreviewOutfits.lua), not bar_scene's fakes,
+-- in the library's live mode: test_preview's start, end and dismissal cases run in the kit's instant
+-- mode and see only end states, so they cannot see a strip dropped while the samples still fade out.
+
+local SAMPLE_IDS = "preview:1,preview:2,preview:3,preview:4,preview:5,preview:6,preview:7"
+
+--- A fresh instance on the geared scenario, the engine and the bar resumed with `bar.shown` off, the
+--- paint recorder in, and the library's fade in its live mode.
+local function testModeBar()
+    local inst = T.load({ mutate = function(M) M.__gear:load("geared") end })
+    local NS, M = inst.NS, inst.mocks
+    M.__now = 100
+    NS.PlayerState.Resume()
+    NS.Inventory.Resume()
+    NS.Equip.Resume()
+    M.__fireTimers()
+    dofile(T.root .. "/tests/_kit/mock_paint.lua")(M)
+    NS.Bar.Resume()
+    M.__fireTimers()
+    W(M).FadeMode("live")
+    return NS, M, NS.Bar
+end
+
+local function stripUp(f) return f.strip ~= nil and f.strip ~= false and f.strip:IsShown() == true end
+
+test("fade: test mode on a hidden bar fades in with its strip, fades out still marked when it ends, and a restart during the fade-out reverses it under the strip", function()
+    local NS, M, Bar = testModeBar()
+    assertFalse(NS.GetSetting("bar.shown") == true, "the bar starts off")
+    NS.Preview.Start()
+    barScene.settle(M)
+    local f = Bar.Frame()
+    assertEqual(W(M).FadeIsFading(f), "in", "test mode's bar did not fade in")
+    assertTrue(stripUp(f), "the bar faded in with no strip")
+    assertEqual(barScene.ids(Bar), SAMPLE_IDS)
+    W(M).FadeStep(1)
+    NS.Preview.Stop()
+    barScene.settle(M)
+    assertEqual(W(M).FadeIsFading(f), "out", "the bar did not fade out when test mode ended")
+    assertTrue(f:IsShown(), "still drawn while it fades")
+    -- red under: hideFrames hiding the strip at once (the pre-FF-2 `if bar.strip then bar.strip:Hide()
+    -- end`), so the seven samples fade out with no marker (preview-mode, anti-pattern #97).
+    assertTrue(stripUp(f), "the samples fade out unmarked")
+    assertEqual(barScene.ids(Bar), SAMPLE_IDS, "the fading bar is no longer the samples")
+    W(M).FadeStep(0.05)
+    NS.Preview.Start()
+    barScene.settle(M)
+    -- red under: a plain Show (the running fade-out would still hide the bar).
+    assertEqual(W(M).FadeIsFading(f), "in", "the restart did not reverse the fade-out")
+    assertTrue(stripUp(f), "the reversed bar lost its strip")
+    W(M).FadeStep(1)
+    assertTrue(f:IsShown())
+    NS.Preview.Stop()
+    barScene.settle(M)
+    W(M).FadeStep(1)
+    assertFalse(f:IsShown(), "the bar is down once the fade-out ends")
+    assertFalse(W(M).FadeShown(f))
+end)
+
+test("fade: dismissing the bar in test mode fades it out under its strip, and bringing it back fades it in with the strip, test mode on throughout", function()
+    local NS, M, Bar = testModeBar()
+    local wanted = NS.db.profile.bar.shown
+    NS.Preview.Start()
+    barScene.settle(M)
+    local f = Bar.Frame()
+    W(M).FadeStep(1)
+    -- `/or bar hide`, Toggle outfit bar and the header's close X all land here in test mode.
+    assertTrue(Bar.SetTestShown(false), "test mode did not take the dismissal")
+    barScene.settle(M)
+    -- red under: hideFrames' plain bar:Hide() (no fade-out).
+    assertEqual(W(M).FadeIsFading(f), "out", "the dismissal did not fade the bar out")
+    assertTrue(f:IsShown(), "still drawn while it fades")
+    -- red under: hideFrames hiding the strip at once (the pre-FF-2 line): the samples fade out unmarked.
+    assertTrue(stripUp(f), "the dismissed samples fade out unmarked")
+    assertEqual(barScene.ids(Bar), SAMPLE_IDS)
+    assertTrue(NS.Preview.IsActive(), "the dismissal ended test mode")
+    W(M).FadeStep(1)
+    assertFalse(f:IsShown(), "the bar is down once the fade-out ends")
+    assertTrue(Bar.SetTestShown(true), "test mode did not take the show")
+    barScene.settle(M)
+    assertEqual(W(M).FadeIsFading(f), "in", "the bar did not fade back in")
+    assertTrue(stripUp(f), "the bar came back with no strip")
+    assertEqual(barScene.ids(Bar), SAMPLE_IDS)
+    W(M).FadeStep(1)
+    assertTrue(f:IsShown())
+    assertTrue(NS.Preview.IsActive())
+    -- red under: a dismissal that writes the player's own setting (Bar.SetTestShown not consulted).
+    assertEqual(NS.db.profile.bar.shown, wanted, "the session's dismissal wrote bar.shown")
+end)
+
+test("fade: test mode's alone window fades in with its strip and goes at once when test mode ends", function()
+    local NS, M = dockScene()
+    M.__sheets.place(M.UIParent, 1920, 1080)
+    assertFalse(M.PaperDollFrame:IsShown(), "the sheet starts closed")
+    W(M).FadeMode("live")
+    NS.Preview.Start()
+    local win = NS.Window.Frame()
+    assertEqual(W(M).FadeIsFading(win), "in", "test mode's window did not fade in")
+    assertTrue(win.strip ~= nil and win.strip:IsShown(), "the window faded in with no strip")
+    local x, top = NS.Dock.AloneSpot()
+    local p = win.__pts[#win.__pts]
+    assertTrue(x ~= nil and p[2] == M.UIParent and p[4] == x and p[5] == top, "the window is not at its alone spot")
+    W(M).FadeStep(1)
+    NS.Preview.Stop()
+    -- red under: a window fader without `secure` (the alone window, its samples and its secure rows,
+    -- lingering through a fade-out).
+    assertNil(W(M).FadeIsFading(win), "the alone window waited on a fade-out")
+    assertFalse(win:IsShown(), "the alone window did not go at once")
+    assertFalse(NS.Dock.IsShown())
+    W(M).FadeMode(nil)
 end)
 
 -- ── the dialogs ───────────────────────────────────────────────────────────────────────────────

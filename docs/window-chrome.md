@@ -23,17 +23,19 @@ row, which the footer rule does not cover.
 
 The rule: standalone-windows' *Title-bar controls* (AD-86-OR, LibKa0s#86, 2026-11-17). Every
 window this addon draws builds its marks with the library's `W.HeaderButtons` through one seam,
-`NS.HeaderButtons` (`core/WidgetsSetup.lua`): right-aligned, left to right extras · settings · close,
+`NS.HeaderButtons` (`core/WidgetsSetup.lua`): right-aligned, left to right extras · minimize · settings · close,
 18 px marks with 12 px art, 6 px from the corner and 6 apart, `icon.tint` at rest and `text.link` under
 the pointer (the close `close.hot`), each with its tooltip above it; the owner is always the addon's
 folder, the launcher's `name`, and the close is built through `NS.MakeCloseButton`. Without the
 library the seam builds the same strip by hand. The **outfit window** reads settings · close at the
 top right (y -5); its settings mark opens the settings panel, refused while the addon stands down, and
 leaves the window shown (it sits beside the character sheet, not over the panel). The **outfit bar**
-reads lock · settings · close, laid on its title band by `S.Header` from the strip's offsets: the lock
-keeps its state art and its two-line tooltip, the settings mark opens the bar's own settings page
+reads lock · minimize · settings · close, laid on its title band by `S.Header` from the strip's offsets: the lock
+keeps its state art and its two-line tooltip, the minimize mark folds the bar to its band and writes `bar.folded`
+(MIN-OR, standalone-windows' *The minimize mark*), the settings mark opens the bar's own settings page
 (as the header's right click does), and the drag strip stops 2 px short of the lock; the bar's narrowest
-width (`Bar.Layout.MIN_WIDTH`) is 136 to hold the title beside three marks. The **dialogs** (outfit,
+width (`Bar.Layout.MIN_WIDTH`) is 160 to hold the title beside four marks. The outfit window carries no
+minimize mark (ruling D2 of the M6 rollout; [ARCHITECTURE.md](ARCHITECTURE.md#documented-deviations)). The **dialogs** (outfit,
 trigger, rebuild, progress) are **companion windows** (standalone-windows v2.119.0, *A companion
 window carries no settings mark*): each opens only from a control on the outfit window, a row menu
 or the bar, edits only that owner's outfit or search and keeps no position of its own, so its strip

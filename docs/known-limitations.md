@@ -32,13 +32,20 @@ open issues (§14); a row here leaves when its check passes or its owner rules.
 - **Smart unequip forgets across `/reload`** (O9): a trigger that equipped an outfit before a reload
   will not remove it after one, because "did equip" is runtime state.
 - **Rename no longer emits worn and removed events** (O16); no trigger relies on them.
-- **A slot click no longer opens the item flyout** (owner ruling 2026-12-13,
-  [tusharsaxena/OutfitterReborn#4](https://github.com/tusharsaxena/OutfitterReborn/issues/4); review
-  2026-11-29 F-001). The fork forced Blizzard's flyout open when you clicked an empty slot or a slot
-  with an item on the cursor. Doing that from addon code left the flyout tainted, so a later weapon swap
-  from it in combat could be blocked. Open a flyout with the slot's arrow (shown beside every slot while
-  *Show the flyout arrows and open flyouts outward* is on). WoW Forever's ammo slot keeps its click: it
-  opens the addon's own ammo picker, not Blizzard's flyout.
+- **A click on an empty slot, or with an item on the cursor, opens no item flyout** (owner ruling
+  2026-12-13, [tusharsaxena/OutfitterReborn#4](https://github.com/tusharsaxena/OutfitterReborn/issues/4);
+  review 2026-11-29 F-001). The fork forced Blizzard's flyout open on those clicks from addon code, which
+  left the flyout tainted, so a later weapon swap from it in combat could be blocked. Open a flyout with
+  the slot's arrow (shown beside every slot while *Show the flyout arrows and open flyouts outward* is
+  on). WoW Forever's ammo slot keeps its click: it opens the addon's own ammo picker, not Blizzard's
+  flyout.
+- **Picking an item up from its slot opens the flyout only where the slot's arrow is shown, and only
+  out of combat** (OR-CF, 2026-12-17). The click reaches Blizzard's own arrow (`modules/QuickSlots_Click.lua`,
+  [taint.md](taint.md)), so with the drawer off and the Equipment Manager closed the click only picks the
+  item up. While a slot is armed its arrow lights on hover, and in Retail's 8 px where the arrow overlaps
+  the slot a click also picks the item up. A slot hovered at the very start of a fight, if lockdown is
+  already up when `PLAYER_REGEN_DISABLED` arrives, stays armed until the fight ends: a click on it then
+  opens its flyout through Blizzard's own handlers, never a blocked action.
 
 ## The character sheet and its hosts
 

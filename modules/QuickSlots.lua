@@ -34,6 +34,14 @@ local _, NS = ...
 -- EquipmentFlyoutPopoutButton_OnClick, EquipmentFlyout_Hide or EquipmentFlyout_Show. Smoke T-1 is the
 -- client check.
 --
+-- A SLOT CLICK OPENS ITS FLYOUT ALL THE SAME (OR-CF, the owner's request 2026-12-16/17), and the #4
+-- ruling stands: modules/QuickSlots_Click.lua (QS.Click) calls no Blizzard flyout function and clicks
+-- nothing. While the pointer is over a filled slot out of combat it arms the slot's own arrow (hit rect
+-- stretched over the slot, level, mouse propagation), so the player's one hardware click reaches the
+-- arrow's Blizzard OnClick and the slot's, both untainted (docs/taint.md). The drawer disarms it before
+-- it moves, shows or hides an arrow (DrawerSync, DrawerRefresh, showArrows, settleArrows, onHideAll),
+-- and the stand-down through QS.Suspend.
+--
 -- BUILT ONCE, ON THE FIRST STAND-UP (Resume, which the login's OnEnable runs; design §5.12). The hooks
 -- cannot be removed, so a stand-down leaves them installed and every body reads the gate first: the
 -- latch, then the profile's `quickSlots.enabled` (H26). QuickSlots owns no events or timers; its one
@@ -99,7 +107,7 @@ local _, NS = ...
 --
 -- CALLS (at call time; design §12): NS.Dock.IsVisible (the tint), NS.Dock.DollVisible (the drawer),
 -- NS.SlotEnables.COLUMN, NS.Skin.Color and
--- NS.Skin.OnLooksChanged (the tint).
+-- NS.Skin.OnLooksChanged (the tint), QS.Click.Install / Disarm / Suspend (the slot click).
 
 local QS = {}
 NS.QuickSlots = QS
@@ -511,6 +519,7 @@ local pendingHide = {}
 -- settleArrows does it then.
 local function showArrows(want)
     if not want and equipmentPaneShown() then return end
+    QS.Click.Disarm()
     for button in pairs(slotOf) do
         local popout = button.popoutButton
         if popout and want then
@@ -536,6 +545,7 @@ local function settleArrows()
             pendingHide[popout] = nil
         elseif not popout.flyoutLocked then
             pendingHide[popout] = nil
+            QS.Click.Disarm()
             popout:Hide()
         end
     end
@@ -675,6 +685,7 @@ end
 -- EquipmentFlyoutPopoutButton_HideAll's post-hook: the arrows back while still wanted. Shows only; the
 -- flyout HideAll closed stays closed.
 local function onHideAll()
+    QS.Click.Disarm()
     if drawerOn and drawerWanted() and not locked() then showArrows(true) end
 end
 
@@ -692,6 +703,7 @@ function QS.DrawerSync()
         return placeFlyout()
     end
     drawerOn = want
+    QS.Click.Disarm()   -- the arrows move below: an armed hit rect was measured where they stood
     for button, slot in pairs(slotOf) do
         if FOREVER_DRAWER then
             placeForeverArrow(button, want)
@@ -715,6 +727,7 @@ end
 --- S3's flush rule. Dock's next-frame sheet check calls it. Never in lockdown; a no-op off the drawer.
 function QS.DrawerRefresh()
     if not installed or locked() or not drawerOn or not FOREVER_DRAWER then return end
+    QS.Click.Disarm()
     for button in pairs(slotOf) do placeForeverArrow(button, true) end
 end
 
@@ -760,6 +773,7 @@ function QS.Install()
     if type(flyout) == "table" and type(flyout.HookScript) == "function" then
         flyout:HookScript("OnHide", onFlyoutHide)
     end
+    QS.Click.Install(slotOf)
     NS.Skin.OnLooksChanged(QS.TintSync)
     if type(hooksecurefunc) ~= "function" then return end
     hookGlobal("EquipmentFlyout_UpdateItems", onFlyoutUpdate)
@@ -772,6 +786,7 @@ end
 --- latch; the drawer goes back to Blizzard's.
 function QS.Suspend()
     QS.Ammo.Close()
+    QS.Click.Suspend()
     -- In lockdown DrawerSync writes nothing, and the doll hooks and Dock's regen are down with the
     -- addon: hand the put-back to the queue the stand-down keeps (core/LifecycleSetup.lua). Out of
     -- lockdown it runs now; queued, it re-syncs to the state at regen (performance-§6).

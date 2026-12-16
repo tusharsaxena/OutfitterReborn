@@ -341,3 +341,12 @@ not here; a probe result that contradicts its default becomes an entry below.
   `PickupInventoryItem(0)`) equips it. *Measured:* the owner's probes on 1.60.1, 2026-11-28
   (`ammo candidates: 0`; `on cursor: true`, `slot now: 11284`). *Used by:* `modules/QuickSlots_Ammo.lua`,
   and the outfit engine through `NS.Moves.EquipStack` and `ID.STACK_SLOTS` (`defaults/Items.lua`, #1).
+- **A slot's flyout arrow sits below its slot, and it can pass a click on.** F-UI sets each paper-doll
+  arrow's level to the slot's level - 3 (`Camelot/PaperDollFrame.lua:1919-1923`) and anchors it 5 px off
+  the slot (:1976-1989), where Retail's arrow is a child one level above the slot, overlapping it by
+  8 px. The arrow has `SetPropagateMouseClicks` and `SetPropagateMouseMotion`; raised over the slot with
+  its hit rect stretched across it and both set, a left-click on the slot opens the flyout locked and
+  picks the item up, with the tooltip, drag, right-click and shift-click unchanged, and the flyout's
+  fields stay secure. `SetPropagateMouseClicks` called in combat lockdown raises `ADDON_ACTION_BLOCKED`
+  on the arrow. *Measured:* the owner's probes P1 to P5 on 1.60.1, 2026-12-17. *Used by:*
+  `modules/QuickSlots_Click.lua` (OR-CF; [taint.md](taint.md)).

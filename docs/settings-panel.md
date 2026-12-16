@@ -119,8 +119,8 @@ General Defaults tooltip ends with `H.KEYBINDS_UNCHANGED`: no reset changes a ke
 ## Outfit Bar
 
 `settings/OutfitBar.lua`, page `bar` (smoke round 2 design G6). The bar is drawn as a Ka0s window:
-the skin's title band is its header, with the title *Outfits* on the left and a lock and a close
-on the right, and the header drags it. Tabs in declaration order:
+the skin's title band is its header, with the title *Outfits* on the left and a lock, a minimize mark, a
+settings mark and a close on the right, and the header drags it. Tabs in declaration order:
 
 ### Display
 

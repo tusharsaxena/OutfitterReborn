@@ -166,6 +166,7 @@ local SUITES = {
     { name = "test_drawer" },
     { name = "test_ammo_picker" },
     { name = "test_ammo_outfits" },
+    { name = "test_quickslots_click" },
 
     { name = "test_equip_bracket" },
 

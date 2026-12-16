@@ -186,6 +186,7 @@ player-only unit event), on the owning module's own target, in its `Resume()`, a
 | `Dock` | `PLAYER_REGEN_DISABLED`/`ENABLED` (the window hides for combat) |
 | `Bar` | `PET_BATTLE_OPENING_START`, `PET_BATTLE_OVER` |
 | `QuickSlots_Ammo` | WoW Forever only: `BAG_UPDATE_DELAYED`, `PLAYER_EQUIPMENT_CHANGED`, `PLAYER_REGEN_DISABLED` on the ammo picker's own frame, registered when the picker opens (`Ammo.Open`) and dropped when it closes; combat closes it |
+| `QuickSlots_Click` | `CURSOR_CHANGED`, `MODIFIER_STATE_CHANGED`, `PLAYER_EQUIPMENT_CHANGED`, `ITEM_LOCK_CHANGED`, `PLAYER_REGEN_DISABLED`/`ENABLED` on its own target, only while a sheet slot is hovered or armed (or a combat began under one); dropped when the pointer leaves and at the stand-down |
 | `Broker` | `PLAYER_REGEN_DISABLED` on its secure click (`OutfitterRebornBrokerClick`), once that is built (the first hover): it hides for combat |
 | `Triggers_Binder` | Each bound trigger's descriptor events, on the outfit's own target; a `unit = "player"` descriptor's `UNIT_*` events on the binder's one unit-filtered frame |
 | `core/SecureQueue.lua` | `PLAYER_REGEN_ENABLED`, only while a protected write waits out lockdown |
