@@ -148,6 +148,7 @@ modules\Broker.lua
 modules\QuickSlots.lua
 modules\QuickSlots_Sort.lua
 modules\QuickSlots_Ammo.lua
+modules\QuickSlots_Click.lua
 modules\Preview.lua
 modules\Api.lua
 modules\Diagnostics.lua

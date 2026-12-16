@@ -942,6 +942,44 @@ Total.
 - ammo outfits: the ammo box with no ammo worn records nothing, and All leaves the slot out
 - ammo outfits: the last arrows shot away make no temporary outfit and record nothing
 
+### test_quickslots_click.lua (35)
+
+- slot click: hovering a filled slot arms its arrow over the slot, raised only where it sits below
+- slot click: leaving the slot writes every saved value back exactly
+- slot click: an OnLeave with the pointer still inside the slot keeps the arm (a focus change)
+- slot click: arming is idempotent and one slot at a time
+- slot click: no arm with stood down
+- slot click: no arm with combat lockdown
+- slot click: no arm with in combat before lockdown
+- slot click: no arm with the paper doll hidden
+- slot click: no arm with an empty slot
+- slot click: no arm with a locked item
+- slot click: no arm with an item on the cursor
+- slot click: no arm with a modifier down
+- slot click: no arm with the arrow hidden
+- slot click: no arm with the flyout already open
+- slot click: no arm with no propagation setters
+- slot click: no arm with an edge that is not a number
+- slot click: the ammo slot is never armed (its arrow is the ammo picker's)
+- slot click: CURSOR_CHANGED (the pick-up) disarms and writes the saved values back
+- slot click: MODIFIER_STATE_CHANGED disarms and writes the saved values back
+- slot click: PLAYER_EQUIPMENT_CHANGED (the slot emptied) disarms and writes the saved values back
+- slot click: ITEM_LOCK_CHANGED disarms and writes the saved values back
+- slot click: PLAYER_REGEN_DISABLED (before lockdown) disarms and writes the saved values back
+- slot click: the flyout showing (on the next frame) disarms and writes the saved values back
+- slot click: the paper doll hiding disarms and writes the saved values back
+- slot click: the character frame hiding disarms and writes the saved values back
+- slot click: the drawer hiding the arrows disarms and writes the saved values back
+- slot click: the stand-down disarms and writes the saved values back
+- slot click: the flyout's OnShow writes nothing in the same frame (it runs inside the arrow's click)
+- slot click: the hovered slot arms again once a modifier is released or the flyout closes
+- slot click: a disarm in lockdown calls no setter and finishes when lockdown lifts
+- slot click: combat starting already in lockdown leaves the arm for the fight, then puts it back
+- slot click: PLAYER_REGEN_DISABLED before lockdown disarms at once and nothing arms until regen
+- slot click: the events are held only while a slot is hovered or armed
+- slot click: a stand-down in lockdown leaves the setters alone and restores at regen
+- slot click: the module calls no flyout function, clicks nothing and writes no flyout field
+
 ### test_equip_bracket.lua (33)
 
 - equip bracket: NS.Equip is published with the bracket and no public Begin/End
@@ -2116,6 +2154,7 @@ Total.
 | test_drawer.lua | 36 |
 | test_ammo_picker.lua | 19 |
 | test_ammo_outfits.lua | 20 |
+| test_quickslots_click.lua | 35 |
 | test_equip_bracket.lua | 33 |
 | test_tooltips.lua | 23 |
 | test_stack.lua | 27 |
@@ -2168,4 +2207,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1798** |
+| **Total** | **1833** |
