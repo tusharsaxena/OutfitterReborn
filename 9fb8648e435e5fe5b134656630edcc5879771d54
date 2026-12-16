@@ -1,0 +1,7 @@
+TS2 review (independent, 2026-12-16): PASS
+- Scope: TS2-0..TS2-3 add 3 characterization cases to tests/test_fade.lua (test mode under the fade) plus docs; no addon data, scenario or code change, so no new ids/names/gating to check.
+- Cases drive the real NS.Preview and the seven real samples through Bar.Refresh/hideFrames and the Dock fader (live render path, not bus or SV); deterministic (fixed clock, FadeStep).
+- Red-check in a scratch copy: hideFrames hiding the strip at once turns TS-1 and TS-2 red; Dock fader without secure turns TS-3 red.
+- Gate re-run: Retail 1721 passed/0 failed/78 skipped; Forever 1743/0/56; --jobs auto same on both (16 shards); luacheck 0 warnings / 0 errors in 213 files.
+- docs/test-cases.md equals a fresh --list; badge 1798/1798 matches its Total; smoke rows TSM-OR-10..12 Results blank; no libs/ or tests/_kit/ edits; CRLF intact; test_fade.lua 398 lines.
+- No fixes needed. TS-4 (folded bar marker) stays deferred to the owner as the fix list records.
