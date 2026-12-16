@@ -67,5 +67,24 @@ Mode `commit`: one commit per fix, each updating this ledger. A row's Commit is 
 | Row | Commit subject | Status | Commit | Gate (Retail / Forever / luacheck) | Smoke rows |
 |---|---|---|---|---|---|
 | TS-1 | TS2-1 | Done (additive pin, seen red in a scratch copy) | 157c19c | 1719 passed, 0 failed, 78 skipped / 1741 passed, 0 failed, 56 skipped / 0 warnings, 0 errors | TSM-OR-10 |
-| TS-2 | TS2-2 | Done (additive pin, seen red in a scratch copy) | `git log --grep '^TS2-2: '` | 1720 passed, 0 failed, 78 skipped / 1742 passed, 0 failed, 56 skipped / 0 warnings, 0 errors | TSM-OR-11 |
-| TS-3 | TS2-3 | Not started | | | TSM-OR-12 |
+| TS-2 | TS2-2 | Done (additive pin, seen red in a scratch copy) | cdc629b | 1720 passed, 0 failed, 78 skipped / 1742 passed, 0 failed, 56 skipped / 0 warnings, 0 errors | TSM-OR-11 |
+| TS-3 | TS2-3 | Done (additive pin, seen red in a scratch copy) | `git log --grep '^TS2-3: '` | 1721 passed, 0 failed, 78 skipped / 1743 passed, 0 failed, 56 skipped / 0 warnings, 0 errors | TSM-OR-12 |
+
+## Result
+
+The GT rows of `02_COVERAGE.md` (*The fade under test mode*), the same on Retail and WoW Forever:
+
+| | Before | After |
+|---|---|---|
+| Covered (`T` with a case or a signed-off smoke row) | 4 (GT5, GT8, GT10, GT11) | 4, unchanged |
+| `T` and smoke only, unpinned headless | 3 (GT1, GT2, GT6) | 0: `K:test_fade` (TS-1, TS-3) |
+| `—` gap on case and smoke | 3 (GT3, GT4, GT7) | 0: `K:test_fade` plus smoke rows owed (TS-1, TS-2, TS-3) |
+| `K` only | 1 (GT9) | 1 |
+| `n/a` | 1 (GT12) | 1 |
+
+`tests/test_fade.lua` 16 -> 19 cases; `docs/test-cases.md` Total 1795 -> 1798 and the README badge with it.
+Smoke rows owed, Results blank: TSM-OR-10 to TSM-OR-12 in `docs/smoke-tests.md` section 45, both clients.
+No data, scenario, locale or code change; `docs/scope.md`, `docs/slash-dispatch.md` and `docs/window-chrome.md`
+needed none (the fix list's *Docs owed*), and `docs/ARCHITECTURE.md`'s Documentation map already registers
+`docs/test-sim/`. SF-1 to SF-4 were left alone; no upstream items. The next `/dev-copilot:bump-version` asks
+Step 1b's question, and this bundle and its `TS2-<n>:` commits are the evidence for a *Refreshed* answer.

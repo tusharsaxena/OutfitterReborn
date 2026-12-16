@@ -15,7 +15,8 @@
 -- Test mode under the fade (docs/test-sim/2026-12-16, TS-1 to TS-3) runs the real NS.Preview and its
 -- seven samples in the live mode: the bar's strip held through the fade-out when test mode ends and a
 -- restart reversing it (TS-1); the bar dismissed for the test session fading out under its strip and
--- back in with it, test mode on throughout and `bar.shown` never written (TS-2).
+-- back in with it, test mode on throughout and `bar.shown` never written (TS-2); and test mode's alone
+-- window fading in with its strip and, its fader secure, hiding at once when test mode ends (TS-3).
 
 local T = _G.OUTFITTERREBORN_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil =
@@ -309,6 +310,28 @@ test("fade: dismissing the bar in test mode fades it out under its strip, and br
     assertTrue(NS.Preview.IsActive())
     -- red under: a dismissal that writes the player's own setting (Bar.SetTestShown not consulted).
     assertEqual(NS.db.profile.bar.shown, wanted, "the session's dismissal wrote bar.shown")
+end)
+
+test("fade: test mode's alone window fades in with its strip and goes at once when test mode ends", function()
+    local NS, M = dockScene()
+    M.__sheets.place(M.UIParent, 1920, 1080)
+    assertFalse(M.PaperDollFrame:IsShown(), "the sheet starts closed")
+    W(M).FadeMode("live")
+    NS.Preview.Start()
+    local win = NS.Window.Frame()
+    assertEqual(W(M).FadeIsFading(win), "in", "test mode's window did not fade in")
+    assertTrue(win.strip ~= nil and win.strip:IsShown(), "the window faded in with no strip")
+    local x, top = NS.Dock.AloneSpot()
+    local p = win.__pts[#win.__pts]
+    assertTrue(x ~= nil and p[2] == M.UIParent and p[4] == x and p[5] == top, "the window is not at its alone spot")
+    W(M).FadeStep(1)
+    NS.Preview.Stop()
+    -- red under: a window fader without `secure` (the alone window, its samples and its secure rows,
+    -- lingering through a fade-out).
+    assertNil(W(M).FadeIsFading(win), "the alone window waited on a fade-out")
+    assertFalse(win:IsShown(), "the alone window did not go at once")
+    assertFalse(NS.Dock.IsShown())
+    W(M).FadeMode(nil)
 end)
 
 -- ── the dialogs ───────────────────────────────────────────────────────────────────────────────
