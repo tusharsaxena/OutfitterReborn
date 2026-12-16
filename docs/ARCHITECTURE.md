@@ -233,7 +233,7 @@ owed: [`taint.md`](taint.md).
 - On WoW Forever ammo cannot be emptied from an outfit's ammo slot (the client keeps the slot naming a
   carried type), Equipment Manager outfits never hold ammo (probe P11), a *Spellcast* or *Has Buff*
   list matches only the rank ids it lists (the built-in form and aura triggers match every rank, D10),
-  and `/or show`, the minimap menu's and the broker menu's *Open outfit window* cannot open a
+  and `/or show`, the minimap menu's *Show window* and the broker menu's *Open outfit window* cannot open a
   closed sheet (they keep the wish and say so; the window key and the broker's left-click open it through a
   secure click, #2); the port's step-1 limits are in `known-limitations.md`.
 
