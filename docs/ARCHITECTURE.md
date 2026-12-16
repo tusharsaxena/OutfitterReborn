@@ -175,7 +175,8 @@ object registers none: each module registers its own in its `Resume()` and drops
   trigger needs them, the zone events, and a 0.5 s mounted and swimming poll.
 - **Dock**: `PLAYER_REGEN_DISABLED`/`ENABLED`, to hide the window for combat. **Bar**: pet battles.
   **QuickSlots_Ammo** (WoW Forever): the bag, equipment and combat-start events, only while the ammo
-  picker is open.
+  picker is open. **QuickSlots_Click**: the cursor, modifier, equipment, item-lock and combat events,
+  only while a sheet slot is hovered or armed (a slot click opens its flyout, OR-CF).
   **Broker**: `PLAYER_REGEN_DISABLED` on its secure click, once built.
   **EquipmentManager**: `EQUIPMENT_SETS_CHANGED`. **ItemStats_Sources**: `ADDON_LOADED`, for a stat
   addon that loads late.
