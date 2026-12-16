@@ -21,8 +21,9 @@ Every Lua run is bounded by the vendored kit as it loads (memory, time, process 
 
 ## The commit gate
 
-Before **every** commit: `lua tests/run.lua` green, `KA0S_KIT_CLIENT=forever lua tests/run.lua` green
-**and** `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` at 0/0 (testing-§4), plus
+Before **every** commit: `lua tests/run.lua` green, `KA0S_KIT_CLIENT=forever lua tests/run.lua` green,
+the same two with `--jobs auto` green (every suite stands on its own, [Suite order and
+`--jobs`](#suite-order-and---jobs)) **and** `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` at 0/0 (testing-§4), plus
 `python3 -m pytest -q tools/seeds` green (the seed contract's `## Gate`). The runner's
 `--suite lint --suite tests --no-bundle` is the Retail pair and writes nothing;
 `KA0S_KIT_CLIENT=forever tests/_kit/run-automated-tests.sh --suite tests --no-bundle` is the Forever
@@ -101,6 +102,23 @@ places in Lua, and the kit's sighted shadow is what the complexity suite measure
   `test_mock_gear` keeps its frame on the list it returns, and its swap case forces a collection
   between registering and delivering to pin that.
 - Every negative assertion was proven able to fail by mutating the code under test (testing-§12).
+
+## Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`, `-j` for short) fans the suites out to N child runs,
+each with `--shard I/N`. Every shard loads every suite file, so what a suite publishes at load time is
+there, but runs only its own contiguous slice of `SUITES`. `auto` picks N from the machine and its
+free memory, so the slice boundaries move from one machine (and one load) to the next, and **every
+suite has to stand on its own**: it may not lean on state an earlier suite left behind, and it must
+not leave behind state that trips a later one. The kit's only hook is `afterSuite`; there is no
+before-suite hook, so a suite that needs a setting sets it in its own cases and puts it back.
+
+No helper is needed here: `tests/run.lua` already runs `OnInitialize` and `OnEnable` before any suite,
+so a shard starts from the whole login a serial run does, and its `T.test` wrapper restores every fake
+a case installed, pass or fail. To check one suite alone, run it as its own shard:
+`lua tests/run.lua --shard I/N`, where N is the number of entries in `SUITES` and I the suite's place
+in it (and the same with `KA0S_KIT_CLIENT=forever`). Every suite passes that way on both clients, and
+the commit gate's `--jobs auto` runs are what catch a new order dependency.
 
 ## The suites
 
