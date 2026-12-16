@@ -11,6 +11,10 @@
 -- The kit's mock runs every fade instantly (LIBKA0S_FADE_MODE = "instant"), so every other suite
 -- asserts end states unchanged. The ramp cases here set the library's FadeMode("live") and advance it
 -- with FadeStep; each instance is fresh, so the mode never leaks into another case.
+--
+-- Test mode under the fade (docs/test-sim/2026-12-16, TS-1 to TS-3) runs the real NS.Preview and its
+-- seven samples in the live mode: the bar's strip held through the fade-out when test mode ends and a
+-- restart reversing it (TS-1).
 
 local T = _G.OUTFITTERREBORN_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil =
@@ -214,6 +218,65 @@ test("fade: a hover-out during the fade-in starts no hover fade, and the fade en
     assertEqual(W(M).FadeIsFading(f), "in")
     W(M).FadeStep(1)
     assertTrue(near(f:GetAlpha(), 0.5), "unhovered, the fade ends at Master alpha")
+end)
+
+-- ── test mode under the fade (docs/test-sim/2026-12-16 TS-1 to TS-3) ──────────────────────────
+-- The real NS.Preview and the seven real samples (defaults/PreviewOutfits.lua), not bar_scene's fakes,
+-- in the library's live mode: test_preview's start, end and dismissal cases run in the kit's instant
+-- mode and see only end states, so they cannot see a strip dropped while the samples still fade out.
+
+local SAMPLE_IDS = "preview:1,preview:2,preview:3,preview:4,preview:5,preview:6,preview:7"
+
+--- A fresh instance on the geared scenario, the engine and the bar resumed with `bar.shown` off, the
+--- paint recorder in, and the library's fade in its live mode.
+local function testModeBar()
+    local inst = T.load({ mutate = function(M) M.__gear:load("geared") end })
+    local NS, M = inst.NS, inst.mocks
+    M.__now = 100
+    NS.PlayerState.Resume()
+    NS.Inventory.Resume()
+    NS.Equip.Resume()
+    M.__fireTimers()
+    dofile(T.root .. "/tests/_kit/mock_paint.lua")(M)
+    NS.Bar.Resume()
+    M.__fireTimers()
+    W(M).FadeMode("live")
+    return NS, M, NS.Bar
+end
+
+local function stripUp(f) return f.strip ~= nil and f.strip ~= false and f.strip:IsShown() == true end
+
+test("fade: test mode on a hidden bar fades in with its strip, fades out still marked when it ends, and a restart during the fade-out reverses it under the strip", function()
+    local NS, M, Bar = testModeBar()
+    assertFalse(NS.GetSetting("bar.shown") == true, "the bar starts off")
+    NS.Preview.Start()
+    barScene.settle(M)
+    local f = Bar.Frame()
+    assertEqual(W(M).FadeIsFading(f), "in", "test mode's bar did not fade in")
+    assertTrue(stripUp(f), "the bar faded in with no strip")
+    assertEqual(barScene.ids(Bar), SAMPLE_IDS)
+    W(M).FadeStep(1)
+    NS.Preview.Stop()
+    barScene.settle(M)
+    assertEqual(W(M).FadeIsFading(f), "out", "the bar did not fade out when test mode ended")
+    assertTrue(f:IsShown(), "still drawn while it fades")
+    -- red under: hideFrames hiding the strip at once (the pre-FF-2 `if bar.strip then bar.strip:Hide()
+    -- end`), so the seven samples fade out with no marker (preview-mode, anti-pattern #97).
+    assertTrue(stripUp(f), "the samples fade out unmarked")
+    assertEqual(barScene.ids(Bar), SAMPLE_IDS, "the fading bar is no longer the samples")
+    W(M).FadeStep(0.05)
+    NS.Preview.Start()
+    barScene.settle(M)
+    -- red under: a plain Show (the running fade-out would still hide the bar).
+    assertEqual(W(M).FadeIsFading(f), "in", "the restart did not reverse the fade-out")
+    assertTrue(stripUp(f), "the reversed bar lost its strip")
+    W(M).FadeStep(1)
+    assertTrue(f:IsShown())
+    NS.Preview.Stop()
+    barScene.settle(M)
+    W(M).FadeStep(1)
+    assertFalse(f:IsShown(), "the bar is down once the fade-out ends")
+    assertFalse(W(M).FadeShown(f))
 end)
 
 -- ── the dialogs ───────────────────────────────────────────────────────────────────────────────

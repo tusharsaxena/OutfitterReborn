@@ -23,6 +23,7 @@ Section 31 is the LibKa0s v1.124.0 re-vendor's adoptions (2026-12-01). Section 3
 mode re-look (2026-12-09): what the sample outfits now draw. Section 33 is the LibKa0s v1.130.0
 re-vendor's adoptions (2026-12-09). Section 40 is the owner's ruling D10 (2026-12-14): every spell
 rank on WoW Forever. Section 44 is the fade and its General > Window tab (LibKa0s#98, 2026-12-15).
+Section 45 is the test and sim mode re-look of 2026-12-16: test mode under the fade.
 
 ## Sign-off
 
@@ -1120,3 +1121,13 @@ column is the owner's to fill.
 | FF-OR-10 the switch off (both clients) | Window tab: untick *Fade windows and displays* | Both sliders gray out. Repeat FF-OR-2, FF-OR-5 and FF-OR-6: nothing fades | pass (owner-marked 2026-12-16) |
 | FF-OR-11 per profile (both clients) | Turn the fade off on one profile; switch to another on the Profiles page, then back | The other profile still fades (on, 0.2 s). Back on the first, nothing fades | pass (owner-marked 2026-12-16) |
 | FF-OR-12 test mode (both clients) | `/or test` with the sheet closed, then end test mode | The bar (with its amber strip) and the stand-alone window fade in; ending test mode fades the bar out with its strip, which never vanishes before the bar does | pass (owner-marked 2026-12-16) |
+
+## 45. Test and sim mode re-look (2026-12-16)
+
+Test mode under the fade after the re-look (bundle `docs/test-sim/2026-12-16/`, the `04_PLAN.md` ledger).
+Retail and WoW Forever unless a row says which. Unrun: the builder never marks a step passed. The Result
+column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| TSM-OR-10 (TS-1, both clients) | With the bar off (*Show outfit bar* unticked) and the fade on at 0.2 s, `/or test`; end test mode, and at once turn it on again | Test mode's bar fades in with the amber strip already under its band. Ending it, the bar fades out still showing the sample outfits and the strip; turned back on before it is gone, it fades back in from where it was, the strip never leaving. No Lua error |  |
