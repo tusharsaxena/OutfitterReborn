@@ -4,8 +4,8 @@ AceDB profiles in Ka0s Outfitter Reborn (documentation-§3, Tier 2: a Profiles p
 
 ## What a profile holds
 
-Settings only: everything under `profile` in [schema.md](schema.md) (Master controls, automatic
-changes, equip behavior, tooltips, quick slots, the outfit bar, the outfit window and its sheet
+Settings only: everything under `profile` in [schema.md](schema.md) (Master controls, the window
+fade, automatic changes, equip behavior, tooltips, quick slots, the outfit bar, the outfit window and its sheet
 surfaces, the bar's and dialogs' positions, the skin). Every character starts on the shared
 **Default** profile (`AceDB:New(…, true)`, H30).
 

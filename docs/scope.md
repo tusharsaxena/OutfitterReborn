@@ -37,7 +37,7 @@ each line is `superpowers/specs/2026-11-03-outfitter-feature-inventory.md` (INV)
   minimap button and LibDataBroker launcher, the debug console and the diagnostics report, a test mode
   that fills the outfit bar and the outfit window with sample outfits (the window alone when the sheet
   is closed), and a performance harness.
-- **The outfit bar** is a Ka0s HUD window: a header with the lock and close, category labels, its
+- **The outfit bar** is a Ka0s HUD window: a header with the lock, minimize, settings and close marks, category labels, its
   own layout, icon and frame options, `/or bar show|hide|toggle` and a *Toggle outfit bar* key.
 
 ## What it does not do
