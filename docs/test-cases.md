@@ -1772,7 +1772,7 @@ Total.
 - new outfit and rename: the name box takes the keys when the dialog opens
 - progress: closing the window by Escape or its X cancels the search it shows
 
-### test_fade.lua (17)
+### test_fade.lua (18)
 
 - fade: General > Window carries the library's three rows, profile-scoped, defaults on, 0.2 s and 0.2 s
 - fade: the Window tab sits after Master controls and Behavior, before the Skin tab
@@ -1787,6 +1787,7 @@ Total.
 - fade: a hover during the fade-in leaves the fade alone and it ends at full alpha
 - fade: a hover-out during the fade-in starts no hover fade, and the fade ends at Master alpha
 - fade: test mode on a hidden bar fades in with its strip, fades out still marked when it ends, and a restart during the fade-out reverses it under the strip
+- fade: dismissing the bar in test mode fades it out under its strip, and bringing it back fades it in with the strip, test mode on throughout
 - fade: a dialog fades in on open and out on close; IsOpen is false from the close
 - fade: a dialog reopened during its fade-out reverses it
 - fade: CloseAll fades every open dialog out, and none reads as open
@@ -2148,7 +2149,7 @@ Total.
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 35 |
 | test_dialogs.lua | 27 |
-| test_fade.lua | 17 |
+| test_fade.lua | 18 |
 | test_trigger_dialog.lua | 11 |
 | test_diagnostics.lua | 12 |
 | test_credits.lua | 8 |
@@ -2166,4 +2167,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1796** |
+| **Total** | **1797** |

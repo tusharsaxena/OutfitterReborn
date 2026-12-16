@@ -14,7 +14,8 @@
 --
 -- Test mode under the fade (docs/test-sim/2026-12-16, TS-1 to TS-3) runs the real NS.Preview and its
 -- seven samples in the live mode: the bar's strip held through the fade-out when test mode ends and a
--- restart reversing it (TS-1).
+-- restart reversing it (TS-1); the bar dismissed for the test session fading out under its strip and
+-- back in with it, test mode on throughout and `bar.shown` never written (TS-2).
 
 local T = _G.OUTFITTERREBORN_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil =
@@ -277,6 +278,37 @@ test("fade: test mode on a hidden bar fades in with its strip, fades out still m
     W(M).FadeStep(1)
     assertFalse(f:IsShown(), "the bar is down once the fade-out ends")
     assertFalse(W(M).FadeShown(f))
+end)
+
+test("fade: dismissing the bar in test mode fades it out under its strip, and bringing it back fades it in with the strip, test mode on throughout", function()
+    local NS, M, Bar = testModeBar()
+    local wanted = NS.db.profile.bar.shown
+    NS.Preview.Start()
+    barScene.settle(M)
+    local f = Bar.Frame()
+    W(M).FadeStep(1)
+    -- `/or bar hide`, Toggle outfit bar and the header's close X all land here in test mode.
+    assertTrue(Bar.SetTestShown(false), "test mode did not take the dismissal")
+    barScene.settle(M)
+    -- red under: hideFrames' plain bar:Hide() (no fade-out).
+    assertEqual(W(M).FadeIsFading(f), "out", "the dismissal did not fade the bar out")
+    assertTrue(f:IsShown(), "still drawn while it fades")
+    -- red under: hideFrames hiding the strip at once (the pre-FF-2 line): the samples fade out unmarked.
+    assertTrue(stripUp(f), "the dismissed samples fade out unmarked")
+    assertEqual(barScene.ids(Bar), SAMPLE_IDS)
+    assertTrue(NS.Preview.IsActive(), "the dismissal ended test mode")
+    W(M).FadeStep(1)
+    assertFalse(f:IsShown(), "the bar is down once the fade-out ends")
+    assertTrue(Bar.SetTestShown(true), "test mode did not take the show")
+    barScene.settle(M)
+    assertEqual(W(M).FadeIsFading(f), "in", "the bar did not fade back in")
+    assertTrue(stripUp(f), "the bar came back with no strip")
+    assertEqual(barScene.ids(Bar), SAMPLE_IDS)
+    W(M).FadeStep(1)
+    assertTrue(f:IsShown())
+    assertTrue(NS.Preview.IsActive())
+    -- red under: a dismissal that writes the player's own setting (Bar.SetTestShown not consulted).
+    assertEqual(NS.db.profile.bar.shown, wanted, "the session's dismissal wrote bar.shown")
 end)
 
 -- ── the dialogs ───────────────────────────────────────────────────────────────────────────────

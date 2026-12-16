@@ -66,6 +66,6 @@ Mode `commit`: one commit per fix, each updating this ledger. A row's Commit is 
 
 | Row | Commit subject | Status | Commit | Gate (Retail / Forever / luacheck) | Smoke rows |
 |---|---|---|---|---|---|
-| TS-1 | TS2-1 | Done (additive pin, seen red in a scratch copy) | `git log --grep '^TS2-1: '` | 1719 passed, 0 failed, 78 skipped / 1741 passed, 0 failed, 56 skipped / 0 warnings, 0 errors | TSM-OR-10 |
-| TS-2 | TS2-2 | Not started | | | TSM-OR-11 |
+| TS-1 | TS2-1 | Done (additive pin, seen red in a scratch copy) | 157c19c | 1719 passed, 0 failed, 78 skipped / 1741 passed, 0 failed, 56 skipped / 0 warnings, 0 errors | TSM-OR-10 |
+| TS-2 | TS2-2 | Done (additive pin, seen red in a scratch copy) | `git log --grep '^TS2-2: '` | 1720 passed, 0 failed, 78 skipped / 1742 passed, 0 failed, 56 skipped / 0 warnings, 0 errors | TSM-OR-11 |
 | TS-3 | TS2-3 | Not started | | | TSM-OR-12 |

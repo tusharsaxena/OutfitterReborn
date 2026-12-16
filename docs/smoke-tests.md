@@ -1131,3 +1131,4 @@ column is the owner's to fill.
 | # | Do | See | Result |
 |---|---|---|---|
 | TSM-OR-10 (TS-1, both clients) | With the bar off (*Show outfit bar* unticked) and the fade on at 0.2 s, `/or test`; end test mode, and at once turn it on again | Test mode's bar fades in with the amber strip already under its band. Ending it, the bar fades out still showing the sample outfits and the strip; turned back on before it is gone, it fades back in from where it was, the strip never leaving. No Lua error |  |
+| TSM-OR-11 (TS-2, both clients) | Test mode on, the fade on: `/or bar hide`, then `/or bar show` | The bar fades out with its strip and the samples, and test mode stays on (the window keeps its strip). It fades back in with the strip. After test mode ends, *Show outfit bar* is as it was |  |
