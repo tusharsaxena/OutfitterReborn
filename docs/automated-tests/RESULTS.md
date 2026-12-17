@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261217-221938`](20261217-221938/) | `1c74761` | clean | 2.0.0 → 2.1.0 | 0/0 | 215 | 1761/81/1842 | pass | 54127 | 6775 | 7.1 | 2.3 | 15 | 0 | **green** |
 | [`20261210-233427`](20261210-233427/) | `0841475` | clean | 1.1.0 → 2.0.0 | 0/0 | 210 | 1678/52/1730 | pass | 51957 | 6507 | 7.1 | 2.3 | 15 | 0 | **green** |
 | [`20261209-200650`](20261209-200650/) | `5435fd0` | clean | 1.1.0 | 0/0 | 210 | 1673/52/1725 | pass | 51797 | 6488 | 7.1 | 2.3 | 15 | 0 | **green** |
 | [`20261106-010454`](20261106-010454/) | `7f512f0` | clean | 1.1.0 | 0/0 | 201 | 1536/1/1537 | pass | 46646 | 5785 | 7.1 | 2.3 | 15 | 0 | **green** |
@@ -49,18 +50,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**1730 cases** — 1678 passed, 0 failed, 52 skipped. The generated inventory
-[`20261210-233427/test-cases.md`](20261210-233427/test-cases.md) is the authority on which cases existed at this run;
+**1842 cases** — 1761 passed, 0 failed, 81 skipped. The generated inventory
+[`20261217-221938/test-cases.md`](20261217-221938/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **1725 → 1730** since the previous run.
+Moved **1730 → 1842** since the previous run.
 
-**52 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
+**81 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 210 files** (`luacheck .`).
+**0 warnings / 0 errors over 215 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 6 path(s) from it — `libs/`, `tests/_kit/`, `docs/audits/`, `docs/reviews/`, `docs/revendor/`, `_dev/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -70,30 +71,30 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **13 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261210-233427/perf.json`](20261210-233427/perf.json).
+[`20261217-221938/perf.json`](20261217-221938/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `notes/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `equipPlanCaptureOff` | 500 | 1.18256 | 0.00 | 132279.9 |
-| `equipPlanCaptureOn` | 500 | 1.35703 | 3.00 | 132279.9 |
-| `zoneFlipsCaptureOff` | 50 | 2.56876 | 0.00 | 118017.0 |
-| `zoneFlipsCaptureOn` | 50 | 1.99586 | 100.00 | 118025.6 |
-| `triggerFanoutCaptureOff` | 100 | 1.09904 | 0.00 | 61715.2 |
-| `triggerFanoutCaptureOn` | 100 | 1.08451 | 40.00 | 61715.2 |
-| `tooltipsCaptureOff` | 50 | 1.11756 | 0.00 | 138493.6 |
-| `tooltipsCaptureOn` | 50 | 1.14424 | 100.00 | 138493.6 |
-| `gaGenerationCaptureOff` | 200 | 7.26139 | 0.00 | 468126.7 |
-| `gaGenerationCaptureOn` | 200 | 7.27804 | 3.00 | 468126.7 |
-| `dockIdleCaptureOff` | 2000 | 0.00686 | 0.00 | 192.3 |
-| `dockIdleCaptureOn` | 2000 | 0.01100 | 2.00 | 192.3 |
-| `tooltipsAbsent` | 50 | 0.90788 | 0.00 | 138493.6 |
+| `equipPlanCaptureOff` | 500 | 0.83991 | 0.00 | 132279.9 |
+| `equipPlanCaptureOn` | 500 | 1.00290 | 3.00 | 132279.9 |
+| `zoneFlipsCaptureOff` | 50 | 1.70142 | 0.00 | 118017.0 |
+| `zoneFlipsCaptureOn` | 50 | 1.54554 | 100.00 | 118025.6 |
+| `triggerFanoutCaptureOff` | 100 | 0.93304 | 0.00 | 61715.2 |
+| `triggerFanoutCaptureOn` | 100 | 1.02358 | 40.00 | 61715.2 |
+| `tooltipsCaptureOff` | 50 | 1.19700 | 0.00 | 138493.6 |
+| `tooltipsCaptureOn` | 50 | 1.00978 | 100.00 | 138493.6 |
+| `gaGenerationCaptureOff` | 200 | 5.37479 | 0.00 | 468136.3 |
+| `gaGenerationCaptureOn` | 200 | 5.63371 | 3.00 | 468136.3 |
+| `dockIdleCaptureOff` | 2000 | 0.00570 | 0.00 | 192.3 |
+| `dockIdleCaptureOn` | 2000 | 0.00610 | 2.00 | 192.3 |
+| `tooltipsAbsent` | 50 | 0.85734 | 0.00 | 138493.6 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261210-233427`](20261210-233427/) — **this run's measurement, not its diff.** Max CCN **15** across 6507
+Current as of [`20261217-221938`](20261217-221938/) — **this run's measurement, not its diff.** Max CCN **15** across 6775
 functions, **0** of them warned on; 0 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
