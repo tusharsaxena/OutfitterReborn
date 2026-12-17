@@ -32,7 +32,8 @@ each line is `superpowers/specs/2026-11-03-outfitter-feature-inventory.md` (INV)
 - **Tooltips.** An item's tooltip says which outfits use it, and items can be compared against what
   the outfits already use.
 - **Quick slots.** A slot's item flyout, opened with its arrow, lists the items you aren't wearing,
-  best first. Clicking a slot no longer opens it (#4).
+  best first. The fork's forced open on a slot click went with #4; since OR-CF, picking an item up
+  from its slot out of combat opens the flyout through the slot's own arrow, wherever that arrow shows.
 - **Ka0s surfaces.** A settings panel (General, Outfit Bar, Outfit Window, Profiles), a skin from LibKa0s-Skin, a
   minimap button and LibDataBroker launcher, the debug console and the diagnostics report, a test mode
   that fills the outfit bar and the outfit window with sample outfits (the window alone when the sheet

@@ -220,8 +220,8 @@ included. Tabs in declaration order:
 | Outfit window | `window.sheetButton` | `true` | Show the button on the character sheet: off, the button stays hidden (still anchored); the window opens from the minimap button, a key binding or `/or show` |
 | Outfit window | `window.slotBoxes` | `true` | Show slot check boxes: off, no box shows for any selection |
 | Outfit window | `window.dockGap` | `0` (0 to 40) | Gap from the character sheet (px): sheet units right of the dock's edge; never the alone test window |
-| Item flyouts | `quickSlots.enabled` | `true` | Sort the item flyout and leave out what you're wearing: the flyout's order and worn-item filter, and on WoW Forever the ammo slot's click (the ammo picker). A slot click no longer opens Blizzard's flyout (#4), so the key keeps its old name. Reacts with `NS.QuickSlots.SetEnabled(v)`; the hook bodies read the row themselves |
-| Item flyouts | `window.drawer` | `true` | Show the flyout arrows and open flyouts outward, on the character sheet whether or not the window is open (Forever smoke feedback S7): off, the arrows and flyouts stay Blizzard's |
+| Item flyouts | `quickSlots.enabled` | `true` | Sort the item flyout and leave out what you're wearing: the flyout's order and worn-item filter, and on WoW Forever the ammo slot's click (the ammo picker). The fork's slot click-to-open went with #4, so the key keeps its old name; the slot click that opens a flyout now (OR-CF, `modules/QuickSlots_Click.lua`) is always on and reads neither row. Reacts with `NS.QuickSlots.SetEnabled(v)`; the hook bodies read the row themselves |
+| Item flyouts | `window.drawer` | `true` | Show the flyout arrows and open flyouts outward, on the character sheet whether or not the window is open (Forever smoke feedback S7): off, the arrows and flyouts stay Blizzard's, and a slot click opens a flyout only where Blizzard shows the slot's arrow (the Equipment Manager pane) |
 
 The two *Item flyouts* rows are two states of the sheet's item flyout, side by side since the settings
 rework 2026-12-09 moved `quickSlots.enabled` here from General > Behavior: the sort row is the

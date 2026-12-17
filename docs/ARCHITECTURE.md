@@ -201,7 +201,7 @@ The window chrome (test strips, the footer, the title-bar marks and tooltip plac
 Every secure-environment write goes through `NS.SecureQueue.Run(key, fn)`: it runs at once out of
 combat lockdown, otherwise it waits (latest per key) and replays on `PLAYER_REGEN_ENABLED`
 (events-frames-taint-§2). Nothing is written into a Blizzard frame or table (skinning-§7), with one
-accepted exception, the equipment flyout's rim tint (`DEV-SKIN-FLYOUT-TINT`, below; the ammo picker, an addon frame in Blizzard's flyout art, is `DEV-SKIN-AMMO-PICKER`); no Blizzard flyout function is called from addon code (the quick slots' click-to-open and locked-flyout close went with #4, [taint.md](taint.md)): hooks are
+accepted exception, the equipment flyout's rim tint (`DEV-SKIN-FLYOUT-TINT`, below; the ammo picker, an addon frame in Blizzard's flyout art, is `DEV-SKIN-AMMO-PICKER`); no Blizzard flyout function is called from addon code (the quick slots' click-to-open and locked-flyout close went with #4, [taint.md](taint.md); since OR-CF a slot click opens its flyout again through the slot's own arrow, armed by `modules/QuickSlots_Click.lua` while a filled slot is hovered out of combat, its hit rect, level and mouse propagation the only writes and all of them put back): hooks are
 `hooksecurefunc` or `HookScript`, and every hook body checks the stand-down latch first. The outfit
 list's secure item buttons make the window protected, so it hides for the length of combat and is
 moved rather than its rows re-anchored. While the paper doll is shown (Forever smoke feedback S7),
