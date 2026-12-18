@@ -226,6 +226,7 @@ local SUITES = {
 
     { name = "test_skin" },
     { name = "test_titlebar" },
+    { name = "test_window_titles" },
     { name = "test_tooltip_place" },
 
     { name = "test_missing_items" },

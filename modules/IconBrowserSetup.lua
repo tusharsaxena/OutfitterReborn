@@ -15,7 +15,7 @@ local addonName, NS = ...
 --
 -- THE BROWSER. What is this addon's is the spec handed to the library:
 --
---     title    NS.BRAND
+--     title    NS.BRAND_SHORT (the bare name, WT-OR)
 --     layers   MODAL (a modal, so the strata over it stays free for AceGUI's pullouts and the color
 --              picker, frame-layering-§1) in the band UIParent + ICON_BROWSER, over the outfit dialogs;
 --              POPUP for the Wowhead link window (core/Constants.lua LAYERS)
@@ -159,7 +159,7 @@ end
 local function spec()
     local LAYERS = NS.Constants.LAYERS
     return {
-        owner = addonName, title = NS.BRAND,
+        owner = addonName, title = NS.BRAND_SHORT,
         helpers = function() local h = NS.Helpers; return type(h) == "table" and h or nil end,
         layers = { strata = LAYERS.STRATA.MODAL, level = LAYERS.LEVEL.ICON_BROWSER, popup = LAYERS.STRATA.POPUP },
         tabs = { hostTab("recommended", L["Recommended"], recommended),

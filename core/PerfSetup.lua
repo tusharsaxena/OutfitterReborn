@@ -32,7 +32,7 @@ end
 NS.Perf = lib:New({
     name      = addonName,
     addonName = addonName,
-    title     = NS.BRAND,
+    title     = NS.BRAND_SHORT,            -- the window title reads the bare name (WT-OR)
     slash     = NS.SLASH,
     sv        = addonName .. "PerfDB",   -- OutfitterRebornPerfDB, declared in the TOC (toc-file-§2)
     version   = NS.Version(),
