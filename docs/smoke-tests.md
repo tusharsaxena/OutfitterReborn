@@ -1165,4 +1165,4 @@ marks a step passed. The Result column is the owner's to fill.
 
 | # | Do | See | Result |
 |---|---|---|---|
-| WT-OR-1 (both clients) | `/or debug`; then `/or perf start` (and `/or perf finish`); then the outfit menu's *Change icon...* | The console's title bar reads **Outfitter Reborn — Debug**, the perf panel's **Outfitter Reborn — Perf Run**, the icon browser's **Outfitter Reborn**; none says "Ka0s". Settings → AddOns and Options → Keybindings still read **Ka0s Outfitter Reborn** | |
+| WT-OR-1 (both clients) | `/or debug`; then `/or perf start` (and `/or perf finish`); then the outfit menu's *Change icon...* | The console's title bar reads **Outfitter Reborn — Debug**, the perf panel's **Outfitter Reborn — Perf Run**, the icon browser's **Outfitter Reborn**; none says "Ka0s". Settings → AddOns and Options → Keybindings still read **Ka0s Outfitter Reborn** | pass (owner-marked 2026-12-19) |
