@@ -6,8 +6,12 @@ NS.PREFIX = "|cff00ffff[OR]|r"
 
 NS.name = addonName
 
--- The brand in PLAIN TEXT (launcher-§1): the launcher label, the disabled refusal line, the debug
--- console title and the diagnostics markers all take this one spelling.
+-- The name a window's title bar reads, without the brand word (standalone-windows, *Title text*; WT-OR,
+-- owner ruling 2026-12-18): the debug console, the perf panel and the icon browser.
+NS.BRAND_SHORT = "Outfitter Reborn"
+
+-- The brand in PLAIN TEXT (launcher-§1): the launcher label, the key-binding header, the settings
+-- category, the disabled refusal line and the diagnostics markers all take this one spelling.
 NS.BRAND = "Ka0s Outfitter Reborn"
 
 -- The primary slash and its long alias, both registered on the one dispatcher (settings/Slash.lua).

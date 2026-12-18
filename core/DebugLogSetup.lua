@@ -89,7 +89,7 @@ end
 NS.DebugLog = lib:New({
     name      = addonName,                    -- seeds the frame globals and UISpecialFrames entries
     addonName = addonName,                    -- the FOLDER: the console's close/copy/clear marks, the skin owner
-    title     = NS.BRAND,
+    title     = NS.BRAND_SHORT,            -- the window title reads the bare name (WT-OR)
     font      = NS.Constants.FONT_MONO,
     slash     = NS.SLASH,
 

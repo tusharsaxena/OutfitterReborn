@@ -1916,6 +1916,13 @@ Total.
 - title bar: the bar's lock mark carries its own tip, so every mark has a __tip
 - title bar: without the library the bar's degraded strip matches the library's order and offsets
 
+### test_window_titles.lua (4)
+
+- window titles: the short name is the brand without Ka0s
+- window titles: the debug console reads the bare name
+- window titles: the perf panel reads the bare name
+- window titles: the icon browser reads the bare name
+
 ### test_tooltip_place.lua (17)
 
 - tooltip place: a body tooltip opens right of the group, top level with the element, else left
@@ -2203,6 +2210,7 @@ Total.
 | test_credits.lua | 8 |
 | test_skin.lua | 18 |
 | test_titlebar.lua | 12 |
+| test_window_titles.lua | 4 |
 | test_tooltip_place.lua | 17 |
 | test_missing_items.lua | 7 |
 | test_skin_values.lua | 3 |
@@ -2215,4 +2223,4 @@ Total.
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | Skipped | 1 |
-| **Total** | **1841** |
+| **Total** | **1845** |

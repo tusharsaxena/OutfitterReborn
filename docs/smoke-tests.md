@@ -1155,3 +1155,14 @@ Unrun: the builder never marks a step passed. The Result column is the owner's t
 | CF-8 (both clients) | Hover a filled slot (armed) and keep the pointer on it for a few seconds, moving it inside the slot | The item's tooltip shows and stays while the pointer is on the slot, as without the addon, and hides when the pointer leaves | pass (owner-marked 2026-12-17) |
 | CF-9 (WoW Forever) | Open your bags over the character sheet and click a bag so it comes to the front. Left-click a filled slot (the item comes up and the flyout opens), put the item back and close the flyout. Hover the slot's arrow and `/fstack` | The arrow sits just under its slot as before (its frame level 3 below the slot's), and clicking the arrow itself still opens and closes the flyout | pass (owner-marked 2026-12-17) |
 | CF-7 (Retail) | CF-1 to CF-6 and CF-8 on Retail (the owner assumed Retail behaves as WoW Forever; CF-6 with the same `/run` line) | As on WoW Forever, each row | pass (owner-marked 2026-12-17) |
+
+## 47. Window titles read the bare name (WT-OR, 2026-12-18)
+
+The owner's ruling of 2026-12-18: a window's title bar reads the addon's name without the brand word
+(Ka0sAddonsCommonTasks docs/2026-12-18-WINDOW_TITLES). The settings category, the key-binding header,
+the broker label and the diagnostics markers keep "Ka0s Outfitter Reborn". Unrun: the builder never
+marks a step passed. The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| WT-OR-1 (both clients) | `/or debug`; then `/or perf start` (and `/or perf finish`); then the outfit menu's *Change icon...* | The console's title bar reads **Outfitter Reborn — Debug**, the perf panel's **Outfitter Reborn — Perf Run**, the icon browser's **Outfitter Reborn**; none says "Ka0s". Settings → AddOns and Options → Keybindings still read **Ka0s Outfitter Reborn** | pass (owner-marked 2026-12-19) |
