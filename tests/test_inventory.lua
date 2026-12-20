@@ -659,3 +659,25 @@ test("inventory: a bag slot whose item changed is read again", function()
     assertEqual(n.reads, 2, "the two moved slots were not read again")
     assertEqual(#boe, 1); assertEqual(#warbound, 1)
 end)
+
+test("inventory: a kept BoE or warbound slot that binds in place leaves its list", function()
+    local inst = gearInstance("geared")
+    local NS, M = inst.NS, inst.mocks
+    local boe, warbound = NS.Inventory.BindLists()
+    assertEqual(#boe, 1); assertEqual(#warbound, 1)
+    -- Equipped and brought back to the same slot: the same plain link, now soulbound.
+    local hit = 0
+    for _, bag in pairs(M.__gear.bags) do
+        for _, it in pairs(bag.slots) do
+            if it and (it.def.id == DB.boe_legs.id or it.def.id == DB.warbound_cloak.id) then
+                it.bound, it.warbound = true, false
+                hit = hit + 1
+            end
+        end
+    end
+    assertEqual(hit, 2, "the fixture has no bag BoE and warbound piece")
+    boe, warbound = NS.Inventory.BindLists()
+    -- red under: the kept slot info's settled "boe"/"warbound" binding reused for the session.
+    assertEqual(#boe, 0, "a now-soulbound BoE stayed listed")
+    assertEqual(#warbound, 0, "a now-soulbound warbound piece stayed listed")
+end)

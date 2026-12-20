@@ -97,7 +97,8 @@ end
 -- warbound lists walk the bags themselves: ONE walk answers both (Inv.BindLists). Each slot's info is
 -- kept with the slot's plain link and reused while the link is unchanged and the info settled (its
 -- level read and, for gear, its binding settled, NS.ItemInfo.Bind), so a rebuild reads only the
--- slots that changed and a settled binding is never asked again. An unsettled info is read afresh.
+-- slots that changed. A settled "bound" or "none" is never asked again; a kept "boe" or "warbound"
+-- asks IsBound once a walk (it can bind in place). An unsettled info is read afresh.
 local slotInfos, slotLinks = {}, {}   -- [bag][slot] = info; [bag][slot] = the plain link it was read at
 
 local function settled(info)
@@ -112,7 +113,15 @@ local function bagInfo(bag, slot)
         slotInfos[bag], slotLinks[bag] = infos, links
     end
     local info = infos[slot]
-    if info and links[slot] == plain and settled(info) then return info end
+    if info and links[slot] == plain and settled(info) then
+        -- A link carries no binding: a BoE or warbound piece equipped and brought back to this slot
+        -- keeps its link but is soulbound now, so those two answers ask the client once more (one
+        -- IsBound, review fix). "bound" and "none" never change and stay kept.
+        if (info.bind == "boe" or info.bind == "warbound") and info.loc and Compat.IsBound(info.loc) == true then
+            info.bind = "bound"
+        end
+        return info
+    end
     info = plain and NS.ItemInfo.FromBag(bag, slot) or nil
     infos[slot], links[slot] = info, plain
     return info

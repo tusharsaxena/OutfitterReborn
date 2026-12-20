@@ -408,13 +408,16 @@ local BUDGET_CLIENT = (os.getenv("KA0S_KIT_CLIENT") == "forever") and "forever" 
 -- windowFold, windowReopen, testModeStart/Stop and the outfit menu's checks are up 1-6 api and their
 -- bytes by the timer's table; reportDiagnostics gains the timing section (lines +6) and, with logging
 -- turned on by the run, the long-frame watch's frame (frames 16 -> 17).
+-- REVIEW (2026-12-20): windowDirtyInventory re-pinned up (api 224 -> 237, 221 -> 234; bytes 109100 ->
+-- 120100, 106500 -> 117500): a kept bag slot whose binding was "boe" or "warbound" asks IsBound once
+-- a walk (13 such slots in the fixture), since an item binds in place with its link unchanged.
 local BUDGET_CEIL = {
     retail = {
         windowFirstOpen          = { bytes = 2902900, api = 1373, rows = 14, bagReads = 81, builds = 1, frames = 127 },
         windowScroll             = { bytes = 38200, api = 142, rows = 14, bagReads = 0, builds = 0, frames = 0 },
         windowSelect             = { bytes = 875400, api = 413, rows = 14, bagReads = 0, builds = 0, frames = 37 },
         windowFold               = { bytes = 68900, api = 139, rows = 14, bagReads = 0, builds = 1, frames = 0 },
-        windowDirtyInventory     = { bytes = 109100, api = 224, rows = 14, bagReads = 0, builds = 1, frames = 0 },
+        windowDirtyInventory     = { bytes = 120100, api = 237, rows = 14, bagReads = 0, builds = 1, frames = 0 },
         windowReopen             = { bytes = 70300, api = 147, rows = 14, bagReads = 0, builds = 1, frames = 0 },
         barFirstShow             = { bytes = 8083100, api = 1650, rows = 0, bagReads = 0, builds = 0, frames = 651 },
         barRender                = { bytes = 117700, api = 69, rows = 0, bagReads = 0, builds = 0, frames = 0 },
@@ -443,7 +446,7 @@ local BUDGET_CEIL = {
         windowScroll             = { bytes = 39600, api = 147, rows = 14, bagReads = 0, builds = 0, frames = 0 },
         windowSelect             = { bytes = 1006200, api = 440, rows = 14, bagReads = 0, builds = 0, frames = 41 },
         windowFold               = { bytes = 69000, api = 182, rows = 14, bagReads = 0, builds = 1, frames = 0 },
-        windowDirtyInventory     = { bytes = 106500, api = 221, rows = 14, bagReads = 0, builds = 1, frames = 0 },
+        windowDirtyInventory     = { bytes = 117500, api = 234, rows = 14, bagReads = 0, builds = 1, frames = 0 },
         windowReopen             = { bytes = 69400, api = 144, rows = 14, bagReads = 0, builds = 1, frames = 0 },
         barFirstShow             = { bytes = 8069100, api = 1650, rows = 0, bagReads = 0, builds = 0, frames = 651 },
         barRender                = { bytes = 113900, api = 69, rows = 0, bagReads = 0, builds = 0, frames = 0 },
