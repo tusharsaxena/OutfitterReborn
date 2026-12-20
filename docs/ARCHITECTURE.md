@@ -168,9 +168,12 @@ client rejects lands in `NS.rejectedEvents` and `/or diagnostics` instead of rai
 object registers none: each module registers its own in its `Resume()` and drops them in its
 `Suspend()`. In outline:
 
-- **PlayerState**: combat, death, the player's casts and the spec.
+- **PlayerState**: combat, death, the player's casts, the spec and the title events (which drop the
+  kept title list the outfit menu reads).
 - **Inventory**: the bag, bank, equipment and item-info events, and the player's `UNIT_INVENTORY_CHANGED`.
-- **Equip** and **Outfits_Seed**: the loading-screen edges and the first LoadPass.
+- **Equip** and **Outfits_Seed**: the loading-screen edges and the first LoadPass. The LoadPass and
+  the world entry's Equipment Manager sync rewrite SavedVariables, so in combat they wait for
+  `PLAYER_REGEN_ENABLED` and run after it, never in its frame (performance-§14).
 - **States** and **States_Zone**: the player's `UNIT_AURA`, the Dining and Spirit watches while a
   trigger needs them, the zone events, and a 0.5 s mounted and swimming poll.
 - **Dock**: `PLAYER_REGEN_DISABLED`/`ENABLED`, to hide the window for combat. **Bar**: pet battles.

@@ -1166,3 +1166,25 @@ marks a step passed. The Result column is the owner's to fill.
 | # | Do | See | Result |
 |---|---|---|---|
 | WT-OR-1 (both clients) | `/or debug`; then `/or perf start` (and `/or perf finish`); then the outfit menu's *Change icon...* | The console's title bar reads **Outfitter Reborn — Debug**, the perf panel's **Outfitter Reborn — Perf Run**, the icon browser's **Outfitter Reborn**; none says "Ka0s". Settings → AddOns and Options → Keybindings still read **Ka0s Outfitter Reborn** | pass (owner-marked 2026-12-19) |
+
+## 48. Frame budgets fix round (PL-R-OutfitterReborn, 2026-12-20)
+
+The perf audit's fix round (Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS): the outfit
+window repaints from kept caches, the genetic search yields within 4 ms a frame, the broker hover and
+the Title submenu reuse kept lists, the login's SavedVariables work waits out combat, and the opens
+are timed in `/or debug` ([performance.md](performance.md#the-fix-round-pl-r-outfitterreborn-2026-12-20)).
+Unrun: the builder never marks a step passed. The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| PL-OR-1 (both clients) | With 50 or more outfits, open the character sheet and scroll the outfit window with the mouse wheel, top to bottom and back | Each wheel step moves at once with no hitch; every row shows the right outfit, icon and status color | |
+| PL-OR-2 (both clients) | Click several outfits in the window; fold and unfold a category; switch skins once | The selection moves at once; a fold or unfold has no hitch and the counts are right; after the skin switch the rows repaint in the new skin | |
+| PL-OR-3 (both clients) | Close and reopen the character sheet; wear an outfit; move an item an outfit uses into the bank or another bag | The window reopens at once with the same list and folds; the worn mark and the missing or banked status colors follow the wear and the move | |
+| PL-OR-4 (both clients) | `/or test`, then `/or test` again | Test mode starts and stops with no hitch; the real list comes back as it was | |
+| PL-OR-5 (both clients) | Hover the Outfits broker twice; then create an outfit and hover again; move an item an outfit uses and hover again | The menu opens quickly; the new outfit is listed in its sorted place; the status colors match the window's | |
+| PL-OR-6 (both clients) | New outfit, *Best for* a stat (Stamina), Done; and a stat no item has | The outfit is built from the same items as before this round; a stat no item has still shows the dialog's warning line | |
+| PL-OR-7 (both clients) | An outfit's menu, *Title*: read the list; earn or lose a title if you can (or `/reload` after one), then open it again | The known titles are listed, sorted, as before; a newly earned title is listed the next time | |
+| PL-OR-8 (both clients) | Rebuild a complex (two-stat) smart outfit, first normally, then with *High speed* checked | Both finish with an outfit; no stutter while either runs; high speed finishes sooner. Owner's call: is high speed fast enough at up to three 4 ms resumes (about 12 ms) a frame, against the old 100 ms a frame? | |
+| PL-OR-9 (both clients) | `/or debug on`; open the outfit window, fold a category, open an outfit's menu, hover the Outfits broker, build a *Best for* outfit; then `/or diagnostics` | The console has `[TIMING]` lines for `outfit window (first)`, `outfit list rebuild`, `outfit menu`, `outfits broker menu` and `simple search`, each with ms and heap; an over-budget line says so. The report has a `timing` section: `large data loads: none`, then a line per label | |
+| PL-OR-10 (both clients) | Start a fight (a target dummy), `/reload` mid-fight, keep fighting 5 s, then leave combat | Nothing is seeded, worn or bound during the fight; about a second after combat ends the addon finishes loading (the triggers work, Equipment Manager sets are mirrored) | |
+| PL-OR-11 (both clients) | `/or debug on` and play normally for a few minutes, swapping outfits and opening the window | No `long frame` line names Outfitter Reborn's work; if one does, copy it into the result | |

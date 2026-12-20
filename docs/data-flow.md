@@ -175,11 +175,11 @@ player-only unit event), on the owning module's own target, in its `Resume()`, a
 
 | Module | Events |
 |---|---|
-| `PlayerState` | `PLAYER_REGEN_DISABLED`/`ENABLED`, `PLAYER_DEAD`, `PLAYER_ALIVE`, `PLAYER_UNGHOST`, `PLAYER_TALENT_UPDATE`, `ACTIVE_PLAYER_SPECIALIZATION_CHANGED`, `PLAYER_ENTERING_WORLD`; the player's `UNIT_SPELLCAST_*` on a unit-filtered frame |
+| `PlayerState` | `PLAYER_REGEN_DISABLED`/`ENABLED`, `PLAYER_DEAD`, `PLAYER_ALIVE`, `PLAYER_UNGHOST`, `PLAYER_TALENT_UPDATE`, `ACTIVE_PLAYER_SPECIALIZATION_CHANGED`, `PLAYER_ENTERING_WORLD`; `KNOWN_TITLES_UPDATE`, `NEW_TITLE_EARNED`, `OLD_TITLE_LOST` (drop the kept title list); the player's `UNIT_SPELLCAST_*` on a unit-filtered frame |
 | `Inventory` | `BAG_UPDATE` (syncs the bag it names), `BAG_UPDATE_DELAYED`, `PLAYERBANKSLOTS_CHANGED`, `PLAYER_EQUIPMENT_CHANGED` (the worn slots), `PLAYER_ENTERING_WORLD`, `GET_ITEM_INFO_RECEIVED`, `BANKFRAME_OPENED`/`CLOSED`, `PLAYER_INTERACTION_MANAGER_FRAME_SHOW`/`HIDE`; the player's `UNIT_INVENTORY_CHANGED` |
 | `Equip` | `PLAYER_ENTERING_WORLD`, `PLAYER_LEAVING_WORLD` |
-| `Outfits_Seed` | `PLAYER_ENTERING_WORLD` (arms the first LoadPass) |
-| `EquipmentManager` | `EQUIPMENT_SETS_CHANGED` |
+| `Outfits_Seed` | `PLAYER_ENTERING_WORLD` (arms the first LoadPass); `PLAYER_REGEN_ENABLED`, only while a LoadPass waits out combat |
+| `EquipmentManager` | `EQUIPMENT_SETS_CHANGED`; `PLAYER_REGEN_ENABLED`, only while a world entry's sync waits out combat |
 | `ItemStats_Sources` | `ADDON_LOADED` (Pawn or WeightsWatcher arriving late) |
 | `States` | `PLAYER_REGEN_ENABLED`, `PLAYER_ALIVE`, `PLAYER_UNGHOST`, `PLAYER_ENTERING_WORLD`; the player's `UNIT_AURA`; while Dining is watched, the player's `UNIT_HEALTH` and `UNIT_POWER_UPDATE`; while Spirit is watched, the player's `UNIT_SPELLCAST_SENT` and `UNIT_POWER_UPDATE`; a 0.5 s mounted and swimming poll on an AceTimer |
 | `States_Zone` | `ZONE_CHANGED_NEW_AREA`, `ZONE_CHANGED`, `ZONE_CHANGED_INDOORS`, `PLAYER_ENTERING_WORLD` |

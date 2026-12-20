@@ -95,7 +95,7 @@ the diagnostics sections.
 
 | File | Job |
 |---|---|
-| `modules/PlayerState.lua` | `NS.PlayerState`: the combat, dead, cast and spec flags |
+| `modules/PlayerState.lua` | `NS.PlayerState`: the combat, dead, cast and spec flags; the player's known titles, kept until a title event (`PS.KnownTitles`) |
 | `modules/ItemInfo.lua` | `NS.ItemInfo`: link parse, item identity and comparison |
 | `modules/Inventory.lua` | `NS.Inventory`: the bag and equipment scan, its cache and the bank-open rules |
 | `modules/Inventory_Lists.lua` | The missing, unused, BoE, warbound, in-use and cooldown lists and their sections (extends `NS.Inventory`) |
@@ -113,7 +113,7 @@ the diagnostics sections.
 | `modules/ItemStats.lua` | `NS.Stats`: the stats the optimizer scores items by |
 | `modules/ItemStats_Sources.lua` | `NS.StatSources`: Pawn and WeightsWatcher as optional stat sources |
 | `modules/Optimize.lua` | `NS.Optimize`: the smart-outfit driver, the simple search, Trial and Rebuild |
-| `modules/Optimize_Genetic.lua` | `NS.OptimizeGA`: the genetic search behind a complex smart outfit |
+| `modules/Optimize_Genetic.lua` | `NS.OptimizeGA`: the genetic search behind a complex smart outfit, resumed within 4 ms a frame (high speed: up to three resumes, at most 12 ms) |
 | `modules/Companion.lua` | `NS.Companion`: the battle-pet reconciler |
 
 **Triggers**
@@ -143,7 +143,7 @@ the diagnostics sections.
 | `modules/Sheet.lua` | `NS.Sheet`: which character sheet is up (stock, EllesmereUI, ChonkyCharacterSheet), where on it the sheet button and the window go, where the neighbor tab's icon centers (`TabIconOffset`, smoke round 3 E10), and EllesmereUI's tab face and accent; reads only, anchors nothing |
 | `modules/Dock.lua` | `NS.Dock`: the sheet holder, the sheet button in the host's tab look (deviation `DEV-SKIN-SHEET-BUTTON`), the window's show model (through the fader: it fades in and, holding secure children, hides at once; test mode alone or docked included; alone, centered and draggable for the session, `AloneSpot`), its follow and its layer sync; the Outfit Window page's sheet-button switch and dock gap, and the drawer's sync on a `window.*` write |
 | `modules/Window.lua` | `NS.Window`: the outfit window's chrome (its settings and close marks through `NS.HeaderButtons`), list body, scroll bar, footer (the library's `W.Footer`), test strip (docked under `frame.titleBar`) and render, at its own 1.25 scale (`Win.SCALE`); the left inset under a side-tab strip (`Win.SetLeftInset`); redrawn on a `window.*` write or a profile switch |
-| `modules/Window_ListModel.lua` | `NS.WindowListModel`: what the outfit list shows, in order; the sample outfits with no item section in test mode; an item section the Outfit Window page turned off left out |
+| `modules/Window_ListModel.lua` | `NS.WindowListModel`: what the outfit list shows, in order; the sample outfits with no item section in test mode; an item section the Outfit Window page turned off left out; the caches the window and the broker share (statuses, sorted ids, item sections), dropped by what moves them (`LM.Invalidate`) |
 | `modules/Window_Rows.lua` | `NS.WindowRows`: the list's 14 rows and the secure child each one owns; the EM mark and the lightning as the Outfit Window page has them; the EM mark's tooltip (the true stored state and the click hint) and its one-click save or remove (`NS.EM.SetStored`) |
 | `modules/SlotEnables.lua` | `NS.SlotEnables`: the 18 slot checkboxes over the character sheet while an outfit is selected, in the host strata with an accent edge, lifted over Blizzard's equipment flyout while it is open on a sheet slot (smoke round 3 E2); none in test mode or with `window.slotBoxes` off |
 | `modules/OutfitMenu.lua` | `NS.OutfitMenu`: the outfit context menu, as one cascading tree (keep-open radio and toggle rows, act-and-close rows); *Save in equipment manager* (On and Off) below *Rename...*, through `NS.EM.SetStored`, every row following the outfit to its record after a store (`NS.EM.Current`); in test mode a sample's browse-only copy, every data row disabled |
