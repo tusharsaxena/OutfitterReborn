@@ -74,3 +74,73 @@ test("window render: a stack change, the trigger dim and a skin look change rebi
     assertEqual(n.builds, 0, "a look change rebuilt the list model")
     assertEqual(bound, 2 * NS.WindowRows.COUNT, "each look change binds the visible rows once")
 end)
+
+-- ── the list model's caches (F3) ────────────────────────────────────────────────────────────────
+
+local function counter(NS, mod, name)
+    local n, real = { count = 0 }, NS[mod][name]
+    NS[mod][name] = function(...) n.count = n.count + 1; return real(...) end
+    return n
+end
+
+test("window render: a fold rebuilds the entries from the cached parts, with no sort and no bag walk", function()
+    local NS = opened()
+    local sorts = counter(NS, "WindowListModel", "SortedIds")
+    local sections = counter(NS, "Inventory", "ItemSections")
+    NS.Window.ToggleCollapsed("Accessory")
+    NS.Window.ToggleCollapsed("Accessory")
+    -- red under: LM.Build reading LM.SortedIds and Inventory.ItemSections afresh (the audit's rank 4).
+    assertEqual(sorts.count, 0, "a fold sorted the outfits again")
+    assertEqual(sections.count, 0, "a fold walked the bags again")
+end)
+
+test("window render: a close and reopen keeps the statuses, sorts and sections", function()
+    local NS = opened()
+    local statuses = counter(NS, "Outfits", "Status")
+    local sections = counter(NS, "Inventory", "ItemSections")
+    NS.Dock.Close()
+    NS.Dock.Open()
+    -- red under: Dock.Refresh's MarkDirty(true) (the audit's rank 6).
+    assertEqual(statuses.count, 0, "a reopen recomputed every outfit's status")
+    assertEqual(sections.count, 0, "a reopen walked the bags again")
+end)
+
+test("window render: an inventory change drops the sections and statuses; an outfit change the sorts too", function()
+    local NS = opened()
+    local sorts = counter(NS, "WindowListModel", "SortedIds")
+    local sections = counter(NS, "Inventory", "ItemSections")
+    local statuses = counter(NS, "Outfits", "Status")
+    NS.SendBus(NS.MSG.INVENTORY_CHANGED, false, true)
+    NS.Window.RenderIfDirty()
+    assertEqual(sections.count, 1, "an inventory change kept the old sections")
+    assertTrue(statuses.count > 0, "an inventory change kept the old statuses")
+    -- red under: a cached build reading every outfit's status, not only the bound rows'.
+    assertTrue(statuses.count <= NS.WindowRows.COUNT, "statuses were read for rows not shown")
+    assertEqual(sorts.count, 0, "an inventory change sorted the outfits again")
+    NS.Outfits.Create("Aardvark", { HeadSlot = { id = 0 } })
+    NS.Window.RenderIfDirty()
+    assertEqual(sorts.count, #NS.Outfits.Categories(), "an outfit change kept the old order")
+    assertEqual(sections.count, 2, "an outfit change kept the old Odds 'n ends")
+end)
+
+test("window render: sections holding an unsettled item are read again at the next rebuild after item data", function()
+    local NS = opened()
+    local LM, Inv = NS.WindowListModel, NS.Inventory
+    local real = Inv.ItemSections
+    Inv.ItemSections = function()
+        return { { key = "unused", labelKey = "Odds 'n ends", items = { { id = 1, name = "x", slot = "HeadSlot" } } } }
+    end
+    LM.Invalidate("inventory")
+    NS.Window.MarkDirty(false)
+    NS.Window.RenderIfDirty()
+    Inv.ItemSections = real
+    assertTrue(not LM.Stale(), "nothing has arrived yet")
+    Inv.Flush()
+    assertTrue(LM.Stale(), "the flush is not seen")
+    local sections = counter(NS, "Inventory", "ItemSections")
+    -- red under: LM.CachedSections keeping unsettled sections after a flush (a late level or binding
+    -- would stay unread until the inventory changed).
+    NS.Window.ToggleCollapsed("Accessory")
+    assertEqual(sections.count, 1, "the unsettled sections were not read again")
+    assertTrue(not LM.Stale())
+end)

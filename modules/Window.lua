@@ -46,7 +46,6 @@ local LEVEL = NS.Constants.LAYERS.LEVEL
 local frame, list, scroll, newButton
 local chrome = {}          -- the title-strip and footer controls, re-leveled at W + CHROME
 local footer = {}          -- the Slots: [All] [None] trio, shown while an outfit is selected
-local statusCache = {}
 local installed = false
 
 -- Every message that can change what the list holds: each marks the list dirty and wipes the status
@@ -54,15 +53,22 @@ local installed = false
 -- marks and a selection the selected row, and neither moves an entry or an outfit's missing or
 -- banked status (inventory-driven), so each only asks for a rebind (Win.Install, F2).
 -- PREVIEW_CHANGED swaps the whole list for the sample outfits and back (smoke round 2 design G7).
+-- Each names what it moves in the list model's caches (NS.WindowListModel.Invalidate, F3): an outfit
+-- change the statuses, the sorted ids and the item sections (Odds 'n ends is what no outfit claims);
+-- an inventory change, a wear or a removal the statuses and the sections; a trigger rebind the
+-- statuses (a trigger's Disabled flag); test mode none (its list is the samples).
 local DIRTY_ON = { "OUTFIT_ADDED", "OUTFIT_DELETED", "OUTFIT_EDITED", "OUTFIT_RENAMED", "OUTFIT_WORN",
                    "OUTFIT_REMOVED", "INVENTORY_CHANGED", "EM_SYNCED", "TRIGGERS_REBOUND", "PREVIEW_CHANGED" }
+local INVALIDATES = { OUTFIT_ADDED = "outfits", OUTFIT_DELETED = "outfits", OUTFIT_EDITED = "outfits",
+                      OUTFIT_RENAMED = "outfits", EM_SYNCED = "outfits", OUTFIT_WORN = "inventory",
+                      OUTFIT_REMOVED = "inventory", INVENTORY_CHANGED = "inventory",
+                      TRIGGERS_REBOUND = "status" }
 
-local function wipe(t) for k in pairs(t) do t[k] = nil end end
-
---- Mark the list for a redraw; `wipeCache` drops the outfit status cache too.
+--- Mark the list for a redraw; `wipeCache` drops the outfit status cache too (the list model's
+--- caches otherwise stay: a fold, a reopen or a test-mode switch rebuilds the entries from them).
 --- @param wipeCache boolean|nil
 function Win.MarkDirty(wipeCache)
-    if wipeCache then wipe(statusCache) end
+    if wipeCache then NS.WindowListModel.Invalidate("status") end
     Win.dirty = true
 end
 
@@ -85,10 +91,12 @@ end
 --- (an offset-only change: a scroll step binds 14 rows and builds nothing, PL-R-OutfitterReborn F1).
 function Win.Render()
     if not (frame and frame:IsShown()) then return end
+    local LM = NS.WindowListModel
+    local statuses = LM.StatusCache()
     Win.rebind = false
     if Win.dirty then
         Win.dirty = false
-        Win.entries = NS.WindowListModel.Build(Win.collapsed, statusCache)
+        Win.entries = LM.Build(Win.collapsed, statuses, true)
     end
     local entries = Win.entries
     local Rows = NS.WindowRows
@@ -98,6 +106,7 @@ function Win.Render()
     scroll:SetValue(Win.offset)
     for i, row in ipairs(Rows.rows) do
         local n = Win.offset + i
+        LM.BindStatus(entries[n], statuses)
         Rows.Bind(row, entries[n], n)
     end
     selectedFooter()
@@ -220,7 +229,7 @@ function Win.SetTestMode(on)
     frame.title:SetText((on and not strip) and L["Outfitter Reborn (test mode)"] or L["Outfitter Reborn"])
     newButton:SetEnabled(not on)
     selectedFooter()
-    Win.MarkDirty(true)
+    Win.MarkDirty(false)
 end
 
 -- ── build ─────────────────────────────────────────────────────────────────────────────────────
@@ -368,8 +377,13 @@ function Win.Install()
     NS.Skin.OnLooksChanged(Win.MarkRebind)
     local bus = NS.NewBusTarget()
     if not bus then return end
+    local LM = NS.WindowListModel
     for _, key in ipairs(DIRTY_ON) do
-        bus:RegisterMessage(NS.MSG[key], function() Win.MarkDirty(true) end)
+        local kind = INVALIDATES[key]
+        bus:RegisterMessage(NS.MSG[key], function()
+            if kind then LM.Invalidate(kind) end
+            Win.MarkDirty(false)
+        end)
     end
     bus:RegisterMessage(NS.MSG.STACK_CHANGED, Win.MarkRebind)
     bus:RegisterMessage(NS.MSG.SELECTION_CHANGED, Win.MarkRebind)

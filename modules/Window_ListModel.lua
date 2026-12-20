@@ -19,8 +19,24 @@ local _, NS = ...
 -- sample's display `status`. No item section is listed: an item row arms its secure child with a
 -- real bag slot (modules/Window_Rows.lua), which a sample list must never do.
 --
--- CALLS (at call time; design §12): NS.Outfits.Categories/Ids/Get/Status, NS.Inventory.ItemSections,
--- NS.Preview.IsActive, NS.PreviewOutfits.Rows, NS.GetSetting.
+-- THE CACHES (PL-R-OutfitterReborn F3, performance-§13). The window's builds and the Outfits broker's
+-- hover read three things only an outfit or an inventory change moves: each outfit's status, each
+-- category's sorted ids and the item sections. LM keeps them, and modules/Window.lua's bus receivers
+-- drop them through LM.Invalidate: "status" the statuses; "inventory" the statuses and the sections;
+-- "outfits" all three. A fold, a reopen or test mode's stop then rebuilds the entries from the
+-- cached parts with no bag walk and no sort. Sections holding an item whose info was not settled yet
+-- (no level, or no settled binding) are read again at the next rebuild once the inventory cache has
+-- been flushed since they were built (GET_ITEM_INFO_RECEIVED: LM.Stale), so a late level or binding
+-- still reaches the list. Item data arriving marks nothing by itself: GET_ITEM_INFO_RECEIVED fires
+-- for every item the client caches anywhere, and a window rebuild on each would cost more than the
+-- old wait for the next change.
+-- LM.Build reads the caches only when asked (`cached`); with no flag it builds everything afresh,
+-- as tests/test_list_model.lua reads it. A cached build also leaves each outfit's status unread
+-- (`statusPending`): the window reads it for the rows it binds (LM.BindStatus), so a rebuild after an
+-- inventory change reads 14 statuses, not one per outfit.
+--
+-- CALLS (at call time; design §12): NS.Outfits.Categories/Ids/Get/Status, NS.Inventory.ItemSections/
+-- Flushes, NS.Preview.IsActive, NS.PreviewOutfits.Rows, NS.GetSetting.
 
 local LM = {}
 NS.WindowListModel = LM
@@ -76,8 +92,67 @@ function LM.SortedIds(category)
     return out
 end
 
+-- ── the caches ────────────────────────────────────────────────────────────────────────────────
+
+local cache = { status = {}, sorted = {}, sections = nil, flushes = nil, unsettled = false }
+
+local function wipe(t) for k in pairs(t) do t[k] = nil end end
+
+--- Drop what a change moved: "status" the outfit statuses, "inventory" the statuses and the item
+--- sections, "outfits" the statuses, the sections and every category's sorted ids.
+--- @param kind string
+function LM.Invalidate(kind)
+    wipe(cache.status)
+    if kind == "inventory" or kind == "outfits" then cache.sections = nil end
+    if kind == "outfits" then wipe(cache.sorted) end
+end
+
+--- The shared status cache (id -> status, false for none), the window's and the broker's.
+--- @return table
+function LM.StatusCache() return cache.status end
+
+--- One category's sorted outfit ids, kept until an outfit change (LM.Invalidate("outfits")).
+--- @param category string
+--- @return string[]
+function LM.CachedSortedIds(category)
+    local ids = cache.sorted[category]
+    if not ids then
+        ids = LM.SortedIds(category)
+        cache.sorted[category] = ids
+    end
+    return ids
+end
+
+local function anyUnsettled(sections)
+    for _, section in ipairs(sections) do
+        for _, item in ipairs(section.items) do
+            if item.level == nil or item.bind == nil then return true end
+        end
+    end
+    return false
+end
+
+--- Whether the kept sections may be out of date: they hold an unsettled item and the inventory cache
+--- has been flushed since they were built (item data arrived). LM.CachedSections reads them again.
+--- @return boolean
+function LM.Stale()
+    return cache.sections ~= nil and cache.unsettled and cache.flushes ~= NS.Inventory.Flushes()
+end
+
+--- The item sections (NS.Inventory.ItemSections), kept until an inventory or outfit change.
+--- @return table[]
+function LM.CachedSections()
+    if LM.Stale() then cache.sections = nil end
+    if not cache.sections then
+        cache.flushes = NS.Inventory.Flushes()
+        cache.sections = NS.Inventory.ItemSections()
+        cache.unsettled = anyUnsettled(cache.sections)
+    end
+    return cache.sections
+end
+
 --- O.Status through `statusCache` (id -> status, false for none; not the inventory cache); the
---- window wipes it on MarkDirty(true).
+--- window passes LM.StatusCache(), which LM.Invalidate wipes.
 --- @param id string
 --- @param statusCache table
 --- @return string|nil
@@ -88,6 +163,16 @@ function LM.Status(id, statusCache)
         statusCache[id] = s
     end
     return s or nil
+end
+
+--- Fill a cached build's outfit entry's status before its row is bound (THE CACHES).
+--- @param entry table|nil
+--- @param statusCache table
+function LM.BindStatus(entry, statusCache)
+    if entry and entry.statusPending then
+        entry.status = LM.Status(entry.id, statusCache)
+        entry.statusPending = nil
+    end
 end
 
 local function header(out, id, collapsed, labelKey)
@@ -117,19 +202,26 @@ end
 --- The list's entries, top to bottom.
 --- @param collapsed table|nil  category id -> true (session only)
 --- @param statusCache table|nil  id -> status (LM.Status)
+--- @param cached boolean|nil  read the sorted ids and the item sections from THE CACHES
 --- @return table[]
-function LM.Build(collapsed, statusCache)
+function LM.Build(collapsed, statusCache, cached)
     collapsed, statusCache = collapsed or {}, statusCache or {}
     if NS.Preview.IsActive() then return sampleEntries(collapsed) end
+    local sortedIds = cached and LM.CachedSortedIds or LM.SortedIds
+    local sections = cached and LM.CachedSections() or NS.Inventory.ItemSections()
     local out = {}
     for _, cat in ipairs(NS.Outfits.Categories()) do
         if header(out, cat, collapsed) then
-            for _, id in ipairs(LM.SortedIds(cat)) do
-                out[#out + 1] = { kind = "outfit", id = id, depth = 1, status = LM.Status(id, statusCache) }
+            for _, id in ipairs(sortedIds(cat)) do
+                if cached then
+                    out[#out + 1] = { kind = "outfit", id = id, depth = 1, statusPending = true }
+                else
+                    out[#out + 1] = { kind = "outfit", id = id, depth = 1, status = LM.Status(id, statusCache) }
+                end
             end
         end
     end
-    for _, section in ipairs(NS.Inventory.ItemSections()) do
+    for _, section in ipairs(sections) do
         if NS.GetSetting("window.sections." .. section.key) ~= false
             and header(out, section.key, collapsed, section.labelKey) then
             for i, item in ipairs(section.items) do

@@ -93,29 +93,64 @@ function Inv.Unused()
     return out
 end
 
--- Every bag item that goes in a slot and passes `pred`, over the bags in range (the cache leaves
--- BoEs out, so these lists walk the bags themselves).
-local function walkBags(pred)
-    local out = {}
+-- THE BAG WALK (PL-R-OutfitterReborn F3, performance-§13). The cache leaves BoEs out, so the BoE and
+-- warbound lists walk the bags themselves: ONE walk answers both (Inv.BindLists). Each slot's info is
+-- kept with the slot's plain link and reused while the link is unchanged and the info settled (its
+-- level read and, for gear, its binding settled, NS.ItemInfo.Bind), so a rebuild reads only the
+-- slots that changed and a settled binding is never asked again. An unsettled info is read afresh.
+local slotInfos, slotLinks = {}, {}   -- [bag][slot] = info; [bag][slot] = the plain link it was read at
+
+local function settled(info)
+    return info.level ~= nil and (info.slot == nil or info.bind ~= nil)
+end
+
+local function bagInfo(bag, slot)
+    local plain = NS.Secrets.PlainString(Compat.ContainerItemLink(bag, slot))
+    local infos, links = slotInfos[bag], slotLinks[bag]
+    if not infos then
+        infos, links = {}, {}
+        slotInfos[bag], slotLinks[bag] = infos, links
+    end
+    local info = infos[slot]
+    if info and links[slot] == plain and settled(info) then return info end
+    info = plain and NS.ItemInfo.FromBag(bag, slot) or nil
+    infos[slot], links[slot] = info, plain
+    return info
+end
+
+--- The carried gear that still binds when equipped, and the carried gear that is warbound until
+--- equipped, from one walk of the bags in range.
+--- @return table[] boe
+--- @return table[] warbound
+function Inv.BindLists()
+    local boe, warbound = {}, {}
     for _, bag in ipairs(Inv.BagIDs()) do
         for slot = 1, Compat.ContainerNumSlots(bag) do
-            local info = NS.ItemInfo.FromBag(bag, slot)
-            if info and info.slot and pred(info) then out[#out + 1] = info end
+            local info = bagInfo(bag, slot)
+            if info and info.slot then
+                local bind = NS.ItemInfo.Bind(info)
+                if bind == "boe" then
+                    boe[#boe + 1] = info
+                elseif bind == "warbound" then
+                    warbound[#warbound + 1] = info
+                end
+            end
         end
     end
-    return out
+    return boe, warbound
 end
 
 --- The carried gear that still binds when equipped.
 --- @return table[]
 function Inv.BoE()
-    return walkBags(function(info) return NS.ItemInfo.Bind(info) == "boe" end)
+    return (Inv.BindLists())
 end
 
 --- The carried gear that is warbound until equipped.
 --- @return table[]
 function Inv.Warbound()
-    return walkBags(function(info) return NS.ItemInfo.Bind(info) == "warbound" end)
+    local _, warbound = Inv.BindLists()
+    return warbound
 end
 
 -- Worn copies (no bag) sort ahead of carried ones, then by bag, then by slot.
@@ -142,15 +177,16 @@ function Inv.CompareItems(a, b)
     return locationBefore(a, b)
 end
 
-local SECTION_LIST = { unused = Inv.Unused, warbound = Inv.Warbound, boe = Inv.BoE }
-
 --- The window's item sections after the outfits (INV §7.2): Odds 'n Ends, Warbound, then the BoEs,
 --- each sorted with CompareItems; an empty one is left out. labelKey is the section's NS.L key.
+--- The two binding lists come from one bag walk (Inv.BindLists).
 --- @return table[] { { key, labelKey, items } }
 function Inv.ItemSections()
+    local boe, warbound = Inv.BindLists()
+    local lists = { unused = Inv.Unused(), warbound = warbound, boe = boe }
     local out = {}
     for _, s in ipairs(SECTIONS) do
-        local items = SECTION_LIST[s.key]()
+        local items = lists[s.key]
         if #items > 0 then
             table.sort(items, Inv.CompareItems)
             out[#out + 1] = { key = s.key, labelKey = s.labelKey, items = items }

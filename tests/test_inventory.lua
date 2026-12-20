@@ -611,3 +611,51 @@ test("inventory: Suspend drops every registration and the pending sync; Resume r
     I.Resume()
     assertEqual(#M.__registrations(), up, "the same set again")
 end)
+
+-- ── the bag walk (PL-R-OutfitterReborn F3) ──────────────────────────────────────────────────────
+
+local function countedReads(NS)
+    local n, real = { reads = 0 }, NS.ItemInfo.FromBag
+    NS.ItemInfo.FromBag = function(...) n.reads = n.reads + 1; return real(...) end
+    return n
+end
+
+test("inventory: one bag walk answers BoE and Warbound, and a settled slot is read once", function()
+    local inst = gearInstance("geared")
+    local NS = inst.NS
+    local n = countedReads(NS)
+    local boe, warbound = NS.Inventory.BindLists()
+    assertEqual(table.concat(ids(boe), ","), tostring(DB.boe_legs.id))
+    assertEqual(table.concat(ids(warbound), ","), tostring(DB.warbound_cloak.id))
+    assertTrue(n.reads > 0, "the walk read no slot")
+    -- The outfit cache reads the bags for itself, once (Inv.Cache); then the sections' walks read none.
+    NS.Inventory.Cache()
+    n.reads = 0
+    -- red under: ItemSections walking the bags once per list, or every walk reading each slot afresh.
+    NS.Inventory.ItemSections()
+    assertEqual(n.reads, 0, "a later walk read a settled, unchanged slot again")
+end)
+
+test("inventory: a bag slot whose item changed is read again", function()
+    local inst = gearInstance("geared")
+    local NS, M = inst.NS, inst.mocks
+    NS.Inventory.BindLists()
+    local n = countedReads(NS)
+    -- Two filled slots of one bag swap their items: both links move.
+    local swapped = false
+    for _, bag in pairs(M.__gear.bags) do
+        local a, b
+        for slot, it in pairs(bag.slots) do
+            if it then if not a then a = slot elseif not b then b = slot end end
+        end
+        if a and b and not swapped then
+            bag.slots[a], bag.slots[b] = bag.slots[b], bag.slots[a]
+            swapped = true
+        end
+    end
+    assertTrue(swapped, "the fixture has no bag with two filled slots")
+    local boe, warbound = NS.Inventory.BindLists()
+    -- red under: reusing a kept info whatever the slot's link (the swapped slots keep their old items).
+    assertEqual(n.reads, 2, "the two moved slots were not read again")
+    assertEqual(#boe, 1); assertEqual(#warbound, 1)
+end)

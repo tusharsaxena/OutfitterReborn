@@ -615,7 +615,7 @@ Total.
 - item match: SlotItemActive is false off cooldown and without a duration line
 - item match: HasUseEffect reads the item's spell
 
-### test_inventory.lua (30)
+### test_inventory.lua (32)
 
 - inventory: the bags are 0 through the reagent bag with the bank closed
 - inventory: with the bank open the character tabs join, and they make the bank-bag set
@@ -647,6 +647,8 @@ Total.
 - inventory: BoE and Warbound walk the bags only
 - inventory: OutfitsUsing pairs the rings, the trinkets and the weapons
 - inventory: Suspend drops every registration and the pending sync; Resume rebuilds them
+- inventory: one bag walk answers BoE and Warbound, and a settled slot is read once
+- inventory: a bag slot whose item changed is read again
 
 ### test_outfits.lua (45)
 
@@ -1476,12 +1478,16 @@ Total.
 - window: with no library footer, New outfit and the Slots trio sit on a bare 24 px frame on the bottom edge
 - window: under a side strip the footer's hairline spans the whole window; New outfit stays at the inset (FB-OR-02)
 
-### test_window_render.lua (4)
+### test_window_render.lua (8)
 
 - window render: a scroll step binds the rows from the cached entries and builds nothing
 - window render: a marked list is rebuilt on its next render
 - window render: a select binds the rows again and builds nothing; the row shows it
 - window render: a stack change, the trigger dim and a skin look change rebind without a build
+- window render: a fold rebuilds the entries from the cached parts, with no sort and no bag walk
+- window render: a close and reopen keeps the statuses, sorts and sections
+- window render: an inventory change drops the sections and statuses; an outfit change the sorts too
+- window render: sections holding an unsettled item are read again at the next rebuild after item data
 
 ### test_slot_enables.lua (29)
 
@@ -2170,7 +2176,7 @@ Total.
 | test_zones.lua | 40 |
 | test_itemlink.lua | 42 |
 | test_item_match.lua | 20 |
-| test_inventory.lua | 30 |
+| test_inventory.lua | 32 |
 | test_outfits.lua | 45 |
 | test_reset.lua | 9 |
 | test_equip_plan.lua | 32 |
@@ -2203,7 +2209,7 @@ Total.
 | test_dock_forever.lua | 13 |
 | test_list_model.lua | 8 |
 | test_rows_secure.lua | 29 |
-| test_window_render.lua | 4 |
+| test_window_render.lua | 8 |
 | test_slot_enables.lua | 29 |
 | test_bar.lua | 47 |
 | test_bar_look.lua | 13 |
@@ -2238,4 +2244,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1852** |
+| **Total** | **1858** |

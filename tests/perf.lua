@@ -369,12 +369,12 @@ end
 --
 -- THE WINDOW'S TRANSITIONS (PL-R-OutfitterReborn step 3, the audit's ranks 1, 2, 4, 6 and 8), each
 -- added with the fix that brings it under budget (the kit cannot mark a check expected-OVER), and
--- its commit body has the before and after: the scroll step (F1) and a select (F2).
+-- its commit body has the before and after: the scroll step (F1), a select (F2), the fold, a dirty
+-- repaint after an inventory change, a close-and-reopen and test mode's stop (F3).
 --
--- NOT HERE YET, held back to their fixes: the fold, a dirty repaint after an inventory
--- change, a close-and-reopen and test mode's stop (each a full list rebuild with both bag walks,
--- 15-54 ms offline before F2/F3), the Outfits broker's hover menu (rank 8), the genetic optimizer's
--- 20 ms resume (rank 3, a stepped check) and the simple Rebuild's one-frame scoring (rank 5).
+-- NOT HERE YET, held back to their fixes: the Outfits broker's hover menu (rank 8), the genetic
+-- optimizer's 20 ms resume (rank 3, a stepped check) and the simple Rebuild's one-frame scoring
+-- (rank 5).
 
 local PB = dofile(root .. "/tests/_kit/perf_budget.lua")
 
@@ -393,14 +393,21 @@ local BUDGET_CLIENT = (os.getenv("KA0S_KIT_CLIENT") == "forever") and "forever" 
 -- HISTORY. F2 (2026-12-20): Retail's outfitMenuFirstOpen and iconBrowserFirstOpen bytes re-pinned
 -- (up 4-11%) when windowSelect went in before them: its first select builds the slot drawer, and a
 -- first open's bytes count the one-time table growth earlier checks did or did not cause.
+-- F3 (2026-12-20): windowScroll's bytes re-pinned up 3% (37200 -> 38200, 38700 -> 39600): a cached
+-- build leaves each outfit's status unread until its row is bound, so a scroll step that brings an
+-- outfit into view reads its status then; windowFirstOpen lowered (one bag walk, half the reads).
 local BUDGET_CEIL = {
     retail = {
-        windowFirstOpen          = { bytes = 3397200, api = 1798, rows = 14, bagReads = 163, builds = 1, frames = 127 },
-        windowScroll             = { bytes = 37200, api = 142, rows = 14, bagReads = 0, builds = 0, frames = 0 },
+        windowFirstOpen          = { bytes = 2902900, api = 1373, rows = 14, bagReads = 81, builds = 1, frames = 127 },
+        windowScroll             = { bytes = 38200, api = 142, rows = 14, bagReads = 0, builds = 0, frames = 0 },
         windowSelect             = { bytes = 875400, api = 413, rows = 14, bagReads = 0, builds = 0, frames = 37 },
+        windowFold               = { bytes = 67500, api = 136, rows = 14, bagReads = 0, builds = 1, frames = 0 },
+        windowDirtyInventory     = { bytes = 109100, api = 224, rows = 14, bagReads = 0, builds = 1, frames = 0 },
+        windowReopen             = { bytes = 67700, api = 141, rows = 14, bagReads = 0, builds = 1, frames = 0 },
         barFirstShow             = { bytes = 8083100, api = 1650, rows = 0, bagReads = 0, builds = 0, frames = 651 },
         barRender                = { bytes = 117700, api = 69, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         testModeStart            = { bytes = 40400, api = 117, rows = 14, bagReads = 0, builds = 1, frames = 1 },
+        testModeStop             = { bytes = 136100, api = 278, rows = 28, bagReads = 0, builds = 2, frames = 0 },
         outfitMenuFirstOpen      = { bytes = 646700, api = 135, rows = 0, bagReads = 0, builds = 0, frames = 20 },
         outfitMenuOpen           = { bytes = 265000, api = 111, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         newOutfitDialogFirstOpen = { bytes = 364400, api = 129, rows = 0, bagReads = 0, builds = 0, frames = 18 },
@@ -417,12 +424,16 @@ local BUDGET_CEIL = {
         reportMissing            = { bytes = 389700, api = 14, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 14 },
     },
     forever = {
-        windowFirstOpen          = { bytes = 3412400, api = 1795, rows = 14, bagReads = 163, builds = 1, frames = 127 },
-        windowScroll             = { bytes = 38700, api = 147, rows = 14, bagReads = 0, builds = 0, frames = 0 },
+        windowFirstOpen          = { bytes = 2917100, api = 1370, rows = 14, bagReads = 81, builds = 1, frames = 127 },
+        windowScroll             = { bytes = 39600, api = 147, rows = 14, bagReads = 0, builds = 0, frames = 0 },
         windowSelect             = { bytes = 1006200, api = 440, rows = 14, bagReads = 0, builds = 0, frames = 41 },
+        windowFold               = { bytes = 67700, api = 179, rows = 14, bagReads = 0, builds = 1, frames = 0 },
+        windowDirtyInventory     = { bytes = 106500, api = 221, rows = 14, bagReads = 0, builds = 1, frames = 0 },
+        windowReopen             = { bytes = 66800, api = 138, rows = 14, bagReads = 0, builds = 1, frames = 0 },
         barFirstShow             = { bytes = 8069100, api = 1650, rows = 0, bagReads = 0, builds = 0, frames = 651 },
         barRender                = { bytes = 113900, api = 69, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         testModeStart            = { bytes = 42500, api = 117, rows = 14, bagReads = 0, builds = 1, frames = 1 },
+        testModeStop             = { bytes = 134300, api = 272, rows = 28, bagReads = 0, builds = 2, frames = 0 },
         outfitMenuFirstOpen      = { bytes = 527300, api = 141, rows = 0, bagReads = 0, builds = 0, frames = 21 },
         outfitMenuOpen           = { bytes = 193800, api = 116, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         newOutfitDialogFirstOpen = { bytes = 396100, api = 144, rows = 0, bagReads = 0, builds = 0, frames = 20 },
@@ -538,6 +549,21 @@ do
         follow()
     end, { iters = 10, ceilings = ceil("windowSelect") })
     after()
+    -- A fold: the entries rebuilt from the list model's cached sorts and sections (F3).
+    B:transition("windowFold", function() Win.ToggleCollapsed("Accessory") end,
+        { iters = 10, ceilings = ceil("windowFold") })
+    after()
+    -- An inventory change: the sections and statuses dropped and rebuilt; each bag slot's info is
+    -- kept while its link holds, so no slot is read again (F3).
+    B:repaint("windowDirtyInventory", function()
+        NSb.SendBus(NSb.MSG.INVENTORY_CHANGED, false, true)
+        follow()
+    end, { iters = 10, ceilings = ceil("windowDirtyInventory") })
+    after()
+    -- A close and reopen: the entries rebuilt from the kept caches (F3).
+    B:frame("windowReopen", function() NSb.Dock.Open() end, {
+        iters = 10, setup = function() NSb.Dock.Close(); after() end, ceilings = ceil("windowReopen") })
+    after()
 
     -- ── the outfit bar (a HUD) ──────────────────────────────────────────────────────────────
     -- Before test mode, whose start would build it. Its first show is `/or bar show`, an open: the
@@ -554,13 +580,19 @@ do
 
     -- ── test mode's start (a transition, S-4) ───────────────────────────────────────────────
     -- /or test on the shown window: the strip and the sample list (the window renders on the follow
-    -- tick, so the tick is part of the start). Its stop is a full list rebuild, held back (header).
+    -- tick, so the tick is part of the start), then its stop.
     B:transition("testModeStart", function() NSb.Preview.Start(); tick() end, {
         iters = 10, setup = function() NSb.Preview.Stop(); tick(); after() end,
         ceilings = ceil("testModeStart") })
     assert(NSb.Preview.IsActive(), "perf: test mode did not start")
-    NSb.Preview.Stop()
-    follow()
+    -- Its stop: the real list back, rebuilt from the kept caches (F3). It builds once or twice: the
+    -- dock's PREVIEW_CHANGED receiver renders at once and the window's marks the list for the tick,
+    -- and the bus walks its receivers in a table's hash order, which moves from run to run, so the
+    -- ceiling allows the two.
+    B:transition("testModeStop", function() NSb.Preview.Stop(); follow() end, {
+        iters = 10, setup = function() NSb.Preview.Start(); follow(); after() end,
+        ceilings = ceil("testModeStop") })
+    assert(not NSb.Preview.IsActive(), "perf: test mode did not stop")
     after()
 
     -- ── menus ───────────────────────────────────────────────────────────────────────────────
