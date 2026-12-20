@@ -284,11 +284,16 @@ function Opt.Generate(name, cfg, opts, onDone)
     local resolved, err = resolve(rows)
     if not resolved then return nil, err end
     local job = newJob(name, rows, resolved, opts, onDone)
+    -- The simple search, scoring included, runs in one frame (F5's deviation in docs/performance.md):
+    -- timed, so /or debug shows its cost in the client.
+    local timer = not job.complex and NS.OpenTimer("simple search", "transition")
     job.candidates = candidates(opts.cache or NS.Inventory.Cache(), resolved, job)
     if job.complex then
         startGenetic(job, opts.rng)
     else
-        deliverItems(job, simple(resolved[1].stat, job, job.candidates))
+        local items = simple(resolved[1].stat, job, job.candidates)
+        if timer then timer:Done() end
+        deliverItems(job, items)
     end
     return job
 end

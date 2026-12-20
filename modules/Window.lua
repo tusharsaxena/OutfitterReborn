@@ -96,7 +96,9 @@ function Win.Render()
     Win.rebind = false
     if Win.dirty then
         Win.dirty = false
+        local timer = NS.OpenTimer("outfit list rebuild", "transition")
         Win.entries = LM.Build(Win.collapsed, statuses, true)
+        timer:Done()
     end
     local entries = Win.entries
     local Rows = NS.WindowRows

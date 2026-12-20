@@ -403,20 +403,25 @@ local BUDGET_CLIENT = (os.getenv("KA0S_KIT_CLIENT") == "forever") and "forever" 
 -- F7 (2026-12-20): the three dialogs' first-open bytes re-pinned back up to their values before F3
 -- (newOutfitDialogFirstOpen, triggerDialogFirstOpen, rebuildDialogFirstOpen, up 3-23%): brokerHover
 -- went in before them, and its menu grows the tables those first opens otherwise grew themselves.
+-- TIMING (2026-12-20): the timed opens and transitions (NS.OpenTimer: the window's open, a list
+-- rebuild, the outfit menu, the broker menu, the simple search) read debugprofilestop twice each, so
+-- windowFold, windowReopen, testModeStart/Stop and the outfit menu's checks are up 1-6 api and their
+-- bytes by the timer's table; reportDiagnostics gains the timing section (lines +6) and, with logging
+-- turned on by the run, the long-frame watch's frame (frames 16 -> 17).
 local BUDGET_CEIL = {
     retail = {
         windowFirstOpen          = { bytes = 2902900, api = 1373, rows = 14, bagReads = 81, builds = 1, frames = 127 },
         windowScroll             = { bytes = 38200, api = 142, rows = 14, bagReads = 0, builds = 0, frames = 0 },
         windowSelect             = { bytes = 875400, api = 413, rows = 14, bagReads = 0, builds = 0, frames = 37 },
-        windowFold               = { bytes = 67500, api = 136, rows = 14, bagReads = 0, builds = 1, frames = 0 },
+        windowFold               = { bytes = 68900, api = 139, rows = 14, bagReads = 0, builds = 1, frames = 0 },
         windowDirtyInventory     = { bytes = 109100, api = 224, rows = 14, bagReads = 0, builds = 1, frames = 0 },
-        windowReopen             = { bytes = 67700, api = 141, rows = 14, bagReads = 0, builds = 1, frames = 0 },
+        windowReopen             = { bytes = 70300, api = 147, rows = 14, bagReads = 0, builds = 1, frames = 0 },
         barFirstShow             = { bytes = 8083100, api = 1650, rows = 0, bagReads = 0, builds = 0, frames = 651 },
         barRender                = { bytes = 117700, api = 69, rows = 0, bagReads = 0, builds = 0, frames = 0 },
-        testModeStart            = { bytes = 40400, api = 117, rows = 14, bagReads = 0, builds = 1, frames = 1 },
-        testModeStop             = { bytes = 136100, api = 278, rows = 28, bagReads = 0, builds = 2, frames = 0 },
-        outfitMenuFirstOpen      = { bytes = 646700, api = 135, rows = 0, bagReads = 0, builds = 0, frames = 20 },
-        outfitMenuOpen           = { bytes = 264300, api = 102, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        testModeStart            = { bytes = 41800, api = 120, rows = 14, bagReads = 0, builds = 1, frames = 1 },
+        testModeStop             = { bytes = 138600, api = 284, rows = 28, bagReads = 0, builds = 2, frames = 0 },
+        outfitMenuFirstOpen      = { bytes = 648500, api = 138, rows = 0, bagReads = 0, builds = 0, frames = 20 },
+        outfitMenuOpen           = { bytes = 265600, api = 105, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         brokerHover              = { bytes = 414800, api = 623, rows = 0, bagReads = 0, builds = 0, frames = 0, statuses = 0 },
         newOutfitDialogFirstOpen = { bytes = 448300, api = 129, rows = 0, bagReads = 0, builds = 0, frames = 18 },
         newOutfitDialogReopen    = { bytes = 9500, api = 2, rows = 0, bagReads = 0, builds = 0, frames = 0 },
@@ -428,7 +433,7 @@ local BUDGET_CEIL = {
         iconBrowserReopen        = { bytes = 75000, api = 55, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         optimizeResume           = { bytes = 46752900, api = 29471, rows = 0, bagReads = 0, builds = 0, frames = 0, steps = 289, children = 29197 },
         statBuild                = { bytes = 99900, api = 412, rows = 0, bagReads = 0, builds = 0, frames = 0, scores = 94 },
-        reportDiagnostics        = { bytes = 459100, api = 202, rows = 0, bagReads = 0, builds = 0, frames = 16, chat = 2, lines = 115 },
+        reportDiagnostics        = { bytes = 436700, api = 210, rows = 0, bagReads = 0, builds = 0, frames = 17, chat = 2, lines = 121 },
         reportList               = { bytes = 50100, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 89, lines = 0 },
         reportZone               = { bytes = 6000, api = 9, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 7 },
         reportMissing            = { bytes = 389700, api = 14, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 14 },
@@ -437,15 +442,15 @@ local BUDGET_CEIL = {
         windowFirstOpen          = { bytes = 2917100, api = 1370, rows = 14, bagReads = 81, builds = 1, frames = 127 },
         windowScroll             = { bytes = 39600, api = 147, rows = 14, bagReads = 0, builds = 0, frames = 0 },
         windowSelect             = { bytes = 1006200, api = 440, rows = 14, bagReads = 0, builds = 0, frames = 41 },
-        windowFold               = { bytes = 67700, api = 179, rows = 14, bagReads = 0, builds = 1, frames = 0 },
+        windowFold               = { bytes = 69000, api = 182, rows = 14, bagReads = 0, builds = 1, frames = 0 },
         windowDirtyInventory     = { bytes = 106500, api = 221, rows = 14, bagReads = 0, builds = 1, frames = 0 },
-        windowReopen             = { bytes = 66800, api = 138, rows = 14, bagReads = 0, builds = 1, frames = 0 },
+        windowReopen             = { bytes = 69400, api = 144, rows = 14, bagReads = 0, builds = 1, frames = 0 },
         barFirstShow             = { bytes = 8069100, api = 1650, rows = 0, bagReads = 0, builds = 0, frames = 651 },
         barRender                = { bytes = 113900, api = 69, rows = 0, bagReads = 0, builds = 0, frames = 0 },
-        testModeStart            = { bytes = 42500, api = 117, rows = 14, bagReads = 0, builds = 1, frames = 1 },
-        testModeStop             = { bytes = 134300, api = 272, rows = 28, bagReads = 0, builds = 2, frames = 0 },
-        outfitMenuFirstOpen      = { bytes = 527300, api = 141, rows = 0, bagReads = 0, builds = 0, frames = 21 },
-        outfitMenuOpen           = { bytes = 193100, api = 107, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        testModeStart            = { bytes = 41800, api = 120, rows = 14, bagReads = 0, builds = 1, frames = 1 },
+        testModeStop             = { bytes = 136900, api = 278, rows = 28, bagReads = 0, builds = 2, frames = 0 },
+        outfitMenuFirstOpen      = { bytes = 529100, api = 144, rows = 0, bagReads = 0, builds = 0, frames = 21 },
+        outfitMenuOpen           = { bytes = 194400, api = 110, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         brokerHover              = { bytes = 413800, api = 623, rows = 0, bagReads = 0, builds = 0, frames = 0, statuses = 0 },
         newOutfitDialogFirstOpen = { bytes = 396500, api = 144, rows = 0, bagReads = 0, builds = 0, frames = 20 },
         newOutfitDialogReopen    = { bytes = 9000, api = 6, rows = 0, bagReads = 0, builds = 0, frames = 0 },
@@ -457,7 +462,7 @@ local BUDGET_CEIL = {
         iconBrowserReopen        = { bytes = 71900, api = 55, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         optimizeResume           = { bytes = 47380900, api = 29758, rows = 0, bagReads = 0, builds = 0, frames = 0, steps = 292, children = 29478 },
         statBuild                = { bytes = 100600, api = 381, rows = 0, bagReads = 0, builds = 0, frames = 0, scores = 94 },
-        reportDiagnostics        = { bytes = 414200, api = 205, rows = 0, bagReads = 0, builds = 0, frames = 16, chat = 2, lines = 115 },
+        reportDiagnostics        = { bytes = 433600, api = 212, rows = 0, bagReads = 0, builds = 0, frames = 17, chat = 2, lines = 121 },
         reportList               = { bytes = 50100, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 89, lines = 0 },
         reportZone               = { bytes = 6000, api = 9, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 7 },
         reportMissing            = { bytes = 331600, api = 14, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 14 },

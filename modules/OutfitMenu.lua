@@ -330,12 +330,8 @@ local function fillAll(root, rec)
     fillBar(root, rec)
 end
 
---- Open the context menu for outfit `id` at the cursor.
---- @param anchor table the frame the menu belongs to (a row, its menu mark, a bar button)
---- @param id string
---- @return boolean opened
-function OM.Open(anchor, id)
-    if NS.IsStoodDown() then return false end
+-- OM.Open's body, timed by it (one TIMING line in /or debug, NS.OpenTimer).
+local function openNow(anchor, id)
     local sample = sampleOf(id)
     if sample then
         return NS.OpenMenu(anchor, function(root) fillAll(browseOnly(root), sample) end) == true
@@ -348,4 +344,16 @@ function OM.Open(anchor, id)
         if not rec then return end
         fillAll(root, rec)
     end) == true
+end
+
+--- Open the context menu for outfit `id` at the cursor.
+--- @param anchor table the frame the menu belongs to (a row, its menu mark, a bar button)
+--- @param id string
+--- @return boolean opened
+function OM.Open(anchor, id)
+    if NS.IsStoodDown() then return false end
+    local timer = NS.OpenTimer("outfit menu", "open")
+    local opened = openNow(anchor, id)
+    timer:Done()
+    return opened
 end

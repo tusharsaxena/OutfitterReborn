@@ -150,7 +150,17 @@ test("diagnostics: the report's sections, in order", function()
         assertEqual(type(sec[2]), "function", sec[1])
     end
     -- red under: Sections() without the zone, equip and bindings entries.
-    assertEqual(table.concat(names, ","), "identity,settings,state,zone,equip,bindings,rejected")
+    assertEqual(table.concat(names, ","), "identity,settings,state,zone,equip,bindings,rejected,timing")
+end)
+
+test("diagnostics: the timing section says no large data loads, then the session's timed opens", function()
+    local s = scene()
+    -- red under: no timing section (performance-§13: the timed opens; §14: the large-data line).
+    local lines = section(s.NS, "timing")
+    assertTrue(has(lines, "large data loads: none"), shown(lines))
+    assertTrue(has(lines, "no timed opens this session"), shown(lines))
+    s.NS.OpenTimer("probe", "open"):Done()
+    assertTrue(mentions(section(s.NS, "timing"), "probe: 1x"), shown(section(s.NS, "timing")))
 end)
 
 test("diagnostics: the zone section is ZoneInfo's lines", function()

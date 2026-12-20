@@ -10,6 +10,19 @@ local addonName, NS = ...
 local L = NS.L
 local lib = LibStub and LibStub("LibKa0s-DebugLog-1.0", true)
 
+-- The open timer (DebugLogTiming 1, PL-R-OutfitterReborn): `local t = NS.OpenTimer(label, kind)` before
+-- an open or a transition, `t:Done()` after it. Done writes one TIMING line to the debug console
+-- while logging is on (`/or debug`), checked against the owner's budgets: kind "open" 50 ms,
+-- "transition" 16 ms. The counts are kept either way, and the diagnostics report's `timing` section
+-- prints them. The labels this addon times are listed in docs/performance.md (Timing marks). Defined
+-- before the degrade branch below, which returns early: without the library a timer is a no-op.
+local NOOP_TIMER = { Mark = function() end, Done = function() return nil end }
+function NS.OpenTimer(label, kind)
+    local D = NS.DebugLog
+    if D and D.OpenTimer then return D:OpenTimer(label, kind) end
+    return NOOP_TIMER
+end
+
 if not lib then
     -- Degrade, never error. Every member the addon calls, and SetEnabled still flips OUR flag and
     -- still acknowledges, because a player who types `/or debug on` must not be told nothing. What
@@ -130,6 +143,10 @@ NS.DebugLog = lib:New({
 
 -- The gated sink, bare: call sites stay `NS.Debug("Equip", "%s -> %s", from, to)`.
 NS.Debug = NS.DebugLog.Debug
+
+-- The long-frame watch (DebugLogTiming 1, performance-§13): a frame over 100 ms writes a `long frame`
+-- line naming the last timed work, only while logging is on (it costs nothing per frame otherwise).
+if NS.DebugLog.WatchLongFrames then NS.DebugLog:WatchLongFrames(true) end
 
 -- The console's gates (DebugLog minor 18): a repeating path logs on change, a one-time line once, and
 -- a state line written at OnEnable is held until logging is turned on (debug-logging-§8, §9).

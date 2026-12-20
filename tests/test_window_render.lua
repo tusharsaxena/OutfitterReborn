@@ -144,3 +144,29 @@ test("window render: sections holding an unsettled item are read again at the ne
     assertEqual(sections.count, 1, "the unsettled sections were not read again")
     assertTrue(not LM.Stale())
 end)
+
+-- ── the timing marks (performance-§13, DebugLogTiming 1) ───────────────────────────────────────
+
+local function timed(NS)
+    local out = {}
+    for _, k in ipairs(NS.DebugLog:Timings()) do out[k.label] = k.count end
+    return out
+end
+
+test("window render: the open, a rebuild, the outfit menu, the broker menu and a simple search are timed", function()
+    local NS, M = opened()
+    -- red under: no NS.OpenTimer bracket (nothing timed, no TIMING line in /or debug).
+    assertEqual(timed(NS)["outfit window"], 1, "the window's open was not timed")
+    NS.Window.ToggleCollapsed("Accessory")
+    assertTrue((timed(NS)["outfit list rebuild"] or 0) >= 1, "a rebuild was not timed")
+    local id = NS.Outfits.FindByName("Outfit 01")
+    assertTrue(NS.OutfitMenu.Open(M.UIParent, id))
+    NS.CloseMenu()
+    M.LibStub("LibDataBroker-1.1"):GetDataObjectByName("OutfitterRebornOutfits").OnEnter(M.UIParent)
+    NS.CloseMenu()
+    NS.Optimize.Generate("Timed", { { stat = "ITEM_LEVEL" } }, {}, function() end)
+    local t = timed(NS)
+    assertEqual(t["outfit menu"], 1, "the outfit menu's open was not timed")
+    assertEqual(t["outfits broker menu"], 1, "the broker menu's open was not timed")
+    assertEqual(t["simple search"], 1, "the simple search was not timed")
+end)

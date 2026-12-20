@@ -79,5 +79,12 @@ function NS.Diagnostics.Sections()
             out:list("Diag", "rejected events", NS.rejectedEvents or {})
             out:list("Diag", "binder rejected events", NS.TriggerBinder.rejected)
         end },
+        -- The timed opens and transitions this session (NS.OpenTimer; DebugLogTiming 1), and the
+        -- large-data line performance-§14 asks of every addon: this one loads none.
+        { "timing", function(out)
+            out:add("Diag", "large data loads: none")
+            local D = NS.DebugLog
+            if D and D.TimingSection then D.TimingSection(out) end
+        end },
     }
 end

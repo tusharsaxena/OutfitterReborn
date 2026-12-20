@@ -1481,7 +1481,7 @@ Total.
 - window: with no library footer, New outfit and the Slots trio sit on a bare 24 px frame on the bottom edge
 - window: under a side strip the footer's hairline spans the whole window; New outfit stays at the inset (FB-OR-02)
 
-### test_window_render.lua (8)
+### test_window_render.lua (9)
 
 - window render: a scroll step binds the rows from the cached entries and builds nothing
 - window render: a marked list is rebuilt on its next render
@@ -1491,6 +1491,7 @@ Total.
 - window render: a close and reopen keeps the statuses, sorts and sections
 - window render: an inventory change drops the sections and statuses; an outfit change the sorts too
 - window render: sections holding an unsettled item are read again at the next rebuild after item data
+- window render: the open, a rebuild, the outfit menu, the broker menu and a simple search are timed
 
 ### test_slot_enables.lua (29)
 
@@ -1873,13 +1874,14 @@ Total.
 - trigger dialog: Add a buff... lists the helpful auras after a secret one
 - trigger dialog: a failed Done's error lines go once the value they named is fixed
 
-### test_diagnostics.lua (12)
+### test_diagnostics.lua (13)
 
 - diagnostics: ZoneInfo gives the instance line and the active zone outfits
 - diagnostics: ZoneInfo names a map the zone table misses
 - diagnostics: ZoneInfo says when no zone outfit applies
 - diagnostics: Equip.Diagnostic carries the STUCK line only while depth outruns the batches
 - diagnostics: the report's sections, in order
+- diagnostics: the timing section says no large data loads, then the session's timed opens
 - diagnostics: the zone section is ZoneInfo's lines
 - diagnostics: the equip section is Equip.Diagnostic's lines, STUCK included
 - diagnostics: the bindings section lists faulted bindings with their errors, sorted
@@ -2215,7 +2217,7 @@ Total.
 | test_dock_forever.lua | 13 |
 | test_list_model.lua | 8 |
 | test_rows_secure.lua | 29 |
-| test_window_render.lua | 8 |
+| test_window_render.lua | 9 |
 | test_slot_enables.lua | 29 |
 | test_bar.lua | 47 |
 | test_bar_look.lua | 13 |
@@ -2232,7 +2234,7 @@ Total.
 | test_dialogs.lua | 28 |
 | test_fade.lua | 19 |
 | test_trigger_dialog.lua | 11 |
-| test_diagnostics.lua | 12 |
+| test_diagnostics.lua | 13 |
 | test_credits.lua | 8 |
 | test_skin.lua | 18 |
 | test_titlebar.lua | 12 |
@@ -2250,4 +2252,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1864** |
+| **Total** | **1866** |

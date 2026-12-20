@@ -255,7 +255,9 @@ local showOverlay -- the secure click's placing, defined with it below
 local function onEnter(frame)
     showOverlay(frame)
     if menuUp() and hoverFrom == frame then return end
+    local timer = NS.OpenTimer("outfits broker menu", "open")
     local _, menu = NS.OpenMenu(frame, fill, { below = true })
+    timer:Done()
     if type(menu) ~= "table" or type(menu.IsShown) ~= "function" then return end
     hoverFrom, hoverMenu, away = frame, menu, 0
     watcher = watcher or CreateFrame("Frame", nil, UIParent)
