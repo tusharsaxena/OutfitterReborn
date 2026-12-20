@@ -10,6 +10,11 @@ local _, NS = ...
 -- DIRTY, THEN DRAWN. Window.MarkDirty(wipeCache) replaces the old Update(true): the bus receivers
 -- below mark the list dirty (and wipe the outfit status cache), and the dock's follow tick draws it
 -- while the window is shown (Window.RenderIfDirty). Nothing renders while the window is hidden.
+-- TWO KINDS OF MARK (PL-R-OutfitterReborn F2, performance-§13). A change to what the list holds (an
+-- outfit, the inventory, the sections a setting shows) marks it dirty: the next render rebuilds the
+-- entries. A change to how a row looks and not to what is listed (the selection, the worn marks, the
+-- trigger dim, the default icon, the skin's quality colors) only asks for a rebind (MarkRebind): the
+-- next render binds the visible rows again from the cached entries and builds nothing.
 --
 -- TEST MODE (smoke round 2 design G7). Win.SetTestMode, called by Dock.Refresh before every show and
 -- so never in lockdown, shows the amber strip (NS.MakeTestStrip, the bar's own), pushes the list down
@@ -31,7 +36,7 @@ local _, NS = ...
 -- SCALE: the window's own scale, 1.25 (Forever smoke feedback 3, owner 2026-11-09: the window drawn
 -- as at a 1.25 scale, on both clients). Its sizes stay in its own units; the dock converts the sheet's
 -- corner by the scale ratio, so it still docks flush.
-local Win = { collapsed = {}, offset = 0, dirty = true, entries = {}, WIDTH = 260, HEIGHT = 320, inset = 0,
+local Win = { collapsed = {}, offset = 0, dirty = true, rebind = false, entries = {}, WIDTH = 260, HEIGHT = 320, inset = 0,
               SCALE = 1.25 }
 NS.Window = Win
 
@@ -44,13 +49,13 @@ local footer = {}          -- the Slots: [All] [None] trio, shown while an outfi
 local statusCache = {}
 local installed = false
 
--- Every message that can change a row: each marks the list dirty and wipes the status cache.
--- STACK_CHANGED is not among them: a stack change re-draws the worn marks, and an outfit's missing
--- or banked status is inventory-driven, so it marks the list dirty and keeps the cache (Win.Install).
+-- Every message that can change what the list holds: each marks the list dirty and wipes the status
+-- cache. STACK_CHANGED and SELECTION_CHANGED are not among them: a stack change re-draws the worn
+-- marks and a selection the selected row, and neither moves an entry or an outfit's missing or
+-- banked status (inventory-driven), so each only asks for a rebind (Win.Install, F2).
 -- PREVIEW_CHANGED swaps the whole list for the sample outfits and back (smoke round 2 design G7).
 local DIRTY_ON = { "OUTFIT_ADDED", "OUTFIT_DELETED", "OUTFIT_EDITED", "OUTFIT_RENAMED", "OUTFIT_WORN",
-                   "OUTFIT_REMOVED", "INVENTORY_CHANGED", "SELECTION_CHANGED", "EM_SYNCED",
-                   "TRIGGERS_REBOUND", "PREVIEW_CHANGED" }
+                   "OUTFIT_REMOVED", "INVENTORY_CHANGED", "EM_SYNCED", "TRIGGERS_REBOUND", "PREVIEW_CHANGED" }
 
 local function wipe(t) for k in pairs(t) do t[k] = nil end end
 
@@ -59,6 +64,12 @@ local function wipe(t) for k in pairs(t) do t[k] = nil end end
 function Win.MarkDirty(wipeCache)
     if wipeCache then wipe(statusCache) end
     Win.dirty = true
+end
+
+--- Ask for the visible rows to be bound again from the cached entries (a look change, not a list
+--- change: F2). A no-op over a list already marked dirty, whose render binds them anyway.
+function Win.MarkRebind()
+    Win.rebind = true
 end
 
 --- @return table|nil the window frame, once built
@@ -74,6 +85,7 @@ end
 --- (an offset-only change: a scroll step binds 14 rows and builds nothing, PL-R-OutfitterReborn F1).
 function Win.Render()
     if not (frame and frame:IsShown()) then return end
+    Win.rebind = false
     if Win.dirty then
         Win.dirty = false
         Win.entries = NS.WindowListModel.Build(Win.collapsed, statusCache)
@@ -91,9 +103,9 @@ function Win.Render()
     selectedFooter()
 end
 
---- The dock's follow tick: draw if something marked the list.
+--- The dock's follow tick: draw if something marked the list or asked for a rebind.
 function Win.RenderIfDirty()
-    if Win.dirty then Win.Render() end
+    if Win.dirty or Win.rebind then Win.Render() end
 end
 
 --- Scroll to `n` rows down (clamped at render).
@@ -353,18 +365,21 @@ end
 function Win.Install()
     if installed then return end
     installed = true
-    NS.Skin.OnLooksChanged(function() Win.MarkDirty(false) end)
+    NS.Skin.OnLooksChanged(Win.MarkRebind)
     local bus = NS.NewBusTarget()
     if not bus then return end
     for _, key in ipairs(DIRTY_ON) do
         bus:RegisterMessage(NS.MSG[key], function() Win.MarkDirty(true) end)
     end
-    bus:RegisterMessage(NS.MSG.STACK_CHANGED, function() Win.MarkDirty(false) end)
-    -- auto.enabled dims the trigger marks; an Outfit Window row (smoke round 3 E11) changes the
-    -- sections or the marks the list draws; the default outfit icon (IC-OR) the art of a row with none.
+    bus:RegisterMessage(NS.MSG.STACK_CHANGED, Win.MarkRebind)
+    bus:RegisterMessage(NS.MSG.SELECTION_CHANGED, Win.MarkRebind)
+    -- auto.enabled dims the trigger marks and the default outfit icon (IC-OR) is the art of a row with
+    -- none: a rebind. An Outfit Window row (smoke round 3 E11) changes the sections or the marks the
+    -- list draws: a rebuild.
     bus:RegisterMessage(NS.MSG.SETTINGS_CHANGED, function(_, path)
-        if path == "auto.enabled" or path == "outfits.defaultIcon"
-            or (type(path) == "string" and path:find("^window%.")) then
+        if path == "auto.enabled" or path == "outfits.defaultIcon" then
+            Win.MarkRebind()
+        elseif type(path) == "string" and path:find("^window%.") then
             Win.MarkDirty(false)
         end
     end)

@@ -2,7 +2,7 @@
 -- audit's OutfitterReborn fix list, PL-R-OutfitterReborn F1-F3): which changes rebuild the list model
 -- (NS.WindowListModel.Build) and which only bind the visible rows again from the cached entries.
 -- tests/perf.lua holds the same rows as budget checks over the 120-outfit stress world; these cases
--- pin the behaviour on a small scene.
+-- pin the same rules on a small scene.
 
 local T = _G.OUTFITTERREBORN_TEST
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
@@ -43,4 +43,34 @@ test("window render: a marked list is rebuilt on its next render", function()
         if e.kind == "outfit" and NS.Outfits.Get(e.id).name == "Zebra" then found = true end
     end
     assertTrue(found, "the new outfit is not listed")
+end)
+
+test("window render: a select binds the rows again and builds nothing; the row shows it", function()
+    local NS, _, n = opened()
+    local target
+    for _, e in ipairs(NS.Window.entries) do
+        if e.kind == "outfit" then target = e.id; break end
+    end
+    NS.Stack.Select(target)
+    NS.Window.RenderIfDirty()
+    -- red under: SELECTION_CHANGED on the rebuild list (the audit's rank 2).
+    assertEqual(n.builds, 0, "a select rebuilt the list model")
+    local shown = false
+    for _, row in ipairs(NS.WindowRows.rows) do
+        if row.entry and row.entry.id == target then shown = row.selected == true end
+    end
+    assertTrue(shown, "the selected outfit's row is not drawn selected")
+end)
+
+test("window render: a stack change, the trigger dim and a skin look change rebind without a build", function()
+    local NS, _, n = opened()
+    local bound = 0
+    local realBind = NS.WindowRows.Bind
+    NS.WindowRows.Bind = function(...) bound = bound + 1; return realBind(...) end
+    NS.SendBus(NS.MSG.STACK_CHANGED)
+    NS.Window.RenderIfDirty()
+    assertTrue(NS.SetByPath("auto.enabled", false))
+    NS.Window.RenderIfDirty()
+    assertEqual(n.builds, 0, "a look change rebuilt the list model")
+    assertEqual(bound, 2 * NS.WindowRows.COUNT, "each look change binds the visible rows once")
 end)

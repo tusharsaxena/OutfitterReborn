@@ -369,9 +369,9 @@ end
 --
 -- THE WINDOW'S TRANSITIONS (PL-R-OutfitterReborn step 3, the audit's ranks 1, 2, 4, 6 and 8), each
 -- added with the fix that brings it under budget (the kit cannot mark a check expected-OVER), and
--- its commit body has the before and after: the scroll step (F1).
+-- its commit body has the before and after: the scroll step (F1) and a select (F2).
 --
--- NOT HERE YET, held back to their fixes: the fold, a select, a dirty repaint after an inventory
+-- NOT HERE YET, held back to their fixes: the fold, a dirty repaint after an inventory
 -- change, a close-and-reopen and test mode's stop (each a full list rebuild with both bag walks,
 -- 15-54 ms offline before F2/F3), the Outfits broker's hover menu (rank 8), the genetic optimizer's
 -- 20 ms resume (rank 3, a stepped check) and the simple Rebuild's one-frame scoring (rank 5).
@@ -390,14 +390,18 @@ local BUDGET_CLIENT = (os.getenv("KA0S_KIT_CLIENT") == "forever") and "forever" 
 -- up to the hundred, a count rounded down, so a small count (one build, 14 rows) stays exact. Every
 -- figure is deterministic under the mock. A count that has to grow moves its row in the same commit,
 -- and the commit says why. Lower them freely.
+-- HISTORY. F2 (2026-12-20): Retail's outfitMenuFirstOpen and iconBrowserFirstOpen bytes re-pinned
+-- (up 4-11%) when windowSelect went in before them: its first select builds the slot drawer, and a
+-- first open's bytes count the one-time table growth earlier checks did or did not cause.
 local BUDGET_CEIL = {
     retail = {
         windowFirstOpen          = { bytes = 3397200, api = 1798, rows = 14, bagReads = 163, builds = 1, frames = 127 },
         windowScroll             = { bytes = 37200, api = 142, rows = 14, bagReads = 0, builds = 0, frames = 0 },
+        windowSelect             = { bytes = 875400, api = 413, rows = 14, bagReads = 0, builds = 0, frames = 37 },
         barFirstShow             = { bytes = 8083100, api = 1650, rows = 0, bagReads = 0, builds = 0, frames = 651 },
         barRender                = { bytes = 117700, api = 69, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         testModeStart            = { bytes = 40400, api = 117, rows = 14, bagReads = 0, builds = 1, frames = 1 },
-        outfitMenuFirstOpen      = { bytes = 584000, api = 135, rows = 0, bagReads = 0, builds = 0, frames = 20 },
+        outfitMenuFirstOpen      = { bytes = 646700, api = 135, rows = 0, bagReads = 0, builds = 0, frames = 20 },
         outfitMenuOpen           = { bytes = 265000, api = 111, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         newOutfitDialogFirstOpen = { bytes = 364400, api = 129, rows = 0, bagReads = 0, builds = 0, frames = 18 },
         newOutfitDialogReopen    = { bytes = 9500, api = 2, rows = 0, bagReads = 0, builds = 0, frames = 0 },
@@ -405,7 +409,7 @@ local BUDGET_CEIL = {
         triggerDialogReopen      = { bytes = 8200, api = 2, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         rebuildDialogFirstOpen   = { bytes = 301000, api = 86, rows = 0, bagReads = 0, builds = 0, frames = 17 },
         rebuildDialogReopen      = { bytes = 4200, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0 },
-        iconBrowserFirstOpen     = { bytes = 1522000, api = 399, rows = 0, bagReads = 0, builds = 0, frames = 108 },
+        iconBrowserFirstOpen     = { bytes = 1580400, api = 399, rows = 0, bagReads = 0, builds = 0, frames = 108 },
         iconBrowserReopen        = { bytes = 75000, api = 55, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         reportDiagnostics        = { bytes = 459100, api = 202, rows = 0, bagReads = 0, builds = 0, frames = 16, chat = 2, lines = 115 },
         reportList               = { bytes = 50100, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 89, lines = 0 },
@@ -415,6 +419,7 @@ local BUDGET_CEIL = {
     forever = {
         windowFirstOpen          = { bytes = 3412400, api = 1795, rows = 14, bagReads = 163, builds = 1, frames = 127 },
         windowScroll             = { bytes = 38700, api = 147, rows = 14, bagReads = 0, builds = 0, frames = 0 },
+        windowSelect             = { bytes = 1006200, api = 440, rows = 14, bagReads = 0, builds = 0, frames = 41 },
         barFirstShow             = { bytes = 8069100, api = 1650, rows = 0, bagReads = 0, builds = 0, frames = 651 },
         barRender                = { bytes = 113900, api = 69, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         testModeStart            = { bytes = 42500, api = 117, rows = 14, bagReads = 0, builds = 1, frames = 1 },
@@ -523,6 +528,15 @@ do
             if Win.offset >= 10 then down = false elseif Win.offset <= 0 then down = true end
         end, ceilings = ceil("windowScroll") })
     Win.SetOffset(0)
+    after()
+    -- A select (a row click): a rebind of the visible rows (F2). The first select builds the slot
+    -- drawer's frames, so `frames` is that one-time build.
+    local pick = 0
+    B:transition("windowSelect", function()
+        pick = pick % 10 + 1
+        NSb.Stack.Select(ids[pick])
+        follow()
+    end, { iters = 10, ceilings = ceil("windowSelect") })
     after()
 
     -- ── the outfit bar (a HUD) ──────────────────────────────────────────────────────────────
