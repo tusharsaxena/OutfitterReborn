@@ -48,7 +48,7 @@ A suite gates a **commit** and a **release** (the tag) differently, so both are 
 |---|---|---|---|
 | `lint` | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | yes | yes |
 | `tests` | `lua tests/run.lua`, then `KA0S_KIT_CLIENT=forever lua tests/run.lua` | yes, both profiles | yes, both profiles |
-| `perf` | `lua tests/perf.lua` | no, recorded only | yes, at `pass` (a `skip` is not evaluated) |
+| `perf` | `lua tests/perf.lua`, then `KA0S_KIT_CLIENT=forever lua tests/perf.lua` (the frame-budget ceilings are per profile, [performance.md](performance.md#frame-budgets)) | no, recorded only | yes, at `pass` (a `skip` is not evaluated) |
 | `complexity` | `bash tests/_kit/run-automated-tests.sh --suite complexity` | no, recorded only | yes, at `pass` with zero functions above CCN 15 |
 
 The release is gated on all four at `pass` plus zero functions above CCN 15, `blindFiles` at 0 and a

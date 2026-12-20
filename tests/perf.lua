@@ -2,10 +2,13 @@
 --
 --   lua tests/perf.lua [--out <path>] [--label <text>]
 --
--- OUTSIDE THE GREEN GATE: `lua tests/run.lua` never runs it, and no commit depends on it. It asserts
--- only deterministic quantities, bytes allocated per iteration and bracket notes per iteration, each
--- measured loop isolated by a full collect on either side with the collector stopped inside it.
--- Timings are printed for orientation only: compare scenarios within a run, never across machines.
+-- OUTSIDE THE GREEN GATE: `lua tests/run.lua` never runs it, and no commit depends on it. Its
+-- scenarios assert only deterministic quantities, bytes allocated per iteration and bracket notes per
+-- iteration, each measured loop isolated by a full collect on either side with the collector stopped
+-- inside it. Their timings are printed for orientation only: compare scenarios within a run, never
+-- across machines. THE FRAME-BUDGET CHECKS after them (performance-§13, the section headed "frame
+-- budgets") are the one place wall clock is judged: against the owner's budgets times the kit's
+-- machine factor (tests/_kit/perf_budget.lua), beside deterministic counts with strict ceilings.
 --
 -- THE SCENARIOS (P4.31), each measured with capture OFF and ON on a whole addon of its own. Their
 -- drivers are tests/perf_scenes.lua's, which tests/test_perf_harness.lua proves reach their buckets:
@@ -158,7 +161,10 @@ end
 
 -- The client's load and login, as tests/run.lua's T.load gives it: `o.mutate(mocks)` runs before
 -- anything loads, and PLAYER_LOGIN reaches the skin library's retry frame beside OnEnable. `o.strip`
--- is the instrumentation-absent arm's source transform (Scenes.ABSENT).
+-- is the instrumentation-absent arm's source transform (Scenes.ABSENT). `o.holdPicker` holds the
+-- login's first-run skin picker while the timers fire, as tests/run.lua's T.load does: shown, it
+-- enters test mode (skinning-§10) and builds the outfit window before anything is measured. The
+-- budget world needs a window not yet built; the scenarios above keep the load they were pinned on.
 local function loadInstance(o)
     o = o or {}
     local mocks = mockmod.build()
@@ -174,7 +180,10 @@ local function loadInstance(o)
     local retry = skin and skin.__euiEventFrame
     if retry and retry.__fire then retry:__fire("OnEvent", "PLAYER_LOGIN") end
     AceAddon:EnableAddon(NS)
+    local show = NS.MaybeShowSkinPicker
+    if o.holdPicker then NS.MaybeShowSkinPicker = function() end end
     if mocks.__fireTimers then mocks.__fireTimers() end
+    NS.MaybeShowSkinPicker = show
     return { NS = NS, mocks = mocks }
 end
 
@@ -325,6 +334,259 @@ do
     end
 end
 
+-- ── frame budgets (performance-§13, LibKa0s#149) ────────────────────────────────────────────────
+--
+-- The budget checks go through the kit's tests/_kit/perf_budget.lua, which prints one `budget:` line
+-- each (the shape run-automated-tests.sh records) and judges two ways: wall clock against the owner's
+-- budgets (first open 50 ms, a transition, repaint or any other frame 16 ms) times the kit's machine
+-- factor, and the DETERMINISTIC figures strictly against BUDGET_CEIL below. A breach exits 1.
+--
+-- THE WORLD. One stress instance (01_AUDIT.md's OutfitterReborn row, F7): the `geared` Warrior with
+-- five full 16-slot bags of invented fixture gear (80 bag slots) and BUDGET_OUTFITS outfits, clones of
+-- the worn set with every third one an accessory (the Head slot alone), so the list has two long
+-- categories and every bag walk reads 80 slots. Every item is tests/fixtures/items.lua's.
+--
+-- THE COUNTERS every check samples:
+--   api      client API calls: every function the instance's mock client publishes, and every
+--            function member of its C_* tables, wrapped by PB.countCalls (frame methods are not
+--            counted, as performance-§9 has it). A file that captured a client function in a
+--            load-time local is not counted; the count is a regression line, not a census.
+--   frames   CreateFrame calls (counted inside the API wrap, so `api` includes them).
+--   builds   list model builds (NS.WindowListModel.Build): a full rebuild of the window's entries.
+--   rows     window rows bound (NS.WindowRows.Bind), one a visible row per render.
+--   bagReads bag-slot item reads (NS.ItemInfo.FromBag): what a rebuild's bag walks cost.
+-- Report verbs add `lines` (debug console lines, the library's REPORT_SYNC_LINES is the line past
+-- which a report should step) and `chat` (chat lines).
+--
+-- COVERED: the outfit window's first open; test mode's start (a transition, S-4); the outfit menu's
+-- first open and a later one; the new-outfit, trigger and rebuild dialogs' first opens and reopens;
+-- the icon browser's first open through the host's lease (its host tabs' lists are built here) and a
+-- reopen; the outfit bar's first show and a later render; the report
+-- verbs `diagnostics`, `list`, `zone` and `missing` (the last over an open bank). The settings pages
+-- are the library's schema renderer with the library's IconChooser and skin picker, and no host-built
+-- list, maker or custom widget, so they have no check here (the library's own perf covers them).
+--
+-- NOT HERE YET, held back to step 3 of PL-R-OutfitterReborn with their fix (the kit cannot mark a
+-- check expected-OVER). Every one is a full list-model rebuild today, measured on this world at
+-- 20-22 ms offline, over the 16 ms frame budget before the machine factor: the close-and-reopen and
+-- test mode's stop (the status cache wiped, both bag walks), and the rows the audit ranks over
+-- budget, the scroll step (rank 1), the dirty repaint after a select, wear or inventory change
+-- (rank 2) and the fold (rank 4). Also held: the Outfits broker's hover menu (rank 8: a Missing per
+-- outfit, a sort per category and about 114 frames a hover, 7-17 ms offline), the genetic
+-- optimizer's 20 ms resume (rank 3, a stepped check) and the simple Rebuild's one-frame scoring
+-- (rank 5).
+
+local PB = dofile(root .. "/tests/_kit/perf_budget.lua")
+
+local BUDGET_OUTFITS = 120
+local BUDGET_GEAR = { "boe_legs", "warbound_cloak", "greatsword", "staff", "sword_1h_b", "ring_plain_a",
+                      "ring_plain_b", "trinket_use", "trinket_passive", "dagger_offhand", "shield",
+                      "tome_holdable", "greataxe", "bow_ranged", "chest_champion", "mace_mainhand" }
+local BUDGET_ITEMS = dofile(root .. "/tests/fixtures/items.lua").db
+local BUDGET_CLIENT = (os.getenv("KA0S_KIT_CLIENT") == "forever") and "forever" or "retail"
+
+-- THE CEILINGS, one row per check and kit profile: the figures measured when the checks were added
+-- (PL-R-OutfitterReborn, 2026-12-20, nine runs per profile identical) plus about 2%: bytes rounded
+-- up to the hundred, a count rounded down, so a small count (one build, 14 rows) stays exact. Every
+-- figure is deterministic under the mock. A count that has to grow moves its row in the same commit,
+-- and the commit says why. Lower them freely.
+local BUDGET_CEIL = {
+    retail = {
+        windowFirstOpen          = { bytes = 3397200, api = 1798, rows = 14, bagReads = 163, builds = 1, frames = 127 },
+        barFirstShow             = { bytes = 8083100, api = 1650, rows = 0, bagReads = 0, builds = 0, frames = 651 },
+        barRender                = { bytes = 117700, api = 69, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        testModeStart            = { bytes = 40400, api = 117, rows = 14, bagReads = 0, builds = 1, frames = 1 },
+        outfitMenuFirstOpen      = { bytes = 584000, api = 135, rows = 0, bagReads = 0, builds = 0, frames = 20 },
+        outfitMenuOpen           = { bytes = 265000, api = 111, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        newOutfitDialogFirstOpen = { bytes = 364400, api = 129, rows = 0, bagReads = 0, builds = 0, frames = 18 },
+        newOutfitDialogReopen    = { bytes = 9500, api = 2, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        triggerDialogFirstOpen   = { bytes = 297400, api = 98, rows = 0, bagReads = 0, builds = 0, frames = 16 },
+        triggerDialogReopen      = { bytes = 8200, api = 2, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        rebuildDialogFirstOpen   = { bytes = 301000, api = 86, rows = 0, bagReads = 0, builds = 0, frames = 17 },
+        rebuildDialogReopen      = { bytes = 4200, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        iconBrowserFirstOpen     = { bytes = 1522000, api = 399, rows = 0, bagReads = 0, builds = 0, frames = 108 },
+        iconBrowserReopen        = { bytes = 75000, api = 55, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        reportDiagnostics        = { bytes = 459100, api = 202, rows = 0, bagReads = 0, builds = 0, frames = 16, chat = 2, lines = 115 },
+        reportList               = { bytes = 50100, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 89, lines = 0 },
+        reportZone               = { bytes = 6000, api = 9, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 7 },
+        reportMissing            = { bytes = 389700, api = 14, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 14 },
+    },
+    forever = {
+        windowFirstOpen          = { bytes = 3412400, api = 1795, rows = 14, bagReads = 163, builds = 1, frames = 127 },
+        barFirstShow             = { bytes = 8069100, api = 1650, rows = 0, bagReads = 0, builds = 0, frames = 651 },
+        barRender                = { bytes = 113900, api = 69, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        testModeStart            = { bytes = 42500, api = 117, rows = 14, bagReads = 0, builds = 1, frames = 1 },
+        outfitMenuFirstOpen      = { bytes = 527300, api = 141, rows = 0, bagReads = 0, builds = 0, frames = 21 },
+        outfitMenuOpen           = { bytes = 193800, api = 116, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        newOutfitDialogFirstOpen = { bytes = 396100, api = 144, rows = 0, bagReads = 0, builds = 0, frames = 20 },
+        newOutfitDialogReopen    = { bytes = 9000, api = 6, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        triggerDialogFirstOpen   = { bytes = 292700, api = 99, rows = 0, bagReads = 0, builds = 0, frames = 16 },
+        triggerDialogReopen      = { bytes = 7200, api = 3, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        rebuildDialogFirstOpen   = { bytes = 297800, api = 86, rows = 0, bagReads = 0, builds = 0, frames = 17 },
+        rebuildDialogReopen      = { bytes = 4600, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        iconBrowserFirstOpen     = { bytes = 1557000, api = 399, rows = 0, bagReads = 0, builds = 0, frames = 108 },
+        iconBrowserReopen        = { bytes = 71900, api = 55, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        reportDiagnostics        = { bytes = 414200, api = 205, rows = 0, bagReads = 0, builds = 0, frames = 16, chat = 2, lines = 115 },
+        reportList               = { bytes = 50100, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 89, lines = 0 },
+        reportZone               = { bytes = 6000, api = 9, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 7 },
+        reportMissing            = { bytes = 331600, api = 14, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 14 },
+    },
+}
+local function ceil(name) return BUDGET_CEIL[BUDGET_CLIENT][name] end
+
+local B
+do
+    local bagSlots = {}
+    for bag = 0, 4 do
+        local items = {}
+        for slot = 1, 16 do items[slot] = BUDGET_GEAR[(bag * 16 + slot - 1) % #BUDGET_GEAR + 1] end
+        bagSlots[bag] = bag == 0 and { items = items } or { bag = "bag_backpack16", items = items }
+    end
+    -- Scenes.world's load with the first-run picker held (loadInstance's holdPicker), so the window is
+    -- not built until the first-open check builds it, and test mode is off.
+    local installPaint = dofile(root .. "/tests/_kit/mock_paint.lua")
+    local inst = loadInstance({ holdPicker = true, mutate = function(Mk)
+        installPaint(Mk)
+        Mk.__gear:load("geared", { bags = bagSlots })
+    end })
+    local NSb, M = inst.NS, inst.mocks
+    M.__now = 100
+    M.__fire("PLAYER_ENTERING_WORLD")
+    Scenes.settle(M)
+    local worn = {}
+    for _, slot in ipairs(NSb.ItemData.SLOT_NAMES) do
+        local info = NSb.ItemInfo.FromSlot(slot)
+        if info then worn[slot] = NSb.ItemInfo.Snapshot(info) end
+    end
+    -- Every tenth outfit holds a helm the player does not own, so the window marks it missing and
+    -- `/or missing` has lines to write.
+    local lost = NSb.ItemInfo.Snapshot(NSb.ItemInfo.FromLink(BUDGET_ITEMS.unusable_helm.link))
+    local ids = {}
+    for i = 1, BUDGET_OUTFITS do
+        local items = (i % 3 == 0) and { HeadSlot = worn.HeadSlot } or worn
+        if i % 10 == 0 then
+            items = {}
+            for slot, item in pairs(worn) do items[slot] = item end
+            items.HeadSlot = lost
+        end
+        ids[i] = NSb.Outfits.Create(("Outfit %03d"):format(i), items)
+    end
+    M.__now = M.__now + 2
+    Scenes.settle(M)
+    Scenes.quiet(M)
+    assert(not NSb.Preview.IsActive(), "perf: the budget world logged in on test mode")
+    assert(not NSb.Dock.built, "perf: the outfit window was built before its first open")
+
+    -- The counters. CreateFrame is counted before the API wrap, so `api` counts it too.
+    local framesMade, builds, rowsBound, bagReads = 0, 0, 0, 0
+    do
+        local realCreateFrame = M.CreateFrame
+        M.CreateFrame = function(...) framesMade = framesMade + 1; return realCreateFrame(...) end
+        local LM, Rows, II = NSb.WindowListModel, NSb.WindowRows, NSb.ItemInfo
+        local realBuild, realBind, realFromBag = LM.Build, Rows.Bind, II.FromBag
+        LM.Build = function(...) builds = builds + 1; return realBuild(...) end
+        Rows.Bind = function(...) rowsBound = rowsBound + 1; return realBind(...) end
+        II.FromBag = function(...) bagReads = bagReads + 1; return realFromBag(...) end
+    end
+    local api = PB.countCalls(M)
+    B = PB.new{ counters = {
+        api      = api.count,
+        frames   = function() return framesMade end,
+        builds   = function() return builds end,
+        rows     = function() return rowsBound end,
+        bagReads = function() return bagReads end,
+    } }
+
+    local function after() Scenes.settle(M); Scenes.quiet(M) end
+
+    -- ── the outfit window ───────────────────────────────────────────────────────────────────
+    -- The first open is /or show's path on a shown character sheet: Dock.Open builds the window
+    -- (chrome, footer, 14 pooled rows with their secure children) and renders the whole list.
+    M.__world:openCharacter()
+    B:open("windowFirstOpen", function() NSb.Dock.Open() end, { ceilings = ceil("windowFirstOpen") })
+    assert(NSb.Dock.IsShown(), "perf: the outfit window did not open")
+    after()
+
+    -- ── the outfit bar (a HUD) ──────────────────────────────────────────────────────────────
+    -- Before test mode, whose start would build it. Its first show is `/or bar show`, an open: the
+    -- write, then the refresh the write schedules on a 0 s timer, run at once here (Bar.Refresh
+    -- cancels the timer). It builds one button per outfit, so on this world it is the heaviest open.
+    B:open("barFirstShow", function()
+        assert(NSb.SetByPath("bar.shown", true))
+        assert(NSb.Bar.Refresh(), "perf: the bar did not show")
+    end, { ceilings = ceil("barFirstShow") })
+    after()
+    B:frame("barRender", function() NSb.Bar.Render(NSb.Bar.LiveSource) end,
+        { iters = 10, ceilings = ceil("barRender") })
+    after()
+
+    -- ── test mode's start (a transition, S-4) ───────────────────────────────────────────────
+    -- /or test on the shown window: the strip and the sample list (the window renders on the follow
+    -- tick, so the tick is part of the start). Its stop is a full list rebuild, held back (header).
+    local driver = M.OutfitterRebornDockDriver
+    local function tick() driver:__fire("OnUpdate", NSb.Dock.FOLLOW_INTERVAL) end
+    B:transition("testModeStart", function() NSb.Preview.Start(); tick() end, {
+        iters = 10, setup = function() NSb.Preview.Stop(); tick(); after() end,
+        ceilings = ceil("testModeStart") })
+    assert(NSb.Preview.IsActive(), "perf: test mode did not start")
+    NSb.Preview.Stop()
+    tick()
+    after()
+
+    -- ── menus ───────────────────────────────────────────────────────────────────────────────
+    local anchor = M.UIParent
+    B:open("outfitMenuFirstOpen", function() assert(NSb.OutfitMenu.Open(anchor, ids[1])) end,
+        { ceilings = ceil("outfitMenuFirstOpen") })
+    B:frame("outfitMenuOpen", function() assert(NSb.OutfitMenu.Open(anchor, ids[2])) end, {
+        iters = 10, setup = function() NSb.CloseMenu(); after() end, ceilings = ceil("outfitMenuOpen") })
+    NSb.CloseMenu()
+    after()
+
+    -- ── dialogs ─────────────────────────────────────────────────────────────────────────────
+    local DIALOGS = {
+        { "newOutfitDialog", NSb.OutfitDialog, function() return NSb.OutfitDialog.OpenNew() end },
+        { "triggerDialog",   NSb.TriggerDialog, function() return NSb.TriggerDialog.Open(ids[1]) end },
+        { "rebuildDialog",   NSb.RebuildDialog, function() return NSb.RebuildDialog.Open(ids[1]) end },
+    }
+    for _, d in ipairs(DIALOGS) do
+        local name, mod, open = d[1], d[2], d[3]
+        B:open(name .. "FirstOpen", function() assert(open()) end, { ceilings = ceil(name .. "FirstOpen") })
+        B:frame(name .. "Reopen", function() assert(open()) end, {
+            iters = 10, setup = function() mod.Close("perf"); after() end, ceilings = ceil(name .. "Reopen") })
+        mod.Close("perf")
+        after()
+    end
+
+    -- ── the icon browser (the library's, leased; the host tabs' lists are the addon's) ──────
+    B:open("iconBrowserFirstOpen", function() NSb.IconBrowser.Open(ids[1]) end,
+        { ceilings = ceil("iconBrowserFirstOpen") })
+    assert(NSb.IconBrowser.IsOpen(), "perf: the icon browser did not open")
+    B:frame("iconBrowserReopen", function() NSb.IconBrowser.Open(ids[2]) end, {
+        iters = 10, setup = function() NSb.IconBrowser.Close("perf"); after() end,
+        ceilings = ceil("iconBrowserReopen") })
+    NSb.IconBrowser.Close("perf")
+    after()
+
+    -- ── report verbs ────────────────────────────────────────────────────────────────────────
+    -- Each writes its body in one frame. `missing` reads the bank, so it runs over an open one.
+    local console = NSb.DebugLog
+    local lines = function() return #console.buffer end
+    local chat = function() return #M.__printed() end
+    local REPORTS = {
+        { "reportDiagnostics", "diagnostics" },
+        { "reportList",        "list" },
+        { "reportZone",        "zone" },
+        { "reportMissing",     "missing", function() M.__gear:openBank() end },
+    }
+    for _, r in ipairs(REPORTS) do
+        if r[3] then r[3]() end
+        B:frame(r[1], function() NSb.RunVerb(r[2], "") end, {
+            iters = 5, setup = function() console:Clear(); after() end,
+            counters = { lines = lines, chat = chat }, ceilings = ceil(r[1]) })
+    end
+    console:Clear()
+end
+
 -- ── report ──────────────────────────────────────────────────────────────────────────────────────
 
 print(("Ka0s Outfitter Reborn \226\128\148 offline perf  (v%s, label '%s')"):format(tostring(NS.Version()), opts.label))
@@ -367,4 +629,14 @@ end
 
 if opts.out then writeRecord(opts.out) end
 
-os.exit(#failures == 0 and 0 or 1)
+-- The budget summary last, so its line ends the output; on any breach the kit names each on stderr.
+local budgetOver = B:finish(true)
+if budgetOver > 0 then
+    for _, rec in ipairs(B:results()) do
+        if not rec.ok then
+            io.stderr:write(("perf: %s (%s) over its budget: %s\n"):format(rec.name, rec.kind,
+                table.concat(rec.over, ", ")))
+        end
+    end
+end
+os.exit((#failures == 0 and budgetOver == 0) and 0 or 1)

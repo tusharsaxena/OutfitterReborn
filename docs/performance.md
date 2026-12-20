@@ -150,6 +150,63 @@ longer costs a step anything. The other scenarios did not move (`zoneFlips` 1180
 Each new ceiling is about 2% over its figure, as before; `triggerFanout`'s red-under (the old vararg
 table and closures, about 14.8 KB a step) now clears it by a wide margin.
 
+## Frame budgets
+
+`tests/perf.lua` also runs the frame-budget checks (performance-§13, LibKa0s#149) through the kit's
+`tests/_kit/perf_budget.lua`. Each check prints one `budget:` line and is judged two ways:
+
+- **Wall clock** against the owner's budgets (a first open 50 ms; a transition, a repaint or any other
+  frame 16 ms), times the kit's machine factor (2; `KA0S_PERF_FACTOR` widens it). The largest
+  iteration counts, never the mean.
+- **Deterministic counts** strictly against `BUDGET_CEIL`, one row per check and kit profile: bytes
+  allocated, client API calls, `CreateFrame` calls, list-model builds, window rows bound and bag-slot
+  reads, plus console and chat lines for a report verb. The ceilings are the figures measured on
+  2026-12-20 plus about 2%; nine runs per profile gave identical figures.
+
+Any breach exits 1. Run it on both kit profiles (`lua tests/perf.lua` and
+`KA0S_KIT_CLIENT=forever lua tests/perf.lua`), since the ceilings differ by client.
+
+The checks run on one stress world: the `geared` Warrior with five full 16-slot bags of fixture gear
+(80 bag slots) and 120 outfits, every third an accessory and every tenth holding a helm the player
+does not own. The login's first-run skin picker is held, so the window is not built before its first
+open and test mode is off.
+
+| Check | Kind | What it measures |
+|---|---|---|
+| `windowFirstOpen` | open | `Dock.Open` on the shown sheet: the window built (14 pooled rows) and the whole list rendered |
+| `barFirstShow` | open | `/or bar show`: the write and the bar's first refresh, one button per outfit |
+| `barRender` | frame | A later render of the live bar |
+| `testModeStart` | transition | `/or test` on the shown window: the strip and the sample list |
+| `outfitMenuFirstOpen`, `outfitMenuOpen` | open, frame | The outfit context menu, first and later |
+| `newOutfitDialog…`, `triggerDialog…`, `rebuildDialog…` | open, frame | Each dialog's first open and a reopen |
+| `iconBrowserFirstOpen`, `iconBrowserReopen` | open, frame | The library's icon browser through the host's lease, with the host tabs' lists |
+| `reportDiagnostics`, `reportList`, `reportZone`, `reportMissing` | frame | The report verbs, `missing` over an open bank |
+
+The settings pages have no check. They are drawn by the library's schema renderer, with the
+library's IconChooser and skin picker, and hold no host-built list, maker or custom widget.
+
+**Held back until their fix** (the kit cannot mark a check expected-OVER). Each of these is a full
+list-model rebuild today, 20-22 ms offline on this world, which is over the 16 ms frame budget before
+the factor:
+
+- the window's close-and-reopen and test mode's stop, both with the status cache wiped and both bag
+  walks;
+- the scroll step, the dirty repaint after a select, wear or inventory change, and the fold (the perf
+  audit's ranks 1, 2 and 4).
+
+Also held back:
+
+- the Outfits broker's hover menu (rank 8): 7-17 ms offline and about 114 frames a hover;
+- the genetic optimizer's 20 ms resume (rank 3);
+- the simple Rebuild's one-frame scoring (rank 5).
+
+**Watch:**
+
+- `/or diagnostics` writes 113 console lines in one frame, past the library's `REPORT_SYNC_LINES` of
+  100.
+- `/or bar show` with 120 outfits builds 639 frames in one frame (12-23 ms offline). That is under the
+  50 ms first-open budget offline, but the client's frame cost is not in that figure.
+
 ## Measured costs
 
 **ForeverDB: nothing.** This addon never loads or reads ForeverDB (ISF-OR-01, 2026-11-25; from
