@@ -188,7 +188,7 @@ has no row here, or a row leaves its §9.3 group or order.
 | `test_em_sync` | The Equipment Manager mirror: every set, deletions, the zero-set flake, the 31-byte names, store and restore with every setting, the pending save; the one toggle (`SetStored`: worn first and saved once the swap lands, refused in combat, at the cap and on a taken name before anything is worn, the waiting save's 10 s cancel) |
 | `test_bank` | Deposit, unique, others, withdraw and withdraw-others; bank-full; the missing report; refused closed and in combat |
 | `test_item_stats` | Stats from the item's stat tokens and level, scored under a German client; the level rule; the Pawn and WeightsWatcher sources |
-| `test_optimize` | The simple picks against the legacy capture, the seeded genetic search, cancel and stand-down, the progress lines, delivered once; the resume budget, 4 ms a resume and at most three resumes (12 ms) a frame in high speed, and the 100-child yield on a frozen clock (PL-R-OutfitterReborn F4) |
+| `test_optimize` | The simple picks against the legacy capture, the seeded genetic search, cancel and stand-down, the progress lines, delivered once; the resume budget, 4 ms a resume and at most three resumes (12 ms) a frame in high speed, and the 100-child yield on a frozen clock (PL-R-OutfitterReborn F4); Trial and Generate sharing one score cache (F5) |
 | `test_companion` | The battle-pet summon and dismiss by name, GUID and species; the blockers; the auto-summon watch and its cap |
 | `test_api` | The `API.v1` members, the case-insensitive find, an isolated raising subscriber, and the global allow-list (no `Outfitter_*` or `gOutfitter_*`) |
 

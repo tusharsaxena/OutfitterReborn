@@ -1130,7 +1130,7 @@ Total.
 - bank: MissingReport lists every outfit's missing items after the intro, or says none are missing
 - bank: MissingReport needs the bank open
 
-### test_optimize.lua (32)
+### test_optimize.lua (33)
 
 - optimize: the simple picks equal the legacy smart fixtures (STA, ITEM_LEVEL)
 - optimize: a better trinket bumps the current one to the alternate slot
@@ -1152,6 +1152,7 @@ Total.
 - optimize: exact progress messages and summary lines
 - optimize: a zero elapsed time prints a finite rate (B16)
 - optimize: STARTED and DONE bracket the genetic search, and the finished job is let go
+- optimize: Trial and Generate handed one score cache score each item once
 - optimize: a resume spends at most 4 ms; high speed at most 12 ms a frame
 - optimize: on a frozen clock a resume still yields, after 100 children (three in high speed)
 - optimize: Cancel ends the ticker and delivers nil, "canceled" once
@@ -1803,13 +1804,14 @@ Total.
 - bar menu: a bar menu already dismissed is forgotten, so a later menu is not taken for it
 - bar menu: NS.CloseMenuFrom closes only what its owner claims, and answers whether it closed
 
-### test_dialogs.lua (27)
+### test_dialogs.lua (28)
 
 - dialogs: NS.Dialogs builds a MODAL, toplevel, clamped, Escape-closed frame that saves its place
 - dialogs: CloseAll closes every open dialog and its draft writes nothing
 - new outfit: Current items is the default, and the outfit is worn at once
 - new outfit: Empty makes an outfit with no items
 - new outfit: Best for <stat> builds from the optimizer and keeps the stat; an unknown stat refuses
+- new outfit: Best for <stat> hands Trial and Generate one score cache (one score pass a click)
 - new outfit: a disabled Done looks like a disabled button under every skin, enabled it is the primary (FB-OR-03)
 - new outfit: a used name is refused with the error line, and Done waits for a name
 - new outfit: a trigger fills an empty or auto-filled name, and one with params opens its settings
@@ -2196,7 +2198,7 @@ Total.
 | test_stack.lua | 27 |
 | test_em_sync.lua | 27 |
 | test_bank.lua | 15 |
-| test_optimize.lua | 32 |
+| test_optimize.lua | 33 |
 | test_triggers.lua | 26 |
 | test_trigger_binder.lua | 19 |
 | test_no_loadstring.lua | 4 |
@@ -2225,7 +2227,7 @@ Total.
 | test_window_settings.lua | 22 |
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 35 |
-| test_dialogs.lua | 27 |
+| test_dialogs.lua | 28 |
 | test_fade.lua | 19 |
 | test_trigger_dialog.lua | 11 |
 | test_diagnostics.lua | 12 |
@@ -2246,4 +2248,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1860** |
+| **Total** | **1862** |

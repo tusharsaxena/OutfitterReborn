@@ -15,7 +15,9 @@ local _, NS = ...
 --
 -- THE CANDIDATES are the cache's items that are not an unbound BoE, that the player can use, and that
 -- no row drops (NS.Stats answers nil for an item above the player's level: not a candidate, never
--- scored 0). Scores are cached on the job (job.scores, weak) for its length.
+-- scored 0). Scores are cached on the job (job.scores, weak) for its length; a caller that runs Trial
+-- and then Generate on one click hands both the same table (opts.scores), so each item is scored
+-- once (the new-outfit dialog's stat build, PL-R-OutfitterReborn F5).
 --
 -- THE WEAPONS. A one-hander pairs on its meta slot (Weapon0/Weapon1), a two-hander on TwoHandSlot
 -- (unless gripped, when it pairs like a one-hander). The pairs tried are the legacy six, or three for
@@ -246,7 +248,8 @@ end
 local function newJob(name, rows, resolved, opts, onDone)
     return { name = name, cfg = rows, rows = resolved, complex = isComplex(rows, resolved),
              statName = NS.Stats.ConfigName(rows), allowEmpty = opts.allowEmpty == true,
-             highSpeed = opts.highSpeed == true, onDone = onDone, scores = setmetatable({}, WEAK_KEYS) }
+             highSpeed = opts.highSpeed == true, onDone = onDone,
+             scores = opts.scores or setmetatable({}, WEAK_KEYS) }
 end
 
 local function startGenetic(job, rng)
@@ -272,7 +275,7 @@ local function startGenetic(job, rng)
 end
 
 --- Build an outfit named `name` for `cfg` from the inventory.
---- `opts = { cache = Inv.Cache(), allowEmpty, highSpeed, rng = math.random }`.
+--- `opts = { cache = Inv.Cache(), allowEmpty, highSpeed, rng = math.random, scores = <weak table> }`.
 --- The result reaches `onDone(items|nil, reason)` exactly once (see the header).
 --- @return table|nil job, string|nil refusal
 function Opt.Generate(name, cfg, opts, onDone)
@@ -291,14 +294,17 @@ function Opt.Generate(name, cfg, opts, onDone)
 end
 
 --- The new-outfit dialog's check: whether a simple cfg finds any item. A complex cfg is not tried
---- (true), as the legacy dialog did not try one.
+--- (true), as the legacy dialog did not try one. `opts.scores` (a weak table) keeps the scores for a
+--- Generate that follows on the same click.
+--- @param cfg table
+--- @param opts table|nil  { scores = <weak table> }
 --- @return boolean ok, string|nil message  the localized warning or refusal
-function Opt.Trial(cfg)
+function Opt.Trial(cfg, opts)
     local rows = normalize(cfg)
     local resolved, err = resolve(rows)
     if not resolved then return false, err end
     if isComplex(rows, resolved) then return true end
-    local job = { scores = setmetatable({}, WEAK_KEYS) }
+    local job = { scores = (opts and opts.scores) or setmetatable({}, WEAK_KEYS) }
     local found = simple(resolved[1].stat, job, candidates(NS.Inventory.Cache(), resolved, job))
     if next(found) ~= nil then return true end
     return false, L["Warning: None of your items have that attribute"]

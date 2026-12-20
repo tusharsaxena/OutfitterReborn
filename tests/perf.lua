@@ -374,8 +374,9 @@ end
 --
 -- THE GENETIC OPTIMIZER (rank 3, F4): one stepped check, the search run to its end one tick a frame.
 --
--- NOT HERE YET, held back to their fixes: the Outfits broker's hover menu (rank 8) and the simple
--- Rebuild's one-frame scoring (rank 5).
+-- THE SIMPLE SEARCH (rank 5, F5): the new-outfit dialog's stat build, Trial and the search in one frame.
+--
+-- NOT HERE YET, held back to its fix: the Outfits broker's hover menu (rank 8).
 
 local PB = dofile(root .. "/tests/_kit/perf_budget.lua")
 
@@ -420,6 +421,7 @@ local BUDGET_CEIL = {
         iconBrowserFirstOpen     = { bytes = 1580400, api = 399, rows = 0, bagReads = 0, builds = 0, frames = 108 },
         iconBrowserReopen        = { bytes = 75000, api = 55, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         optimizeResume           = { bytes = 46752900, api = 29471, rows = 0, bagReads = 0, builds = 0, frames = 0, steps = 289, children = 29197 },
+        statBuild                = { bytes = 99900, api = 412, rows = 0, bagReads = 0, builds = 0, frames = 0, scores = 94 },
         reportDiagnostics        = { bytes = 459100, api = 202, rows = 0, bagReads = 0, builds = 0, frames = 16, chat = 2, lines = 115 },
         reportList               = { bytes = 50100, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 89, lines = 0 },
         reportZone               = { bytes = 6000, api = 9, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 7 },
@@ -447,6 +449,7 @@ local BUDGET_CEIL = {
         iconBrowserFirstOpen     = { bytes = 1557000, api = 399, rows = 0, bagReads = 0, builds = 0, frames = 108 },
         iconBrowserReopen        = { bytes = 71900, api = 55, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         optimizeResume           = { bytes = 47380900, api = 29758, rows = 0, bagReads = 0, builds = 0, frames = 0, steps = 292, children = 29478 },
+        statBuild                = { bytes = 100600, api = 381, rows = 0, bagReads = 0, builds = 0, frames = 0, scores = 94 },
         reportDiagnostics        = { bytes = 414200, api = 205, rows = 0, bagReads = 0, builds = 0, frames = 16, chat = 2, lines = 115 },
         reportList               = { bytes = 50100, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 89, lines = 0 },
         reportZone               = { bytes = 6000, api = 9, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 7 },
@@ -657,6 +660,23 @@ do
         end,
         counters = { children = function() return gaJob and gaJob.generated or 0 end },
         ceilings = ceil("optimizeResume") })
+    after()
+
+    -- ── the simple search (rank 5, F5) ──────────────────────────────────────────────────────
+    -- The new-outfit dialog's "Best for <stat>" click: Optimize.Trial, then the simple search in the
+    -- same frame, one score cache handed to both (as modules/Dialog_Outfit.lua does). `scores` counts
+    -- the stat's own reads: one per candidate, not two.
+    local sta = NSb.Stats.Get("STA")
+    local scoreReads, realScore = 0, sta.score
+    sta.score = function(...) scoreReads = scoreReads + 1; return realScore(...) end
+    B:frame("statBuild", function()
+        local cache = setmetatable({}, { __mode = "k" })
+        assert(NSb.Optimize.Trial({ { stat = "STA" } }, { scores = cache }), "perf: no item has STA")
+        local got
+        NSb.Optimize.Generate("Stamina", { { stat = "STA" } }, { scores = cache }, function(items) got = items end)
+        assert(got, "perf: the simple search delivered nothing")
+    end, { iters = 5, counters = { scores = function() return scoreReads end }, ceilings = ceil("statBuild") })
+    sta.score = realScore
     after()
 
     -- ── report verbs ────────────────────────────────────────────────────────────────────────
