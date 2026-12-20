@@ -44,7 +44,7 @@ local _, NS = ...
 -- is a host live verb (settings/Slash.lua).
 --
 -- CALLS (at call time): NS.Stack.Top/IsWorn/Wear/Remove/CurrentLabel, NS.Outfits.Get/Categories,
--- NS.WindowListModel.SortedIds/Status/LABEL, NS.WindowRows.STATUS_TOKEN, NS.OutfitIcon,
+-- NS.WindowListModel.CachedSortedIds/Status/StatusCache/LABEL, NS.WindowRows.STATUS_TOKEN, NS.OutfitIcon,
 -- NS.Popups.ShowSetCurrent, NS.OpenMenu/CloseMenu, NS.IconText, NS.RunVerb, NS.Dock.Open/Toggle,
 -- NS.SkinColor/SkinEscape.
 
@@ -180,10 +180,12 @@ local function listed(id)
     return not off and not hidden
 end
 
---- The listed outfits of a category, in the window's order.
+--- The listed outfits of a category, in the window's order: the list model's kept order and, below,
+--- its kept statuses, so a hover sorts and reads nothing the window already has (PL-R-OutfitterReborn
+--- F7; the window's bus receivers drop them on an outfit or inventory change).
 local function listedIds(cat)
     local out = {}
-    for _, id in ipairs(NS.WindowListModel.SortedIds(cat)) do
+    for _, id in ipairs(NS.WindowListModel.CachedSortedIds(cat)) do
         if listed(id) then out[#out + 1] = id end
     end
     return out
@@ -197,7 +199,8 @@ local function fill(root)
     local open = root:CreateButton(L["Open outfit window"], openWindow)
     if down then open:SetEnabled(false) end
     root:CreateCheckbox(L["Automatic changes"], autoOn, toggleAuto)
-    local LM, statusCache = NS.WindowListModel, {}
+    local LM = NS.WindowListModel
+    local statusCache = LM.StatusCache()
     for _, cat in ipairs(NS.Outfits.Categories()) do
         local ids = listedIds(cat)
         if #ids > 0 then

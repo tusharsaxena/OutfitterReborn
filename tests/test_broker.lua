@@ -78,6 +78,27 @@ test("broker: a worn outfit's row drops its status color, so the selected color 
     assertTrue(cloak.label:find(NS.SkinEscape("of.outfit.missing") .. "Cloak", 1, true) ~= nil, cloak.label)
 end)
 
+test("broker: the hover shares the window's kept statuses and order (PL-R-OutfitterReborn F7)", function()
+    local NS, M, ctl = scene()
+    outfits(NS)
+    open(M, ctl)
+    NS.CloseMenu()
+    local statuses, sorts = 0, 0
+    local status, sorted = NS.Outfits.Status, NS.WindowListModel.SortedIds
+    NS.Outfits.Status = function(...) statuses = statuses + 1; return status(...) end
+    NS.WindowListModel.SortedIds = function(...) sorts = sorts + 1; return sorted(...) end
+    open(M, ctl)
+    NS.CloseMenu()
+    -- red under: the hover building a fresh status cache and sorting every category each time (the
+    -- perf audit's rank 8).
+    assertEqual(statuses, 0, "a second hover recomputed the statuses")
+    assertEqual(sorts, 0, "a second hover sorted the outfits again")
+    NS.SendBus(NS.MSG.INVENTORY_CHANGED, false, true)
+    open(M, ctl)
+    assertTrue(statuses > 0, "an inventory change kept the hover's old statuses")
+    assertEqual(sorts, 0, "an inventory change sorted the outfits again")
+end)
+
 test("broker: a data source named OutfitterRebornOutfits exists and is not on the minimap", function()
     local NS, M = scene()
     local obj = object(M)

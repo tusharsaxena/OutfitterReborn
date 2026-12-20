@@ -376,7 +376,7 @@ end
 --
 -- THE SIMPLE SEARCH (rank 5, F5): the new-outfit dialog's stat build, Trial and the search in one frame.
 --
--- NOT HERE YET, held back to its fix: the Outfits broker's hover menu (rank 8).
+-- THE BROKER HOVER (rank 8, F7): the Outfits broker's menu, from the list model's kept order and statuses.
 
 local PB = dofile(root .. "/tests/_kit/perf_budget.lua")
 
@@ -400,6 +400,9 @@ local BUDGET_CLIENT = (os.getenv("KA0S_KIT_CLIENT") == "forever") and "forever" 
 -- outfit into view reads its status then; windowFirstOpen lowered (one bag walk, half the reads).
 -- F6 (2026-12-20): outfitMenuOpen lowered (api 111 -> 102, 116 -> 107): the Title submenu reads the
 -- kept title list, not the client's every title id (five in this world, over 900 on Retail).
+-- F7 (2026-12-20): the three dialogs' first-open bytes re-pinned back up to their values before F3
+-- (newOutfitDialogFirstOpen, triggerDialogFirstOpen, rebuildDialogFirstOpen, up 3-23%): brokerHover
+-- went in before them, and its menu grows the tables those first opens otherwise grew themselves.
 local BUDGET_CEIL = {
     retail = {
         windowFirstOpen          = { bytes = 2902900, api = 1373, rows = 14, bagReads = 81, builds = 1, frames = 127 },
@@ -414,11 +417,12 @@ local BUDGET_CEIL = {
         testModeStop             = { bytes = 136100, api = 278, rows = 28, bagReads = 0, builds = 2, frames = 0 },
         outfitMenuFirstOpen      = { bytes = 646700, api = 135, rows = 0, bagReads = 0, builds = 0, frames = 20 },
         outfitMenuOpen           = { bytes = 264300, api = 102, rows = 0, bagReads = 0, builds = 0, frames = 0 },
-        newOutfitDialogFirstOpen = { bytes = 364400, api = 129, rows = 0, bagReads = 0, builds = 0, frames = 18 },
+        brokerHover              = { bytes = 414800, api = 623, rows = 0, bagReads = 0, builds = 0, frames = 0, statuses = 0 },
+        newOutfitDialogFirstOpen = { bytes = 448300, api = 129, rows = 0, bagReads = 0, builds = 0, frames = 18 },
         newOutfitDialogReopen    = { bytes = 9500, api = 2, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         triggerDialogFirstOpen   = { bytes = 297400, api = 98, rows = 0, bagReads = 0, builds = 0, frames = 16 },
         triggerDialogReopen      = { bytes = 8200, api = 2, rows = 0, bagReads = 0, builds = 0, frames = 0 },
-        rebuildDialogFirstOpen   = { bytes = 301000, api = 86, rows = 0, bagReads = 0, builds = 0, frames = 17 },
+        rebuildDialogFirstOpen   = { bytes = 317800, api = 86, rows = 0, bagReads = 0, builds = 0, frames = 17 },
         rebuildDialogReopen      = { bytes = 4200, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         iconBrowserFirstOpen     = { bytes = 1580400, api = 399, rows = 0, bagReads = 0, builds = 0, frames = 108 },
         iconBrowserReopen        = { bytes = 75000, api = 55, rows = 0, bagReads = 0, builds = 0, frames = 0 },
@@ -442,9 +446,10 @@ local BUDGET_CEIL = {
         testModeStop             = { bytes = 134300, api = 272, rows = 28, bagReads = 0, builds = 2, frames = 0 },
         outfitMenuFirstOpen      = { bytes = 527300, api = 141, rows = 0, bagReads = 0, builds = 0, frames = 21 },
         outfitMenuOpen           = { bytes = 193100, api = 107, rows = 0, bagReads = 0, builds = 0, frames = 0 },
-        newOutfitDialogFirstOpen = { bytes = 396100, api = 144, rows = 0, bagReads = 0, builds = 0, frames = 20 },
+        brokerHover              = { bytes = 413800, api = 623, rows = 0, bagReads = 0, builds = 0, frames = 0, statuses = 0 },
+        newOutfitDialogFirstOpen = { bytes = 396500, api = 144, rows = 0, bagReads = 0, builds = 0, frames = 20 },
         newOutfitDialogReopen    = { bytes = 9000, api = 6, rows = 0, bagReads = 0, builds = 0, frames = 0 },
-        triggerDialogFirstOpen   = { bytes = 292700, api = 99, rows = 0, bagReads = 0, builds = 0, frames = 16 },
+        triggerDialogFirstOpen   = { bytes = 309400, api = 99, rows = 0, bagReads = 0, builds = 0, frames = 16 },
         triggerDialogReopen      = { bytes = 7200, api = 3, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         rebuildDialogFirstOpen   = { bytes = 297800, api = 86, rows = 0, bagReads = 0, builds = 0, frames = 17 },
         rebuildDialogReopen      = { bytes = 4600, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0 },
@@ -609,6 +614,21 @@ do
         { ceilings = ceil("outfitMenuFirstOpen") })
     B:frame("outfitMenuOpen", function() assert(NSb.OutfitMenu.Open(anchor, ids[2])) end, {
         iters = 10, setup = function() NSb.CloseMenu(); after() end, ceilings = ceil("outfitMenuOpen") })
+    NSb.CloseMenu()
+    after()
+
+    -- The Outfits broker's hover menu (rank 8, F7; its watcher frame built by an untimed first hover).
+    -- `statuses` counts NS.Outfits.Status reads: the hover reads the list model's kept statuses.
+    local broker = M.LibStub("LibDataBroker-1.1"):GetDataObjectByName("OutfitterRebornOutfits")
+    local statusReads, realStatus = 0, NSb.Outfits.Status
+    NSb.Outfits.Status = function(...) statusReads = statusReads + 1; return realStatus(...) end
+    broker.OnEnter(anchor)
+    NSb.CloseMenu()
+    after()
+    B:frame("brokerHover", function() broker.OnEnter(anchor) end, {
+        iters = 10, setup = function() NSb.CloseMenu(); after() end,
+        counters = { statuses = function() return statusReads end }, ceilings = ceil("brokerHover") })
+    NSb.Outfits.Status = realStatus
     NSb.CloseMenu()
     after()
 
