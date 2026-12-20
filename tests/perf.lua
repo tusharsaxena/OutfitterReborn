@@ -358,7 +358,8 @@ end
 -- Report verbs add `lines` (debug console lines, the library's REPORT_SYNC_LINES is the line past
 -- which a report should step) and `chat` (chat lines).
 --
--- COVERED: the outfit window's first open; test mode's start (a transition, S-4); the outfit menu's
+-- COVERED: the outfit window's first open and its transitions (below); test mode's start (a
+-- transition, S-4); the outfit menu's
 -- first open and a later one; the new-outfit, trigger and rebuild dialogs' first opens and reopens;
 -- the icon browser's first open through the host's lease (its host tabs' lists are built here) and a
 -- reopen; the outfit bar's first show and a later render; the report
@@ -366,15 +367,14 @@ end
 -- are the library's schema renderer with the library's IconChooser and skin picker, and no host-built
 -- list, maker or custom widget, so they have no check here (the library's own perf covers them).
 --
--- NOT HERE YET, held back to step 3 of PL-R-OutfitterReborn with their fix (the kit cannot mark a
--- check expected-OVER). Every one is a full list-model rebuild today, measured on this world at
--- 20-22 ms offline, over the 16 ms frame budget before the machine factor: the close-and-reopen and
--- test mode's stop (the status cache wiped, both bag walks), and the rows the audit ranks over
--- budget, the scroll step (rank 1), the dirty repaint after a select, wear or inventory change
--- (rank 2) and the fold (rank 4). Also held: the Outfits broker's hover menu (rank 8: a Missing per
--- outfit, a sort per category and about 114 frames a hover, 7-17 ms offline), the genetic
--- optimizer's 20 ms resume (rank 3, a stepped check) and the simple Rebuild's one-frame scoring
--- (rank 5).
+-- THE WINDOW'S TRANSITIONS (PL-R-OutfitterReborn step 3, the audit's ranks 1, 2, 4, 6 and 8), each
+-- added with the fix that brings it under budget (the kit cannot mark a check expected-OVER), and
+-- its commit body has the before and after: the scroll step (F1).
+--
+-- NOT HERE YET, held back to their fixes: the fold, a select, a dirty repaint after an inventory
+-- change, a close-and-reopen and test mode's stop (each a full list rebuild with both bag walks,
+-- 15-54 ms offline before F2/F3), the Outfits broker's hover menu (rank 8), the genetic optimizer's
+-- 20 ms resume (rank 3, a stepped check) and the simple Rebuild's one-frame scoring (rank 5).
 
 local PB = dofile(root .. "/tests/_kit/perf_budget.lua")
 
@@ -393,6 +393,7 @@ local BUDGET_CLIENT = (os.getenv("KA0S_KIT_CLIENT") == "forever") and "forever" 
 local BUDGET_CEIL = {
     retail = {
         windowFirstOpen          = { bytes = 3397200, api = 1798, rows = 14, bagReads = 163, builds = 1, frames = 127 },
+        windowScroll             = { bytes = 37200, api = 142, rows = 14, bagReads = 0, builds = 0, frames = 0 },
         barFirstShow             = { bytes = 8083100, api = 1650, rows = 0, bagReads = 0, builds = 0, frames = 651 },
         barRender                = { bytes = 117700, api = 69, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         testModeStart            = { bytes = 40400, api = 117, rows = 14, bagReads = 0, builds = 1, frames = 1 },
@@ -413,6 +414,7 @@ local BUDGET_CEIL = {
     },
     forever = {
         windowFirstOpen          = { bytes = 3412400, api = 1795, rows = 14, bagReads = 163, builds = 1, frames = 127 },
+        windowScroll             = { bytes = 38700, api = 147, rows = 14, bagReads = 0, builds = 0, frames = 0 },
         barFirstShow             = { bytes = 8069100, api = 1650, rows = 0, bagReads = 0, builds = 0, frames = 651 },
         barRender                = { bytes = 113900, api = 69, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         testModeStart            = { bytes = 42500, api = 117, rows = 14, bagReads = 0, builds = 1, frames = 1 },
@@ -507,6 +509,22 @@ do
     assert(NSb.Dock.IsShown(), "perf: the outfit window did not open")
     after()
 
+    -- ── the outfit window's transitions ─────────────────────────────────────────────────────
+    -- The window renders on the dock's follow tick, so a marked change is billed with the tick's
+    -- throttled half (Dock.ApplyLayers, then Window.RenderIfDirty), called here as the tick calls it:
+    -- the mock's fader shows the window without its OnShow hook, so the driver is never armed.
+    local driver = M.OutfitterRebornDockDriver
+    local function tick() driver:__fire("OnUpdate", NSb.Dock.FOLLOW_INTERVAL) end
+    local function follow() NSb.Dock.ApplyLayers(); NSb.Window.RenderIfDirty() end
+    local Win = NSb.Window
+    local down = true
+    B:transition("windowScroll", function() Win.SetOffset(Win.offset + (down and 1 or -1)) end, {
+        iters = 20, setup = function()
+            if Win.offset >= 10 then down = false elseif Win.offset <= 0 then down = true end
+        end, ceilings = ceil("windowScroll") })
+    Win.SetOffset(0)
+    after()
+
     -- ── the outfit bar (a HUD) ──────────────────────────────────────────────────────────────
     -- Before test mode, whose start would build it. Its first show is `/or bar show`, an open: the
     -- write, then the refresh the write schedules on a 0 s timer, run at once here (Bar.Refresh
@@ -523,14 +541,12 @@ do
     -- ── test mode's start (a transition, S-4) ───────────────────────────────────────────────
     -- /or test on the shown window: the strip and the sample list (the window renders on the follow
     -- tick, so the tick is part of the start). Its stop is a full list rebuild, held back (header).
-    local driver = M.OutfitterRebornDockDriver
-    local function tick() driver:__fire("OnUpdate", NSb.Dock.FOLLOW_INTERVAL) end
     B:transition("testModeStart", function() NSb.Preview.Start(); tick() end, {
         iters = 10, setup = function() NSb.Preview.Stop(); tick(); after() end,
         ceilings = ceil("testModeStart") })
     assert(NSb.Preview.IsActive(), "perf: test mode did not start")
     NSb.Preview.Stop()
-    tick()
+    follow()
     after()
 
     -- ── menus ───────────────────────────────────────────────────────────────────────────────

@@ -220,6 +220,7 @@ local SUITES = {
     { name = "test_dock_forever" },
     { name = "test_list_model" },
     { name = "test_rows_secure" },
+    { name = "test_window_render" },
     { name = "test_slot_enables" },
 
     { name = "test_bar" },

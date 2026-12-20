@@ -155,6 +155,9 @@ test("rows: a row is disarmed BEFORE it goes blank", function()
     for _, id in ipairs({ "Complete", "Accessory", "unused", "warbound", "boe" }) do
         NS.Window.collapsed[id] = true
     end
+    -- The collapse is written straight into the table, so the list is marked by hand (ToggleCollapsed
+    -- marks it): a render rebuilds the entries only when marked (PL-R-OutfitterReborn F1).
+    NS.Window.MarkDirty(false)
     NS.Window.SetOffset(0); NS.Window.Render()
     assertNil(last.entry, "the last row did not go blank")
     local hiddenWhileFilled = false

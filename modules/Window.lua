@@ -69,12 +69,16 @@ local function selectedFooter()
     for _, f in ipairs(footer) do f:SetShown(on) end
 end
 
---- Draw the list now (a no-op while the window is hidden).
+--- Draw the list now (a no-op while the window is hidden). The entries are rebuilt only when the
+--- list is dirty (MarkDirty); otherwise the visible rows are bound again from the cached Win.entries
+--- (an offset-only change: a scroll step binds 14 rows and builds nothing, PL-R-OutfitterReborn F1).
 function Win.Render()
     if not (frame and frame:IsShown()) then return end
-    Win.dirty = false
-    local entries = NS.WindowListModel.Build(Win.collapsed, statusCache)
-    Win.entries = entries
+    if Win.dirty then
+        Win.dirty = false
+        Win.entries = NS.WindowListModel.Build(Win.collapsed, statusCache)
+    end
+    local entries = Win.entries
     local Rows = NS.WindowRows
     local maxOffset = math.max(0, #entries - Rows.COUNT)
     if Win.offset > maxOffset then Win.offset = maxOffset end
