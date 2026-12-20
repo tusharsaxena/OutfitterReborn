@@ -372,9 +372,10 @@ end
 -- its commit body has the before and after: the scroll step (F1), a select (F2), the fold, a dirty
 -- repaint after an inventory change, a close-and-reopen and test mode's stop (F3).
 --
--- NOT HERE YET, held back to their fixes: the Outfits broker's hover menu (rank 8), the genetic
--- optimizer's 20 ms resume (rank 3, a stepped check) and the simple Rebuild's one-frame scoring
--- (rank 5).
+-- THE GENETIC OPTIMIZER (rank 3, F4): one stepped check, the search run to its end one tick a frame.
+--
+-- NOT HERE YET, held back to their fixes: the Outfits broker's hover menu (rank 8) and the simple
+-- Rebuild's one-frame scoring (rank 5).
 
 local PB = dofile(root .. "/tests/_kit/perf_budget.lua")
 
@@ -418,6 +419,7 @@ local BUDGET_CEIL = {
         rebuildDialogReopen      = { bytes = 4200, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         iconBrowserFirstOpen     = { bytes = 1580400, api = 399, rows = 0, bagReads = 0, builds = 0, frames = 108 },
         iconBrowserReopen        = { bytes = 75000, api = 55, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        optimizeResume           = { bytes = 46752900, api = 29471, rows = 0, bagReads = 0, builds = 0, frames = 0, steps = 289, children = 29197 },
         reportDiagnostics        = { bytes = 459100, api = 202, rows = 0, bagReads = 0, builds = 0, frames = 16, chat = 2, lines = 115 },
         reportList               = { bytes = 50100, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 89, lines = 0 },
         reportZone               = { bytes = 6000, api = 9, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 7 },
@@ -444,6 +446,7 @@ local BUDGET_CEIL = {
         rebuildDialogReopen      = { bytes = 4600, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         iconBrowserFirstOpen     = { bytes = 1557000, api = 399, rows = 0, bagReads = 0, builds = 0, frames = 108 },
         iconBrowserReopen        = { bytes = 71900, api = 55, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        optimizeResume           = { bytes = 47380900, api = 29758, rows = 0, bagReads = 0, builds = 0, frames = 0, steps = 292, children = 29478 },
         reportDiagnostics        = { bytes = 414200, api = 205, rows = 0, bagReads = 0, builds = 0, frames = 16, chat = 2, lines = 115 },
         reportList               = { bytes = 50100, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 89, lines = 0 },
         reportZone               = { bytes = 6000, api = 9, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 7 },
@@ -627,6 +630,33 @@ do
         iters = 10, setup = function() NSb.IconBrowser.Close("perf"); after() end,
         ceilings = ceil("iconBrowserReopen") })
     NSb.IconBrowser.Close("perf")
+    after()
+
+    -- ── the genetic optimizer (stepped work, F4) ────────────────────────────────────────────
+    -- A two-stat build over the world's 80 bag slots, seeded, run to its end one ticker tick a
+    -- "frame". The mock's clock is frozen, so each resume yields on its child count (100) and the
+    -- step count is deterministic; the largest tick is judged against the 5 ms step budget.
+    local function lcg(seed)
+        local st = seed
+        return function(m)
+            st = (st * 16807) % 2147483647
+            local f = (st - 1) / 2147483646
+            if m == nil then return f end
+            return math.floor(f * m) + 1
+        end
+    end
+    local gaJob
+    B:stepped("optimizeResume", function()
+        gaJob.ga.ticker.func()
+        return gaJob.done == true
+    end, {
+        start = function()
+            gaJob = assert(NSb.Optimize.Generate("Best", { { stat = "STA" }, { stat = "ITEM_LEVEL" } },
+                { rng = lcg(11) }, function() end), "perf: the genetic search did not start")
+            assert(gaJob.ga and gaJob.ga.ticker, "perf: the cfg did not take the genetic search")
+        end,
+        counters = { children = function() return gaJob and gaJob.generated or 0 end },
+        ceilings = ceil("optimizeResume") })
     after()
 
     -- ── report verbs ────────────────────────────────────────────────────────────────────────

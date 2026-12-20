@@ -458,6 +458,46 @@ test("optimize: STARTED and DONE bracket the genetic search, and the finished jo
     assertNil(held[1], "the finished job is still held")
 end)
 
+-- ── the resume budget (PL-R-OutfitterReborn F4, performance-§13) ──────────────────────────────
+
+-- One tick's children on a clock that moves 1 ms each time it is read (each child reads it once).
+local function childrenInOneTick(highSpeed)
+    local inst = unitLoad()
+    local NS, M = inst.NS, inst.mocks
+    fakeStats(NS, GA_SCORES)
+    local _, job = run(NS, "t", GA_CFG, gaInventory(), { rng = lcg(5), highSpeed = highSpeed })
+    M.__fireTimers()                                 -- the seeding resume
+    local before = job.generated
+    local realClock = M.debugprofilestop
+    M.debugprofilestop = function() M.__profileMs = M.__profileMs + 1; return M.__profileMs end
+    job.ga.ticker.func()
+    M.debugprofilestop = realClock
+    local n = job.generated - before
+    NS.Optimize.Cancel(job)
+    return n
+end
+
+test("optimize: a resume spends at most 4 ms; high speed at most 12 ms a frame", function()
+    -- red under: the legacy budgets, 20 ms a resume and one 100 ms resume in high speed (the perf
+    -- audit's rank 3): 20 and 100 children here.
+    local normal = childrenInOneTick(false)
+    assertTrue(normal >= 1 and normal <= 4, "a normal tick bred " .. normal .. " children in 1 ms each")
+    local fast = childrenInOneTick(true)
+    assertTrue(fast > normal and fast <= 12, "a high-speed tick bred " .. fast .. " children in 1 ms each")
+end)
+
+test("optimize: on a frozen clock a resume still yields, after 100 children (three in high speed)", function()
+    local inst = unitLoad()
+    local NS, M = inst.NS, inst.mocks
+    fakeStats(NS, GA_SCORES)
+    local _, job = run(NS, "t", GA_CFG, gaInventory(), { rng = lcg(6), highSpeed = true })
+    M.__fireTimers()
+    local before = job.generated
+    job.ga.ticker.func()
+    assertEqual(job.generated - before, 300, "high speed is three 100-child resumes a frame")
+    NS.Optimize.Cancel(job)
+end)
+
 -- ── cancel, stand-down, errors ────────────────────────────────────────────────────────────────
 
 test("optimize: Cancel ends the ticker and delivers nil, \"canceled\" once", function()

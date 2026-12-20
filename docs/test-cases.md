@@ -1130,7 +1130,7 @@ Total.
 - bank: MissingReport lists every outfit's missing items after the intro, or says none are missing
 - bank: MissingReport needs the bank open
 
-### test_optimize.lua (30)
+### test_optimize.lua (32)
 
 - optimize: the simple picks equal the legacy smart fixtures (STA, ITEM_LEVEL)
 - optimize: a better trinket bumps the current one to the alternate slot
@@ -1152,6 +1152,8 @@ Total.
 - optimize: exact progress messages and summary lines
 - optimize: a zero elapsed time prints a finite rate (B16)
 - optimize: STARTED and DONE bracket the genetic search, and the finished job is let go
+- optimize: a resume spends at most 4 ms; high speed at most 12 ms a frame
+- optimize: on a frozen clock a resume still yields, after 100 children (three in high speed)
 - optimize: Cancel ends the ticker and delivers nil, "canceled" once
 - optimize: a stand-down ends the search with nil, "stood-down"
 - optimize: a second search cancels the running one
@@ -2194,7 +2196,7 @@ Total.
 | test_stack.lua | 27 |
 | test_em_sync.lua | 27 |
 | test_bank.lua | 15 |
-| test_optimize.lua | 30 |
+| test_optimize.lua | 32 |
 | test_triggers.lua | 26 |
 | test_trigger_binder.lua | 19 |
 | test_no_loadstring.lua | 4 |
@@ -2244,4 +2246,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1858** |
+| **Total** | **1860** |

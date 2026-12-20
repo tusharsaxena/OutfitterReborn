@@ -17,10 +17,14 @@ local _, NS = ...
 -- hand when the player can dual wield: the legacy search never put a one-hander in the off hand. The
 -- paired slots never hold the same item twice, and an ungripped two-hander empties the off hand.
 --
--- THE TICKER. The search is a coroutine resumed by an AceTimer ticker. Each resume runs for a budget,
--- 0.02 s or 0.1 s in high speed (job.highSpeed), measured on debugprofilestop, and also yields after
--- 5000 children per second of budget, as the legacy loop count did, so a frozen clock still yields.
--- One resume is the `optimizeStep` perf bracket. The ticker is canceled on every way out.
+-- THE TICKER. The search is a coroutine resumed by an AceTimer ticker, once a frame. Each resume runs
+-- for RESUME_MS (4 ms, under performance-§13's 5 ms step budget), measured on debugprofilestop, and
+-- also yields after LOOPS_PER_RESUME children, so a frozen clock still yields. High speed
+-- (job.highSpeed) resumes again in the same frame while a whole resume still fits in
+-- HIGH_SPEED_FRAME_MS (12 ms, under the 16 ms frame budget): at most three resumes a frame. The
+-- legacy budgets were 20 ms a frame, and 100 ms in one resume in high speed (PL-R-OutfitterReborn F4,
+-- the perf audit's rank 3); the search now takes more frames, each of them short. One tick is the
+-- `optimizeStep` perf bracket. The ticker is canceled on every way out.
 --
 -- THE RNG is injected (default math.random) and is the only source of chance, so a seeded generator
 -- replays a search exactly.
@@ -37,7 +41,9 @@ local Perf = NS.Perf
 GA.PARAMS = { population = 300, parents = 25, mutation = 0.2, maxGenerations = 1000, maxNoChange = 100 }
 local P = GA.PARAMS
 
-local LOOPS_PER_SECOND = 5000    -- the legacy vLoopCountYieldFactor
+local RESUME_MS = 4              -- one resume's budget (performance-§13: a step within 5 ms)
+local HIGH_SPEED_FRAME_MS = 12   -- high speed: resumes a frame while one more still fits in this
+local LOOPS_PER_RESUME = 100     -- the frozen-clock yield: the legacy 5000 a second at 0.02 s
 local BREED_TRIES = 8            -- a second parent equal to the first is re-drawn at most this often
 local REDRAW_TRIES = 8           -- a slot that drew its pair's item re-draws at most this often
 local TWO_HANDER = "INVTYPE_2HWEAPON"
@@ -213,9 +219,8 @@ end
 
 -- ── the coroutine ─────────────────────────────────────────────────────────────────────────────
 
-local function newBudget(job)
-    local seconds = job.highSpeed and 0.1 or 0.02
-    return { deadline = debugprofilestop() + seconds * 1000, loops = LOOPS_PER_SECOND * seconds }
+local function newBudget()
+    return { deadline = debugprofilestop() + RESUME_MS, loops = LOOPS_PER_RESUME }
 end
 
 -- Count one child; yield once the resume's budget is spent.
@@ -224,7 +229,7 @@ local function spend(ctx)
     b.loops = b.loops - 1
     if b.loops <= 0 or debugprofilestop() >= b.deadline then
         coroutine.yield()
-        ctx.budget = newBudget(ctx.job)
+        ctx.budget = newBudget()
     end
 end
 
@@ -294,19 +299,32 @@ end
 
 -- ── the ticker ────────────────────────────────────────────────────────────────────────────────
 
-local function step(ctx)
-    local t0 = Perf.on and debugprofilestop()
-    ctx.budget = newBudget(ctx.job)
+-- One resume; true once the search has ended (delivered or failed).
+local function resume(ctx)
+    ctx.budget = newBudget()
     local ok, result = coroutine.resume(ctx.co)
-    if t0 then Perf.Note("optimizeStep", debugprofilestop() - t0) end
     if not ok then
         GA.Stop(ctx.job)
-        return ctx.job.fail(result)
+        ctx.job.fail(result)
+        return true
     end
     if coroutine.status(ctx.co) == "dead" then
         GA.Stop(ctx.job)
         ctx.job.complete(result)
+        return true
     end
+    return false
+end
+
+-- One tick of the ticker: one resume, or in high speed as many as fit in HIGH_SPEED_FRAME_MS.
+local function step(ctx)
+    local start = debugprofilestop()
+    local most = ctx.job.highSpeed and math.floor(HIGH_SPEED_FRAME_MS / RESUME_MS) or 1
+    for i = 1, most do
+        if resume(ctx) then break end
+        if i < most and debugprofilestop() - start > HIGH_SPEED_FRAME_MS - RESUME_MS then break end
+    end
+    if Perf.on then Perf.Note("optimizeStep", debugprofilestop() - start) end
 end
 
 --- Start the search for `job` and arm its ticker; the first resume is the first tick.
