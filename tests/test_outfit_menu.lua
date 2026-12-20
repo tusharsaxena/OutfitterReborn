@@ -154,6 +154,28 @@ test("menu: the key binding rows name each key's holder and bind the outfit", fu
     assertNil(NS.Outfits.BindingOf(acc))
 end)
 
+test("menu: the title list is walked once until a title is earned or lost (PL-R-OutfitterReborn F6)", function()
+    local NS, M, ctl = scene()
+    local acc = outfits(NS)
+    local walks, real = 0, M.GetNumTitles
+    M.GetNumTitles = function() walks = walks + 1; return real() end
+    open(NS, ctl, acc)
+    open(NS, ctl, acc)
+    assertEqual(walks, 1, "a second open walked the titles again")
+    -- red under: PlayerState not forgetting the kept list on KNOWN_TITLES_UPDATE (a new title missing).
+    M.__fire("KNOWN_TITLES_UPDATE")
+    open(NS, ctl, acc)
+    assertEqual(walks, 2, "a title update did not drop the kept list")
+    -- A client that refuses all three title events: nothing would drop the list, so none is kept.
+    M.__badEvents = { KNOWN_TITLES_UPDATE = true, NEW_TITLE_EARNED = true, OLD_TITLE_LOST = true }
+    NS.PlayerState.Resume()
+    M.__badEvents = nil
+    open(NS, ctl, acc)
+    open(NS, ctl, acc)
+    assertEqual(walks, 4, "a list was kept with no title event to drop it")
+    NS.PlayerState.Resume()
+end)
+
 test("menu: the Title submenu lists the known titles, a secret one skipped, 30 a level with More", function()
     local NS, M, ctl = scene()
     local acc = outfits(NS)

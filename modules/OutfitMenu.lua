@@ -42,7 +42,7 @@ local _, NS = ...
 -- record flags and the binding through NS.Outfits.
 --
 -- CALLS (at call time, no nil guard; design §12): NS.Outfits, NS.EM.SetStored/Current, NS.Stack.UpdateTitle,
--- NS.Bank, NS.Stats,
+-- NS.Bank, NS.Stats, NS.PlayerState.KnownTitles (the kept title list, PL-R-OutfitterReborn F6),
 -- NS.Triggers, NS.Popups, NS.OutfitDialog, NS.RebuildDialog, NS.TriggerDialog, NS.IconBrowser,
 -- NS.Preview.IsActive, NS.PreviewOutfits.Get.
 
@@ -142,7 +142,7 @@ local function fillTitles(root, id)
     local function pick(titleID) setTitle(id, titleID) end
     level:CreateRadio(L["None"], function() return worn(nil) end, function() pick(nil) end)
     local n = 0
-    for _, t in ipairs(Compat.KnownTitles()) do
+    for _, t in ipairs(NS.PlayerState.KnownTitles()) do
         if n == TITLES_PER_LEVEL then
             level, n = level:CreateButton(L["More"]), 0
         end

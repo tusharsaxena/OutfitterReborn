@@ -1766,12 +1766,13 @@ Total.
 - flyout tint: a skin change in lockdown writes nothing
 - flyout tint: once let go the rim is Blizzard's alone, and later updates write nothing to it
 
-### test_outfit_menu.lua (35)
+### test_outfit_menu.lua (36)
 
 - menu: NS.OutfitMenu is published
 - menu: the rows per section are legacy's, less Void Storage and the script editor
 - menu: Bank rows are disabled with the bank closed, with a reason, and each asks for its move
 - menu: the key binding rows name each key's holder and bind the outfit
+- menu: the title list is walked once until a title is earned or lost (PL-R-OutfitterReborn F6)
 - menu: the Title submenu lists the known titles, a secret one skipped, 30 a level with More
 - menu: a title pick's delayed show is canceled by the stand-down (slash-commands-§7)
 - menu: the toggles keep the menu open, Turn trigger off writes outfit.trigger.disabled
@@ -2226,7 +2227,7 @@ Total.
 | test_preview_samples.lua | 7 |
 | test_window_settings.lua | 22 |
 | test_flyout_tint.lua | 12 |
-| test_outfit_menu.lua | 35 |
+| test_outfit_menu.lua | 36 |
 | test_dialogs.lua | 28 |
 | test_fade.lua | 19 |
 | test_trigger_dialog.lua | 11 |
@@ -2248,4 +2249,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1862** |
+| **Total** | **1863** |

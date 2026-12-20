@@ -398,6 +398,8 @@ local BUDGET_CLIENT = (os.getenv("KA0S_KIT_CLIENT") == "forever") and "forever" 
 -- F3 (2026-12-20): windowScroll's bytes re-pinned up 3% (37200 -> 38200, 38700 -> 39600): a cached
 -- build leaves each outfit's status unread until its row is bound, so a scroll step that brings an
 -- outfit into view reads its status then; windowFirstOpen lowered (one bag walk, half the reads).
+-- F6 (2026-12-20): outfitMenuOpen lowered (api 111 -> 102, 116 -> 107): the Title submenu reads the
+-- kept title list, not the client's every title id (five in this world, over 900 on Retail).
 local BUDGET_CEIL = {
     retail = {
         windowFirstOpen          = { bytes = 2902900, api = 1373, rows = 14, bagReads = 81, builds = 1, frames = 127 },
@@ -411,7 +413,7 @@ local BUDGET_CEIL = {
         testModeStart            = { bytes = 40400, api = 117, rows = 14, bagReads = 0, builds = 1, frames = 1 },
         testModeStop             = { bytes = 136100, api = 278, rows = 28, bagReads = 0, builds = 2, frames = 0 },
         outfitMenuFirstOpen      = { bytes = 646700, api = 135, rows = 0, bagReads = 0, builds = 0, frames = 20 },
-        outfitMenuOpen           = { bytes = 265000, api = 111, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        outfitMenuOpen           = { bytes = 264300, api = 102, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         newOutfitDialogFirstOpen = { bytes = 364400, api = 129, rows = 0, bagReads = 0, builds = 0, frames = 18 },
         newOutfitDialogReopen    = { bytes = 9500, api = 2, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         triggerDialogFirstOpen   = { bytes = 297400, api = 98, rows = 0, bagReads = 0, builds = 0, frames = 16 },
@@ -439,7 +441,7 @@ local BUDGET_CEIL = {
         testModeStart            = { bytes = 42500, api = 117, rows = 14, bagReads = 0, builds = 1, frames = 1 },
         testModeStop             = { bytes = 134300, api = 272, rows = 28, bagReads = 0, builds = 2, frames = 0 },
         outfitMenuFirstOpen      = { bytes = 527300, api = 141, rows = 0, bagReads = 0, builds = 0, frames = 21 },
-        outfitMenuOpen           = { bytes = 193800, api = 116, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        outfitMenuOpen           = { bytes = 193100, api = 107, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         newOutfitDialogFirstOpen = { bytes = 396100, api = 144, rows = 0, bagReads = 0, builds = 0, frames = 20 },
         newOutfitDialogReopen    = { bytes = 9000, api = 6, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         triggerDialogFirstOpen   = { bytes = 292700, api = 99, rows = 0, bagReads = 0, builds = 0, frames = 16 },
