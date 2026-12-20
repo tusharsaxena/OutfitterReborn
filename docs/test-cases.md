@@ -650,7 +650,7 @@ Total.
 - inventory: one bag walk answers BoE and Warbound, and a settled slot is read once
 - inventory: a bag slot whose item changed is read again
 
-### test_outfits.lua (45)
+### test_outfits.lua (46)
 
 - outfits: NS.Outfits and NS.OutfitSchema are published
 - outfits: Create allocates o<N>, stores the record's shape, appends to the order, announces once
@@ -682,6 +682,7 @@ Total.
 - outfits: the repair points the Argent Lance at the player's faction lance (quirk 23)
 - outfits: the first PLAYER_ENTERING_WORLD arms a 1 s LoadPass; Suspend cancels and Resume re-arms it
 - outfits: a session that logged in stood down arms the LoadPass when it stands up (design §5.12)
+- outfits: a LoadPass timer that fires in combat waits, and runs a second after combat ends (performance-§14)
 - outfits: Rename refuses a duplicate and sends OUTFIT_RENAMED with no wear or remove (O16)
 - outfits: an EM outfit's rename goes through EM.Rename, and its refusal stops the rename
 - outfits: Delete unwears, then unbinds, then unlinks, then deletes the EM set, then announces
@@ -990,7 +991,7 @@ Total.
 - slot click: WoW Forever's DrawerRefresh disarms before it moves the arrows
 - slot click: the drawer turning on (showArrows(true)) leaves nothing armed
 
-### test_equip_bracket.lua (33)
+### test_equip_bracket.lua (34)
 
 - equip bracket: NS.Equip is published with the bracket and no public Begin/End
 - equip bracket: Batch hands fn every argument, a nil hole included
@@ -1003,6 +1004,7 @@ Total.
 - equip bracket: only the outermost close flushes; Request inside a batch waits for it
 - equip bracket: BatchNow updates at the close, Batch only schedules
 - equip bracket: PLAYER_ENTERING_WORLD zeroes a stranded depth before its own batch
+- equip bracket: a world entry in combat leaves the Equipment Manager sync for after combat (performance-§14)
 - equip bracket: the load screen holds SuspendedForLoad between leaving and entering
 - equip bracket: nothing wanted, nothing compiled
 - equip bracket: dead defers with the update kept; coming back asks again
@@ -1082,7 +1084,7 @@ Total.
 - stack: the persisted stack round-trips; Init drops unknown ids, keeps temps whole, sets expected
 - stack: Init absorbs worn gear the restored stack does not expect into the temporary outfit
 
-### test_em_sync.lua (27)
+### test_em_sync.lua (28)
 
 - em: NS.EM is published with the §5.13 surface
 - em: every set is mirrored as an em outfit, its items resolved from the set's locations
@@ -1111,6 +1113,7 @@ Total.
 - em: a rebuild that moves nothing saves once its update has run
 - em: a pending save is dropped after 10 s, by a stand-down, and by a slot edit
 - em: Resume registers EQUIPMENT_SETS_CHANGED; Suspend lets it go
+- em sync: SyncAfterCombat syncs now out of combat, and in combat on the frame after combat ends
 
 ### test_bank.lua (15)
 
@@ -2185,7 +2188,7 @@ Total.
 | test_itemlink.lua | 42 |
 | test_item_match.lua | 20 |
 | test_inventory.lua | 32 |
-| test_outfits.lua | 45 |
+| test_outfits.lua | 46 |
 | test_reset.lua | 9 |
 | test_equip_plan.lua | 32 |
 | test_item_stats.lua | 22 |
@@ -2197,10 +2200,10 @@ Total.
 | test_ammo_picker.lua | 19 |
 | test_ammo_outfits.lua | 20 |
 | test_quickslots_click.lua | 43 |
-| test_equip_bracket.lua | 33 |
+| test_equip_bracket.lua | 34 |
 | test_tooltips.lua | 23 |
 | test_stack.lua | 27 |
-| test_em_sync.lua | 27 |
+| test_em_sync.lua | 28 |
 | test_bank.lua | 15 |
 | test_optimize.lua | 33 |
 | test_triggers.lua | 26 |
@@ -2252,4 +2255,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1866** |
+| **Total** | **1869** |

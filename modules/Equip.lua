@@ -439,7 +439,9 @@ local function enteredWorld()
         local Inv = NS.Inventory
         Inv.Flush()
         Inv.ScheduleSync()
-        NS.EM.Sync()
+        -- The mirror walk rewrites SavedVariables: a world entry mid-fight leaves it for the frame
+        -- after combat ends (performance-§14).
+        if Compat.InCombatLockdown() then NS.EM.SyncAfterCombat() else NS.EM.Sync() end
     end)
 end
 
