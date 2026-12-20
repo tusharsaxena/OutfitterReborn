@@ -157,6 +157,7 @@ has no row here, or a row leaves its §9.3 group or order.
 | kit `test_skin_values`, `test_skin_switch` | The typed-color gate and the skin switch over `tests/skin_surfaces.lua` |
 | kit `test_client_globals` | No bare call of a global a client lacks (kit revision 53); `tools/` is skipped; the addon's own allowlist would be `tests/client_globals_allow.lua`, which does not exist, so only the kit's built-in vendored-library rows excuse a call |
 | kit `test_toc_paths` | Every `core\`, `modules\` or `settings\` path a root `.toc` comment names resolves to a tracked file (toc-file-§5, kit revision 68) |
+| kit `test_foreverdb_loads` | No addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself; the library's scheduler is the one loader (performance-§14, kit revision 78) |
 
 **Data, settings and slash**
 

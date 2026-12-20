@@ -10,7 +10,8 @@
 -- Resume itself, with recorded fakes for its neighbors (design §12, the fake rule), and the live
 -- graph would answer its events, timers and fakes too. This instance logs in with the walk emptied:
 -- OnEnable still runs (the legacy guard, the host's game events), PLAYER_LOGIN still settles the skin
--- library's retry frame (tests/run.lua), and the picker's login timer is canceled, so the instance
+-- library's retry frame (tests/run.lua), PLAYER_ENTERING_WORLD reaches the library's shared idle
+-- frames (T.settleLibraryWorld), and the picker's login timer is canceled, so the instance
 -- is the one every such suite was written against. The whole-graph cases (test_disabled,
 -- test_surface_parity, test_skeleton) use T.load().
 
@@ -33,6 +34,8 @@ return function(T)
         local ok, err = pcall(M.LibStub("AceAddon-3.0").EnableAddon, M.LibStub("AceAddon-3.0"), NS)
         for i = 1, #saved do walk[i] = saved[i] end
         if not ok then error(err, 0) end
+        -- PLAYER_ENTERING_WORLD to the library's shared idle frames, as T.load() delivers it.
+        T.settleLibraryWorld(M)
         NS.addon:CancelAllTimers()
         if M.__fireTimers then M.__fireTimers() end
         return inst
