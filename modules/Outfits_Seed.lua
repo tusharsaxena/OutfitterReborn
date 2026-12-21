@@ -16,6 +16,9 @@ local _, NS = ...
 -- THE TIMER is O.loadTimer, a 1 s AceTimer armed by the FIRST PLAYER_ENTERING_WORLD. Suspend
 -- cancels it; Resume re-arms it only when the first LoadPass has not run (design §5.12) and the
 -- world is entered: that PEW was seen, or a stand-down came first (a login stood down hears no PEW).
+-- The pass walks and rewrites SavedVariables, so a timer that fires in combat runs nothing: it waits
+-- for PLAYER_REGEN_ENABLED and arms the 1 s timer again, so the pass lands a second after combat,
+-- never in the regen frame (performance-§14, *Login timers that walk SavedVariables are combat-gated*).
 --
 -- CALLS (at call time, no nil guard; design §12): NS.EM.Sync, NS.Stack.Init, NS.Triggers.Get and
 -- NS.TriggerBinder.BindAll.
@@ -216,13 +219,24 @@ local function cancel()
     O.loadTimer = nil
 end
 
+local arm
+
+local function afterCombat()
+    events:UnregisterEvent("PLAYER_REGEN_ENABLED")
+    if not NS.IsStoodDown() and not firstDone then arm() end
+end
+
 local function fire()
     O.loadTimer = nil
     if NS.IsStoodDown() then return end
+    if Compat.InCombatLockdown() then
+        NS.SafeRegisterEvent(events, "PLAYER_REGEN_ENABLED", afterCombat, NS.rejectedEvents)
+        return
+    end
     O.LoadPass()
 end
 
-local function arm()
+function arm()
     cancel()
     O.loadTimer = timers:ScheduleTimer(fire, LOAD_DELAY)
 end

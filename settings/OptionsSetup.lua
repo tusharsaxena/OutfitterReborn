@@ -154,9 +154,15 @@ if not lib then
         -- The one-tab side strip (LibKa0s v1.100.0, OptionsNav minor 7): it draws on a panel, and
         -- there is none without the library.
         "SideTabs",
+        -- Kept tab bodies (LibKa0s v1.137.0, OptionsTabbed minor 4): without the library no body is
+        -- kept, so there is nothing to forget.
+        "ForgetTabs",
     }) do
         Helpers[name] = function() end
     end
+    -- A change of view (OptionsTabbed minor 4): nothing is kept without the library, so the switch
+    -- is the function itself.
+    Helpers.ViewSwitch = function(ctx, fn) if type(fn) == "function" then fn(ctx) end end
     Helpers.ResolveId         = function() return nil end
     Helpers.UnnamedCandidates = function() return nil end
     Helpers.ID_NAME_HINT      = {}

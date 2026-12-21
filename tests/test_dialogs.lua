@@ -110,6 +110,23 @@ test("new outfit: Best for <stat> builds from the optimizer and keeps the stat; 
     assertEqual(rec.stat[1].stat, "ITEM_LEVEL")
 end)
 
+test("new outfit: Best for <stat> hands Trial and Generate one score cache (one score pass a click)", function()
+    local NS = scene()
+    NS.OutfitDialog.OpenNew()
+    typeName(NS, "Shared")
+    NS.OutfitDialog.SetBuild("stat")
+    NS.OutfitDialog.SetStat("ITEM_LEVEL")
+    local O, seen = NS.Optimize, {}
+    local trial, generate = O.Trial, O.Generate
+    O.Trial = function(cfg, opts) seen.trial = opts and opts.scores; return trial(cfg, opts) end
+    O.Generate = function(name, cfg, opts, done) seen.generate = opts and opts.scores; return generate(name, cfg, opts, done) end
+    local ok = NS.OutfitDialog.Done()
+    O.Trial, O.Generate = trial, generate
+    assertTrue(ok)
+    -- red under: buildForStat calling Trial and Generate without a shared opts.scores (PL-R-OutfitterReborn F5).
+    assertTrue(seen.trial ~= nil and seen.trial == seen.generate, "the two searches scored apart")
+end)
+
 test("new outfit: a disabled Done looks like a disabled button under every skin, enabled it is the primary (FB-OR-03)", function()
     -- The owner's O2 (2026-11-24, images 37-41 against Skin Tester's image 38): while the name is
     -- empty Done is disabled, and through SkinPaintControls minor 20 it kept the primary fill under

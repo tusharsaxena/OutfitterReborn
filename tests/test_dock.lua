@@ -289,11 +289,14 @@ test("dock: an idle States poll sends no STACK_CHANGED, and a stack change keeps
     -- red under: reverting C-01's st.touched gate (flush in modules/Equip.lua sending unconditionally).
     assertEqual(sent, 0, "an idle bracket announced STACK_CHANGED")
     assertEqual(builds.count, 0, "the idle window rebuilt its list")
-    -- A real stack change redraws the worn marks but keeps the inventory-driven status.
+    -- A real stack change redraws the worn marks but keeps the inventory-driven status, and it binds
+    -- the visible rows again without rebuilding the list (PL-R-OutfitterReborn F2).
     local statuses = counted(NS, "Outfits", "Status")
+    local binds = counted(NS, "WindowRows", "Bind")
     NS.SendBus(NS.MSG.STACK_CHANGED)
     followTick()
-    assertEqual(builds.count, 1, "a stack change did not redraw the list")
+    assertEqual(binds.count, NS.WindowRows.COUNT, "a stack change did not redraw the rows")
+    assertEqual(builds.count, 0, "a stack change rebuilt the list")
     -- red under: Win.Install's STACK_CHANGED receiver in modules/Window.lua calling MarkDirty(true).
     assertEqual(statuses.count, 0, "a stack change wiped the status cache")
 end)

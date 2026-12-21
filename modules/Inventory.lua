@@ -205,10 +205,19 @@ local function flushPart(key)
     end
 end
 
+local flushes = 0   -- how many times the cache was dropped (Inv.Flushes)
+
 --- Drop the whole cache; the next Inv.Cache() rebuilds it (PEW, GET_ITEM_INFO_RECEIVED).
 function Inv.Flush()
     live = nil
+    flushes = flushes + 1
 end
+
+--- How many times the cache has been dropped this session: a list built from item infos compares it
+--- to the count it was built at to see whether item data may have arrived since (the window's item
+--- sections, NS.WindowListModel.Stale).
+--- @return number
+function Inv.Flushes() return flushes end
 
 --- A new matching pass: its claims live in `pass.claimed[info]` and nowhere else (B9).
 --- @return table pass

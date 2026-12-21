@@ -226,6 +226,19 @@ test("equip bracket: PLAYER_ENTERING_WORLD zeroes a stranded depth before its ow
     assertTrue(st.lastError.err:find("stranded depth 2", 1, true) ~= nil)
 end)
 
+test("equip bracket: a world entry in combat leaves the Equipment Manager sync for after combat (performance-§14)", function()
+    local NS, M = scene("geared")
+    local em = T.fake(NS, "EM", { Sync = true, SyncAfterCombat = true })
+    local real = M.InCombatLockdown
+    M.InCombatLockdown = function() return true end
+    M.__fire("PLAYER_ENTERING_WORLD")
+    M.__fireTimers()
+    M.InCombatLockdown = real
+    -- red under: the PEW batch calling EM.Sync (a walk and rewrite of SavedVariables) in combat.
+    assertEqual(em.__count("Sync"), 0, "the mirror walk ran in combat")
+    assertEqual(em.__count("SyncAfterCombat"), 1)
+end)
+
 test("equip bracket: the load screen holds SuspendedForLoad between leaving and entering", function()
     local _, M, E = scene()
     assertFalse(E.SuspendedForLoad())

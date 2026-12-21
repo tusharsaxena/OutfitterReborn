@@ -16,6 +16,11 @@ local _, NS = ...
 -- re-reads every flag from the client (Refresh), never from what was held when it went down. Every
 -- handler also reads the latch first, so a handler reached anyway writes nothing.
 --
+-- TITLES. PS.KnownTitles keeps Compat.KnownTitles' sorted list (a walk over every title id the client
+-- has, over 900 on Retail), so the outfit menu's Title submenu walks once until a title is earned or
+-- lost: KNOWN_TITLES_UPDATE, NEW_TITLE_EARNED and OLD_TITLE_LOST drop it. The list is kept only while
+-- at least one of them is registered; Suspend drops it and stops keeping (PL-R-OutfitterReborn F6).
+--
 -- CASTING rides the cast events, and Refresh also re-reads it through Compat.PlayerCasting (design
 -- §5.2), so a cast begun or ended while the module was down is seen on Resume.
 --
@@ -96,6 +101,21 @@ end
 --- Whether the player can dual wield at all (B15).
 --- @return boolean
 function PS.CanDualWield() return Compat.CanDualWield() end
+
+-- ── titles (TITLES in the header) ─────────────────────────────────────────────────────────────
+
+local titles, keepTitles = nil, false
+
+local function forgetTitles() titles = nil end
+
+--- The player's known titles, sorted (Compat.KnownTitles), kept until a title event. Read-only.
+--- @return table[]  { {id, name} }
+function PS.KnownTitles()
+    if titles then return titles end
+    local list = Compat.KnownTitles()
+    if keepTitles then titles = list end
+    return list
+end
 
 -- A cast flag's new value: the reading when there is one; else false on a reset, else as it was.
 local function castReading(reading, held, reset)
@@ -183,6 +203,9 @@ local ON = {
     ACTIVE_PLAYER_SPECIALIZATION_CHANGED = readSpec,
     -- A loading screen can swallow a STOP: an unreadable cast reading clears here (INV §6.1).
     PLAYER_ENTERING_WORLD = function() refresh(true) end,
+    KNOWN_TITLES_UPDATE = forgetTitles,
+    NEW_TITLE_EARNED = forgetTitles,
+    OLD_TITLE_LOST = forgetTitles,
 }
 
 -- The casts, each event with what it means; every one is the player's only.
@@ -202,6 +225,8 @@ local ON_CAST = {
 local EVENT_NAMES = { "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_DEAD", "PLAYER_ALIVE",
                       "PLAYER_UNGHOST", "PLAYER_TALENT_UPDATE", "ACTIVE_PLAYER_SPECIALIZATION_CHANGED",
                       "PLAYER_ENTERING_WORLD" }
+-- The title events (TITLES above): registered apart, so Resume knows whether any was accepted.
+local TITLE_EVENTS = { "KNOWN_TITLES_UPDATE", "NEW_TITLE_EARNED", "OLD_TITLE_LOST" }
 local CAST_NAMES = { "UNIT_SPELLCAST_SENT", "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP",
                      "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_FAILED", "UNIT_SPELLCAST_FAILED_QUIET",
                      "UNIT_SPELLCAST_SUCCEEDED", "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_CHANNEL_STOP" }
@@ -234,6 +259,7 @@ end
 function PS.Suspend()
     if events then events:UnregisterAllEvents() end
     if castFrame then castFrame:UnregisterAllEvents() end
+    titles, keepTitles = nil, false
 end
 
 --- The stand-up: register from scratch, then read the current state.
@@ -243,6 +269,11 @@ function PS.Resume()
     for _, event in ipairs(EVENT_NAMES) do
         NS.SafeRegisterEvent(events, event, onEvent, NS.rejectedEvents)
     end
+    local heard = false
+    for _, event in ipairs(TITLE_EVENTS) do
+        if NS.SafeRegisterEvent(events, event, onEvent, NS.rejectedEvents) then heard = true end
+    end
+    keepTitles = heard
     for _, event in ipairs(CAST_NAMES) do
         NS.SafeRegisterUnitEvent(castFrame, event, NS.rejectedEvents, "player")
     end

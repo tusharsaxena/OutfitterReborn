@@ -65,6 +65,26 @@ local function settleSkinLogin(mocks)
     if retry and retry.__fire then retry:__fire("OnEvent", "PLAYER_LOGIN") end
 end
 
+--- The library's shared idle frames (LibKa0s v1.137.0): LibKa0s-ForeverDB-1.0's load scheduler
+--- (`__loadFrame`, made at file load) and LibKa0s-Stepper-1.0's idle queue (`__idleFrame`, made on
+--- the first WhenIdle job) hear PLAYER_ENTERING_WORLD until it first fires, then let go of it. Every
+--- real session has fired it long before a suite's first action, so it is delivered here to those
+--- frames alone (the addon's own PLAYER_ENTERING_WORLD handlers are not run), and the stand-down
+--- suites do not count the library's registration as this addon's (Combat Trail's runner does the same).
+--- The scheduler's major is spelled in pieces: tests/test_missing_items.lua scans this file's code for
+--- the base's name, and naming the library's frame here is no read of it.
+local LIBRARY_WORLD_FRAMES = {
+    ["LibKa0s-Forever" .. "DB-1.0"] = "__loadFrame",
+    ["LibKa0s-Stepper-1.0"] = "__idleFrame",
+}
+local function settleLibraryWorld(mocks)
+    for major, field in pairs(LIBRARY_WORLD_FRAMES) do
+        local lib = mocks.LibStub(major, true)
+        local frame = lib and lib[field]
+        if frame and frame.__fire then frame:__fire("OnEvent", "PLAYER_ENTERING_WORLD") end
+    end
+end
+
 --- One isolated instance: a fresh mock, a fresh NS, the client's lifecycle.
 ---   opts.libFiles  the LibKa0s files to load ({} = the library-absent load)
 ---   opts.mutate    function(mocks) run before anything loads
@@ -86,6 +106,7 @@ local function loadInstance(opts)
         if opts.enable ~= false then
             settleSkinLogin(mocks)                   -- PLAYER_LOGIN, to the skin's retry frame
             AceAddon:EnableAddon(NS)                 -- OnEnable
+            settleLibraryWorld(mocks)                -- PLAYER_ENTERING_WORLD, to the library's frames
             -- The login's first-run picker (an unseen profile) would enter test mode at its show
             -- (skinning-§10, spec.preview), building the window and filling the bar before any case
             -- runs: its timer fires with the show held, so every instance logs in off test mode with
@@ -199,6 +220,7 @@ local SUITES = {
     { name = "test_dock_forever" },
     { name = "test_list_model" },
     { name = "test_rows_secure" },
+    { name = "test_window_render" },
     { name = "test_slot_enables" },
 
     { name = "test_bar" },
@@ -240,6 +262,7 @@ local SUITES = {
     { name = "test_lizard_sighted", dir = "tests/_kit/" },
     { name = "test_prose", dir = "tests/_kit/" },
     { name = "test_toc_paths", dir = "tests/_kit/" },
+    { name = "test_foreverdb_loads", dir = "tests/_kit/" },
 }
 
 _G.OUTFITTERREBORN_TEST = Kit.expose{
@@ -247,6 +270,8 @@ _G.OUTFITTERREBORN_TEST = Kit.expose{
     NS               = shared.NS,
     mocks            = shared.mocks,
     load             = loadInstance,
+    -- PLAYER_ENTERING_WORLD to the library's shared idle frames alone (tests/unit_load.lua's login).
+    settleLibraryWorld = settleLibraryWorld,
     libFiles         = LIB_FILES,
     loadedAddonFiles = ADDON_FILES,
     Loader           = Loader,

@@ -458,6 +458,68 @@ test("optimize: STARTED and DONE bracket the genetic search, and the finished jo
     assertNil(held[1], "the finished job is still held")
 end)
 
+-- ── one score pass a stat build (PL-R-OutfitterReborn F5) ────────────────────────────────────
+
+test("optimize: Trial and Generate handed one score cache score each item once", function()
+    local inst = unitLoad({ mutate = function(M) M.__gear:load("geared") end })
+    local NS = inst.NS
+    local reads = 0
+    local stat = NS.Stats.NewStat("CNT", "Counted", function(info) reads = reads + 1; return info.id end)
+    T.fake(NS, "Stats", { Get = function() return stat end, ConfigName = function() return "Counted" end,
+                          Suspend = true, Resume = true })
+    local scores = setmetatable({}, { __mode = "k" })
+    local cfg = { { stat = "CNT" } }
+    assertTrue(NS.Optimize.Trial(cfg, { scores = scores }))
+    local first = reads
+    assertTrue(first > 0, "the trial scored nothing")
+    local calls, onDone = recorder()
+    NS.Optimize.Generate("Shared", cfg, { scores = scores }, onDone)
+    -- red under: Trial and Generate each making their own cache (the new-outfit stat build scored
+    -- every candidate twice in the click's frame, the perf audit's rank 5).
+    assertEqual(reads, first, "Generate scored again what the trial had scored")
+    assertTrue(calls[1] and calls[1].items ~= nil, "the search delivered nothing")
+end)
+
+-- ── the resume budget (PL-R-OutfitterReborn F4, performance-§13) ──────────────────────────────
+
+-- One tick's children on a clock that moves 1 ms each time it is read (each child reads it once).
+local function childrenInOneTick(highSpeed)
+    local inst = unitLoad()
+    local NS, M = inst.NS, inst.mocks
+    fakeStats(NS, GA_SCORES)
+    local _, job = run(NS, "t", GA_CFG, gaInventory(), { rng = lcg(5), highSpeed = highSpeed })
+    M.__fireTimers()                                 -- the seeding resume
+    local before = job.generated
+    local realClock = M.debugprofilestop
+    M.debugprofilestop = function() M.__profileMs = M.__profileMs + 1; return M.__profileMs end
+    job.ga.ticker.func()
+    M.debugprofilestop = realClock
+    local n = job.generated - before
+    NS.Optimize.Cancel(job)
+    return n
+end
+
+test("optimize: a resume spends at most 4 ms; high speed at most 12 ms a frame", function()
+    -- red under: the legacy budgets, 20 ms a resume and one 100 ms resume in high speed (the perf
+    -- audit's rank 3): 20 and 100 children here.
+    local normal = childrenInOneTick(false)
+    assertTrue(normal >= 1 and normal <= 4, "a normal tick bred " .. normal .. " children in 1 ms each")
+    local fast = childrenInOneTick(true)
+    assertTrue(fast > normal and fast <= 12, "a high-speed tick bred " .. fast .. " children in 1 ms each")
+end)
+
+test("optimize: on a frozen clock a resume still yields, after 100 children (three in high speed)", function()
+    local inst = unitLoad()
+    local NS, M = inst.NS, inst.mocks
+    fakeStats(NS, GA_SCORES)
+    local _, job = run(NS, "t", GA_CFG, gaInventory(), { rng = lcg(6), highSpeed = true })
+    M.__fireTimers()
+    local before = job.generated
+    job.ga.ticker.func()
+    assertEqual(job.generated - before, 300, "high speed is three 100-child resumes a frame")
+    NS.Optimize.Cancel(job)
+end)
+
 -- ── cancel, stand-down, errors ────────────────────────────────────────────────────────────────
 
 test("optimize: Cancel ends the ticker and delivers nil, \"canceled\" once", function()

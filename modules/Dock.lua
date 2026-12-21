@@ -566,13 +566,18 @@ end
 function Dock.Refresh()
     if locked() then return end
     if Dock.ShouldShow() then
+        -- An open (the window not shown yet) is timed: one TIMING line in /or debug (NS.OpenTimer).
+        local timer = not (win and NS.FadeShown(win)) and NS.OpenTimer("outfit window", "open")
         Dock.build()
         NS.Window.SetTestMode(NS.Preview.IsActive())
         Dock.Attach()
         Dock.ApplyLayers()
         NS.FadeShow(win)
-        NS.Window.MarkDirty(true)
+        -- A rebuild of the entries from the list model's caches: they are kept across a close,
+        -- dropped only by the changes that move them (modules/Window.lua, PL-R-OutfitterReborn F3).
+        NS.Window.MarkDirty(false)
         NS.Window.RenderIfDirty()
+        if timer then timer:Done() end
     elseif win and NS.FadeShown(win) then
         NS.FadeHide(win)
     end

@@ -665,3 +665,26 @@ test("em: Resume registers EQUIPMENT_SETS_CHANGED; Suspend lets it go", function
     -- red under: a Suspend that keeps the registration.
     assertEqual(#synced, 1)
 end)
+
+test("em sync: SyncAfterCombat syncs now out of combat, and in combat on the frame after combat ends", function()
+    local _, M, EM = scene()
+    local synced = 0
+    local real = EM.Sync
+    EM.Sync = function(...) synced = synced + 1; return real(...) end
+    EM.SyncAfterCombat()
+    assertEqual(synced, 1, "out of combat it syncs at once")
+    local lockReal = M.InCombatLockdown
+    M.InCombatLockdown = function() return true end
+    EM.SyncAfterCombat()
+    EM.SyncAfterCombat()
+    assertEqual(synced, 1, "in combat it waits")
+    M.InCombatLockdown = lockReal
+    M.__fire("PLAYER_REGEN_ENABLED")
+    assertEqual(synced, 1, "not in the regen frame")
+    M.__fireTimers()
+    assertEqual(synced, 2, "once, on the frame after combat")
+    M.__fire("PLAYER_REGEN_ENABLED")
+    M.__fireTimers()
+    assertEqual(synced, 2, "the wait is spent")
+    EM.Sync = real
+end)

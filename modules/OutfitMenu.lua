@@ -42,7 +42,7 @@ local _, NS = ...
 -- record flags and the binding through NS.Outfits.
 --
 -- CALLS (at call time, no nil guard; design §12): NS.Outfits, NS.EM.SetStored/Current, NS.Stack.UpdateTitle,
--- NS.Bank, NS.Stats,
+-- NS.Bank, NS.Stats, NS.PlayerState.KnownTitles (the kept title list, PL-R-OutfitterReborn F6),
 -- NS.Triggers, NS.Popups, NS.OutfitDialog, NS.RebuildDialog, NS.TriggerDialog, NS.IconBrowser,
 -- NS.Preview.IsActive, NS.PreviewOutfits.Get.
 
@@ -142,7 +142,7 @@ local function fillTitles(root, id)
     local function pick(titleID) setTitle(id, titleID) end
     level:CreateRadio(L["None"], function() return worn(nil) end, function() pick(nil) end)
     local n = 0
-    for _, t in ipairs(Compat.KnownTitles()) do
+    for _, t in ipairs(NS.PlayerState.KnownTitles()) do
         if n == TITLES_PER_LEVEL then
             level, n = level:CreateButton(L["More"]), 0
         end
@@ -330,12 +330,8 @@ local function fillAll(root, rec)
     fillBar(root, rec)
 end
 
---- Open the context menu for outfit `id` at the cursor.
---- @param anchor table the frame the menu belongs to (a row, its menu mark, a bar button)
---- @param id string
---- @return boolean opened
-function OM.Open(anchor, id)
-    if NS.IsStoodDown() then return false end
+-- OM.Open's body, timed by it (one TIMING line in /or debug, NS.OpenTimer).
+local function openNow(anchor, id)
     local sample = sampleOf(id)
     if sample then
         return NS.OpenMenu(anchor, function(root) fillAll(browseOnly(root), sample) end) == true
@@ -348,4 +344,16 @@ function OM.Open(anchor, id)
         if not rec then return end
         fillAll(root, rec)
     end) == true
+end
+
+--- Open the context menu for outfit `id` at the cursor.
+--- @param anchor table the frame the menu belongs to (a row, its menu mark, a bar button)
+--- @param id string
+--- @return boolean opened
+function OM.Open(anchor, id)
+    if NS.IsStoodDown() then return false end
+    local timer = NS.OpenTimer("outfit menu", "open")
+    local opened = openNow(anchor, id)
+    timer:Done()
+    return opened
 end

@@ -153,12 +153,14 @@ local function finish(name, items, tid, opts)
 end
 
 -- A stat build: the optimizer's items, delivered once (now for a simple search, later for a genetic one).
+-- The trial and the search share one score cache, so the click scores each item once (F5).
 local function buildForStat(name, tid)
     local cfg = { { stat = st.stat } }
-    local ok, msg = NS.Optimize.Trial(cfg)
+    local scores = setmetatable({}, { __mode = "k" })
+    local ok, msg = NS.Optimize.Trial(cfg, { scores = scores })
     if not ok then return false, msg end
     NS.ProgressDialog.Install()
-    local job, err = NS.Optimize.Generate(name, cfg, {}, function(items, reason)
+    local job, err = NS.Optimize.Generate(name, cfg, { scores = scores }, function(items, reason)
         if items then return finish(name, items, tid, { fields = { stat = cfg } }) end
         if reason == "empty" then NS.Print(L["Couldn't generate an outfit because no items with that stat were found"]) end
     end)

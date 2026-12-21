@@ -417,6 +417,19 @@ function EM.Sync()
     return true
 end
 
+--- EM.Sync now, or, in combat, once on the frame after combat ends (never in the regen frame): the
+--- world-entry sync walks and rewrites SavedVariables, and performance-§14 keeps such a timer out of
+--- combat. A stand-down drops the wait (EM.Suspend unregisters everything and cancels the timers).
+function EM.SyncAfterCombat()
+    if not Compat.InCombatLockdown() then return EM.Sync() end
+    local t = ensure()
+    NS.SafeRegisterEvent(t, "PLAYER_REGEN_ENABLED", function()
+        t:UnregisterEvent("PLAYER_REGEN_ENABLED")
+        t:ScheduleTimer(function() if not NS.IsStoodDown() then EM.Sync() end end, 0)
+    end, NS.rejectedEvents)
+    return false
+end
+
 -- ── the stores (B17) ──────────────────────────────────────────────────────────────────────────
 
 local function moveBinding(from, to)

@@ -371,10 +371,11 @@ test("skin: a switch marks the window, and its next tick recolors an item row's 
     assertTrue(row ~= nil, "no item row is shown")
     local moved = false
     for _, key in ipairs(walk(Skin)) do
-        assertEqual(NS.Window.dirty, false, key .. ": the list was dirty before the switch")
+        -- A look change asks for a rebind of the visible rows, not a rebuild (PL-R-OutfitterReborn F2).
+        assertEqual(NS.Window.dirty or NS.Window.rebind, false, key .. ": the list was marked before the switch")
         local br, bg, bb = textColor(M, row.itemName)
         Skin:SetChoice(OWNER, "ka0s", key)
-        assertEqual(NS.Window.dirty, true, key .. ": the switch did not mark the list")
+        assertEqual(NS.Window.rebind, true, key .. ": the switch did not mark the list")
         NS.Window.RenderIfDirty()
         local r, g, b = NS.QualityColor(row.entry.item.quality)
         if r == nil then r, g, b = NS.SkinColor("text.muted") end

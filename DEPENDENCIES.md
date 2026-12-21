@@ -22,6 +22,9 @@ such rather than listed as a requirement.
   ForeverDB is not a dependency: this addon never reads it (ISF-OR-01, 2026-11-25; only Drop
   Watcher does). The vendored LibKa0s still carries its ForeverDB component, which nothing here calls.
   Ace3: WoWUIDev/Ace3@ac3d1225 (untagged master; LibKa0s#76).
+- **Large data: none** (performance-§14). No large dependency, embedded data file or large
+  SavedVariables table is loaded or walked at a moment: nothing for the library's load scheduler, no
+  load setting, no combat rule to state. `/or diagnostics` says so in its `timing` section.
 
 ## Development: the contributor toolchain
 

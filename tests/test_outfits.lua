@@ -389,6 +389,30 @@ test("outfits: a session that logged in stood down arms the LoadPass when it sta
     O.Suspend()
 end)
 
+test("outfits: a LoadPass timer that fires in combat waits, and runs a second after combat ends (performance-§14)", function()
+    local _, NS, M = scene()
+    local fakes = engineFakes(NS)
+    local O = NS.Outfits
+    local lock = true
+    local real = M.InCombatLockdown
+    M.InCombatLockdown = function() return lock end
+    O.Resume()
+    M.__fire("PLAYER_ENTERING_WORLD")
+    M.__fireTimers()
+    -- red under: fire() running the LoadPass (a walk and rewrite of SavedVariables) in combat.
+    assertEqual(fakes.stack.__count("Init"), 0, "the LoadPass ran in combat")
+    assertFalse(O.FirstPassDone())
+    lock = false
+    M.__fire("PLAYER_REGEN_ENABLED")
+    assertEqual(fakes.stack.__count("Init"), 0, "the LoadPass ran in the regen frame")
+    assertTrue(O.loadTimer ~= nil, "combat's end re-armed the 1 s timer")
+    M.__fireTimers()
+    assertEqual(fakes.stack.__count("Init"), 1)
+    assertTrue(O.FirstPassDone())
+    M.InCombatLockdown = real
+    O.Suspend()
+end)
+
 -- ── Rename and Delete ─────────────────────────────────────────────────────────────────────────
 
 test("outfits: Rename refuses a duplicate and sends OUTFIT_RENAMED with no wear or remove (O16)", function()

@@ -82,6 +82,7 @@ the cap; `modules/Diagnostics.lua` supplies this addon's sections:
 | `equip` | The equipment bracket's depth and pending update, the next update, the last error, and the STUCK line when the count outruns the running batches |
 | `bindings` | Every trigger binding switched off for the session with the error that did it (`outfitId:triggerId`), and the trigger ids no descriptor answers |
 | `rejected` | Every event name the client refused at registration, the core's and the trigger binder's |
+| `timing` | `large data loads: none`, then each timed open or transition this session: how many, the first, the last and the largest in ms ([`performance.md`](performance.md#timing-marks)) |
 
 To send a report: `/or debug on`, reproduce the bug, `/or diagnostics`, then open the console with
 `/or debug` if it is not open, press **Copy** and send the whole text. The report redacts nothing, so

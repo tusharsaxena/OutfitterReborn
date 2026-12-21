@@ -150,6 +150,115 @@ longer costs a step anything. The other scenarios did not move (`zoneFlips` 1180
 Each new ceiling is about 2% over its figure, as before; `triggerFanout`'s red-under (the old vararg
 table and closures, about 14.8 KB a step) now clears it by a wide margin.
 
+## Frame budgets
+
+`tests/perf.lua` also runs the frame-budget checks (performance-§13, LibKa0s#149) through the kit's
+`tests/_kit/perf_budget.lua`. Each check prints one `budget:` line and is judged two ways:
+
+- **Wall clock** against the owner's budgets (a first open 50 ms; a transition, a repaint or any other
+  frame 16 ms), times the kit's machine factor (2; `KA0S_PERF_FACTOR` widens it). The largest
+  iteration counts, never the mean.
+- **Deterministic counts** strictly against `BUDGET_CEIL`, one row per check and kit profile: bytes
+  allocated, client API calls, `CreateFrame` calls, list-model builds, window rows bound and bag-slot
+  reads, plus console and chat lines for a report verb. The ceilings are the figures measured on
+  2026-12-20 plus about 2%; nine runs per profile gave identical figures.
+
+Any breach exits 1. Run it on both kit profiles (`lua tests/perf.lua` and
+`KA0S_KIT_CLIENT=forever lua tests/perf.lua`), since the ceilings differ by client.
+
+The checks run on one stress world: the `geared` Warrior with five full 16-slot bags of fixture gear
+(80 bag slots) and 120 outfits, every third an accessory and every tenth holding a helm the player
+does not own. The login's first-run skin picker is held, so the window is not built before its first
+open and test mode is off.
+
+| Check | Kind | What it measures |
+|---|---|---|
+| `windowFirstOpen` | open | `Dock.Open` on the shown sheet: the window built (14 pooled rows) and the whole list rendered |
+| `windowScroll` | transition | One scroll step: the rows bound again from the cached entries, no build (F1) |
+| `windowSelect` | transition | A select: the rows bound again, no build (F2) |
+| `windowFold` | transition | A category folded: the entries rebuilt from the cached sorts and sections (F3) |
+| `windowDirtyInventory` | transition | The repaint after an inventory change: statuses and sections read again, sorts kept (F3) |
+| `windowReopen` | frame | The sheet closed and opened again: the entries rebuilt from the kept caches (F3) |
+| `barFirstShow` | open | `/or bar show`: the write and the bar's first refresh, one button per outfit |
+| `barRender` | frame | A later render of the live bar |
+| `testModeStart`, `testModeStop` | transition | `/or test` on the shown window and off again: the strip and the sample list, then the real list from the kept caches |
+| `outfitMenuFirstOpen`, `outfitMenuOpen` | open, frame | The outfit context menu, first and later |
+| `newOutfitDialog…`, `triggerDialog…`, `rebuildDialog…` | open, frame | Each dialog's first open and a reopen |
+| `iconBrowserFirstOpen`, `iconBrowserReopen` | open, frame | The library's icon browser through the host's lease, with the host tabs' lists |
+| `brokerHover` | frame | The Outfits broker's hover menu, from the list model's kept order and statuses (F7) |
+| `statBuild` | frame | The new-outfit dialog's *Best for* click: `Optimize.Trial` and the simple search sharing one score cache (F5) |
+| `optimizeResume` | stepped | A genetic search run to its end, one ticker tick a step, judged against the 5 ms step budget (F4) |
+| `reportDiagnostics`, `reportList`, `reportZone`, `reportMissing` | frame | The report verbs, `missing` over an open bank |
+
+The settings pages have no check. They are drawn by the library's schema renderer, with the
+library's IconChooser and skin picker, and hold no host-built list, maker or custom widget.
+
+### The fix round (PL-R-OutfitterReborn, 2026-12-20)
+
+The perf audit's OutfitterReborn list (Ka0sAddonsCommonTasks `docs/2026-12-19-PERF_LOADS_WINDOWS/`
+01_AUDIT.md section 5). Each check went in with its fix, because the kit cannot mark a check
+expected-OVER. Figures are Retail / Forever offline on the stress world; the ms are the largest
+iteration and vary with the machine.
+
+| Item | Fix | Before | After |
+|---|---|---|---|
+| F1, scroll | `Win.Render` rebuilds only a dirty list; a scroll binds the rows | 1 build, 160 bag reads, 15-20 ms | 0 builds, 0 bag reads, 0.7-1.1 ms |
+| F2, dirty kinds | A select, a stack change, the trigger dim and a skin change rebind; only outfit, inventory and trigger changes rebuild | `windowSelect` 1 build, 21-34 ms | 0 builds, 3.5-5.2 ms |
+| F3, list-model caches | Statuses, sorted ids and item sections kept in `NS.WindowListModel`, dropped by what moves them; one bag walk for both bind lists | fold 13.5-19.5 ms, dirty repaint 20-38 ms, reopen 18-24 ms, test stop 38-54 ms (over) | fold 0.7-2.3 ms, dirty repaint 7-11 ms, reopen 0.8-1.3 ms, test stop 1.9-3.3 ms |
+| F4, genetic resume | A resume yields within 4 ms; high speed runs up to three resumes a frame, at most 12 ms | 20 ms a frame, 100 ms in one resume in high speed | step at most 4.9 / 7.0 ms offline (5 ms budget, factor 2) |
+| F5, simple search | Trial and the search share one score cache | 186 score reads, 11.8 ms | 93 score reads, 7-10 ms |
+| F6, titles | The sorted title list kept until a title event | every outfit-menu open walked every title id (over 900 on Retail) | walked once; `outfitMenuOpen` api 109 -> 100 here (five titles) |
+| F7, broker hover | The hover reads the list model's kept order and statuses | 123 status reads, 542 KB, 9-17 ms | 0 status reads, 406 KB, 6.7-6.9 ms |
+
+**Item 8 (stepped or partial repaint) not triggered.** It was to run only if F1-F3 left the dirty
+repaint over 16 ms. `windowDirtyInventory` measures 7-11 ms offline after F3, so the repaint stays a
+whole list-model build from the caches. The in-game figure is the `outfit list rebuild` TIMING line
+(smoke PL-OR-9).
+
+**Deviation: the simple search is not time-sliced (item 5).** The audit asked for the simple
+Rebuild's scoring to be stepped and memoized per link. The shared score cache (F5) halves the work,
+but the search still runs in one frame: its delivery is synchronous by contract (B7: `Optimize.Trial`
+decides the new-outfit dialog's error line in the click's frame, and a Rebuild wears at once), and a
+memo kept past the job would go stale on a Pawn scale edit or a level-up. The search is timed (the
+`simple search` TIMING line), so its in-game cost is seen; offline it is 7-10 ms for 93 candidates.
+
+**The login, world-entry and regen frames** (performance-§13, §14). The LoadPass runs on a 1 s timer
+after the first `PLAYER_ENTERING_WORLD`; it walks and rewrites SavedVariables, so a timer that fires in
+combat waits for combat's end and runs a second after it. The world-entry batch's Equipment Manager
+sync likewise waits for the frame after combat. The regen frame runs only work the player asked for in
+combat: the secure queue's protected writes, the deferred outfit swap and the window's show (whose
+rebuild is from the kept caches since F3).
+
+**Watch:**
+
+- `/or diagnostics` writes 119 console lines in one frame (the timing section added six), past the
+  library's `REPORT_SYNC_LINES` of 100.
+- `/or bar show` with 120 outfits builds 639 frames in one frame (12-23 ms offline). That is under the
+  50 ms first-open budget offline, but the client's frame cost is not in that figure.
+
+## Timing marks
+
+`NS.OpenTimer(label, kind)` (`core/DebugLogSetup.lua`, LibKa0s-DebugLog's DebugLogTiming) brackets
+each open and transition below. With `/or debug` on, each writes one `[TIMING]` line: the label,
+`(first)` on its first time this session, the milliseconds, the heap change and, when over, the
+budget it broke (an open 50 ms, a transition 16 ms). The counts are kept whether logging is on or
+not, and `/or diagnostics` prints them in its `timing` section. A frame over 100 ms writes a
+`long frame` line naming the last timed work, only while logging is on.
+
+| Label | Kind | Where |
+|---|---|---|
+| `outfit window` | open | `Dock.Refresh` when the window was not shown |
+| `outfit list rebuild` | transition | `Window.Render` when the list is dirty (a fold, an outfit, inventory or trigger change) |
+| `outfit menu` | open | `OutfitMenu.Open` |
+| `outfits broker menu` | open | The Outfits broker's hover |
+| `simple search` | transition | `Optimize.Generate` for a simple cfg: the candidates and the scoring |
+
+## Large data
+
+None (performance-§14). The addon loads no large dependency or data file and walks no large
+SavedVariables table at a moment; ForeverDB is not read (below). `DEPENDENCIES.md` says
+`Large data: none`, and so does the diagnostics report's `timing` section.
+
 ## Measured costs
 
 **ForeverDB: nothing.** This addon never loads or reads ForeverDB (ISF-OR-01, 2026-11-25; from

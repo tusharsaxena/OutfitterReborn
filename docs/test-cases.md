@@ -615,7 +615,7 @@ Total.
 - item match: SlotItemActive is false off cooldown and without a duration line
 - item match: HasUseEffect reads the item's spell
 
-### test_inventory.lua (30)
+### test_inventory.lua (32)
 
 - inventory: the bags are 0 through the reagent bag with the bank closed
 - inventory: with the bank open the character tabs join, and they make the bank-bag set
@@ -647,8 +647,10 @@ Total.
 - inventory: BoE and Warbound walk the bags only
 - inventory: OutfitsUsing pairs the rings, the trinkets and the weapons
 - inventory: Suspend drops every registration and the pending sync; Resume rebuilds them
+- inventory: one bag walk answers BoE and Warbound, and a settled slot is read once
+- inventory: a bag slot whose item changed is read again
 
-### test_outfits.lua (45)
+### test_outfits.lua (46)
 
 - outfits: NS.Outfits and NS.OutfitSchema are published
 - outfits: Create allocates o<N>, stores the record's shape, appends to the order, announces once
@@ -680,6 +682,7 @@ Total.
 - outfits: the repair points the Argent Lance at the player's faction lance (quirk 23)
 - outfits: the first PLAYER_ENTERING_WORLD arms a 1 s LoadPass; Suspend cancels and Resume re-arms it
 - outfits: a session that logged in stood down arms the LoadPass when it stands up (design §5.12)
+- outfits: a LoadPass timer that fires in combat waits, and runs a second after combat ends (performance-§14)
 - outfits: Rename refuses a duplicate and sends OUTFIT_RENAMED with no wear or remove (O16)
 - outfits: an EM outfit's rename goes through EM.Rename, and its refusal stops the rename
 - outfits: Delete unwears, then unbinds, then unlinks, then deletes the EM set, then announces
@@ -988,7 +991,7 @@ Total.
 - slot click: WoW Forever's DrawerRefresh disarms before it moves the arrows
 - slot click: the drawer turning on (showArrows(true)) leaves nothing armed
 
-### test_equip_bracket.lua (33)
+### test_equip_bracket.lua (34)
 
 - equip bracket: NS.Equip is published with the bracket and no public Begin/End
 - equip bracket: Batch hands fn every argument, a nil hole included
@@ -1001,6 +1004,7 @@ Total.
 - equip bracket: only the outermost close flushes; Request inside a batch waits for it
 - equip bracket: BatchNow updates at the close, Batch only schedules
 - equip bracket: PLAYER_ENTERING_WORLD zeroes a stranded depth before its own batch
+- equip bracket: a world entry in combat leaves the Equipment Manager sync for after combat (performance-§14)
 - equip bracket: the load screen holds SuspendedForLoad between leaving and entering
 - equip bracket: nothing wanted, nothing compiled
 - equip bracket: dead defers with the update kept; coming back asks again
@@ -1080,7 +1084,7 @@ Total.
 - stack: the persisted stack round-trips; Init drops unknown ids, keeps temps whole, sets expected
 - stack: Init absorbs worn gear the restored stack does not expect into the temporary outfit
 
-### test_em_sync.lua (27)
+### test_em_sync.lua (28)
 
 - em: NS.EM is published with the §5.13 surface
 - em: every set is mirrored as an em outfit, its items resolved from the set's locations
@@ -1109,6 +1113,7 @@ Total.
 - em: a rebuild that moves nothing saves once its update has run
 - em: a pending save is dropped after 10 s, by a stand-down, and by a slot edit
 - em: Resume registers EQUIPMENT_SETS_CHANGED; Suspend lets it go
+- em sync: SyncAfterCombat syncs now out of combat, and in combat on the frame after combat ends
 
 ### test_bank.lua (15)
 
@@ -1128,7 +1133,7 @@ Total.
 - bank: MissingReport lists every outfit's missing items after the intro, or says none are missing
 - bank: MissingReport needs the bank open
 
-### test_optimize.lua (30)
+### test_optimize.lua (33)
 
 - optimize: the simple picks equal the legacy smart fixtures (STA, ITEM_LEVEL)
 - optimize: a better trinket bumps the current one to the alternate slot
@@ -1150,6 +1155,9 @@ Total.
 - optimize: exact progress messages and summary lines
 - optimize: a zero elapsed time prints a finite rate (B16)
 - optimize: STARTED and DONE bracket the genetic search, and the finished job is let go
+- optimize: Trial and Generate handed one score cache score each item once
+- optimize: a resume spends at most 4 ms; high speed at most 12 ms a frame
+- optimize: on a frozen clock a resume still yields, after 100 children (three in high speed)
 - optimize: Cancel ends the ticker and delivers nil, "canceled" once
 - optimize: a stand-down ends the search with nil, "stood-down"
 - optimize: a second search cancels the running one
@@ -1476,6 +1484,18 @@ Total.
 - window: with no library footer, New outfit and the Slots trio sit on a bare 24 px frame on the bottom edge
 - window: under a side strip the footer's hairline spans the whole window; New outfit stays at the inset (FB-OR-02)
 
+### test_window_render.lua (9)
+
+- window render: a scroll step binds the rows from the cached entries and builds nothing
+- window render: a marked list is rebuilt on its next render
+- window render: a select binds the rows again and builds nothing; the row shows it
+- window render: a stack change, the trigger dim and a skin look change rebind without a build
+- window render: a fold rebuilds the entries from the cached parts, with no sort and no bag walk
+- window render: a close and reopen keeps the statuses, sorts and sections
+- window render: an inventory change drops the sections and statuses; an outfit change the sorts too
+- window render: sections holding an unsettled item are read again at the next rebuild after item data
+- window render: the open, a rebuild, the outfit menu, the broker menu and a simple search are timed
+
 ### test_slot_enables.lua (29)
 
 - slot enables: NS.SlotEnables is published with the §7.4 surface
@@ -1612,9 +1632,10 @@ Total.
 - icons: a pruned mirror on the set id another mirror moved to does not take that mirror's glyph
 - icons: deleting a mirror leaves an override another outfit's set id still owns
 
-### test_broker.lua (18)
+### test_broker.lua (19)
 
 - broker: a worn outfit's row drops its status color, so the selected color shows
+- broker: the hover shares the window's kept statuses and order (PL-R-OutfitterReborn F7)
 - broker: a data source named OutfitterRebornOutfits exists and is not on the minimap
 - broker: text and icon follow the worn outfit
 - broker: no outfit shows the brand and the default icon, untinted and cropped
@@ -1750,12 +1771,13 @@ Total.
 - flyout tint: a skin change in lockdown writes nothing
 - flyout tint: once let go the rim is Blizzard's alone, and later updates write nothing to it
 
-### test_outfit_menu.lua (35)
+### test_outfit_menu.lua (36)
 
 - menu: NS.OutfitMenu is published
 - menu: the rows per section are legacy's, less Void Storage and the script editor
 - menu: Bank rows are disabled with the bank closed, with a reason, and each asks for its move
 - menu: the key binding rows name each key's holder and bind the outfit
+- menu: the title list is walked once until a title is earned or lost (PL-R-OutfitterReborn F6)
 - menu: the Title submenu lists the known titles, a secret one skipped, 30 a level with More
 - menu: a title pick's delayed show is canceled by the stand-down (slash-commands-§7)
 - menu: the toggles keep the menu open, Turn trigger off writes outfit.trigger.disabled
@@ -1788,13 +1810,14 @@ Total.
 - bar menu: a bar menu already dismissed is forgotten, so a later menu is not taken for it
 - bar menu: NS.CloseMenuFrom closes only what its owner claims, and answers whether it closed
 
-### test_dialogs.lua (27)
+### test_dialogs.lua (28)
 
 - dialogs: NS.Dialogs builds a MODAL, toplevel, clamped, Escape-closed frame that saves its place
 - dialogs: CloseAll closes every open dialog and its draft writes nothing
 - new outfit: Current items is the default, and the outfit is worn at once
 - new outfit: Empty makes an outfit with no items
 - new outfit: Best for <stat> builds from the optimizer and keeps the stat; an unknown stat refuses
+- new outfit: Best for <stat> hands Trial and Generate one score cache (one score pass a click)
 - new outfit: a disabled Done looks like a disabled button under every skin, enabled it is the primary (FB-OR-03)
 - new outfit: a used name is refused with the error line, and Done waits for a name
 - new outfit: a trigger fills an empty or auto-filled name, and one with params opens its settings
@@ -1854,13 +1877,14 @@ Total.
 - trigger dialog: Add a buff... lists the helpful auras after a secret one
 - trigger dialog: a failed Done's error lines go once the value they named is fixed
 
-### test_diagnostics.lua (12)
+### test_diagnostics.lua (13)
 
 - diagnostics: ZoneInfo gives the instance line and the active zone outfits
 - diagnostics: ZoneInfo names a map the zone table misses
 - diagnostics: ZoneInfo says when no zone outfit applies
 - diagnostics: Equip.Diagnostic carries the STUCK line only while depth outruns the batches
 - diagnostics: the report's sections, in order
+- diagnostics: the timing section says no large data loads, then the session's timed opens
 - diagnostics: the zone section is ZoneInfo's lines
 - diagnostics: the equip section is Equip.Diagnostic's lines, STUCK included
 - diagnostics: the bindings section lists faulted bindings with their errors, sorted
@@ -2127,6 +2151,12 @@ Total.
 - toc paths: every core/modules/settings path a TOC comment names exists
 - toc paths: the check is falsifiable, a planted stale path fails and a live one passes
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -2157,8 +2187,8 @@ Total.
 | test_zones.lua | 40 |
 | test_itemlink.lua | 42 |
 | test_item_match.lua | 20 |
-| test_inventory.lua | 30 |
-| test_outfits.lua | 45 |
+| test_inventory.lua | 32 |
+| test_outfits.lua | 46 |
 | test_reset.lua | 9 |
 | test_equip_plan.lua | 32 |
 | test_item_stats.lua | 22 |
@@ -2170,12 +2200,12 @@ Total.
 | test_ammo_picker.lua | 19 |
 | test_ammo_outfits.lua | 20 |
 | test_quickslots_click.lua | 43 |
-| test_equip_bracket.lua | 33 |
+| test_equip_bracket.lua | 34 |
 | test_tooltips.lua | 23 |
 | test_stack.lua | 27 |
-| test_em_sync.lua | 27 |
+| test_em_sync.lua | 28 |
 | test_bank.lua | 15 |
-| test_optimize.lua | 30 |
+| test_optimize.lua | 33 |
 | test_triggers.lua | 26 |
 | test_trigger_binder.lua | 19 |
 | test_no_loadstring.lua | 4 |
@@ -2190,23 +2220,24 @@ Total.
 | test_dock_forever.lua | 13 |
 | test_list_model.lua | 8 |
 | test_rows_secure.lua | 29 |
+| test_window_render.lua | 9 |
 | test_slot_enables.lua | 29 |
 | test_bar.lua | 47 |
 | test_bar_look.lua | 13 |
 | test_bar_fold.lua | 15 |
 | test_outfit_icons.lua | 17 |
-| test_broker.lua | 18 |
+| test_broker.lua | 19 |
 | test_triggers_parity.lua | 13 |
 | test_preview.lua | 37 |
 | test_preview_place.lua | 8 |
 | test_preview_samples.lua | 7 |
 | test_window_settings.lua | 22 |
 | test_flyout_tint.lua | 12 |
-| test_outfit_menu.lua | 35 |
-| test_dialogs.lua | 27 |
+| test_outfit_menu.lua | 36 |
+| test_dialogs.lua | 28 |
 | test_fade.lua | 19 |
 | test_trigger_dialog.lua | 11 |
-| test_diagnostics.lua | 12 |
+| test_diagnostics.lua | 13 |
 | test_credits.lua | 8 |
 | test_skin.lua | 18 |
 | test_titlebar.lua | 12 |
@@ -2222,5 +2253,6 @@ Total.
 | test_lizard_sighted.lua | 8 |
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1845** |
+| **Total** | **1869** |
