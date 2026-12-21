@@ -196,7 +196,8 @@ test("broker: a menu row's glyph is drawn whole in its tint: the picked color, o
     assertTrue(ride:find(markup(1, 128 / 255, 0), 1, true) ~= nil, "the picked color: " .. ride)
     local tr, tg, tb = NS.SkinColor("icon.tint")
     assertTrue(cloak:find(markup(tr, tg, tb), 1, true) ~= nil, "no color, icon.tint: " .. cloak)
-    assertTrue(find(rows, "Bare").label:find(":64:64:5:59:5:59|t", 1, true) ~= nil, "a game icon stays cropped")
+    -- LibKa0s v1.138.0: W.IconText crops exactly ICON_CROP (0.08) on a 100 grid.
+    assertTrue(find(rows, "Bare").label:find(":100:100:8:92:8:92|t", 1, true) ~= nil, "a game icon stays cropped")
 end)
 
 test("broker: the menu leaves out an outfit whose trigger is off or that is hidden from the bar", function()
