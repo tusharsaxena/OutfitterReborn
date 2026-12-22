@@ -173,7 +173,50 @@ test("bar: Icons > Show border draws the skin's icon edge when on and no edge at
     NS.ApplySkinChoice("ka0s", "ka0s")
     -- The art's own border stays trimmed without S.SquareIcon's crop.
     local c = { Bar.Buttons()[1].icon:GetTexCoord() }
-    assertTrue(c[1] >= 0.07 and c[7] <= 0.93, "the icon is cropped")
+    -- IR-R-OutfitterReborn (owner R10): exactly the library's crop, 0.08 a side (Core.CropIcon).
+    assertTrue(math.abs(c[1] - 0.08) < 1e-9 and math.abs(c[7] - 0.92) < 1e-9, "the icon is not cropped 0.08")
+end)
+
+test("bar: a glyph outfit icon is drawn whole, a fileID one cropped 0.08, through a pooled button and a skin change", function()
+    -- IR-R-OutfitterReborn review (spec §1.2, smoke IR-OR-1): only game icon art is cropped. The bar
+    -- cropped every icon (NS.CropIcon once in NewButton, then a bare SetTexture), glyphs included.
+    -- red under: Bar.SetButton's btn.icon:SetTexture(tex) or S.IconBorder's default zoom on btn.icon.
+    local NS, M, Bar = scene()
+    local O = NS.Outfits
+    local glyphed = accessory(NS, "Glyphed")
+    O.SetIcon(glyphed, NS.Icon("ph:sword"), "ff0000")
+    local own = accessory(NS, "Own")
+    NS.SetByPath("outfit.icon", 134401, own)
+    settle(M)
+    local function buttonOf(id)
+        for _, b in ipairs(Bar.Buttons()) do if b.outfit.id == id then return b end end
+    end
+    local function coords(btn) local c = { btn.icon:GetTexCoord() }; return c[1], c[7] end
+    local function near(a, b) return math.abs(a - b) < 1e-9 end
+    local l, r = coords(buttonOf(glyphed))
+    assertTrue(near(l, 0) and near(r, 1), "a glyph is cropped: " .. l .. ".." .. r)
+    l, r = coords(buttonOf(own))
+    assertTrue(near(l, 0.08) and near(r, 0.92), "a fileID is not cropped 0.08: " .. l .. ".." .. r)
+    -- A skin change repaints the button's edge; it must not crop the glyph again.
+    local other
+    for _, def in ipairs(M.LibStub("LibKa0s-Skin-1.0"):Skins()) do
+        if def.key ~= "ka0s" then other = other or def.key end
+    end
+    NS.ApplySkinChoice("ka0s", assert(other, "no second skin"))
+    NS.ApplySkinChoice("ka0s", "ka0s")
+    settle(M)
+    l, r = coords(buttonOf(glyphed))
+    assertTrue(near(l, 0) and near(r, 1), "a skin change cropped the glyph: " .. l .. ".." .. r)
+    l, r = coords(buttonOf(own))
+    assertTrue(near(l, 0.08) and near(r, 0.92), "a skin change lost the fileID's crop: " .. l .. ".." .. r)
+    -- A pooled button handed a glyph after a fileID draws it whole, and back again.
+    local btn = buttonOf(own)
+    Bar.SetButton(btn, O.Get(glyphed))
+    l, r = coords(btn)
+    assertTrue(near(l, 0) and near(r, 1), "a pooled button kept the fileID's crop on a glyph")
+    Bar.SetButton(btn, O.Get(own))
+    l, r = coords(btn)
+    assertTrue(near(l, 0.08) and near(r, 0.92), "a pooled button lost the crop on a fileID")
 end)
 
 test("bar: Icons > Show border on draws the skin's window icon outline, which shows on the bar's dark background", function()

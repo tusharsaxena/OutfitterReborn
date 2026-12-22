@@ -193,6 +193,17 @@ end
 
 local lib = LibStub and LibStub("LibKa0s-Core-1.0", true)
 
+-- Game icon art's crop is the library's (Core minor 22, CoreIcon: ICON_CROP 0.08 a side, the owner's
+-- R10 of 2026-12-21, skinning-§11): every icon this addon crops goes through these, never a number
+-- of its own (anti-pattern #140). Without the library an icon draws whole (degrade, never error).
+NS.ICON_CROP = lib and lib.ICON_CROP or 0
+NS.IsIconArt = lib and lib.IsIconArt or function() return false end
+NS.CropIcon  = lib and lib.CropIcon or function() return false end
+NS.SetIcon   = lib and lib.SetIcon or function(tex, icon)
+    if type(tex) == "table" and type(tex.SetTexture) == "function" then tex:SetTexture(icon) end
+    return false
+end
+
 if not lib then
     -- Degrade, never error. A nil printer takes every settings file with it, and a silent one makes
     -- /or answer nothing, so keep a short fallback and say "missing" ONCE, on the first line printed.

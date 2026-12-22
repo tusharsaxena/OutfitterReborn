@@ -266,6 +266,12 @@ SF-OR-02 until then, the outfit tooltip's missing list loaded it on its first ho
 describes a missing item from the client's answer alone, so its cost is the same few string builds
 as the plain list. `test_missing_items` pins that a hover loads nothing with ForeverDB installed.
 
+**The Outfits broker's icon crop: nothing.** The object's `iconCoords` for game icon art is one
+table built once from `NS.ICON_CROP` (IR-R-OutfitterReborn, 2026-12-22). A fresh table per render
+cost 256 bytes a stack change and put `zoneFlips` (130734 against 120500) and `triggerFanout` (71955
+against 63000) over their byte ceilings in `tests/perf.lua`; the shared one leaves them at 117934 and
+61715, as before.
+
 **The idle docked window: about 192 bytes a step.** Measured 2026-11-04 by `tests/perf.lua`'s
 `dockIdle` scenario (Lua 5.1, the same figure with capture off and on, ceiling 200). One step is one
 States poll tick (the 0.5 s mounted and swimming repeater) and one follow tick. The poll runs twice

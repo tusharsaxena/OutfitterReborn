@@ -20,7 +20,10 @@ such rather than listed as a requirement.
   EllesmereUI and ChonkyCharacterSheet are optional too: when one's character sheet is up, the
   outfit tab and window follow it (`modules/Sheet.lua`), and EllesmereUI can be the skin source.
   ForeverDB is not a dependency: this addon never reads it (ISF-OR-01, 2026-11-25; only Drop
-  Watcher does). The vendored LibKa0s still carries its ForeverDB component, which nothing here calls.
+  Watcher does). The re-vendor prunes LibKa0s's opt-in ForeverDB files (`LibKa0s forever: no` in
+  `CLAUDE.md`; LibKa0s#153), so the payload carries none of them and the TOC lists only `LibKa0s.xml`.
+  Game icon art is cropped by LibKa0s Core's icon API (`ICON_CROP`, `IsIconArt`, `CropIcon`, `SetIcon`,
+  v1.138.0), through the `NS` proxies in `core/CoreSetup.lua`.
   Ace3: WoWUIDev/Ace3@ac3d1225 (untagged master; LibKa0s#76).
 - **Large data: none** (performance-§14). No large dependency, embedded data file or large
   SavedVariables table is loaded or walked at a moment: nothing for the library's load scheduler, no

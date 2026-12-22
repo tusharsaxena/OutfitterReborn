@@ -139,8 +139,11 @@ test("broker: no outfit shows the brand and the default icon, untinted and cropp
     assertEqual(obj.icon, 132724)
     assertEqual(("%.2f %.2f %.2f"):format(obj.iconR, obj.iconG, obj.iconB), "1.00 1.00 1.00")
     local c = obj.iconCoords
-    assertTrue(type(c) == "table" and c[1] == 0.07 and c[2] == 0.93 and c[3] == 0.07 and c[4] == 0.93,
-        "the idle icon is not cropped")
+    -- IR-R-OutfitterReborn (owner R10, 2026-12-21): the library's crop, Core.ICON_CROP (0.08) a side.
+    -- red under: Broker.lua's hand-written ART_CROP { 0.07, 0.93, 0.07, 0.93 }.
+    local near = function(a, b) return type(a) == "number" and math.abs(a - b) < 1e-9 end
+    assertTrue(type(c) == "table" and near(c[1], 0.08) and near(c[2], 0.92) and near(c[3], 0.08) and near(c[4], 0.92),
+        "the idle icon is not cropped 0.08")
 end)
 
 test("broker: the hover menu lists categories then outfits, worn ones checked, missing in the missing color", function()
@@ -196,7 +199,8 @@ test("broker: a menu row's glyph is drawn whole in its tint: the picked color, o
     assertTrue(ride:find(markup(1, 128 / 255, 0), 1, true) ~= nil, "the picked color: " .. ride)
     local tr, tg, tb = NS.SkinColor("icon.tint")
     assertTrue(cloak:find(markup(tr, tg, tb), 1, true) ~= nil, "no color, icon.tint: " .. cloak)
-    assertTrue(find(rows, "Bare").label:find(":64:64:5:59:5:59|t", 1, true) ~= nil, "a game icon stays cropped")
+    -- LibKa0s v1.138.0: W.IconText crops exactly ICON_CROP (0.08) on a 100 grid.
+    assertTrue(find(rows, "Bare").label:find(":100:100:8:92:8:92|t", 1, true) ~= nil, "a game icon stays cropped")
 end)
 
 test("broker: the menu leaves out an outfit whose trigger is off or that is hidden from the bar", function()

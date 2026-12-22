@@ -297,13 +297,13 @@ local TAB_BG = { 0.015625, 0.796875, 0.61328125, 0.78125 }
 local TAB_BG_SELECTED = { 0.015625, 0.796875, 0.7890625, 0.95703125 }
 local TAB_HIDER = { 0.015625, 0.546875, 0.11328125, 0.1875 }
 local TAB_HIGHLIGHT = { 0.015625, 0.5, 0.1953125, 0.31640625 }
--- The icon inside the tab, cropped as item art is (smoke round 3 E10). The neighbors' pictures in
--- PaperDollSidebarTabs are 25-26 wide (Titles x 3-28, Equipment Manager x 4-28 at alpha > 0.5), and
+-- The icon inside the tab, cropped as item art is (smoke round 3 E10) by the library's crop
+-- (NS.CropIcon, 0.08 a side, owner R10 of 2026-12-21). The neighbors' pictures in PaperDollSidebarTabs
+-- are 25-26 wide (Titles x 3-28, Equipment Manager x 4-28 at alpha > 0.5), and
 -- TabBg's face inside its bevel is 29 x 30 (x 3..32, y 1..31 of the tab), so a full-bleed 26 x 26
 -- reads as their size and leaves the bevel showing; round 2's 30 x 30 covered it. It centers where the
 -- neighbor's icon does (NS.Sheet.TabIconOffset), re-read on each placing.
 local TAB_ICON_SIZE = 26
-local ICON_CROP = { 0.07, 0.93, 0.07, 0.93 }
 -- EllesmereUI's label face size (CreateEUIButton: SetFont(fontPath, 10, "")).
 local EUI_FONT_SIZE = 10
 
@@ -376,6 +376,7 @@ local function buildChonkyLook()
     button.ccsBg:SetAllPoints(button)
     button.ccsIcon = button:CreateTexture(nil, "ARTWORK")
     button.ccsIcon:SetPoint("CENTER", button, "CENTER", 0, 0)
+    -- Masked round as Chonky's own tabs draw theirs (round art, exempt from the icon crop, spec 1.2).
     button.ccsIcon:SetTexture(NS.DefaultOutfitIcon())
     if type(button.CreateMaskTexture) == "function" then
         local mask = button:CreateMaskTexture()
@@ -417,7 +418,7 @@ local function buildLooks()
     button.icon = button:CreateTexture(nil, "ARTWORK")
     button.icon:SetSize(TAB_ICON_SIZE, TAB_ICON_SIZE)
     button.icon:SetTexture(NS.DefaultOutfitIcon())
-    button.icon:SetTexCoord(unpack(ICON_CROP))
+    NS.CropIcon(button.icon)
     button.Hider = tabTexture("OVERLAY", 34, 19, TAB_HIDER)
     button.Hider:SetPoint("BOTTOM", button, "BOTTOM", 0, 0)
     button.Highlight = tabTexture("HIGHLIGHT", 31, 31, TAB_HIGHLIGHT)
@@ -490,7 +491,7 @@ local function applyLook(look)
     elseif look == "sidetab" then
         local own = templateIcon()
         if own then
-            own:SetTexture(NS.DefaultOutfitIcon())
+            NS.SetIcon(own, NS.DefaultOutfitIcon())
             -- An unsized texture draws nothing: size it as the mode tabs size theirs.
             if type(button.SetFillToInterior) == "function" then
                 button:SetFillToInterior(true)
@@ -756,7 +757,7 @@ local function paintDefaultIcon()
     button.icon:SetTexture(tex)
     if button.ccsIcon then button.ccsIcon:SetTexture(tex) end
     local own = placedLook == "sidetab" and templateIcon()
-    if own then own:SetTexture(tex) end
+    if own then NS.SetIcon(own, tex) end
 end
 
 local function onWindowSettings()

@@ -157,6 +157,9 @@ if not lib then
         -- Kept tab bodies (LibKa0s v1.137.0, OptionsTabbed minor 4): without the library no body is
         -- kept, so there is nothing to forget.
         "ForgetTabs",
+        -- A kept body's refresh probe (LibKa0s v1.138.0, OptionsTabbed minor 5): nothing is kept
+        -- without the library, so there is nothing to probe.
+        "KeepProbe",
     }) do
         Helpers[name] = function() end
     end

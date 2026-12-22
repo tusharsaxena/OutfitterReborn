@@ -318,7 +318,8 @@ test("rows: a glyph outfit icon is drawn uncropped; a fileID one edged and cropp
     assertEqual(row.outfitArt:GetTexture(), 132724)
     assertFalse(row.outfitIcon:IsShown(), "the default also drew the glyph texture")
     local l = row.outfitArt:GetTexCoord()
-    assertTrue(math.abs(l - 0.07) < 1e-6, "the default is not zoom-cropped")
+    -- LibKa0s v1.138.0: S.IconBorder's default zoom is Core's ICON_CROP, 0.08 (R10).
+    assertTrue(math.abs(l - 0.08) < 1e-6, "the default is not zoom-cropped")
     local glyph = assert(NS.Icon("ph:sword"))
     assertTrue(NS.Outfits.SetIcon(id, glyph))
     rebound()
