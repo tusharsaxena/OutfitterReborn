@@ -83,8 +83,9 @@ test("dock (Forever): the template's unsized Icon takes the outfit icon, filled 
     M.__world:openCharacter()
     local button = M.OutfitterRebornSheetButton
     assertEqual(button.Icon:GetTexture(), 132724, "the template's Icon wears the outfit icon")
-    -- Owner call C2 (2026-12-22, Ka0sAddonsCommonTasks docs/2026-12-22-IR_FOLLOWUPS): the side tab
-    -- draws its icon whole like the Blizzard tabs beside it, an exemption to skinning-§11's 0.08 crop.
+    -- Deviation DEV-SIDE-TAB-ICON-WHOLE (owner call C2, 2026-12-22, Ka0sAddonsCommonTasks
+    -- docs/2026-12-22-IR_FOLLOWUPS): the side tab draws its icon whole like the Blizzard tabs beside it,
+    -- an exemption to skinning-§11's 0.08 crop.
     -- red under: NS.SetIcon, the 0.08 crop of 75dc254.
     assertTrue(drawnWhole(button.Icon), "the template's Icon is cropped; the side tab draws it whole")
     -- red under: SetTexture alone on the template's unsized Icon (it draws nothing in the client).
@@ -100,7 +101,7 @@ test("dock (Forever): a default icon write keeps the side tab's template Icon wh
     assertTrue(NS.SetByPath("outfits.defaultIcon", 135349))
     M.OutfitterRebornDockDriver:__fire("OnUpdate", 0.05)
     assertEqual(button.Icon:GetTexture(), 135349, "the write did not reach the template's Icon")
-    -- red under: paintDefaultIcon's NS.SetIcon (the repaint crops it 0.08).
+    -- DEV-SIDE-TAB-ICON-WHOLE. red under: paintDefaultIcon's NS.SetIcon (the repaint crops it 0.08).
     assertTrue(drawnWhole(button.Icon), "the repaint cropped the side tab's icon")
 end)
 
@@ -110,7 +111,7 @@ test("dock (Forever): without a template Icon the side tab's own icon draws whol
     M.__world:openCharacter()
     local button = M.OutfitterRebornSheetButton
     assertTrue(button.icon:IsShown(), "no template Icon, so the button's own icon draws")
-    -- red under: buildLooks' NS.CropIcon left on the fallback (the Retail tab's 0.08).
+    -- DEV-SIDE-TAB-ICON-WHOLE. red under: buildLooks' NS.CropIcon left on the fallback (the Retail tab's 0.08).
     assertTrue(drawnWhole(button.icon), "the side tab's fallback icon is cropped")
 end)
 

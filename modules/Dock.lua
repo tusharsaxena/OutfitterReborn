@@ -303,7 +303,7 @@ local TAB_HIGHLIGHT = { 0.015625, 0.5, 0.1953125, 0.31640625 }
 -- TabBg's face inside its bevel is 29 x 30 (x 3..32, y 1..31 of the tab), so a full-bleed 26 x 26
 -- reads as their size and leaves the bevel showing; round 2's 30 x 30 covered it. It centers where the
 -- neighbor's icon does (NS.Sheet.TabIconOffset), re-read on each placing. This is the Retail tab;
--- WoW Forever's side tab draws its icon whole (owner call C2, below at SIDE_TAB_TEMPLATE).
+-- WoW Forever's side tab draws its icon whole (DEV-SIDE-TAB-ICON-WHOLE, below at SIDE_TAB_TEMPLATE).
 local TAB_ICON_SIZE = 26
 -- EllesmereUI's label face size (CreateEUIButton: SetFont(fontPath, 10, "")).
 local EUI_FONT_SIZE = 10
@@ -316,8 +316,9 @@ local EUI_FONT_SIZE = 10
 -- fillToInterior (CharacterFrame.xml:394-401, SetFillToInterior's 50 px square). So the template's
 -- Icon takes the outfit icon through SetFillToInterior, as the strip's own tabs do; without the
 -- template the button's own icon draws centered. The selected state goes through SetChecked.
--- Its icon, either one, is drawn whole like the strip's neighbors (owner call C2, 2026-12-22,
--- Ka0sAddonsCommonTasks docs/2026-12-22-IR_FOLLOWUPS): an exemption to skinning-§11's 0.08 crop.
+-- Its icon, either one, is drawn whole like the strip's neighbors (deviation DEV-SIDE-TAB-ICON-WHOLE,
+-- docs/ARCHITECTURE.md -> Documented deviations; owner call C2, 2026-12-22, Ka0sAddonsCommonTasks
+-- docs/2026-12-22-IR_FOLLOWUPS): an exemption to skinning-§11's 0.08 crop.
 local SIDE_TAB_TEMPLATE = NS.PerClient({ forever = "LargeSideTabButtonTemplate" })
 local SIDE_TAB_ICON_SIZE = 32 -- PROBE P27: the strip's icon size is unread
 
@@ -493,7 +494,7 @@ local function applyLook(look)
         button.icon:Hide()
     elseif look == "sidetab" then
         local own = templateIcon()
-        -- Drawn whole like the strip's neighbors (owner call C2, 2026-12-22); the reset keeps a
+        -- Drawn whole like the strip's neighbors (DEV-SIDE-TAB-ICON-WHOLE); the reset keeps a
         -- re-placed look clean, and Forever can switch between chonkytab and sidetab.
         button.icon:SetTexCoord(0, 1, 0, 1)
         if own then
@@ -765,7 +766,7 @@ local function paintDefaultIcon()
     button.icon:SetTexture(tex)
     if button.ccsIcon then button.ccsIcon:SetTexture(tex) end
     local own = placedLook == "sidetab" and templateIcon()
-    -- The side tab's Icon stays whole (owner call C2).
+    -- The side tab's Icon stays whole (DEV-SIDE-TAB-ICON-WHOLE).
     if own then own:SetTexture(tex); own:SetTexCoord(0, 1, 0, 1) end
 end
 
