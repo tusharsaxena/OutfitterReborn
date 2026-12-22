@@ -498,14 +498,14 @@ test("dock: the button's icon is the default outfit icon, the gold tint retired"
     local NS, M = scene()
     M.__world:openCharacter()
     local button = M.OutfitterRebornSheetButton
-    -- Smoke round 2 design G1 (D1): 132724, cropped as item art is, untinted.
-    -- red under: the coat hanger, tinted with SHEET_BUTTON_TINT / of.sheet.button.
+    -- Smoke round 2 design G1 (D1): 132724, untinted, cropped 0.08 through Core.CropIcon (owner R10;
+    -- red under Dock.lua's hand-written 0.07). red under: the coat hanger, tinted (SHEET_BUTTON_TINT).
     assertEqual(button.icon:GetTexture(), 132724)
     assertNil(NS.Constants.SHEET_BUTTON_TINT, "the retired tint constant is still published")
     local r, g, b = button.icon:GetVertexColor()
     assertTrue(r == 1 and g == 1 and b == 1, "the icon is tinted")
     local l, t, _, bottom, right = button.icon:GetTexCoord()
-    assertTrue(near(l, 0.07) and near(t, 0.07) and near(right, 0.93) and near(bottom, 0.93), "the icon is not cropped")
+    assertTrue(near(l, 0.08) and near(t, 0.08) and near(right, 0.92) and near(bottom, 0.92), "the icon is not cropped 0.08")
 end)
 
 -- ── the host's look (smoke round 2 design G2, D3/D4) ──────────────────────────────────────────

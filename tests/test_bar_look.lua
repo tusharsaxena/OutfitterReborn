@@ -173,7 +173,8 @@ test("bar: Icons > Show border draws the skin's icon edge when on and no edge at
     NS.ApplySkinChoice("ka0s", "ka0s")
     -- The art's own border stays trimmed without S.SquareIcon's crop.
     local c = { Bar.Buttons()[1].icon:GetTexCoord() }
-    assertTrue(c[1] >= 0.07 and c[7] <= 0.93, "the icon is cropped")
+    -- IR-R-OutfitterReborn (owner R10): exactly the library's crop, 0.08 a side (Core.CropIcon).
+    assertTrue(math.abs(c[1] - 0.08) < 1e-9 and math.abs(c[7] - 0.92) < 1e-9, "the icon is not cropped 0.08")
 end)
 
 test("bar: Icons > Show border on draws the skin's window icon outline, which shows on the bar's dark background", function()

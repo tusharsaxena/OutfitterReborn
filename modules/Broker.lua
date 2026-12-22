@@ -65,12 +65,15 @@ local object, installed
 
 -- ── text and icon ───────────────────────────────────────────────────────────────────────────
 
--- A fileID's crop, the window's item-art zoom (S.IconBorder's 0.07); a glyph is drawn whole.
-local ART_CROP = { 0.07, 0.93, 0.07, 0.93 }
-
+-- Game icon art's crop, the library's (NS.ICON_CROP, 0.08 a side, as S.IconBorder zooms the window's
+-- art); a glyph is drawn whole, and so is everything without the library (NS.ICON_CROP 0). One shared
+-- table, built once: render runs on every stack change, and a fresh one each time is garbage.
+local artCrop
 local function coordsFor(tex)
-    if type(tex) == "number" then return ART_CROP end
-    return nil
+    local z = NS.ICON_CROP
+    if not (NS.IsIconArt(tex) and z > 0) then return nil end
+    artCrop = artCrop or { z, 1 - z, z, 1 - z }
+    return artCrop
 end
 
 --- The default outfit icon, untinted (smoke round 2 design G1): the player's pick (IC-OR).

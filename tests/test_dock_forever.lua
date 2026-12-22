@@ -71,6 +71,11 @@ test("dock (Forever): the template's unsized Icon takes the outfit icon, filled 
     M.__world:openCharacter()
     local button = M.OutfitterRebornSheetButton
     assertEqual(button.Icon:GetTexture(), 132724, "the template's Icon wears the outfit icon")
+    -- IR-R-OutfitterReborn (owner R10, spec 1.4): game icon art drawn uncropped is cropped, 0.08 a side.
+    -- red under: own:SetTexture alone (the template's Icon drew the outfit icon whole).
+    local l, t, _, b, r = button.Icon:GetTexCoord()
+    assertTrue(math.abs(l - 0.08) < 1e-9 and math.abs(t - 0.08) < 1e-9 and math.abs(r - 0.92) < 1e-9
+        and math.abs(b - 0.92) < 1e-9, "the template's Icon is not cropped 0.08")
     -- red under: SetTexture alone on the template's unsized Icon (it draws nothing in the client).
     assertTrue(filled, "the Icon was sized through SetFillToInterior")
     assertFalse(button.icon:IsShown(), "the button's own icon stays hidden behind the template's")

@@ -347,3 +347,21 @@ test("icons: deleting a mirror leaves an override another outfit's set id still 
     O.Delete(a)
     assertNil(NS.db.char.emIcons[55], "the last holder takes the override with it")
 end)
+
+-- ── the icon crop goes through the library (owner R10/R11, 2026-12-21; skinning-§11, anti-pattern #140)
+test("icon crop: no hand-written crop of game icon art outside the library", function()
+    -- red under: Bar_Buttons' SetTexCoord(0.08, 0.92, 0.08, 0.92), Broker's ART_CROP and Dock's
+    -- ICON_CROP { 0.07, 0.93, 0.07, 0.93 } (the sites IR-R-OutfitterReborn moved onto Core.CropIcon).
+    local files = { "modules/Bar_Buttons.lua", "modules/Broker.lua", "modules/Dock.lua", "modules/Window_Rows.lua",
+                    "core/CoreSetup.lua", "core/WidgetsSetup.lua" }
+    for _, rel in ipairs(files) do
+        local f = assert(io.open(T.root .. "/" .. rel, "rb"))
+        local src = f:read("*a"); f:close()
+        local n = 0
+        for line in src:gmatch("[^\n]+") do
+            n = n + 1
+            local code = line:gsub("%-%-.*$", "")
+            assertNil(code:find("0%.0[5-9]%s*,%s*0%.9[1-5]"), rel .. ":" .. n .. " crops by hand: " .. line)
+        end
+    end
+end)
