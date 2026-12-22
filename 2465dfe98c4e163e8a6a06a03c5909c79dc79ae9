@@ -1,0 +1,10 @@
+IR-R-OutfitterReborn review fixes (1 confirmed of 2)
+
+Lenses: correctness (spec 1.2: only game icon art is cropped, glyphs whole), skin repaint, pooled-button reuse, perf budget.
+
+F1 (low) modules/Bar_Buttons.lua:284 - bar crops glyph outfit icons: CONFIRMED. A duplicate of F2.
+F2 (medium) modules/Bar_Buttons.lua:284/314 - NS.CropIcon once in NewButton plus a bare SetTexture in SetButton crops a glyph; no test pinned the coords: CONFIRMED. The red test showed a glyph at 0.08..0.92. The verification also found a second path: S.IconBorder(btn.skinEdge, { icon = btn.icon }) zooms the icon to ICON_CROP on every skin paint, so a fix in SetButton alone would be undone by a skin switch.
+
+Fix: Bar.SetButton draws through NS.SetIcon, and only when the icon changed (btn.drawnIcon). Running it on every Render took barRender to 155381/117700 bytes through the mock's SetTexCoord; with the cache it is back to 115381. S.IconBorder takes zoom = false. The test is in test_bar_look.lua (test_bar.lua is at its 1000-line budget): glyph whole and fileID 0.08, through a skin change and a pooled button switching both ways. Smoke row IR-OR-7 added, blank. module-map, settings-panel and test-cases updated.
+
+Gate: default 1792 passed / 0 failed (serial and --jobs auto); forever 1817 / 0 (serial and --jobs auto); luacheck 0/0; tests/perf.lua rc 0 (27 checks, 0 over); tools/seeds 17 passed; Bar_Buttons.lua 327 lines, test_bar_look.lua 484.
