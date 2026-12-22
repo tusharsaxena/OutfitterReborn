@@ -58,7 +58,7 @@ places in Lua, and the kit's sighted shadow is what the complexity suite measure
 ## How the harness is built
 
 - **`tests/_kit/`** is the shared harness, vendored byte-identical from the LibKa0s tag named in root
-  `CLAUDE.md` (test kit revision 76). Never edit it; `test_vendor_sync` fails on any drift. Its mock
+  `CLAUDE.md` (test kit revision 81). Never edit it; `test_vendor_sync` fails on any drift. Its mock
   sets `LIBKA0S_FADE_MODE = "instant"`, so every fade (the outfit window, the bar, the dialogs, the
   library's windows) completes inside its show or hide call and the suites assert end states;
   `test_fade` alone sets the library's `FadeMode("live")` and steps the ramp with `FadeStep`.

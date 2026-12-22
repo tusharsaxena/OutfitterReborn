@@ -500,12 +500,12 @@ test("dock: the button's icon is the default outfit icon, the gold tint retired"
     local button = M.OutfitterRebornSheetButton
     -- Smoke round 2 design G1 (D1): 132724, untinted, cropped 0.08 through Core.CropIcon (owner R10;
     -- red under Dock.lua's hand-written 0.07). red under: the coat hanger, tinted (SHEET_BUTTON_TINT).
-    assertEqual(button.icon:GetTexture(), 132724)
-    assertNil(NS.Constants.SHEET_BUTTON_TINT, "the retired tint constant is still published")
-    local r, g, b = button.icon:GetVertexColor()
-    assertTrue(r == 1 and g == 1 and b == 1, "the icon is tinted")
+    assertEqual(button.icon:GetTexture(), 132724); assertNil(NS.Constants.SHEET_BUTTON_TINT, "the retired tint constant is still published")
+    local r, g, b = button.icon:GetVertexColor(); assertTrue(r == 1 and g == 1 and b == 1, "the icon is tinted")
     local l, t, _, bottom, right = button.icon:GetTexCoord()
-    assertTrue(near(l, 0.08) and near(t, 0.08) and near(right, 0.92) and near(bottom, 0.92), "the icon is not cropped 0.08")
+    -- Owner call C2 (2026-12-22): Forever's side tab draws whole (red under: buildLooks' crop kept there).
+    local lo, hi = FOREVER and 0 or 0.08, FOREVER and 1 or 0.92
+    assertTrue(near(l, lo) and near(t, lo) and near(right, hi) and near(bottom, hi), "the icon's crop is wrong for its look")
 end)
 
 -- ── the host's look (smoke round 2 design G2, D3/D4) ──────────────────────────────────────────

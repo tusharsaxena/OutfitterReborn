@@ -49,36 +49,70 @@ test("dock (Forever): with the client's template the button is a LargeSideTabBut
     assertFalse(button:GetChecked(), "the second click closed it")
 end)
 
-test("dock (Forever): the template's unsized Icon takes the outfit icon, filled as the mode tabs fill theirs", function()
-    if not FOREVER then T.skip(FOREVER_ONLY) end
-    local filled
-    local _, M = scene({ mutate = function(M)
+-- A scene whose client has LargeSideTabButtonTemplate with the template's own regions
+-- (SharedUIPanelTemplates.xml:1008): an Icon with no size, and SidePanelTabButtonMixin's
+-- SetFillToInterior. `filled` records the last SetFillToInterior.
+local function templateScene()
+    local state = {}
+    local NS, M = scene({ mutate = function(M)
         M.C_XMLUtil = { GetTemplateInfo = function(name)
             if name == "LargeSideTabButtonTemplate" then return { type = "Frame" } end
         end }
-        -- The template's own regions (SharedUIPanelTemplates.xml:1008): an Icon with no size, and
-        -- SidePanelTabButtonMixin's SetFillToInterior.
         local create = M.CreateFrame
         M.CreateFrame = function(kind, name, parent, template, ...)
             local f = create(kind, name, parent, template, ...)
             if template == "LargeSideTabButtonTemplate" then
                 rawset(f, "Icon", f:CreateTexture(nil, "ARTWORK"))
-                rawset(f, "SetFillToInterior", function(_, on) filled = on end)
+                rawset(f, "SetFillToInterior", function(_, on) state.filled = on end)
             end
             return f
         end
     end })
+    return NS, M, state
+end
+
+-- True when a texture draws its whole file (coords 0..1 on both axes).
+local function drawnWhole(tex)
+    local l, t, _, b, r = tex:GetTexCoord()
+    return math.abs(l) < 1e-9 and math.abs(t) < 1e-9 and math.abs(r - 1) < 1e-9 and math.abs(b - 1) < 1e-9
+end
+
+test("dock (Forever): the template's unsized Icon takes the outfit icon, filled as the mode tabs fill theirs", function()
+    if not FOREVER then T.skip(FOREVER_ONLY) end
+    local _, M, state = templateScene()
     M.__world:openCharacter()
     local button = M.OutfitterRebornSheetButton
     assertEqual(button.Icon:GetTexture(), 132724, "the template's Icon wears the outfit icon")
-    -- IR-R-OutfitterReborn (owner R10, spec 1.4): game icon art drawn uncropped is cropped, 0.08 a side.
-    -- red under: own:SetTexture alone (the template's Icon drew the outfit icon whole).
-    local l, t, _, b, r = button.Icon:GetTexCoord()
-    assertTrue(math.abs(l - 0.08) < 1e-9 and math.abs(t - 0.08) < 1e-9 and math.abs(r - 0.92) < 1e-9
-        and math.abs(b - 0.92) < 1e-9, "the template's Icon is not cropped 0.08")
+    -- Deviation DEV-SIDE-TAB-ICON-WHOLE (owner call C2, 2026-12-22, Ka0sAddonsCommonTasks
+    -- docs/2026-12-22-IR_FOLLOWUPS): the side tab draws its icon whole like the Blizzard tabs beside it,
+    -- an exemption to skinning-§11's 0.08 crop.
+    -- red under: NS.SetIcon, the 0.08 crop of 75dc254.
+    assertTrue(drawnWhole(button.Icon), "the template's Icon is cropped; the side tab draws it whole")
     -- red under: SetTexture alone on the template's unsized Icon (it draws nothing in the client).
-    assertTrue(filled, "the Icon was sized through SetFillToInterior")
+    assertTrue(state.filled, "the Icon was sized through SetFillToInterior")
     assertFalse(button.icon:IsShown(), "the button's own icon stays hidden behind the template's")
+end)
+
+test("dock (Forever): a default icon write keeps the side tab's template Icon whole (owner call C2)", function()
+    if not FOREVER then T.skip(FOREVER_ONLY) end
+    local NS, M = templateScene()
+    M.__world:openCharacter()
+    local button = M.OutfitterRebornSheetButton
+    assertTrue(NS.SetByPath("outfits.defaultIcon", 135349))
+    M.OutfitterRebornDockDriver:__fire("OnUpdate", 0.05)
+    assertEqual(button.Icon:GetTexture(), 135349, "the write did not reach the template's Icon")
+    -- DEV-SIDE-TAB-ICON-WHOLE. red under: paintDefaultIcon's NS.SetIcon (the repaint crops it 0.08).
+    assertTrue(drawnWhole(button.Icon), "the repaint cropped the side tab's icon")
+end)
+
+test("dock (Forever): without a template Icon the side tab's own icon draws whole (owner call C2)", function()
+    if not FOREVER then T.skip(FOREVER_ONLY) end
+    local _, M = scene()
+    M.__world:openCharacter()
+    local button = M.OutfitterRebornSheetButton
+    assertTrue(button.icon:IsShown(), "no template Icon, so the button's own icon draws")
+    -- DEV-SIDE-TAB-ICON-WHOLE. red under: buildLooks' NS.CropIcon left on the fallback (the Retail tab's 0.08).
+    assertTrue(drawnWhole(button.icon), "the side tab's fallback icon is cropped")
 end)
 
 -- ── Forever smoke feedback S4 and S1 ─────────────────────────────────────────────────────────────
