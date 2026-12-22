@@ -1426,11 +1426,13 @@ Total.
 - dock: on Retail the sheet button is a plain Button with no template
 - dock: the window is built at its own 1.25 scale, and the alone spot centers its scaled size
 
-### test_dock_forever.lua (13)
+### test_dock_forever.lua (15)
 
 - dock (Forever): the button sits below the last mode tab in the strip's look
 - dock (Forever): with the client's template the button is a LargeSideTabButtonTemplate CheckButton
 - dock (Forever): the template's unsized Icon takes the outfit icon, filled as the mode tabs fill theirs
+- dock (Forever): a default icon write keeps the side tab's template Icon whole (owner call C2)
+- dock (Forever): without a template Icon the side tab's own icon draws whole (owner call C2)
 - dock (Forever): the button stays on the other tabs and goes with CharacterFrame (S4)
 - dock (Forever): the button takes the strip's scale (S1)
 - dock (Forever): on Chonky's skinned strip the button wears its skin, not the template's (S1)
@@ -2220,7 +2222,7 @@ Total.
 | test_triggers_pvp.lua | 7 |
 | test_sheet.lua | 29 |
 | test_dock.lua | 51 |
-| test_dock_forever.lua | 13 |
+| test_dock_forever.lua | 15 |
 | test_list_model.lua | 8 |
 | test_rows_secure.lua | 29 |
 | test_window_render.lua | 9 |
@@ -2258,4 +2260,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1872** |
+| **Total** | **1874** |
