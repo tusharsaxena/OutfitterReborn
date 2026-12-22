@@ -166,6 +166,12 @@ if not lib then
     -- A change of view (OptionsTabbed minor 4): nothing is kept without the library, so the switch
     -- is the function itself.
     Helpers.ViewSwitch = function(ctx, fn) if type(fn) == "function" then fn(ctx) end end
+    -- A kept body's own objects and later fill (LibKa0s v1.139.0, OptionsTabbed minor 6): nothing is
+    -- kept without the library, so KeepOwn records nothing and KeepDefer's part just runs the fill.
+    Helpers.KeepOwn = function() return false end
+    Helpers.KeepDefer = function()
+        return function(fn) if type(fn) == "function" then fn() end return true end, function() end, false
+    end
     Helpers.ResolveId         = function() return nil end
     Helpers.UnnamedCandidates = function() return nil end
     Helpers.ID_NAME_HINT      = {}
