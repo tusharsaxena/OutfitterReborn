@@ -278,13 +278,13 @@ function Bar.NewButton(parent)
     btn.worn:SetSize(14, 14)
     btn.worn:SetPoint("TOPRIGHT", btn, "TOPRIGHT", -1, -1)
     btn.worn:Hide()
-    -- The art's own border trimmed by the library's crop (NS.CropIcon, 0.08 a side): S.SquareIcon would
-    -- also hang a permanent edge in the window outline on the button, one Show border never reaches
-    -- (smoke round 3 E5).
-    NS.CropIcon(btn.icon)
+    -- The crop is Bar.SetButton's (NS.SetIcon: game icon art 0.08 a side, a glyph whole, spec 1.2), so
+    -- the skin's edge never zooms the icon (zoom = false): its zoom would crop a glyph on every skin
+    -- paint. S.SquareIcon would also hang a permanent edge in the window outline on the button, one
+    -- Show border never reaches (smoke round 3 E5).
     btn.skinEdge = CreateFrame("Frame", nil, btn)
     btn.skinEdge:SetAllPoints(btn)
-    S.IconBorder(btn.skinEdge, { fromSkin = true, icon = btn.icon })
+    S.IconBorder(btn.skinEdge, { fromSkin = true, icon = btn.icon, zoom = false })
     S.Mark(btn.worn, { token = "of.bar.worn", art = NS.Icon("confirm") })
     btn:SetScript("OnClick", onClick)
     btn:SetScript("OnReceiveDrag", onReceiveDrag)
@@ -311,7 +311,12 @@ function Bar.SetButton(btn, rec, style)
     style = style or Bar.IconStyle()
     btn.outfit = rec
     local tex, r, g, b = Bar.OutfitIcon(rec)
-    btn.icon:SetTexture(tex)
+    -- Game icon art cropped 0.08 a side, a glyph whole; a pooled button's coords reset either way.
+    -- Only when the icon changes: every Render redraws every button, and the coords stand between.
+    if btn.drawnIcon ~= tex then
+        btn.drawnIcon = tex
+        NS.SetIcon(btn.icon, tex)
+    end
     -- Every time, white included: a pooled button keeps the last tint it drew.
     btn.icon:SetVertexColor(r, g, b)
     paintEdge(btn, style)
