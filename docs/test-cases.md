@@ -615,7 +615,7 @@ Total.
 - item match: SlotItemActive is false off cooldown and without a duration line
 - item match: HasUseEffect reads the item's spell
 
-### test_inventory.lua (32)
+### test_inventory.lua (33)
 
 - inventory: the bags are 0 through the reagent bag with the bank closed
 - inventory: with the bank open the character tabs join, and they make the bank-bag set
@@ -649,6 +649,7 @@ Total.
 - inventory: Suspend drops every registration and the pending sync; Resume rebuilds them
 - inventory: one bag walk answers BoE and Warbound, and a settled slot is read once
 - inventory: a bag slot whose item changed is read again
+- inventory: a kept BoE or warbound slot that binds in place leaves its list
 
 ### test_outfits.lua (46)
 
@@ -1612,7 +1613,7 @@ Total.
 - bar fold: without the library there is no mark and no fold, whatever the profile says
 - bar fold: Bar_Layout folded answers the band's height, the expanded width and no blocks
 
-### test_outfit_icons.lua (17)
+### test_outfit_icons.lua (18)
 
 - icons: NS.OutfitIcon and NS.Outfits.SetIcon are published, and char.emIcons defaults empty
 - icons: a 1.1.0 fileID draws as before
@@ -1631,6 +1632,7 @@ Total.
 - icons: two mirrors that trade set ids in one sync each keep their own glyph
 - icons: a pruned mirror on the set id another mirror moved to does not take that mirror's glyph
 - icons: deleting a mirror leaves an override another outfit's set id still owns
+- icon crop: no hand-written crop of game icon art outside the library
 
 ### test_broker.lua (19)
 
@@ -2187,7 +2189,7 @@ Total.
 | test_zones.lua | 40 |
 | test_itemlink.lua | 42 |
 | test_item_match.lua | 20 |
-| test_inventory.lua | 32 |
+| test_inventory.lua | 33 |
 | test_outfits.lua | 46 |
 | test_reset.lua | 9 |
 | test_equip_plan.lua | 32 |
@@ -2225,7 +2227,7 @@ Total.
 | test_bar.lua | 47 |
 | test_bar_look.lua | 13 |
 | test_bar_fold.lua | 15 |
-| test_outfit_icons.lua | 17 |
+| test_outfit_icons.lua | 18 |
 | test_broker.lua | 19 |
 | test_triggers_parity.lua | 13 |
 | test_preview.lua | 37 |
@@ -2255,4 +2257,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1869** |
+| **Total** | **1871** |

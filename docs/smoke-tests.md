@@ -1188,3 +1188,22 @@ Unrun: the builder never marks a step passed. The Result column is the owner's t
 | PL-OR-9 (both clients) | `/or debug on`; open the outfit window, fold a category, open an outfit's menu, hover the Outfits broker, build a *Best for* outfit; then `/or diagnostics` | The console has `[TIMING]` lines for `outfit window (first)`, `outfit list rebuild`, `outfit menu`, `outfits broker menu` and `simple search`, each with ms and heap; an over-budget line says so. The report has a `timing` section: `large data loads: none`, then a line per label | |
 | PL-OR-10 (both clients) | Start a fight (a target dummy), `/reload` mid-fight, keep fighting 5 s, then leave combat | Nothing is seeded, worn or bound during the fight; about a second after combat ends the addon finishes loading (the triggers work, Equipment Manager sets are mirrored) | |
 | PL-OR-11 (both clients) | `/or debug on` and play normally for a few minutes, swapping outfits and opening the window | No `long frame` line names Outfitter Reborn's work; if one does, copy it into the result | |
+
+## 49. Icon art cropped 0.08 through the library (IR-R-OutfitterReborn, 2026-12-22)
+
+The owner's ruling R10 of 2026-12-21 (Ka0sAddonsCommonTasks docs/2026-12-21-IS_REDESIGN_LK140): game
+icon art is cropped 0.08 a side through LibKa0s (v1.138.0), replacing the 0.07 of the hand-written
+crops. The window rows, the bar, the broker object and its menu, and the sheet button all crop through
+the library now; WoW Forever's side-tab button, drawn whole before, is cropped too. Glyphs stay whole.
+The library's re-vendor also brings #140 (a title that does not fit slides left and ends in an
+ellipsis) and #160 (kept bodies). Unrun: the builder never marks a step passed. The Result column is
+the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| IR-OR-1 (both clients) | Open the character sheet and the outfit window; show the outfit bar; look at item and outfit icons in the rows and on the bar | Every game icon is cropped a touch tighter than before (0.08 a side): no bevel or art border at any edge; the 1 px skin edge still frames each one. Glyph outfit icons are drawn whole | |
+| IR-OR-2 (Retail) | Look at the character sheet's Outfitter tab button on the stock sheet | The outfit icon in the tab is cropped (no bevel), sized and centered as before against the neighboring tabs | |
+| IR-OR-3 (Forever) | Open the character sheet on the stock strip; look at the Outfitter side tab | The outfit icon fills the tab as the mode tabs' icons do, now cropped (no bevel at its edge). Owner's call: does the crop read right beside the neighbors, or should this tab draw its icon whole like them? On ChonkyCharacterSheet the round masked icon is unchanged | |
+| IR-OR-4 (both clients) | With nothing worn, look at the Outfits broker object (a display such as Titan Panel or ElvUI's datatext); hover it and read the menu | The broker icon is cropped (no bevel); the menu rows' item icons are cropped and glyphs drawn whole | |
+| IR-OR-5 (both clients) | Narrow the outfit window to its minimum width; open the icon browser (*Change icon...*) and `/or debug` | Each title reads whole, or slides left and ends in an ellipsis where it does not fit; no title runs under the title-bar marks (LibKa0s #140) | |
+| IR-OR-6 (both clients) | In settings, switch between the side rail's pages and back; switch the profile; switch skins | Each page comes back at once with its controls and values as they were, repainted in the new skin after the switch (LibKa0s #160 kept bodies) | |

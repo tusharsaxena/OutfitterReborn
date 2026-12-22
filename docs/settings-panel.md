@@ -159,7 +159,7 @@ background, and Ka0s Default's black HUD edge on it read as no border (review of
 *Show border* (`bar.icons.borderShow`) is the only edge a button draws, in every skin: on, the
 skin's edge or the player's; off, none (smoke round 3 E5: the button no longer takes `S.SquareIcon`,
 whose permanent outline edge read as an inverted switch under Ka0s Default and a dead one under the
-other skins; its art is cropped by hand instead).
+other skins; its art is cropped by the library's icon crop instead, `NS.CropIcon`, 0.08 a side).
 
 ### Labels
 
