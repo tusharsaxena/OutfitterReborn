@@ -613,7 +613,7 @@ the cursor, never at the element's corner. Title-bar tooltips (SK7) are unchange
 
 ## 24. Reports in the debug console (LibKa0s v1.105.0 adoption, AD-79-OR, 2026-11-18)
 
-Retail and Forever. Debug-logging-§15 (standard v2.113.0): a report is written to the debug console
+Retail and Forever. `debug-logging-§15` (standard v2.113.0): a report is written to the debug console
 whether or not logging is on, the console opens, and chat gets exactly one pointer line; refusals stay
 in chat.
 
@@ -626,7 +626,7 @@ in chat.
 
 ## 25. Skin defaults (LibKa0s v1.108.0, SD-SK-OR, LibKa0s#97, 2026-11-20)
 
-Retail and Forever. Skinning-§6, §7 and §9 (standard v2.116.0): every look this addon draws follows the
+Retail and Forever. `skinning-§6`, §7 and §9 (standard v2.116.0): every look this addon draws follows the
 skin unless the owner ruled it fixed, and the lines it writes on a client tooltip or frame take the
 skin's colors. Run each check under Ka0s Default first, then under one light-window skin and one other
 (WoW Midnight, High Contrast).
