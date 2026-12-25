@@ -2,7 +2,7 @@
 -- audit's OutfitterReborn fix list, PL-R-OutfitterReborn F1-F3): which changes rebuild the list model
 -- (NS.WindowListModel.Build) and which only bind the visible rows again from the cached entries.
 -- tests/perf.lua holds the same rows as budget checks over the 120-outfit stress world; these cases
--- pin the same rules on a small scene.
+-- pin the same rules on a small scene, and the caches dropped across test mode (docs/test-sim/2026-12-26/).
 
 local T = _G.OUTFITTERREBORN_TEST
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
@@ -169,4 +169,39 @@ test("window render: the open, a rebuild, the outfit menu, the broker menu and a
     assertEqual(t["outfit menu"], 1, "the outfit menu's open was not timed")
     assertEqual(t["outfits broker menu"], 1, "the broker menu's open was not timed")
     assertEqual(t["simple search"], 1, "the simple search was not timed")
+end)
+
+-- ── the cached list across test mode (docs/test-sim/2026-12-26/ TS-1) ──────────────────────────
+--
+-- The window's handlers drop the list model's caches on every message whatever the mode, so a change
+-- made while test mode shows the samples is in the real list when test mode ends. Nothing else pins
+-- it: test_preview checks the real list after test mode through the uncached LM.Build.
+
+test("window render: a change made while test mode shows the samples is in the real list when it ends", function()
+    -- red under: a handler that skips LM.Invalidate while NS.Preview.IsActive()
+    local NS, M = scene({})
+    local first = NS.Outfits.Create("Real One", { HeadSlot = { id = 0 } })
+    M.__world:openCharacter()
+    NS.Dock.Open()
+    local Win = NS.Window
+    Win.RenderIfDirty()
+    local function listed(id)
+        for _, e in ipairs(Win.entries) do if e.id == id then return true end end
+        return false
+    end
+    assertTrue(listed(first), "the window opens on the real outfit (the cached parts primed)")
+    NS.Preview.Start()
+    Win.RenderIfDirty()
+    local second = NS.Outfits.Create("Real Two", { HeadSlot = { id = 0 } })
+    local sections = counter(NS, "Inventory", "ItemSections")
+    NS.SendBus(NS.MSG.INVENTORY_CHANGED, false, true)
+    Win.RenderIfDirty()
+    for _, e in ipairs(Win.entries) do
+        assertTrue(e.kind == "category" or e.placeholder == true, "a real entry in test mode: " .. tostring(e.id))
+    end
+    NS.Preview.Stop()
+    Win.RenderIfDirty()
+    assertTrue(listed(first), "the first real outfit is back")
+    assertTrue(listed(second), "the outfit made during test mode is listed with no /reload")
+    assertEqual(sections.count, 1, "the bag sections are read again after the inventory change made in test mode")
 end)
