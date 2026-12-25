@@ -90,7 +90,7 @@ On WoW Forever a few things differ:
 - The PvP triggers are *Battleground*, Alterac Valley, Arathi Basin and Warsong Gulch, and *Spirit Regeneration* is Forever's alone. Triggers for things Forever lacks, such as quest vehicles, pet battles, arenas and Tree of Life, are left out, and *Target* matches a player by full name.
 - A new install starts on the *WoW Forever* skin.
 
-Everything else is on the addon's page under Settings → AddOns (`/or` on its own opens it), and `/or help` (or `/outfitterreborn help`) lists every command.
+Everything else is on the addon's page under Settings → AddOns, which `/or` (or `/or config`) opens, and `/or help` (or `/outfitterreborn help`) lists every command.
 
 ## How outfit changes work
 
