@@ -44,21 +44,43 @@ Supports Retail and WoW Forever.
 
 ## Usage
 
+### Getting started
+
 Open your character sheet. A new tab sits just after the Equipment Manager tab at its top right (after the tab icons on ChonkyCharacterSheet, and an *Outfits* tab above *Equipment* on EllesmereUI's sheet). Click it to open the outfit window down the sheet's right side. `/or show`, the minimap menu and the *Toggle outfit window* key open the sheet with it, and `/or hide` closes it. The window moves and closes with the sheet, and steps aside in combat. Set keys under Options → Keybindings or on the addon's General → Keybindings tab.
 
 A character's first login gives you outfits to start from: *Normal* (what you had on), *Birthday Suit* (nothing), one per specialization, and a few class outfits for druids, rogues and shamans, such as bear form and stealth. The spec and class outfits have their triggers but no items until you fill them. Your Blizzard equipment sets show up as outfits and stay in step with the Equipment Manager; a row's icon shows whether the outfit is saved there, and clicking it saves or removes it, out of combat. *New outfit* builds one from what you're wearing, from nothing, or as the best set you own for a stat. An outfit that covers every slot is *Complete* and replaces everything you wear. One that covers only some is an *Accessory*; wear any number over your Complete outfit, such as a fishing pole or a town tabard.
 
-Click an outfit to put it on, or untick the box at its left to take it off. While an outfit is selected, each slot on the sheet gets a checkbox: a tick means the outfit uses the slot and its item is on, a question mark that the item isn't on, and an empty box that the outfit leaves the slot alone. Ticking a box saves whatever is in the slot, an empty slot included, so an outfit can take a piece off too. *All* and *None* set every slot, and anything you equip while the window is open goes into the selected outfit. A colored name means an item is missing or banked; hover it to see which. Below your outfits, *Odds 'n ends*, *Warbound until equipped* and *Unopened* list gear no outfit uses; left-click to pick an item up, right-click to use it. A slot's arrow opens the game's flyout with the items you aren't wearing, best first, away from your character; out of combat, picking an item up from its slot opens it too.
+### The outfit window
 
-Right-click an outfit, or click its gear, for everything else: rename or delete it, bind it to a *Wear outfit* key, give it a title to switch to, update it to what you have on, rebuild it for one or more stats, change its icon, or put it on the outfit bar. With the bank open, *Bank* deposits or withdraws the outfit, or every other outfit. *Automation* holds the trigger, picked from a list grouped as General, Activities, PvP, Questing, your class and Specialization (each client lists only the triggers that work there), and *Trigger settings...* sets what it watches (zones, a buff, a target) and the places it skips. *Turn trigger off* parks it without losing those settings, and *Disable outfit in combat* keeps it quiet while you fight. Item tooltips name the outfits that use them, and with the compare key held they also show your outfits' items for that slot.
+Click an outfit to put it on, or untick the box at its left to take it off. While an outfit is selected, each slot on the sheet gets a checkbox: a tick means the outfit uses the slot and its item is on, a question mark that the item isn't on, and an empty box that the outfit leaves the slot alone. Ticking a box saves whatever is in the slot, an empty slot included, so an outfit can take a piece off too. *All* and *None* set every slot, and anything you equip while the window is open goes into the selected outfit. A colored name means an item is missing or banked; hover it to see which. Below your outfits, *Odds 'n ends*, *Warbound until equipped* and *Unopened* list gear no outfit uses; left-click to pick an item up, right-click to use it. A slot's arrow opens the game's flyout with the items you aren't wearing, best first, away from your character; out of combat, picking an item up from its slot opens it too. `/or unequip` with the name of an item you're wearing moves it to your bags.
 
-The outfit bar puts your outfits on screen as buttons. Turn it on with *Show outfit bar* on the Outfit Bar page, `/or bar show` or the *Toggle outfit bar* key. Left-click a button to wear the outfit (again to take an Accessory off) or right-click it for the outfit menu. Drop an item on a button to build a new outfit around it, or Alt-drop it to make it the button's icon. Drag the bar by its header, which holds lock, minimize, settings and close buttons; minimize folds the bar to its header. `/or lock` and `/or unlock` work too. The bar, the outfit window and the dialogs fade in and out; set the speed, or turn it off, on General → Window.
+### The outfit menu
+
+Right-click an outfit, or click its gear, for everything else: rename or delete it, bind it to a *Wear outfit* key, give it a title to switch to, update it to what you have on, rebuild it for one or more stats, change its icon, or put it on the outfit bar. With the bank open, *Bank* deposits or withdraws the outfit, or every other outfit. Item tooltips name the outfits that use them, and with the compare key held they also show your outfits' items for that slot.
+
+From chat, `/or update` saves what you have on into an outfit, named or your worn Complete one. With the bank open, `/or deposit`, `/or depositunique` (only the items no other outfit uses), `/or depositothers`, `/or withdraw` and `/or withdrawothers` move outfits' items the same way. `/or updatetitle` puts your worn outfit's title back on, and `/or deleteall` deletes every outfit on the character once you confirm.
+
+### Triggers
+
+The outfit menu's *Automation* entry holds its trigger, picked from a list grouped as General, Activities, PvP, Questing, your class and Specialization (each client lists only the triggers that work there), and *Trigger settings...* sets what it watches (zones, a buff, a target) and the places it skips. *Turn trigger off* parks it without losing those settings, and *Disable outfit in combat* keeps it quiet while you fight. `/or auto off` stops every trigger until `/or auto on`.
+
+### The outfit bar
+
+The outfit bar puts your outfits on screen as buttons. Turn it on with *Show outfit bar* on the Outfit Bar page, `/or bar show` or the *Toggle outfit bar* key; `/or bar hide` puts it away and `/or bar toggle` flips it. Left-click a button to wear the outfit (again to take an Accessory off) or right-click it for the outfit menu. Drop an item on a button to build a new outfit around it, or Alt-drop it to make it the button's icon. Drag the bar by its header, which holds lock, minimize, settings and close buttons; minimize folds the bar to its header. `/or lock` and `/or unlock` work too. The bar, the outfit window and the dialogs fade in and out; set the speed, or turn it off, on General → Window.
+
+### Minimap button, broker and keys
+
+Left-click the minimap button for the settings; right-click it for a menu that turns the addon or test mode on and off, locks the bar, and opens the window or the skin picker. `/or disable` turns the whole addon off until `/or enable`. On a broker display such as Titan Panel, *Ka0s Outfitter Reborn: Outfits* shows the outfit you have on; left-click it for the window, right-click for the settings. Hover it for a menu of your outfits; click one to wear it (or take an Accessory off), or Shift-, Ctrl- or Alt-click to save what you have on into it.
+
+The ten *Wear outfit* keys put a Complete outfit on, or an Accessory on or off, with an on-screen note you can turn off. Other keys turn automatic changes on and off and update the worn outfit. In chat or a macro, `/or wear`, `/or unwear` and `/or toggle` take an outfit's name, or nothing for your worn Complete outfit, and understand macro conditionals, as in `/or wear [spec:1] Tank; DPS`. `/or missing` (at the bank), `/or zone` and `/or iteminfo` write their lists to the debug console to copy.
+
+### Test mode and skins
 
 `/or test`, also on Master controls and the minimap menu, fills the bar and window with sample outfits under a *Test mode* strip so you can place and style them before you have real ones. Nothing is equipped, and the samples cover every outfit state from worn to banked. With the sheet closed the window stands mid-screen beside the bar. Sample menus change nothing, and closing the window or bar hides it for that session only. Test mode ends when you turn it off, enter combat or reset all settings.
 
-Left-click the minimap button for the settings; right-click it for a menu that turns the addon or test mode on and off, locks the bar, and opens the window or the skin picker. `/or skin` reopens the first-login skin picker: the bar and window preview each skin you look at, and only *Apply* keeps it. On a broker display such as Titan Panel, *Ka0s Outfitter Reborn: Outfits* shows the outfit you have on; left-click it for the window, right-click for the settings. Hover it for a menu of your outfits; click one to wear it (or take an Accessory off), or Shift-, Ctrl- or Alt-click to save what you have on into it.
+`/or skin` reopens the first-login skin picker: the bar and window preview each skin you look at, and only *Apply* keeps it.
 
-The ten *Wear outfit* keys put a Complete outfit on, or an Accessory on or off, with an on-screen note you can turn off. Other keys turn automatic changes on and off and update the worn outfit. In chat or a macro, `/or wear`, `/or unwear` and `/or toggle` take an outfit's name, or nothing for your worn Complete outfit, and understand macro conditionals, as in `/or wear [spec:1] Tank; DPS`. `/or auto off` stops every trigger until `/or auto on`. `/or missing` (at the bank), `/or zone` and `/or iteminfo` write their lists to the debug console to copy.
+### WoW Forever
 
 On WoW Forever a few things differ:
 
@@ -68,7 +90,7 @@ On WoW Forever a few things differ:
 - The PvP triggers are *Battleground*, Alterac Valley, Arathi Basin and Warsong Gulch, and *Spirit Regeneration* is Forever's alone. Triggers for things Forever lacks, such as quest vehicles, pet battles, arenas and Tree of Life, are left out, and *Target* matches a player by full name.
 - A new install starts on the *WoW Forever* skin.
 
-Everything else is on the addon's page under Settings → AddOns (`/or` on its own opens it), and `/or help` lists every command.
+Everything else is on the addon's page under Settings → AddOns (`/or` on its own opens it), and `/or help` (or `/outfitterreborn help`) lists every command.
 
 ## How outfit changes work
 
