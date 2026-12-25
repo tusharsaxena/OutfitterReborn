@@ -37,7 +37,7 @@ A tag is one word; a trigger id, an outfit name or a slot goes in the message, n
 | `Diag` | The diagnostics report |
 | `Report` | `modules/Commands.lua`: the report verbs' lines (`missing`, `zone`, `iteminfo`; see *Reports* below) |
 | `Equip` | `modules/Equip.lua`: a surfaced bracket error (`update`, `flush`, `batch`, `execute`, or a depth stranded at `PLAYER_ENTERING_WORLD`), with its message |
-| `Trigger` | The trigger binder: bind, unbind, dispatch and the verdict; the catalog (`modules/Triggers.lua`): an event that is neither a pseudo key nor a game event |
+| `Trigger` | The trigger binder (`modules/Triggers_Binder.lua`): each dispatch that returns an action, with the trigger, the outfit and the action; the catalog (`modules/Triggers.lua`): an event that is neither a pseudo key nor a game event; `modules/Triggers_Effects.lua`: an action bar page effect on a client with no page function |
 | `States` | `modules/States.lua`: a write to an unknown state |
 | `Dock` | `modules/Dock.lua`: the follow fallback, when the window's anchor is refused and it sits in the sheet holder |
 | `Opt` | `modules/Optimize.lua` and `modules/Optimize_Genetic.lua` |

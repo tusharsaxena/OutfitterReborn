@@ -7,7 +7,7 @@ publishing `NS.Compat`. The trigger counts its hand-written shims:
 cat core/Compat*.lua | grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'
 ```
 
-which answers **76** (three or more fires the trigger). The members LibKa0s-Compat-1.0
+which answers **77** (three or more fires the trigger). The members LibKa0s-Compat-1.0
 supplies are documented by the library and are not repeated here beyond naming which ones this addon
 routes.
 
@@ -38,6 +38,7 @@ Each with a library-absent stub of the addon's own.
 | `Compat.GetSpecializationInfo(index)` | The spec's fields | The same ladder |
 | `Compat.BankBagIDs()` | The character bank's containers: `ContainerGroups().bank` (minor 6, LibKa0s#101), every `Bank`, `BankBag_N` and `CharacterBankTab_N` member by anchored name, sorted. Never the keyring (in Forever's bags group, which the addon does not read) and never a warband tab (the account group, O19) | `{}`: no bank container is scanned |
 | `Compat.IsBankerInteraction(type)` | Whether an interaction type is the character banker: `BankerKind(type) == "character"` (Banker or CharacterBanker; AccountBanker is `"account"`) | `false`: no banker opens the bank |
+| `Compat.RegionalNames()` | Whether names are unique per region (WoW Forever: "First Surname", no realm) | `false` |
 
 The secret guards' stub is a deliberate duplication: "the library is missing" is not "the client has
 no secrets system", and a stub answering `IsSecret → false` on a 12.x client would send a secret into
@@ -49,15 +50,21 @@ a comparison mid-swap, on exactly the degraded path the stub exists to survive.
 |---|---|
 | `Compat.CanAccessTable(t)` | `canaccesstable`, then `issecrettable`, then "readable" |
 | `Compat.NumSpecializations()` | The class's spec count, 0 when unknown |
+| `Compat.UnitCharacterName(unit)` | The unit's name and realm, each plain or nil: the library's `UnitCharacterName`, else `UnitName`'s two returns |
 | `Compat.PlayerClass()` | The class token (`"WARRIOR"`), or nil |
+| `Compat.PlayerClassName()` | The class as the client shows it (`"Druid"`), `UnitClass`'s first return, or nil |
 | `Compat.PlayerFaction()` | `UnitFactionGroup`'s **first** return (`"Horde"`, the English token), or nil (H10) |
 | `Compat.UnitLevel(unit)` | A plain level, or nil (nil means "do not filter") |
 | `Compat.IsDeadOrGhost(unit)` | `true`/`false`, or nil when unreadable |
+| `Compat.PlayerCasting()` | Whether the player is casting and whether channeling, each nil when unreadable |
+| `Compat.IsFlying()` | `true`/`false`; `false` without the API or when the answer cannot be read |
 | `Compat.InCombatLockdown()` | `true`/`false` |
 | `Compat.GetCVar(name)` | A plain string, or nil |
 | `Compat.SetCVar(name, value)` | `true` when the client took the write |
 | `Compat.GetTime()` | The client clock, 0 without one |
 | `Compat.IsAddOnLoaded(name)` | `true`/`false` (`C_AddOns` first) |
+| `Compat.LastEquippedBagID()` | The last equipped bag's ID (`NUM_TOTAL_EQUIPPED_BAG_SLOTS`, the reagent bag), or nil |
+| `Compat.PerformEmote(token)` | `true` once the emote is played (`C_ChatInfo.PerformEmote`, then `DoEmote`); `false` without either |
 
 ## The engine's accessors
 
