@@ -24,6 +24,10 @@ mode re-look (2026-12-09): what the sample outfits now draw. Section 33 is the L
 re-vendor's adoptions (2026-12-09). Section 40 is the owner's ruling D10 (2026-12-14): every spell
 rank on WoW Forever. Section 44 is the fade and its General > Window tab (LibKa0s#98, 2026-12-15).
 Section 45 is the test and sim mode re-look of 2026-12-16: test mode under the fade.
+Section 46 is the slot click that opens its flyout (OR-CF, 2026-12-17). Section 47 is the window
+titles that read the bare name (2026-12-18). Section 48 is the frame budgets fix round (2026-12-20).
+Section 49 is icon art cropped 0.08 through the library (LibKa0s v1.138.0, 2026-12-22). The Release
+load check is the release build loading clean on each client (releasing-§2.B7).
 
 ## Sign-off
 
