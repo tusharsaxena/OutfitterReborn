@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261226-113621`](20261226-113621/) | `8b8c24d` | clean | 2.1.0 → 2.1.1 | 0/0 | 217 | 1793/83/1876 | pass (budgets 27/27) | 55115 | 6927 | 7.1 | 2.3 | 15 | 0 | **green** |
 | [`20261217-221938`](20261217-221938/) | `1c74761` | clean | 2.0.0 → 2.1.0 | 0/0 | 215 | 1761/81/1842 | pass | 54127 | 6775 | 7.1 | 2.3 | 15 | 0 | **green** |
 | [`20261210-233427`](20261210-233427/) | `0841475` | clean | 1.1.0 → 2.0.0 | 0/0 | 210 | 1678/52/1730 | pass | 51957 | 6507 | 7.1 | 2.3 | 15 | 0 | **green** |
 | [`20261209-200650`](20261209-200650/) | `5435fd0` | clean | 1.1.0 | 0/0 | 210 | 1673/52/1725 | pass | 51797 | 6488 | 7.1 | 2.3 | 15 | 0 | **green** |
@@ -50,18 +51,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**1842 cases** — 1761 passed, 0 failed, 81 skipped. The generated inventory
-[`20261217-221938/test-cases.md`](20261217-221938/test-cases.md) is the authority on which cases existed at this run;
+**1876 cases** — 1793 passed, 0 failed, 83 skipped. The generated inventory
+[`20261226-113621/test-cases.md`](20261226-113621/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **1730 → 1842** since the previous run.
+Moved **1842 → 1876** since the previous run.
 
-**81 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
+**83 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 215 files** (`luacheck .`).
+**0 warnings / 0 errors over 217 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 6 path(s) from it — `libs/`, `tests/_kit/`, `docs/audits/`, `docs/reviews/`, `docs/revendor/`, `_dev/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -71,30 +72,64 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **13 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261217-221938/perf.json`](20261217-221938/perf.json).
+[`20261226-113621/perf.json`](20261226-113621/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `notes/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `equipPlanCaptureOff` | 500 | 0.83991 | 0.00 | 132279.9 |
-| `equipPlanCaptureOn` | 500 | 1.00290 | 3.00 | 132279.9 |
-| `zoneFlipsCaptureOff` | 50 | 1.70142 | 0.00 | 118017.0 |
-| `zoneFlipsCaptureOn` | 50 | 1.54554 | 100.00 | 118025.6 |
-| `triggerFanoutCaptureOff` | 100 | 0.93304 | 0.00 | 61715.2 |
-| `triggerFanoutCaptureOn` | 100 | 1.02358 | 40.00 | 61715.2 |
-| `tooltipsCaptureOff` | 50 | 1.19700 | 0.00 | 138493.6 |
-| `tooltipsCaptureOn` | 50 | 1.00978 | 100.00 | 138493.6 |
-| `gaGenerationCaptureOff` | 200 | 5.37479 | 0.00 | 468136.3 |
-| `gaGenerationCaptureOn` | 200 | 5.63371 | 3.00 | 468136.3 |
-| `dockIdleCaptureOff` | 2000 | 0.00570 | 0.00 | 192.3 |
-| `dockIdleCaptureOn` | 2000 | 0.00610 | 2.00 | 192.3 |
-| `tooltipsAbsent` | 50 | 0.85734 | 0.00 | 138493.6 |
+| `equipPlanCaptureOff` | 500 | 1.08005 | 0.00 | 132279.9 |
+| `equipPlanCaptureOn` | 500 | 1.12186 | 3.00 | 132279.9 |
+| `zoneFlipsCaptureOff` | 50 | 1.82506 | 0.00 | 117934.4 |
+| `zoneFlipsCaptureOn` | 50 | 1.67114 | 100.00 | 117934.4 |
+| `triggerFanoutCaptureOff` | 100 | 1.01358 | 0.00 | 61715.2 |
+| `triggerFanoutCaptureOn` | 100 | 1.15452 | 40.00 | 61715.2 |
+| `tooltipsCaptureOff` | 50 | 1.28282 | 0.00 | 138493.6 |
+| `tooltipsCaptureOn` | 50 | 1.09100 | 100.00 | 138493.6 |
+| `gaGenerationCaptureOff` | 200 | 5.86482 | 0.00 | 468136.3 |
+| `gaGenerationCaptureOn` | 200 | 5.88588 | 3.00 | 468136.3 |
+| `dockIdleCaptureOff` | 2000 | 0.00714 | 0.00 | 192.3 |
+| `dockIdleCaptureOn` | 2000 | 0.00825 | 2.00 | 192.3 |
+| `tooltipsAbsent` | 50 | 1.06044 | 0.00 | 138493.6 |
+
+**Frame budgets: 27 of 27 checks within budget** (`performance-§13`; the kit's
+`perf_budget.lua`: ms against the budget times the machine factor, the other figures against
+their ceilings).
+
+| Check | Kind | Result | Figures |
+|---|---|---|---|
+| `windowFirstOpen` | open | ok | `ms=19.805/100 bytes=2856443/2902900 api=1353/1373 rows=14/14 bagReads=80/81 builds=1/1 frames=125/127` |
+| `windowScroll` | transition | ok | `ms=1.004/32 bytes=37400/38200 api=140/142 rows=14/14 bagReads=0/0 builds=0/0 frames=0/0` |
+| `windowSelect` | transition | ok | `ms=4.256/32 bytes=860231/875400 api=405/413 rows=14/14 bagReads=0/0 builds=0/0 frames=37/37` |
+| `windowFold` | transition | ok | `ms=0.867/32 bytes=67457/68900 api=137/139 rows=14/14 bagReads=0/0 builds=1/1 frames=0/0` |
+| `windowDirtyInventory` | repaint | ok | `ms=9.143/32 bytes=117721/120100 api=233/237 rows=14/14 bagReads=0/0 builds=1/1 frames=0/0` |
+| `windowReopen` | frame | ok | `ms=1.217/32 bytes=68862/70300 api=145/147 rows=14/14 bagReads=0/0 builds=1/1 frames=0/0` |
+| `barFirstShow` | open | ok | `ms=24.035/100 bytes=7852911/8083100 api=1618/1650 rows=0/0 bagReads=0/0 builds=0/0 frames=639/651` |
+| `barRender` | frame | ok | `ms=2.495/32 bytes=115381/117700 api=68/69 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
+| `testModeStart` | transition | ok | `ms=1.683/32 bytes=40860/41800 api=118/120 rows=14/14 bagReads=0/0 builds=1/1 frames=1/1` |
+| `testModeStop` | transition | ok | `ms=3.921/32 bytes=135863/138600 api=279/284 rows=28/28 bagReads=0/0 builds=2/2 frames=0/0` |
+| `outfitMenuFirstOpen` | open | ok | `ms=2.868/100 bytes=637209/648500 api=136/138 rows=0/0 bagReads=0/0 builds=0/0 frames=20/20` |
+| `outfitMenuOpen` | frame | ok | `ms=1.869/32 bytes=260701/265600 api=103/105 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
+| `brokerHover` | frame | ok | `ms=8.782/32 bytes=410088/414800 api=614/623 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0 statuses=0/0` |
+| `newOutfitDialogFirstOpen` | open | ok | `ms=2.575/100 bytes=440509/448300 api=127/129 rows=0/0 bagReads=0/0 builds=0/0 frames=18/18` |
+| `newOutfitDialogReopen` | frame | ok | `ms=0.199/32 bytes=9248/9500 api=2/2 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
+| `triggerDialogFirstOpen` | open | ok | `ms=1.628/100 bytes=292401/297400 api=97/98 rows=0/0 bagReads=0/0 builds=0/0 frames=16/16` |
+| `triggerDialogReopen` | frame | ok | `ms=0.153/32 bytes=8000/8200 api=2/2 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
+| `rebuildDialogFirstOpen` | open | ok | `ms=1.658/100 bytes=312427/317800 api=85/86 rows=0/0 bagReads=0/0 builds=0/0 frames=17/17` |
+| `rebuildDialogReopen` | frame | ok | `ms=0.090/32 bytes=4064/4200 api=0/0 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
+| `iconBrowserFirstOpen` | open | ok | `ms=4.760/100 bytes=1458095/1580400 api=392/399 rows=0/0 bagReads=0/0 builds=0/0 frames=106/108` |
+| `iconBrowserReopen` | frame | ok | `ms=1.175/32 bytes=73480/75000 api=54/55 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
+| `optimizeResume` | step | ok | `ms=7.093/10 bytes=45836084/46752900 api=28894/29471 rows=0/0 steps=284/289 bagReads=0/0 builds=0/0 children=28625/29197 frames=0/0` |
+| `statBuild` | frame | ok | `ms=8.951/32 bytes=99770/99900 api=407/412 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0 scores=93/94` |
+| `reportDiagnostics` | frame | ok | `ms=3.730/32 bytes=428294/436700 api=203/210 rows=0/0 bagReads=0/0 builds=0/0 chat=2/2 frames=17/17 lines=118/121` |
+| `reportList` | frame | ok | `ms=0.721/32 bytes=49021/50100 api=0/0 rows=0/0 bagReads=0/0 builds=0/0 chat=88/89 frames=0/0 lines=0/0` |
+| `reportZone` | frame | ok | `ms=0.226/32 bytes=5983/6000 api=9/9 rows=0/0 bagReads=0/0 builds=0/0 chat=1/1 frames=0/0 lines=7/7` |
+| `reportMissing` | frame | ok | `ms=9.188/32 bytes=382156/389700 api=14/14 rows=0/0 bagReads=0/0 builds=0/0 chat=1/1 frames=0/0 lines=14/14` |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261217-221938`](20261217-221938/) — **this run's measurement, not its diff.** Max CCN **15** across 6775
+Current as of [`20261226-113621`](20261226-113621/) — **this run's measurement, not its diff.** Max CCN **15** across 6927
 functions, **0** of them warned on; 0 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 

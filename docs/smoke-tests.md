@@ -2,7 +2,7 @@
 
 The in-game checks no headless run can reach: real rendering, layering, taint, and client behavior
 the design could not measure ahead of time (audit-review-history). The owner runs them end to end
-before a release. Each row has a pass criterion, and every row can run on the 2.1.0 build; section 10 maps what the headless gate leaves unverified to the
+before a release. Each row has a pass criterion, and every row can run on the 2.1.1 build; section 10 maps what the headless gate leaves unverified to the
 rows that verify it. Section 11 is the sheet, window and broker round of 2026-11-04, the owner's CP4
 pass; section 12 is smoke round 2 of 2026-11-05 (the sheet button, slots, flyouts, menus, the
 outfit bar and test mode), the owner's CP5 pass; section 13 is smoke round 3 of 2026-11-05 (the flyout,
@@ -54,7 +54,7 @@ load check is the release build loading clean on each client (releasing-§2.B7).
 |---|---|---|
 | L1 | Log in | No Lua error; nothing is printed except the first-run skin picker on a new profile |
 | L2 | The AddOns list | The entry reads **Ka0s Outfitter Reborn** with the 128 px logo; Category is accepted (O7) |
-| L3 | `/or version` and `/outfitterreborn version` | Both print `[OR]` and `2.1.0` |
+| L3 | `/or version` and `/outfitterreborn version` | Both print `[OR]` and `2.1.1` |
 | L4 | `/reload` | No error; settings kept |
 
 ## 2. Settings panel
@@ -515,7 +515,7 @@ On WoW Forever, unless a row says Retail. The TOC declares `## Interface: 120105
 
 | # | Do | See |
 |---|---|---|
-| F6-1 | Install the build in the Forever client's `Interface\AddOns\OutfitterReborn\`; open the AddOns list at the character screen; log in | The addon is listed without *Out of date*, loads with no Lua error, and `/or version` prints 2.1.0 |
+| F6-1 | Install the build in the Forever client's `Interface\AddOns\OutfitterReborn\`; open the AddOns list at the character screen; log in | The addon is listed without *Out of date*, loads with no Lua error, and `/or version` prints 2.1.1 |
 | F6-2 | With no saved settings, log in | The skin is *WoW Forever* (the per-client default); `/or skin` offers the others |
 | F6-3 (P1) | Log in a new character | *Normal* and *Birthday Suit* are seeded, plus the class outfits for a druid, rogue or shaman. Record which spec outfits appear: Forever has one specialization per class |
 | F6-4 | `/or diagnostics` | It prints with no Lua error, and nothing in it reads as failed |
