@@ -31,7 +31,7 @@ Three ideas carry the design:
   from a family factory). An outfit stores only the trigger's id, its flags and its parameters, so
   behavior always comes from the code that ships. There is no `loadstring` and no script editor (R3).
 
-**What ships in 2.1.1.** The whole port is in the tree: the seams over `LibKa0s`, the AceDB store
+**What ships in 2.2.0.** The whole port is in the tree: the seams over `LibKa0s`, the AceDB store
 with its migration runner, the equipment engine (inventory scan, outfit store, stack, the equip
 bracket, the Equipment Manager mirror, the bank verbs, the stat optimizer, the battle-pet companion),
 the native trigger catalog with its binder and state producers, the docked outfit window and its
