@@ -8,7 +8,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-1875%2F1875_passing-green)
 
-![Outfitter Reborn: Your gear, one click or one trigger away](https://media.forgecdn.net/attachments/2385/704/outfitterreborn-showcase-gif.gif)
+![Outfitter Reborn: Your gear, one click or one trigger away](https://media.forgecdn.net/attachments/2505/251/outfitterreborn-showcase-webp.webp)
 
 Ka0s Outfitter Reborn manages your gear. You build named outfits from what you own and put them on with a click, a key or a slash command, or you let the addon change them for you: when you cast your fishing line, climb on a mount, shift into bear form, swap specs or walk into a particular battleground. It knows which items each outfit needs, tells you when one has gone missing or is sitting in the bank, and can put together the best outfit your bags hold for a stat or a Pawn scale.
 
@@ -20,27 +20,27 @@ Supports Retail and WoW Forever.
 
 **_Your gear, one click away_**
 
-![Your gear, one click away](https://media.forgecdn.net/attachments/2385/705/outfitterreborn-showcase-01-jpg.jpg)
+![Your gear, one click away](https://media.forgecdn.net/attachments/2505/252/outfitterreborn-showcase-01-jpg.jpg)
 
 **_Every outfit, at a glance_**
 
-![Every outfit, at a glance](https://media.forgecdn.net/attachments/2385/706/outfitterreborn-showcase-02-jpg.jpg)
+![Every outfit, at a glance](https://media.forgecdn.net/attachments/2505/253/outfitterreborn-showcase-02-jpg.jpg)
 
 **_Hands-free outfit swaps_**
 
-![Hands-free outfit swaps](https://media.forgecdn.net/attachments/2385/707/outfitterreborn-showcase-03-jpg.jpg)
+![Hands-free outfit swaps](https://media.forgecdn.net/attachments/2505/254/outfitterreborn-showcase-03-jpg.jpg)
 
 **_An icon for every outfit_**
 
-![An icon for every outfit](https://media.forgecdn.net/attachments/2385/708/outfitterreborn-showcase-04-jpg.jpg)
+![An icon for every outfit](https://media.forgecdn.net/attachments/2505/255/outfitterreborn-showcase-04-jpg.jpg)
 
 **_Outfits on your screen_**
 
-![Outfits on your screen](https://media.forgecdn.net/attachments/2385/709/outfitterreborn-showcase-05-jpg.jpg)
+![Outfits on your screen](https://media.forgecdn.net/attachments/2505/256/outfitterreborn-showcase-05-jpg.jpg)
 
 **_Nine skins, one click_**
 
-![Nine skins, one click](https://media.forgecdn.net/attachments/2385/710/outfitterreborn-showcase-06-jpg.jpg)
+![Nine skins, one click](https://media.forgecdn.net/attachments/2505/257/outfitterreborn-showcase-06-jpg.jpg)
 
 ## Usage
 
