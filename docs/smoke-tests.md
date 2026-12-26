@@ -1223,7 +1223,7 @@ Unrun: the builder never marks a step passed. The Result column is the owner's t
 
 | # | Do | See | Result |
 |---|---|---|---|
-| TSM-OR-13 (TS-1, both clients) | Open the character sheet with the outfit window docked. `/or test`; move an item one of your outfits uses into another bag; `/or test` again | The window lists your real outfits again, and the moved item shows where it now is, with no `/reload`. No Lua error | |
+| TSM-OR-13 (TS-1, both clients) | Open the character sheet with the outfit window docked. `/or test`; move an item one of your outfits uses into another bag; `/or test` again | The window lists your real outfits again, and the moved item shows where it now is, with no `/reload`. No Lua error | ruled passed (owner, 2026-12-26) |
 
 ## Release load check
 
