@@ -199,6 +199,25 @@ local function sampleEntries(collapsed)
     return out
 end
 
+-- One category's outfit rows. From THE CACHES a row's status is read when it is bound
+-- (statusPending, LM.BindStatus); otherwise it is read now.
+local function outfitEntries(out, ids, statusCache, cached)
+    for _, id in ipairs(ids) do
+        if cached then
+            out[#out + 1] = { kind = "outfit", id = id, depth = 1, statusPending = true }
+        else
+            out[#out + 1] = { kind = "outfit", id = id, depth = 1, status = LM.Status(id, statusCache) }
+        end
+    end
+end
+
+-- One item section's rows.
+local function itemEntries(out, section)
+    for i, item in ipairs(section.items) do
+        out[#out + 1] = { kind = "item", id = section.key .. ":" .. i, depth = 1, item = item }
+    end
+end
+
 --- The list's entries, top to bottom.
 --- @param collapsed table|nil  category id -> true (session only)
 --- @param statusCache table|nil  id -> status (LM.Status)
@@ -212,21 +231,13 @@ function LM.Build(collapsed, statusCache, cached)
     local out = {}
     for _, cat in ipairs(NS.Outfits.Categories()) do
         if header(out, cat, collapsed) then
-            for _, id in ipairs(sortedIds(cat)) do
-                if cached then
-                    out[#out + 1] = { kind = "outfit", id = id, depth = 1, statusPending = true }
-                else
-                    out[#out + 1] = { kind = "outfit", id = id, depth = 1, status = LM.Status(id, statusCache) }
-                end
-            end
+            outfitEntries(out, sortedIds(cat), statusCache, cached)
         end
     end
     for _, section in ipairs(sections) do
         if NS.GetSetting("window.sections." .. section.key) ~= false
             and header(out, section.key, collapsed, section.labelKey) then
-            for i, item in ipairs(section.items) do
-                out[#out + 1] = { kind = "item", id = section.key .. ":" .. i, depth = 1, item = item }
-            end
+            itemEntries(out, section)
         end
     end
     return out
