@@ -26,7 +26,8 @@ rank on WoW Forever. Section 44 is the fade and its General > Window tab (LibKa0
 Section 45 is the test and sim mode re-look of 2026-12-16: test mode under the fade.
 Section 46 is the slot click that opens its flyout (OR-CF, 2026-12-17). Section 47 is the window
 titles that read the bare name (2026-12-18). Section 48 is the frame budgets fix round (2026-12-20).
-Section 49 is icon art cropped 0.08 through the library (LibKa0s v1.138.0, 2026-12-22). The Release
+Section 49 is icon art cropped 0.08 through the library (LibKa0s v1.138.0, 2026-12-22). Section 50 is
+the test and sim mode re-look of 2026-12-26: the outfit window's list after test mode. The Release
 load check is the release build loading clean on each client (releasing-§2.B7).
 
 ## Sign-off
@@ -1213,6 +1214,16 @@ the owner's to fill.
 | IR-OR-5 (both clients) | Narrow the outfit window to its minimum width; open the icon browser (*Change icon...*) and `/or debug` | Each title reads whole, or slides left and ends in an ellipsis where it does not fit; no title runs under the title-bar marks (LibKa0s #140) | owner reported pass (2026-12-25) |
 | IR-OR-6 (both clients) | In settings, switch between the side rail's pages and back; switch the profile; switch skins | Each page comes back at once with its controls and values as they were, repainted in the new skin after the switch (LibKa0s #160 kept bodies) | owner reported pass (2026-12-25) |
 | IR-OR-7 (both clients) | Give an outfit a glyph icon (*Change icon...*, Glyphs tab, e.g. a sword in a color) and another a game icon; show the outfit bar; switch skins and back | On the bar the glyph is drawn whole, as in its outfit window row, and the game icon cropped 0.08 a side; still so after the skin switch and after the bar reorders its buttons | owner reported pass (2026-12-25) |
+
+## 50. Test and sim mode re-look (2026-12-26)
+
+The outfit window's cached list across test mode (bundle `docs/test-sim/2026-12-26/`, TS-1, the
+`04_PLAN.md` ledger): a change made while test mode shows the samples is in the real list when it ends.
+Unrun: the builder never marks a step passed. The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| TSM-OR-13 (TS-1, both clients) | Open the character sheet with the outfit window docked. `/or test`; move an item one of your outfits uses into another bag; `/or test` again | The window lists your real outfits again, and the moved item shows where it now is, with no `/reload`. No Lua error | ruled passed (owner, 2026-12-26) |
 
 ## Release load check
 

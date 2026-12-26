@@ -1487,7 +1487,7 @@ Total.
 - window: with no library footer, New outfit and the Slots trio sit on a bare 24 px frame on the bottom edge
 - window: under a side strip the footer's hairline spans the whole window; New outfit stays at the inset (FB-OR-02)
 
-### test_window_render.lua (9)
+### test_window_render.lua (10)
 
 - window render: a scroll step binds the rows from the cached entries and builds nothing
 - window render: a marked list is rebuilt on its next render
@@ -1498,6 +1498,7 @@ Total.
 - window render: an inventory change drops the sections and statuses; an outfit change the sorts too
 - window render: sections holding an unsettled item are read again at the next rebuild after item data
 - window render: the open, a rebuild, the outfit menu, the broker menu and a simple search are timed
+- window render: a change made while test mode shows the samples is in the real list when it ends
 
 ### test_slot_enables.lua (29)
 
@@ -2225,7 +2226,7 @@ Total.
 | test_dock_forever.lua | 15 |
 | test_list_model.lua | 8 |
 | test_rows_secure.lua | 29 |
-| test_window_render.lua | 9 |
+| test_window_render.lua | 10 |
 | test_slot_enables.lua | 29 |
 | test_bar.lua | 47 |
 | test_bar_look.lua | 14 |
@@ -2260,4 +2261,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1874** |
+| **Total** | **1875** |
