@@ -116,7 +116,7 @@ curl --version | head -1
 `tools/seeds/seeds.py` checks the ids in `defaults/TriggerData.lua`, `defaults/Zones.lua`,
 `defaults/Items.lua` and `defaults/Triggers.lua` against one pinned build of each client's DB2 on
 wago.tools (`https://wago.tools/db2/<Table>/csv?build=<version>`, products `wow` and `wowf`), and
-`/dev-copilot:validate-seeds OutfitterReborn <retail|forever>` drives it through
+`/dev-copilot:wow-validate-seeds OutfitterReborn <retail|forever>` drives it through
 [`docs/validate-seeds.md`](docs/validate-seeds.md). It imports only the standard library
 (`argparse`, `csv`, `gzip`, `hashlib`, `json`, `urllib`, ...), so there is no `pip install` step; 3.8
 is the floor because of its `from __future__ import annotations`. A run that is not `--replay`
