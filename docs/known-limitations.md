@@ -123,7 +123,7 @@ makes the addon Forever-compatible; these wait for step 2 or for an open probe.
   *Druid: Prowl* at ranks 2 and 3 (6783, 9913) and *Rogue: Stealth* at ranks 2 to 4 (1785 to 1787),
   each a Forever-only key in `defaults/TriggerData.lua`. The other spell-keyed triggers (Ghost Wolf,
   Feign Death, Cat, Travel and Moonkin Form, Shadowmeld) have one rank there. A rank a later Forever
-  build adds is found by `validate-seeds forever` and ships by the same ruling. The *Spellcast* and
+  build adds is found by `wow-validate-seeds forever` and ships by the same ruling. The *Spellcast* and
   *Has Buff* lists are the player's own: they match the ids listed, so a ranked spell lists each rank
   the player wants matched.
 - **No Forever seed data:** no Forever spec outfits, optimizer weights for the vanilla stats, or

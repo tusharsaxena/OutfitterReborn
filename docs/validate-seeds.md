@@ -1,6 +1,6 @@
 # Seed validation: Outfitter Reborn
 
-The seed-validation contract `/dev-copilot:validate-seeds OutfitterReborn <flavor>` runs. The command
+The seed-validation contract `/dev-copilot:wow-validate-seeds OutfitterReborn <flavor>` runs. The command
 supplies the loop (clean tree, one date, status, derive, rule, apply, gate, hand-back) and its
 standing rules. This file supplies Outfitter Reborn's procedure: the tool, the files it writes, the
 precedent a ruling follows and each client's nuances. The headings below are the interface the
