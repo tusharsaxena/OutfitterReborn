@@ -151,12 +151,13 @@ end
 
 -- ── Window ── (LibKa0s#98; options-ui, *The Window tab*) the fade every window and the outfit bar
 -- show and hide with: the library's three rows (Fade windows and displays, Fade-in duration (s),
--- Fade-out duration (s)), profile-scoped under `general`. Registered after Behavior and before the
+-- Fade-out duration (s)) and its Tool window scale (LibKa0s#167), profile-scoped under `general`. Registered after Behavior and before the
 -- skin rows, so the tab takes its place after Master controls and Behavior, before Skin and
 -- Keybindings. No reaction: core/WidgetsSetup.lua registered the profile's table with the library,
--- which reads it at every show and hide; while the fade is off the composer disables both sliders.
+-- which reads it at every show and hide; while the fade is off the composer disables both sliders. Tool window scale's
+-- own onChange, the library's, resizes the library's open windows.
 local WD = D.general
-local windowRows = H.FadeRows({ base = "general", page = PAGE })
+local windowRows = H.FadeRows({ base = "general", page = PAGE, toolScale = true })
 for _, row in ipairs(windowRows) do
     local key = row.path and row.path:match("^general%.(.+)$")
     if key and WD[key] ~= nil then row.default = WD[key] end
