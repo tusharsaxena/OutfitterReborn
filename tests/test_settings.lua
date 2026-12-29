@@ -386,3 +386,32 @@ test("settings: every Labels font row says it needs Show category labels", funct
     end
     assertTrue(n >= 6, "the Labels font rows: " .. n)
 end)
+
+-- LibKa0s#168 (v1.148.0): a composed row's tooltip says its default, worked out at the hover. The
+-- library adds nothing to words that already hold "Default: ", so this addon's own must not.
+test("settings: a composed row's tooltip says its default once", function()
+    -- red under: a default typed into a composed row's words, or a schema that rebuilds rows without defaultAfter
+    local inst = T.load()
+    local H, m = inst.NS.Helpers, inst.mocks
+    local ctx = H.CreatePanel("ORDefaultLinePanel", "Default line", {})
+    local function hover(path)
+        local w = H.RenderField(ctx, inst.NS.FindSchemaRow(path), m.LibStub("AceGUI-3.0"):Create("SimpleGroup"), 0.5)
+        local tip, said = m.GameTooltip, nil
+        local saved = rawget(tip, "AddLine")
+        rawset(tip, "AddLine", function(_, text) said = said or text end)
+        w:__fire("OnEnter")
+        rawset(tip, "AddLine", saved)
+        return tostring(said)
+    end
+    for path, want in pairs({
+        ["scale"] = "Default: 1.",
+        ["bar.labels.fontSize"] = "Default: 11.",
+        ["general.fadeIn"] = "Default: 0.2 seconds.",
+        ["general.toolScale"] = "Default: 1.",
+    }) do
+        local said = hover(path)
+        local _, n = said:gsub("Default: ", "")
+        assertEqual(n, 1, path .. ": " .. said)
+        assertTrue(said:find(want, 1, true) ~= nil, path .. ": " .. said)
+    end
+end)

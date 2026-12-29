@@ -1,5 +1,5 @@
 -- tests/test_fade.lua — FF-2 (LibKa0s#98; Ka0sAddonsCommonTasks docs/2026-12-15-FADE_AND_FOLDED_MARKER, calls
--- C1-C5, C8): the General > Window tab's three rows and the fade on this addon's own frames.
+-- C1-C5, C8): the General > Window tab's rows (LibKa0s#167's Tool window scale among them) and the fade on this addon's own frames.
 --
 -- The families routed through the library's fader (core/WidgetsSetup.lua's NS.Fade* seam):
 --   the outfit window   modules/Dock.lua; it owns secure children (the rows' SecureActionButtons), so
@@ -32,7 +32,7 @@ local function near(a, b) return math.abs((a or -1) - b) < 1e-6 end
 
 -- ── the Window tab ────────────────────────────────────────────────────────────────────────────
 
-test("fade: General > Window carries the library's three rows, profile-scoped, defaults on, 0.2 s and 0.2 s", function()
+test("fade: General > Window carries the library's three fade rows, profile-scoped, defaults on, 0.2 s and 0.2 s", function()
     local NS = T.load().NS
     local want = { { "general.fade", "bool", true }, { "general.fadeIn", "number", 0.2 }, { "general.fadeOut", "number", 0.2 } }
     for _, w in ipairs(want) do
@@ -49,6 +49,43 @@ test("fade: General > Window carries the library's three rows, profile-scoped, d
     assertEqual(NS.defaults.profile.general.fadeOut, 0.2)
     local slider = NS.FindSchemaRow("general.fadeIn")
     assertEqual(slider.min, 0); assertEqual(slider.max, 1); assertEqual(slider.step, 0.05)
+end)
+
+-- LK-167 (LibKa0s#167, v1.148.0): FadeRows' opt-in fourth row, the size of the library's own windows.
+test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
+    -- red under: FadeRows without `toolScale = true` (three rows), or a profile default without the key
+    local inst = T.load()
+    local NS, w = inst.NS, W(inst.mocks)
+    local rows = {}
+    for _, r in ipairs(NS.Schema.AllRows()) do
+        if r.page == "general" and r.group == "Window" then rows[#rows + 1] = r end
+    end
+    assertEqual(#rows, 4, "the Window tab holds four rows")
+    local row = rows[4]
+    assertEqual(row.path, "general.toolScale"); assertEqual(row.type, "number")
+    assertEqual(row.label, "Tool window scale")
+    assertEqual(row.default, 1); assertEqual(row.min, 0.5); assertEqual(row.max, 2); assertEqual(row.step, 0.05)
+    assertNil(row.disabledIf, "the fade switch does not dim it")
+    assertEqual(NS.db.profile.general.toolScale, 1, "stored in the profile")
+    assertEqual(w.ToolScale("OutfitterReborn"), 1, "the fade source answers it")
+    NS.SetByPath("general.toolScale", 1.5)
+    assertEqual(w.ToolScale("OutfitterReborn"), 1.5, "a write reaches the library")
+end)
+
+test("window tab: a new Tool window scale reaches the open debug console at once", function()
+    -- red under: a host onChange in place of the library's (the console keeps its size until reopened)
+    local inst = T.load()
+    local NS = inst.NS
+    NS.DebugLog:Show()
+    local f = NS.DebugLog._frameForTest
+    assertTrue(f ~= nil and f:IsShown(), "the console is open")
+    local got = {}
+    f.SetScale = function(_, s) got[#got + 1] = s end
+    f.GetScale = function() return got[#got] or 1 end
+    NS.SetByPath("general.toolScale", 1.5)
+    assertEqual(#got, 1, "resized while open"); assertEqual(got[1], 1.5, "the new scale")
+    NS.SetByPath("general.toolScale", 1)
+    assertEqual(#got, 2, "and back"); assertEqual(got[2], 1, "the default")
 end)
 
 test("fade: the Window tab sits after Master controls and Behavior, before the Skin tab", function()

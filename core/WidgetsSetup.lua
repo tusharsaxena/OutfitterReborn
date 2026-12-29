@@ -466,7 +466,7 @@ end
 --- Register this addon's fade settings with the library (OnInitialize): read at every fade, so a write
 --- or a profile switch needs nothing else. The library's own windows (the debug console, the perf
 --- panel, the icon browser) read the same owner, so they follow the tab too.
---- @param source function fn() -> { fade, fadeIn, fadeOut }
+--- @param source function fn() -> { fade, fadeIn, fadeOut, toolScale }
 function NS.RegisterFade(source)
     if W and type(W.RegisterFade) == "function" then W.RegisterFade(addonName, source) end
 end

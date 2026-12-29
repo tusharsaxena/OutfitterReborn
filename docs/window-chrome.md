@@ -48,7 +48,8 @@ library's own companion. The addon builds no LibKa0s `DragHandle`, so the drag s
 Every window and the outfit bar fade in on show and out on hide (LibKa0s#98, FF-2), as General > Window sets
 (`general.fade`, `general.fadeIn`, `general.fadeOut`; [settings-panel.md](settings-panel.md#window)). Each goes
 through `core/WidgetsSetup.lua`'s seam over the library's fader (`NS.FadeShow`, `NS.FadeHide`, `NS.FadeShown`),
-owner `OutfitterReborn`:
+owner `OutfitterReborn`. The library's own windows also take their size from that tab's Tool window scale
+(`general.toolScale`, LibKa0s#167); this addon's windows do not. The routed frames:
 
 | Frame | Show | Hide | Where |
 |---|---|---|---|

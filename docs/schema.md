@@ -20,7 +20,7 @@ profile (H30). There is no reader of the old `gOutfitter_*` variables anywhere (
 ```lua
 profile = {
   enabled = true, visibility = "always", scale = 1.0, alpha = 1.0, locked = false,  -- Master controls
-  general    = { fade = true, fadeIn = 0.2, fadeOut = 0.2 },                       -- General > Window (LibKa0s#98)
+  general    = { fade = true, fadeIn = 0.2, fadeOut = 0.2, toolScale = 1 },        -- General > Window (LibKa0s#98, #167)
   auto       = { enabled = true },
   equip      = { muteSounds = true, showErrors = true, announceKeys = true },
   tooltip    = { usedBy = true, compare = true },
@@ -78,8 +78,11 @@ global = { schemaVersion = 0, minimap = { hide = false }, skinNotice = {} },
   key with default `false`, so a profile that never wrote it comes up expanded and no migration step
   was needed. It is a `skipRender` row (never drawn; `/or get|set|reset bar.folded` reach it), and a
   fold never writes `bar.position`.
+- **`general.toolScale`** (LibKa0s#167): the tab's fourth row, Tool window scale (0.5 to 2 in 0.05 steps, 1): the
+  size of the library's own windows for this addon, read through the same registered table. A new key with a
+  default, so no migration step.
 - **`general.fade`, `general.fadeIn`, `general.fadeOut`** (FF-2, 2026-12-15; LibKa0s#98): the General >
-  Window tab's three rows, from the library's `H.FadeRows` (a switch and two sliders, 0 to 1 s in 0.05 s
+  Window tab's three fade rows, from the library's `H.FadeRows` (a switch and two sliders, 0 to 1 s in 0.05 s
   steps, 0 = no fade). New keys with defaults (on, 0.2, 0.2), profile-scoped, so no migration step was
   needed. `OnInitialize` registers `profile.general` with the library (`NS.RegisterFade`), which reads
   it at every show and hide: the outfit window, the outfit bar, the dialogs and the library's own

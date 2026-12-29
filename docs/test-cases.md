@@ -271,7 +271,7 @@ Total.
 - schema: a trigger flag written on an outfit with no trigger leaves no trigger table (design §3.3)
 - schema: an outfit batch is all or nothing and forwards through NS.Schema.SetMany
 
-### test_settings.lua (20)
+### test_settings.lua (21)
 
 - settings: the parent category registers eagerly and every page body renders quietly
 - settings: the pages register General first, then Outfit Bar, Outfit Window, and Profiles last
@@ -293,6 +293,7 @@ Total.
 - settings: the outfits note stays off AceDBOptions' shared table and every other addon's page
 - settings: library absent, the addon still loads and the reset still lands
 - settings: every Labels font row says it needs Show category labels
+- settings: a composed row's tooltip says its default once
 
 ### test_slash.lua (49)
 
@@ -1847,9 +1848,11 @@ Total.
 - new outfit and rename: the name box takes the keys when the dialog opens
 - progress: closing the window by Escape or its X cancels the search it shows
 
-### test_fade.lua (19)
+### test_fade.lua (21)
 
-- fade: General > Window carries the library's three rows, profile-scoped, defaults on, 0.2 s and 0.2 s
+- fade: General > Window carries the library's three fade rows, profile-scoped, defaults on, 0.2 s and 0.2 s
+- window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: a new Tool window scale reaches the open debug console at once
 - fade: the Window tab sits after Master controls and Behavior, before the Skin tab
 - fade: the owner's config is the profile's, so the library windows follow the setting too
 - fade: a profile switch is read at the next fade, with no re-registration
@@ -2122,12 +2125,13 @@ Total.
 - diagnostics contract: both forms run while the addon is disabled
 - diagnostics contract: no other name runs the report
 
-### test_lizard_sighted.lua (8)
+### test_lizard_sighted.lua (9)
 
 - lizard sighted: every hazard lizard loses a function over is neutralized
 - lizard sighted: fields, strings, comments and look-alike names come through unchanged
 - lizard sighted: a method definition is rewritten to its dot form with self
 - lizard sighted: no line is added or removed, CRLF included
+- lizard sighted: a multi-line loop header keeps its line count
 - lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
 - lizard sighted: listedCounts reads the per-file table, once per file
 - lizard sighted: parity names every file whose counts differ, and only those
@@ -2179,7 +2183,7 @@ Total.
 | test_surface_parity.lua | 31 |
 | test_perf_harness.lua | 19 |
 | test_schema.lua | 25 |
-| test_settings.lua | 20 |
+| test_settings.lua | 21 |
 | test_slash.lua | 49 |
 | test_launcher.lua | 13 |
 | test_keybinds.lua | 22 |
@@ -2241,7 +2245,7 @@ Total.
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 36 |
 | test_dialogs.lua | 28 |
-| test_fade.lua | 19 |
+| test_fade.lua | 21 |
 | test_trigger_dialog.lua | 11 |
 | test_diagnostics.lua | 13 |
 | test_credits.lua | 8 |
@@ -2256,9 +2260,9 @@ Total.
 | test_eol.lua | 2 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
-| test_lizard_sighted.lua | 8 |
+| test_lizard_sighted.lua | 9 |
 | test_prose.lua | 16 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1875** |
+| **Total** | **1879** |
