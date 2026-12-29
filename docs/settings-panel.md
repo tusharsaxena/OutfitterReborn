@@ -77,7 +77,7 @@ The General Defaults tooltip names what it resets: Master controls, Behavior, Wi
 ### Window
 
 The fade (LibKa0s#98, FF-2) and Tool window scale (LibKa0s#167): the library's four rows from
-`H.FadeRows({ base = "general", page = "general", toolScale = true })`,
+`H.FadeRows({ base = "general", page = "general", toolScale = TOOL_SCALE })`,
 registered after Behavior and before the skin rows, so the tab sits after Master controls and Behavior and
 before Skin and Keybindings (options-ui, *The Window tab*). Each row's default is read from `defaults/Profile.lua`.
 
@@ -87,6 +87,10 @@ before Skin and Keybindings (options-ui, *The Window tab*). Each row's default i
 | `general.fadeIn` | `0.2` | Fade-in duration (s): 0 to 1 in 0.05 steps, 0 = no fade; disabled while the fade is off |
 | `general.fadeOut` | `0.2` | Fade-out duration (s): the same range; disabled while the fade is off |
 | `general.toolScale` | `1` | Tool window scale: 0.5 to 2 in 0.05 steps; the size of the debug console, copy, performance, icon browser and skin picker windows, separate from Master scale; never disabled |
+
+Tool window scale's tooltip is the library's, composed from the windows `settings/General.lua`'s `TOOL_SCALE` names
+(LibKa0s#179): "Scales this addon's debug console, copy, performance, icon and skin picker windows. Separate from
+Master scale."
 
 No `onChange` of this addon's (Tool window scale carries the library's own, which resizes the open windows at once,
 each around its center): `OnInitialize` registered `profile.general` with the library (`NS.RegisterFade`), which reads it at

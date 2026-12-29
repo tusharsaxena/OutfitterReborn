@@ -1848,11 +1848,12 @@ Total.
 - new outfit and rename: the name box takes the keys when the dialog opens
 - progress: closing the window by Escape or its X cancels the search it shows
 
-### test_fade.lua (21)
+### test_fade.lua (22)
 
 - fade: General > Window carries the library's three fade rows, profile-scoped, defaults on, 0.2 s and 0.2 s
 - window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
 - window tab: a new Tool window scale reaches the open debug console at once
+- window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale
 - fade: the Window tab sits after Master controls and Behavior, before the Skin tab
 - fade: the owner's config is the profile's, so the library windows follow the setting too
 - fade: a profile switch is read at the next fade, with no re-registration
@@ -2245,7 +2246,7 @@ Total.
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 36 |
 | test_dialogs.lua | 28 |
-| test_fade.lua | 21 |
+| test_fade.lua | 22 |
 | test_trigger_dialog.lua | 11 |
 | test_diagnostics.lua | 13 |
 | test_credits.lua | 8 |
@@ -2265,4 +2266,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1879** |
+| **Total** | **1880** |

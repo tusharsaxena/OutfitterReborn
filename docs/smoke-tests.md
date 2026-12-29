@@ -22,7 +22,8 @@ is the 2026-11-29 audit and review remediation, one batched pass the owner runs 
 Section 31 is the LibKa0s v1.124.0 re-vendor's adoptions (2026-12-01). Section 32 is the test and sim
 mode re-look (2026-12-09): what the sample outfits now draw. Section 33 is the LibKa0s v1.130.0
 re-vendor's adoptions (2026-12-09). Section 40 is the owner's ruling D10 (2026-12-14): every spell
-rank on WoW Forever. Section 44 is the fade and its General > Window tab (LibKa0s#98, 2026-12-15), with Tool window scale (LibKa0s#167, 2026-12-28).
+rank on WoW Forever. Section 44 is the fade and its General > Window tab (LibKa0s#98, 2026-12-15), with Tool window scale (LibKa0s#167, 2026-12-28)
+and the windows its tooltip names (LibKa0s#179, 2026-12-29).
 Section 45 is the test and sim mode re-look of 2026-12-16: test mode under the fade.
 Section 46 is the slot click that opens its flyout (OR-CF, 2026-12-17). Section 47 is the window
 titles that read the bare name (2026-12-18). Section 48 is the frame budgets fix round (2026-12-20).
@@ -1128,8 +1129,11 @@ column is the owner's to fill.
 | FF-OR-12 test mode (both clients) | `/or test` with the sheet closed, then end test mode | The bar (with its amber strip) and the stand-alone window fade in; ending test mode fades the bar out with its strip, which never vanishes before the bar does | pass (owner-marked 2026-12-16) |
 | FF-OR-13 Tool window scale (both clients; RV-OR, LibKa0s#167) | General > Window: set the fourth row, *Tool window scale* (0.5 to 2, at 1), to 1.5 with the debug console open (`/or debug`). Open the copy window (the console's Copy), the performance panel (`/or perf`), the icon browser (*Choose icon...* in an outfit's editor) and the skin picker (`/or skin`). Fold the console. Set the row back to 1. Then at 2, on the smallest screen you use, drag the console, `/reload` and open it | The console grows around its own center; each window is larger and opens where it did before; the outfit window and the outfit bar do not change size; folded, the console's title bar stays put; at 1 every open one returns to its size; at 2 the title bar and close mark can be reached, and after the reload it is on screen. No Lua error | pass (owner-marked 2026-12-29) |
 | FF-OR-14 the default in a tooltip (both clients; RV-OR, LibKa0s#168) | Hover three rows the library composes: General > Master controls > Master scale, General > Window > Fade-in duration (s) and Outfit Bar > Labels > Font size | Each tooltip gives the default once ("Default: 1.", "Default: 0.2 seconds.", "Default: 11."), before any "Needs ..." line. No Lua error | pass (owner-marked 2026-12-29) |
+| FF-OR-15 Tool window scale names this addon's windows (both clients; R2-OR, LibKa0s#179) | General > Window: hover *Tool window scale*. Then open each window it names: `/or debug`, the console's Copy, `/or perf`, an outfit's menu > *Change icon...*, and `/or skin` | The tooltip says "Scales this addon's debug console, copy, performance, icon and skin picker windows. Separate from Master scale.", then "Default: 1."; no export or simulator window is named, and each of the five opens. No Lua error | |
 
 Owed by the LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-v1.148.0/`, RV-OR of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): FF-OR-13 and FF-OR-14, new. Results blank.
+
+Owed by the LibKa0s v1.149.0 re-vendor (2026-12-29; `docs/revendor/2026-12-29-v1.149.0/`, R2-OR of Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`): FF-OR-15, new. Result blank.
 
 ## 45. Test and sim mode re-look (2026-12-16)
 

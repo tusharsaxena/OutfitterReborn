@@ -155,9 +155,15 @@ end
 -- skin rows, so the tab takes its place after Master controls and Behavior, before Skin and
 -- Keybindings. No reaction: core/WidgetsSetup.lua registered the profile's table with the library,
 -- which reads it at every show and hide; while the fade is off the composer disables both sliders. Tool window scale's
--- own onChange, the library's, resizes the library's open windows.
+-- own onChange, the library's, resizes the library's open windows. Its tooltip names what TOOL_SCALE
+-- lists (LibKa0s#179): the library windows this addon opens and no others, so an export window or a
+-- simulator added here one day joins the list. masterScale because Master controls hold a Master scale row.
 local WD = D.general
-local windowRows = H.FadeRows({ base = "general", page = PAGE, toolScale = true })
+local TOOL_SCALE = {
+    windows = { "debugConsole", "copy", "performance", "icon", "skinPicker" },
+    masterScale = true,
+}
+local windowRows = H.FadeRows({ base = "general", page = PAGE, toolScale = TOOL_SCALE })
 for _, row in ipairs(windowRows) do
     local key = row.path and row.path:match("^general%.(.+)$")
     if key and WD[key] ~= nil then row.default = WD[key] end
