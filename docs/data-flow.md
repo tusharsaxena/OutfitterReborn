@@ -132,7 +132,8 @@ NS.Equip.Batch(function()  NS.Stack.Wear / Remove (layer, byTrigger)  end) â—„â”
   corner compare re-docks for a new `window.dockGap`, `NS.SlotEnables` shows or hides the boxes, and
   `NS.Window` redraws the list's sections and marks.
 - **Test mode.** `NS.Preview` flips the session-only `NS.State.testMode` and sends `PREVIEW_CHANGED`.
-  The bar draws `Preview.Source` (the samples of `defaults/PreviewOutfits.lua`) under its test strip;
+  The bar draws `Preview.Source` (the samples of `defaults/PreviewOutfits.lua`, in the held state
+  `Preview.state` if there is one: `full` or `empty`) under its test strip;
   the dock clears the selection and calls `Dock.Refresh`, which shows the window with the samples
   under its own strip, beside the sheet when it is open or alone in the screen center
   (`Dock.AloneSpot`) when it is not, never in lockdown. Alone it drags for the session (`Dock.testSpot`,

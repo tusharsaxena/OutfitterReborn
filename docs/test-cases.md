@@ -295,7 +295,7 @@ Total.
 - settings: every Labels font row says it needs Show category labels
 - settings: a composed row's tooltip says its default once
 
-### test_slash.lua (49)
+### test_slash.lua (50)
 
 - slash: the reserved verbs open NS.COMMANDS, in the DpsRace order
 - slash: bare /or opens the settings panel
@@ -346,6 +346,7 @@ Total.
 - slash: library absent, a report verb streams its lines to chat with no pointer
 - slash: `bar show|hide|toggle` writes bar.shown through the CLI; no word toggles
 - slash: `test` flips test mode
+- slash: `test full` and `test empty` hold a state; another word says what the verb takes
 
 ### test_launcher.lua (13)
 
@@ -1717,7 +1718,7 @@ Total.
 - preview bar: the dismissal ends with the General switch; a bar the player had on comes back
 - preview: test mode never draws the player's real name or realm, on the bar or in the window
 
-### test_preview_place.lua (8)
+### test_preview_place.lua (9)
 
 - test place: with the sheet closed, the test window opens alone in the screen center
 - test place: alone, the window drags; the drop holds for the session and nothing is saved
@@ -1727,8 +1728,9 @@ Total.
 - test place: a drag of the test bar saves as usual, and test mode's end keeps it there
 - test place: test mode's end puts a bar the player had on back at its saved place
 - test place: Reset position in test mode moves the bar to its starting place, as it says
+- test place: a swap of the held state leaves a dragged window and a dragged bar where they are
 
-### test_preview_samples.lua (7)
+### test_preview_samples.lua (11)
 
 - preview: the bar draws Test Outfit 1's worn highlight under each bar.worn.style, and none on the other samples
 - preview window: Test Outfit 6 draws the dimmed automation mark and the Disabled name
@@ -1737,6 +1739,10 @@ Total.
 - preview: on Forever's spec shape (no spec icon) Test Outfit 3 draws the default icon on the bar and the window
 - preview menu: a sample's Automation names its own trigger in the client's regrouped picker
 - preview window: a sample's lightning follows the live rule, so auto off dims Test Outfit 2
+- preview full: the window's list overflows its rows, scrolls to its end, and has a name too long for its row
+- preview full: the bar draws every sample of the full set, the seven default ones first in their rows
+- preview empty: the window keeps its headers and the bar its band, both under the strip, with no outfit
+- preview states: a held state swaps in place, writes nothing, and ends with test mode
 
 ### test_window_settings.lua (22)
 
@@ -2185,7 +2191,7 @@ Total.
 | test_perf_harness.lua | 19 |
 | test_schema.lua | 25 |
 | test_settings.lua | 21 |
-| test_slash.lua | 49 |
+| test_slash.lua | 50 |
 | test_launcher.lua | 13 |
 | test_keybinds.lua | 22 |
 | test_disabled.lua | 25 |
@@ -2240,8 +2246,8 @@ Total.
 | test_broker.lua | 19 |
 | test_triggers_parity.lua | 13 |
 | test_preview.lua | 37 |
-| test_preview_place.lua | 8 |
-| test_preview_samples.lua | 7 |
+| test_preview_place.lua | 9 |
+| test_preview_samples.lua | 11 |
 | test_window_settings.lua | 22 |
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 36 |
@@ -2266,4 +2272,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1880** |
+| **Total** | **1886** |

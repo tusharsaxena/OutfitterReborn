@@ -742,10 +742,10 @@ end
 
 -- Test mode on: a fresh session's window (not dismissed, centered), and no selection for the samples
 -- to act on. On or off, Refresh shows, re-docks or hides the window and swaps its chrome (never in
--- lockdown).
-local function onPreviewChanged(_, on)
+-- lockdown). A swap of the held state (`swapped`) keeps the spot the window was dragged to.
+local function onPreviewChanged(_, on, swapped)
     if NS.IsStoodDown() then return end
-    Dock.testSpot = nil
+    if not swapped then Dock.testSpot = nil end
     if on then
         Dock.testDismissed = false
         NS.Stack.Select(nil)

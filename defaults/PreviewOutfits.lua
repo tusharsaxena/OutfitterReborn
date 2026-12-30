@@ -21,6 +21,12 @@ local _, NS = ...
 -- switched off. Both ids exist on both clients. Each record is stamped `placeholder = true` (every write path in modules/Bar_Buttons.lua
 -- and modules/Window_Rows.lua checks it first) and `id = "preview:<n>"`, which NS.Outfits.Get never
 -- resolves (C28), on the first Rows() read.
+--
+-- THE HELD STATES (docs/test-sim/2026-12-30 TS-1, TS-2). `/or test full` and `/or test empty` hold
+-- the views the default set does not reach. `full` is the seven samples with eleven more: twenty list
+-- entries in a window of 14 rows, so the scroll bar shows; two rows of 8 and 10 on the bar; and Test
+-- Outfit 8's name longer than its row. The added samples reuse the icons above, or draw the default,
+-- so they name no new game content. `empty` is the two categories with no outfit in them.
 
 local L = NS.L
 
@@ -38,35 +44,65 @@ local rows = {
     } },
 }
 
-local stamped = false
+-- What `full` adds to each category, after its default samples; numbered on from Test Outfit 7.
+local MORE = {
+    Complete = {
+        { name = L["Test Outfit %d, with a name longer than its row is wide"]:format(8), icon = 132261 },
+        { icon = 132276 }, { icon = 136245 }, {}, { icon = 1376041 },
+    },
+    Accessory = { { icon = 136245 }, {}, { icon = 132276 }, { icon = 1376041 }, { icon = 132261 }, {} },
+}
 
---- Stamp every record once: the placeholder flag and its `preview:<n>` id, numbered across the rows.
-local function stamp()
-    local n = 0
-    for _, row in ipairs(rows) do
-        for _, rec in ipairs(row.outfits) do
-            n = n + 1
-            rec.placeholder, rec.id = true, "preview:" .. n
+local emptyRows = { { categoryID = "Complete", outfits = {} }, { categoryID = "Accessory", outfits = {} } }
+local stamped = 0   -- the samples numbered so far
+local fullRows      -- built from `rows` and MORE the first time `full` is held
+
+--- Stamp a record: the placeholder flag and its `preview:<n>` id, numbered across the default rows and
+--- then across what `full` adds, so a sample keeps its id in every state.
+local function stamp(rec)
+    stamped = stamped + 1
+    rec.placeholder, rec.id = true, "preview:" .. stamped
+    rec.name = rec.name or L["Test Outfit %d"]:format(stamped)
+    return rec
+end
+
+local function defaultRows()
+    if stamped == 0 then
+        for _, row in ipairs(rows) do
+            for _, rec in ipairs(row.outfits) do stamp(rec) end
         end
     end
-    stamped = true
+    return rows
+end
+
+local function buildFull()
+    local out = {}
+    for i, row in ipairs(defaultRows()) do
+        out[i] = { categoryID = row.categoryID, outfits = {} }
+        for j, rec in ipairs(row.outfits) do out[i].outfits[j] = rec end
+        for _, rec in ipairs(MORE[row.categoryID]) do out[i].outfits[#out[i].outfits + 1] = stamp(rec) end
+    end
+    return out
 end
 
 NS.PreviewOutfits = { rows = rows }
 
 --- The sample rows, in the shape the bar's sources answer: { { categoryID, outfits = { rec, ... } } }.
+--- @param state string|nil  the held state, "full" or "empty" (NS.Preview.state); nil the default set
 --- @return table[]
-function NS.PreviewOutfits.Rows()
-    if not stamped then stamp() end
-    return rows
+function NS.PreviewOutfits.Rows(state)
+    if state == "empty" then return emptyRows end
+    if state ~= "full" then return defaultRows() end
+    fullRows = fullRows or buildFull()
+    return fullRows
 end
 
 --- The sample record with id `id` (`preview:<n>`), or nil: the outfit menu's browse-only source
---- (smoke round 3 E4). The record is the display copy; nothing writes to it.
+--- (smoke round 3 E4), whatever state is held. The record is the display copy; nothing writes to it.
 --- @param id string
 --- @return table|nil
 function NS.PreviewOutfits.Get(id)
-    for _, row in ipairs(NS.PreviewOutfits.Rows()) do
+    for _, row in ipairs(fullRows or defaultRows()) do
         for _, rec in ipairs(row.outfits) do
             if rec.id == id then return rec end
         end

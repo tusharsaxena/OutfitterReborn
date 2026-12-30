@@ -28,7 +28,8 @@ Section 45 is the test and sim mode re-look of 2026-12-16: test mode under the f
 Section 46 is the slot click that opens its flyout (OR-CF, 2026-12-17). Section 47 is the window
 titles that read the bare name (2026-12-18). Section 48 is the frame budgets fix round (2026-12-20).
 Section 49 is icon art cropped 0.08 through the library (LibKa0s v1.138.0, 2026-12-22). Section 50 is
-the test and sim mode re-look of 2026-12-26: the outfit window's list after test mode. The Release
+the test and sim mode re-look of 2026-12-26: the outfit window's list after test mode. Section 51 is
+that re-look of 2026-12-30: test mode's full and empty states. The Release
 load check is the release build loading clean on each client (releasing-§2.B7).
 
 ## Sign-off
@@ -1232,6 +1233,17 @@ Unrun: the builder never marks a step passed. The Result column is the owner's t
 | # | Do | See | Result |
 |---|---|---|---|
 | TSM-OR-13 (TS-1, both clients) | Open the character sheet with the outfit window docked. `/or test`; move an item one of your outfits uses into another bag; `/or test` again | The window lists your real outfits again, and the moved item shows where it now is, with no `/reload`. No Lua error | ruled passed (owner, 2026-12-26) |
+
+## 51. Test and sim mode re-look (2026-12-30)
+
+The held states of test mode (bundle `docs/test-sim/2026-12-30/`, TS-1 and TS-2, the `04_PLAN.md`
+ledger): `/or test full` and `/or test empty`. Unrun: the builder never marks a step passed. The Result
+column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| TSM-OR-14 (TS-1, both clients) | `/or test full`; scroll the outfit window's list to its end with the wheel and the scroll bar; look at Test Outfit 8's row; then, in Outfit Bar > Layout, set the icons on one line to 4 and back to 0 | The window shows a scroll bar and reaches the last sample, Test Outfit 18. The bar shows eighteen outfits, in lines of 4 while the setting says so. Both carry the strip. Note whether Test Outfit 8's long name stays on one line or runs over the rows beside it (fix list row TS-3). No Lua error | |
+| TSM-OR-15 (TS-2, both clients) | With test mode on, drag the bar and, with the sheet closed, the window; `/or test empty`; `/or test full`; then `/or test` | Empty shows the two category headers with nothing under them and a bar with no icons, both under the strip. Neither the bar nor the window moves on a swap. The last command ends test mode. No Lua error | |
 
 ## Release load check
 

@@ -572,8 +572,10 @@ local function onGameEvent(event)
 end
 
 -- A test session starts or ends: either way the session's dismissal and place are over (see the header).
-local function onPreviewChanged()
-    st.testDismissed, st.testPlace = false, nil
+-- A swap of its held state brings a dismissed bar back and leaves the place alone.
+local function onPreviewChanged(_, _, swapped)
+    st.testDismissed = false
+    if not swapped then st.testPlace = nil end
     schedule()
 end
 

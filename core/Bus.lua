@@ -54,7 +54,8 @@ local MSG = {
     TOOLTIP_HIDDEN       = "Ka0s_OutfitterReborn_TooltipHidden",
     -- Sender: modules/Triggers_Binder.lua. Payload: (count).
     TRIGGERS_REBOUND     = "Ka0s_OutfitterReborn_TriggersRebound",
-    -- Sender: modules/Preview.lua. Payload: (active).
+    -- Sender: modules/Preview.lua. Payload: (active, swapped); swapped: a running session changed its
+    -- held state (`/or test full`, `/or test empty`).
     PREVIEW_CHANGED      = "Ka0s_OutfitterReborn_PreviewChanged",
 }
 

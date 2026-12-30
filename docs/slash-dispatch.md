@@ -69,7 +69,7 @@ makes 36 entries in `NS.COMMANDS`, and the key bindings number 15 (`Bindings.xml
 | `auto [on\|off]` | Automatic outfit changes; no word prints the state | answers |
 | `zone` | Show what the addon knows about where you are; a report in the debug console | answers (read-only) |
 | `iteminfo link` | Print an item link's fields; a report in the debug console | answers (read-only) |
-| `test` | Sample outfits on the outfit bar and window | refused |
+| `test [full\|empty]` | Sample outfits on the outfit bar and window; `full` holds a list that overflows the window, `empty` one with no outfits | refused |
 | `bar` | Show, hide or toggle the outfit bar (`show`, `hide`, `toggle`; no word toggles), writing `bar.shown` | refused |
 | `lock` / `unlock` | Lock or unlock the outfit bar | refused |
 | `deleteall` | Delete every outfit on this character (asks first) | refused |
@@ -91,6 +91,12 @@ While test mode is on, none of them writes `bar.shown`: hide (and toggle or the 
 dismisses the bar for that test session and prints *Outfit bar hidden for this test session*; show
 (and toggle or the key on a dismissed bar) brings it back with *Outfit bar shown for this test
 session*. Test mode stays on, and when it ends the bar follows `bar.shown` again (`NS.Bar.SetTestShown`).
+
+**`test` takes a held state.** `/or test` alone toggles test mode, whatever state it holds, as the
+launcher's entry and the *Test mode* checkbox do. `/or test full` and `/or test empty` start test mode in
+that state, or swap a running session to it (`NS.Preview.Hold`), bringing back a bar or window closed for
+the session and leaving a dragged one where it is. The state is session-only and ends with test mode. Any
+other word prints `/or test takes full or empty, or no word`.
 
 **No window `toggle` verb.** standalone-windows asks for `show`, `hide` and `toggle` on a window. The
 first two exist; `toggle` does not toggle the window, because `toggle` has been the outfit verb in

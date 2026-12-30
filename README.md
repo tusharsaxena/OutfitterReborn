@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-1880%2F1880_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-1886%2F1886_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Outfitter Reborn: Your gear, one click or one trigger away](https://media.forgecdn.net/attachments/2505/251/outfitterreborn-showcase-webp.webp)
 
@@ -76,7 +76,7 @@ The ten *Wear outfit* keys put a Complete outfit on, or an Accessory on or off, 
 
 ### Test mode and skins
 
-`/or test`, also on Master controls and the minimap menu, fills the bar and window with sample outfits under a *Test mode* strip so you can place and style them before you have real ones. Nothing is equipped, and the samples cover every outfit state from worn to banked. With the sheet closed the window stands mid-screen beside the bar. Sample menus change nothing, and closing the window or bar hides it for that session only. Test mode ends when you turn it off, enter combat or reset all settings.
+`/or test`, also on Master controls and the minimap menu, fills the bar and window with sample outfits under a *Test mode* strip so you can place and style them before you have real ones. Nothing is equipped, and the samples cover every outfit state from worn to banked. With the sheet closed the window stands mid-screen beside the bar. Sample menus change nothing, and closing the window or bar hides it for that session only. `/or test full` shows a list long enough to scroll, `/or test empty` an empty one. Test mode ends when you turn it off, enter combat or reset all settings.
 
 `/or skin` reopens the first-login skin picker: the bar and window preview each skin you look at, and only *Apply* keeps it.
 
