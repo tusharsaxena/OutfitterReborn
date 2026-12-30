@@ -390,7 +390,6 @@ local function classify(c)
     if NS.ItemData.SLOT_SWAP[c.slot] then return "swap" end
     return nil
 end
-Opt.Classify = classify
 
 --- Re-order the changes so the client accepts each in turn (INV §3.3). In place, bounded.
 --- @param changes table[]
