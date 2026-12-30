@@ -93,12 +93,15 @@ defaults\PreviewOutfits.lua
 modules\PlayerState.lua
 modules\ItemInfo.lua
 modules\Inventory.lua
+# LOAD-BEARING: modules\Inventory_Lists.lua reads NS.Inventory (created by modules\Inventory.lua) at FILE SCOPE.
 modules\Inventory_Lists.lua
 modules\IconBrowserSetup.lua
 modules\Outfits.lua
+# LOAD-BEARING: modules\Outfits_Seed.lua reads NS.Outfits (created by modules\Outfits.lua) at FILE SCOPE.
 modules\Outfits_Seed.lua
 modules\Outfits_Schema.lua
 modules\OutfitStack.lua
+# LOAD-BEARING: modules\OutfitStack_Watch.lua reads NS.Stack (created by modules\OutfitStack.lua) at FILE SCOPE.
 modules\OutfitStack_Watch.lua
 modules\Equip.lua
 modules\Equip_Changes.lua
@@ -121,6 +124,7 @@ modules\Triggers_Effects.lua
 modules\Triggers.lua
 modules\Triggers_Binder.lua
 modules\States.lua
+# LOAD-BEARING: modules\States_Zone.lua reads NS.States (created by modules\States.lua) at FILE SCOPE.
 modules\States_Zone.lua
 modules\Commands.lua
 modules\Popups.lua
@@ -135,17 +139,20 @@ modules\Window_Rows.lua
 modules\SlotEnables.lua
 modules\OutfitMenu.lua
 modules\UIDialogs.lua
+# LOAD-BEARING: modules\Dialog_Outfit.lua, modules\Dialog_Trigger.lua, modules\Dialog_Rebuild.lua and modules\Dialog_Progress.lua read NS.Dialogs (created by modules\UIDialogs.lua) at FILE SCOPE.
 modules\Dialog_Outfit.lua
 modules\Dialog_Trigger.lua
 modules\Dialog_TriggerFields.lua
 modules\Dialog_Rebuild.lua
 modules\Dialog_Progress.lua
 modules\Bar.lua
+# LOAD-BEARING: modules\Bar_Layout.lua, modules\Bar_Chrome.lua and modules\Bar_Buttons.lua read NS.Bar (created by modules\Bar.lua) at FILE SCOPE; Bar_Buttons also reads NS.Outfits (created by modules\Outfits.lua) there.
 modules\Bar_Layout.lua
 modules\Bar_Chrome.lua
 modules\Bar_Buttons.lua
 modules\Broker.lua
 modules\QuickSlots.lua
+# LOAD-BEARING: modules\QuickSlots_Sort.lua, modules\QuickSlots_Ammo.lua and modules\QuickSlots_Click.lua read NS.QuickSlots (created by modules\QuickSlots.lua) at FILE SCOPE.
 modules\QuickSlots_Sort.lua
 modules\QuickSlots_Ammo.lua
 modules\QuickSlots_Click.lua

@@ -10,8 +10,8 @@ table of what Retail and WoW Forever each get (clients-§4).
 
 `libs → locales → core → defaults → modules → settings` (layout-§1). Each folder may read the
 folders before it at file scope and anything at call time. A file that reads another at **file
-scope** has a `# LOAD-BEARING` comment above its TOC line, and `tests/test_loadorder.lua` pins every
-one of them:
+scope** has a `# LOAD-BEARING` comment above its TOC line, or above the first line of its group, and
+`tests/test_loadorder.lua` checks where each note sits and what the module notes name:
 
 | TOC line | Why it is where it is |
 |---|---|
@@ -30,6 +30,15 @@ one of them:
 | `core\DebugLogSetup.lua` | Needs `FONT_MONO`, `NS.State` and the printer, and precedes any `NS.Debug` call |
 | `core\LauncherSetup.lua` | Reads `NS.Constants.LOGO_128` and `NS.L` at file scope; creates the binding buttons and the `BINDING_*` globals |
 | `core\OutfitterReborn.lua` | `NewAddon(NS, addonName, …)` and the `NS.Print` reclaim at file scope, so it follows `core\CoreSetup.lua` |
+| `modules\Inventory_Lists.lua` | Reads `NS.Inventory` (created by `modules\Inventory.lua`) at file scope |
+| `modules\Outfits_Seed.lua` | Reads `NS.Outfits` (created by `modules\Outfits.lua`) at file scope |
+| `modules\OutfitStack_Watch.lua` | Reads `NS.Stack` (created by `modules\OutfitStack.lua`) at file scope |
+| `modules\Triggers_Params.lua` | `NS.TriggerParams.TYPES`, captured at file scope by `Triggers_Families.lua` and the condition files |
+| `modules\Triggers_Families.lua` | `NS.TriggerFamilies` and the guards, captured at file scope by the three condition files |
+| `modules\States_Zone.lua` | Reads `NS.States` (created by `modules\States.lua`) at file scope |
+| `modules\Dialog_Outfit.lua`, `modules\Dialog_Trigger.lua`, `modules\Dialog_Rebuild.lua`, `modules\Dialog_Progress.lua` | Read `NS.Dialogs` (created by `modules\UIDialogs.lua`) at file scope |
+| `modules\Bar_Layout.lua`, `modules\Bar_Chrome.lua`, `modules\Bar_Buttons.lua` | Read `NS.Bar` (created by `modules\Bar.lua`) at file scope; `Bar_Buttons.lua` also reads `NS.Outfits` there |
+| `modules\QuickSlots_Sort.lua`, `modules\QuickSlots_Ammo.lua`, `modules\QuickSlots_Click.lua` | Read `NS.QuickSlots` (created by `modules\QuickSlots.lua`) at file scope |
 | `settings\Schema.lua` | `NS.RegisterSchemaRows`, which `settings\General.lua` calls at file scope |
 | `settings\OptionsSetup.lua` | `NS.Helpers` and `NS.RegisterTabbedPage`, captured at file scope by every page below |
 | `settings\General.lua` … `settings\Profiles.lua` | General registers first and Profiles last; page order is registration order |

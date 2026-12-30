@@ -34,7 +34,7 @@ Total.
 - toc: the SavedVariables are the addon's two, derived from the folder name
 - toc: none of the dropped fields is back
 
-### test_loadorder.lua (13)
+### test_loadorder.lua (14)
 
 - load order: the runner loaded exactly the TOC's files, in the TOC's order
 - load order: every derived path exists on disk
@@ -49,6 +49,7 @@ Total.
 - load order: every .lua in the addon's folders is in the TOC (no orphan the client never loads)
 - load order: the domain files load data first, then parameters, families, conditions, registry, binder
 - load order: the domain lines carry their LOAD-BEARING notes
+- load order: a module that reads another at file scope follows it, under a note that names both
 
 ### test_database.lua (16)
 
@@ -2181,7 +2182,7 @@ Total.
 |-------|------:|
 | test_skeleton.lua | 15 |
 | test_toc.lua | 5 |
-| test_loadorder.lua | 13 |
+| test_loadorder.lua | 14 |
 | test_database.lua | 16 |
 | test_packaging.lua | 17 |
 | test_vendor_sync.lua | 3 |
@@ -2273,4 +2274,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1887** |
+| **Total** | **1888** |
