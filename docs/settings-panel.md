@@ -272,3 +272,15 @@ each character. See [profiles.md](profiles.md).
 Per-outfit editing (the trigger, its parameters, the icon, the bar toggle) lives in the outfit window
 and its dialogs, through `NS.OutfitSchema`'s instance rows (H12, [schema.md](schema.md)); no settings
 page shows an outfit.
+
+## Fixed by design
+
+What a player can see, or the addon decides, that stays fixed on purpose (options-ui-§27). A living
+register: a row goes when its element does, and goes back to the owner when its *Re-open when* happens.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| Height and count of the outfit window's rows | `modules/Window_Rows.lua` `Rows.ROW_H`, `Rows.COUNT` | 18 px, 14 rows | The window is docked to the character sheet and sized to it (complex window geometry) | A player asks for denser or larger rows | 2026-12-31, the owner's yes to OR-23 of `docs/audits/2026-12-30/` |
+| The outfit bar's own scale | `modules/Bar.lua` `Bar.BASE_SCALE` | 1.25 | The owner's figure of 2026-11-09, and the base that *Master scale* multiplies | *Master scale* stops reaching the bar | 2026-12-31, the owner's yes to OR-23 of `docs/audits/2026-12-30/` |
+| How often mounting and swimming are checked | `modules/States.lua` `POLL_PERIOD` | 0.5 seconds | It has no meaning to a player, and a faster check costs time every frame | The client gains an event for both | 2026-12-31, the owner's yes to OR-23 of `docs/audits/2026-12-30/` |
+| Wait before the addon starts its first pass over the outfits after login | `modules/Outfits_Seed.lua` `LOAD_DELAY` | 1 second | It keeps that pass out of the login frames, and has no meaning to a player | The pass moves to the library's idle queue | 2026-12-31, the owner's yes to OR-23 of `docs/audits/2026-12-30/` |
