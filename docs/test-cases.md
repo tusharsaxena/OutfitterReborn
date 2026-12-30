@@ -1491,9 +1491,10 @@ Total.
 - window: with no library footer, New outfit and the Slots trio sit on a bare 24 px frame on the bottom edge
 - window: under a side strip the footer's hairline spans the whole window; New outfit stays at the inset (FB-OR-02)
 
-### test_window_render.lua (10)
+### test_window_render.lua (11)
 
 - window render: a scroll step binds the rows from the cached entries and builds nothing
+- window render: a long outfit or item name is cut off on one line, never wrapped over its neighbors
 - window render: a marked list is rebuilt on its next render
 - window render: a select binds the rows again and builds nothing; the row shows it
 - window render: a stack change, the trigger dim and a skin look change rebind without a build
@@ -2242,7 +2243,7 @@ Total.
 | test_dock_forever.lua | 15 |
 | test_list_model.lua | 8 |
 | test_rows_secure.lua | 29 |
-| test_window_render.lua | 10 |
+| test_window_render.lua | 11 |
 | test_slot_enables.lua | 29 |
 | test_bar.lua | 47 |
 | test_bar_look.lua | 14 |
@@ -2277,4 +2278,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1891** |
+| **Total** | **1892** |

@@ -1242,7 +1242,7 @@ column is the owner's to fill.
 
 | # | Do | See | Result |
 |---|---|---|---|
-| TSM-OR-14 (TS-1, both clients) | `/or test full`; scroll the outfit window's list to its end with the wheel and the scroll bar; look at Test Outfit 8's row; then, in Outfit Bar > Layout, set the icons on one line to 4 and back to 0 | The window shows a scroll bar and reaches the last sample, Test Outfit 18. The bar shows eighteen outfits, in lines of 4 while the setting says so. Both carry the strip. Note whether Test Outfit 8's long name stays on one line or runs over the rows beside it (fix list row TS-3). No Lua error | |
+| TSM-OR-14 (TS-1, both clients) | `/or test full`; scroll the outfit window's list to its end with the wheel and the scroll bar; look at Test Outfit 8's row; then, in Outfit Bar > Layout, set the icons on one line to 4 and back to 0 | The window shows a scroll bar and reaches the last sample, Test Outfit 18. The bar shows eighteen outfits, in lines of 4 while the setting says so. Both carry the strip. Test Outfit 8's long name stays on its one line and ends in an ellipsis (TS-3). No Lua error | |
 | TSM-OR-15 (TS-2, both clients) | With test mode on, drag the bar and, with the sheet closed, the window; `/or test empty`; `/or test full`; then `/or test` | Empty shows the two category headers with nothing under them and a bar with no icons, both under the strip. Neither the bar nor the window moves on a swap. The last command ends test mode. No Lua error | |
 
 ## 52. Pre-release fixes (2026-12-31)
@@ -1253,6 +1253,7 @@ step passed. The Result column is the owner's to fill.
 | # | Do | See | Result |
 |---|---|---|---|
 | FX-OR-1 (OR-20, both clients) | `/or diagnostics`; press **Copy** in the console at once. Run it again and `/or disable` at once, then `/or enable` | The report starts at once and fills in within a moment, with both of its markers and no stutter. The copied text holds the whole report. A disable in time to catch it leaves one line saying how many lines were not written. No Lua error | |
+| FX-OR-2 (TS-3, both clients) | Rename an outfit to a name longer than the outfit window's row, and look at a long item name in the window's item sections | Each name stays on its one line and ends in an ellipsis, touching neither the rows beside it nor the marks at its right. Shorter names look as before | |
 
 ## Release load check
 
