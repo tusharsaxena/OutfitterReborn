@@ -188,7 +188,6 @@ local function rankOf(change, offsets)
     if pos then return 3 end
     return 1
 end
-Unique.RankOf = rankOf
 
 -- By rank, then rank2; `seq` (the position before this sort) breaks the remaining ties, so the
 -- order is as stable as the passes need.
