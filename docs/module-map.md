@@ -162,7 +162,7 @@ the diagnostics sections.
 | `modules/QuickSlots_Sort.lua` | The flyout's upgrade-track sort (extends `NS.QuickSlots`) |
 | `modules/QuickSlots_Ammo.lua` | WoW Forever's ammo picker: the carried ammo listed and equipped out of combat through `NS.Moves.EquipStack` (the drop the change engine wears an outfit's ammo with), opened by the ammo slot's arrow and empty-slot click (extends `NS.QuickSlots`) |
 | `modules/QuickSlots_Click.lua` | A slot click opens its flyout (OR-CF): while the pointer is over a filled sheet slot out of combat, the slot's own Blizzard arrow is armed (hit rect stretched over the slot, raised over it on WoW Forever, mouse clicks and motion propagated), so the one hardware click reaches the arrow's and the slot's Blizzard handlers; disarmed on leave, the pick-up, a modifier, an equipment or lock change, combat start, the drawer, the sheet's hide and the stand-down, never with a setter in lockdown (`NS.SecureQueue`). No Blizzard flyout function is called (extends `NS.QuickSlots`) |
-| `modules/Preview.lua` | `NS.Preview`: test mode, the sample outfits on the bar and the window |
+| `modules/Preview.lua` | `NS.Preview`: test mode, the sample outfits on the bar and the window, and its held states `full` and `empty` (`Preview.Hold`) |
 | `modules/Api.lua` | The public API, `NS.API.v1`, published as `OutfitterReborn.API.v1` ([ARCHITECTURE.md](ARCHITECTURE.md#public-api)) |
 | `modules/Diagnostics.lua` | This addon's sections of `/or diagnostics` (debug-logging-§14) |
 
@@ -246,9 +246,9 @@ secret guard. The suite runs under both kit profiles (`docs/testing.md`).
 | `tests/fixtures/inventories.lua` | The named gear scenarios `M.__gear:load` places |
 | `tests/unit_load.lua` | A unit instance: the whole load and login with the resume walk emptied, for a suite that drives one module's `Resume` itself |
 | `tests/spy.lua` | A recorder over a REAL module's members: the call is recorded, then made (it replaced the fakes once their modules landed, P4.27) |
-| `tests/dock_scene.lua` | The shared scene of the six window suites (`test_dock`, `test_dock_forever`, `test_list_model`, `test_rows_secure`, `test_window_render`, `test_slot_enables`) |
-| `tests/bar_scene.lua` | The outfit bar suite's shared scene and helpers (`test_bar`, `test_bar_look`) |
-| `tests/dialog_scene.lua` | The shared scene of the three dialog suites (`test_outfit_menu`, `test_dialogs`, `test_trigger_dialog`) |
+| `tests/dock_scene.lua` | The shared scene of every suite that builds the outfit window (`test_dock`, `test_rows_secure`, `test_window_render`, `test_preview` and the rest that load it) |
+| `tests/bar_scene.lua` | The shared scene and helpers of every suite that builds the outfit bar (`test_bar`, `test_bar_look`, `test_bar_fold` and the rest that load it) |
+| `tests/dialog_scene.lua` | The shared scene of every suite that opens a dialog or the outfit menu (`test_outfit_menu`, `test_dialogs`, `test_trigger_dialog` and the rest that load it) |
 | `tests/test_*.lua` | The local suites ([testing.md](testing.md)) |
 | `tests/skin_surfaces.lua` | The skin-switch suite's painted surfaces (skinning-§1) |
 | `tests/prose_waivers.lua` | What the US-English gate must not correct here, per file and per word |

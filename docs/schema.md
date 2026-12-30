@@ -72,7 +72,7 @@ global = { schemaVersion = 0, minimap = { hide = false }, skinNotice = {} },
   `bar.layout.padding` and `spacing` to 8 and 4 (E8), so a profile that never wrote them takes the
   new values; and removed `bar.showBackground` (E6). A stored `bar.showBackground` stays in the
   saved variables and is never read, the bar always drawing one of its two backgrounds; no
-  migration step was needed, so `NS.SCHEMA_VERSION` is still 1.
+  migration step was needed.
 - **`bar.folded`** (MIN-OR, 2026-12-14; standalone-windows, *The minimize mark*): the outfit bar's
   header minimize mark folds it to its band and writes this row, as the lock writes `locked`. A new
   key with default `false`, so a profile that never wrote it comes up expanded and no migration step

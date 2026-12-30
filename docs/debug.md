@@ -41,7 +41,8 @@ A tag is one word; a trigger id, an outfit name or a slot goes in the message, n
 | `States` | `modules/States.lua`: a write to an unknown state |
 | `Dock` | `modules/Dock.lua`: the follow fallback, when the window's anchor is refused and it sits in the sheet holder |
 | `Opt` | `modules/Optimize.lua` and `modules/Optimize_Genetic.lua` |
-| `Test` | `modules/Preview.lua`: test mode on (and whether it opened the bar) and off (and why) |
+| `Test` | `modules/Preview.lua`: test mode on (and whether it opened the bar), a swap of its held state (`full`, `empty`), and off (and why) |
+| `TIMING` | `NS.OpenTimer` (`core/DebugLogSetup.lua`, the library's timer): one line per timed open or transition, and a long frame's ([`performance.md`](performance.md#timing-marks)) |
 | `Pet` | `modules/Companion.lua`: a blocked pass and its reason, a finished or canceled wish, a give-up at the cap or the deadline |
 | `Broker` | `modules/Broker.lua`: once at load, when LibDataBroker-1.1 is absent and there is no Outfits broker object |
 

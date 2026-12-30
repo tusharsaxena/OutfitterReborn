@@ -64,7 +64,7 @@ load check is the release build loading clean on each client (releasing-§2.B7).
 | # | Check | Pass when |
 |---|---|---|
 | S1 | Settings → AddOns → Ka0s Outfitter Reborn | The landing page shows the logo, the notes, the command list and the credits line |
-| S2 | General (settings rework 2026-12-09: rewritten; Result: pass (owner-marked 2026-12-10)) | Tabs in order: Master controls, Behavior, Skin, Keybindings. Behavior shows the *Tooltips* heading and its two rows, then *Outfit changes* and its four, then *Delete all outfits…* last, under *Outfit changes* |
+| S2 | General (settings rework 2026-12-09: rewritten; Result: pass (owner-marked 2026-12-10)) | Tabs in order: Master controls, Behavior, Window (added 2026-12-15, after that pass; checked in section 44), Skin, Keybindings. Behavior shows the *Tooltips* heading and its two rows, then *Outfit changes* and its four, then *Delete all outfits…* last, under *Outfit changes* |
 | S3 | Master controls | Every row reads and writes; Reset all asks first, and resets the profile only |
 | S4 | Skin | Choosing a skin repaints the panel; the choice survives `/reload` |
 | S5 | Keybindings | The Toggle outfit window binding is listed first under the addon's own header, then Toggle outfit bar |
@@ -88,7 +88,7 @@ load check is the release build loading clean on each client (releasing-§2.B7).
 | # | Check | Pass when |
 |---|---|---|
 | D1 | `/or debug on`, `/or debug` | The console opens with one Init line (brand, version, schema, profile, outfit counts) |
-| D2 | `/or diagnostics` | The report is appended, with the brand in both markers, the addon's seven sections (identity, settings, state, zone, equip, bindings, rejected), and no error |
+| D2 | `/or diagnostics` | The report is appended, with the brand in both markers, the addon's eight sections (identity, settings, state, zone, equip, bindings, rejected, timing), and no error |
 | D3 | `/or diagnostics` while disabled | Still runs |
 | D4 | `/or perf start`, `measure a`, a fight, `measure b`, a fight, `finish`, `/reload`, `report` | A report and one JSON line |
 

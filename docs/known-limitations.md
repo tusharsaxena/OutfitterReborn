@@ -112,7 +112,7 @@ makes the addon Forever-compatible; these wait for step 2 or for an open probe.
   carried (`forever-quirks.md`).
 - **The sheet is the player's to open** (the owner's report, 2026-11-09). Forever's CharacterFrame
   OnShow compares the player frame's secret health values, which raises when addon code opened it.
-  `/or show`, the minimap menu's and the broker menu's *Open outfit window* keep the wish and print
+  `/or show`, the minimap menu's *Show window* and the broker menu's *Open outfit window* keep the wish and print
   *Open the character sheet to see the outfit window.*; the next sheet open brings the window. The
   broker display's left-click and the *Toggle outfit window* key open it through a secure click on the
   character micro button (#2, `taint.md`). The key's action can only change out of combat: a sheet
