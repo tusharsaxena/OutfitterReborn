@@ -231,8 +231,6 @@ rebuild is from the kept caches since F3).
 
 **Watch:**
 
-- `/or diagnostics` writes 119 console lines in one frame (the timing section added six), past the
-  library's `REPORT_SYNC_LINES` of 100.
 - `/or bar show` with 120 outfits builds 639 frames in one frame (12-23 ms offline). That is under the
   50 ms first-open budget offline, but the client's frame cost is not in that figure.
 

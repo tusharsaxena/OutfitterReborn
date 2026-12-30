@@ -70,7 +70,10 @@ says (acknowledgments, refusals, usage, `/or help`, `/or list`) stays in chat.
 
 `/or diagnostics` (or `/or debug diagnostics`) writes a report into the debug console, after
 whatever the console already holds, and turns logging on for the session. It reads state and never
-acts: no hold, no event, no timer, safe in combat, and it runs while the addon is disabled. The
+acts: no hold, no event, safe in combat, and it runs while the addon is disabled. A report past 100
+lines writes its first line at once and the rest at up to 50 lines a frame (`stepReports`,
+performance-§13); **Copy** writes what is left first, and disabling the addon stops it with one line
+that says how many lines were not written. The
 library writes the markers (the full brand in both), the identity header, the per-section `pcall` and
 the cap; `modules/Diagnostics.lua` supplies this addon's sections:
 

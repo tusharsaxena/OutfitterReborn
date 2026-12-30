@@ -38,6 +38,9 @@ local function standDown()
         if addon.UnregisterAllMessages then addon:UnregisterAllMessages() end
         if addon.CancelAllTimers then addon:CancelAllTimers() end
     end
+    -- A console report still filling is a timer of the library's, out of CancelAllTimers' reach: it
+    -- stops here, and one line says how many lines were not written.
+    if NS.DebugLog then NS.DebugLog:CancelReport() end
     NS.BusStandDown()
     -- The queue's own AceEvent target is out of AceAddon's reach. Cleared BEFORE the modules: a
     -- module that must hide a secure frame in combat (Dock, design §5.12) queues it in its Suspend,

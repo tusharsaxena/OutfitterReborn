@@ -127,6 +127,8 @@ test("parity: the DebugLog stub carries every member this addon calls", function
         DebugOnce = "function", DebugChanged = "function", DebugAtEnable = "function",
         -- the report seam (debug-logging-§15): modules/Commands.lua's report verbs call Report
         Report = "function", Serialize = "function",
+        -- standDown stops a report still filling (core/LifecycleSetup.lua)
+        CancelReport = "function",
     })
     bothArms("NS", function(NS) return NS end, {
         Debug = "function", DebugOnce = "function", DebugChanged = "function", DebugAtEnable = "function",

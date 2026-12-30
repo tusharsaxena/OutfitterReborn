@@ -70,6 +70,8 @@ if not lib then
             end
             return n
         end,
+        -- Every report above is written whole, so nothing is ever left to stop.
+        CancelReport    = function() return 0 end,
         Serialize       = function(_, v) return { NS.SafeToString(type(v) == "table" and "<table>" or v) } end,
         DebugVerb       = function() return false end,
         DebugOnce       = function() return false end,
@@ -134,6 +136,9 @@ NS.DebugLog = lib:New({
     -- The diagnostics dump (debug-logging-§14): the full brand in both markers, the sections read at
     -- RUN time because modules/Diagnostics.lua loads after this file. A run turns logging on for the
     -- session; this addon takes no opt-out and never calls SetEnabled around a run.
+    -- A report past the library's one-frame limit (100 lines) fills in over the next frames instead of
+    -- all at once (performance-§13); standDown (core/LifecycleSetup.lua) stops one still filling.
+    stepReports = true,
     brandName   = NS.BRAND,
     diagnostics = function()
         local Diag = NS.Diagnostics

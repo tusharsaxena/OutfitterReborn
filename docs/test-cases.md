@@ -1895,7 +1895,7 @@ Total.
 - trigger dialog: Add a buff... lists the helpful auras after a secret one
 - trigger dialog: a failed Done's error lines go once the value they named is fixed
 
-### test_diagnostics.lua (13)
+### test_diagnostics.lua (16)
 
 - diagnostics: ZoneInfo gives the instance line and the active zone outfits
 - diagnostics: ZoneInfo names a map the zone table misses
@@ -1909,6 +1909,9 @@ Total.
 - diagnostics: the rejected section names the core's and the binder's refused events
 - diagnostics: the state section says whether the old Outfitter is loaded
 - diagnostics: the sections read state and never act
+- diagnostics: a long report writes its first line at once and fills in over the next frames
+- diagnostics: Copy takes the whole report while it is still filling
+- diagnostics: disabling the addon stops a report that is still filling
 - diagnostics: the report written to the console carries the zone and STUCK lines
 
 ### test_credits.lua (8)
@@ -2256,7 +2259,7 @@ Total.
 | test_dialogs.lua | 28 |
 | test_fade.lua | 22 |
 | test_trigger_dialog.lua | 11 |
-| test_diagnostics.lua | 13 |
+| test_diagnostics.lua | 16 |
 | test_credits.lua | 8 |
 | test_skin.lua | 18 |
 | test_titlebar.lua | 12 |
@@ -2274,4 +2277,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1888** |
+| **Total** | **1891** |

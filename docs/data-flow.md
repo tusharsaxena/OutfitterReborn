@@ -53,7 +53,7 @@ the slot checkboxes pick up the new profile's `window.*` rows ([profiles.md](pro
 
 `core/LifecycleSetup.lua` holds one latch with two holds: `disabled` (persisted through `enabled`)
 and `perf` (session, while a capture runs). Any hold stands the addon down: unregister every event and
-message, cancel every timer, stand the bus down, and call each module's `Suspend()` in the design's
+message, cancel every timer, stop a console report still filling, stand the bus down, and call each module's `Suspend()` in the design's
 `MODULES` order (top to bottom; stand-up runs `Resume()` bottom to top and rebuilds from the current
 settings). Hooks that cannot be unhooked check `NS.IsStoodDown()` first in their body. What survives
 a stand-down: both chat commands, the dispatcher, the settings categories, AceDB with its callbacks and
