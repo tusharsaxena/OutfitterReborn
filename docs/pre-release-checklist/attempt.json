@@ -1232,6 +1232,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "README:casting your fishing line changes outfits",
+      "asked_by": "readme",
+      "apply_in": "readme",
+      "kind": "readme",
+      "question": "Should the README stop saying that casting your fishing line changes your outfit?",
+      "evidence": "README.md:13",
+      "before": "The description lists \"when you cast your fishing line\" among the things that change an outfit, and How outfit changes work lists \"a cast of your fishing line\" (README.md:99). The addon does not do that: the Fishing trigger only turns on its helpers, such as Find Fish on Retail, while you wear the outfit (defaults/Triggers.lua, FISHING; modules/Triggers_Families.lua:341), and you put the outfit on yourself. The Spellcast trigger does not catch it either, because fishing is a channeled spell and that trigger watches ordinary casts.",
+      "after": "Line 13 reads \"when you go for a swim, climb on a mount, shift into bear form, swap specs or walk into a particular battleground\". Line 99 reads \"such as a mount, a buff, a druid form, a spec, a zone or a swim\".",
+      "recommendation": "Yes, change the text: swimming is a trigger that does work this way. The published screenshot Hands-free outfit swaps also names fishing (media/screenshots/showcase.json:134), and /dev-copilot:wow-screenshot-showcase would have to redo it. If you would rather have fishing change the outfit, say so: that is a code change.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
