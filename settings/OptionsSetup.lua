@@ -160,6 +160,9 @@ if not lib then
         -- A kept body's refresh probe (LibKa0s v1.138.0, OptionsTabbed minor 5): nothing is kept
         -- without the library, so there is nothing to probe.
         "KeepProbe",
+        -- The save box on a settings page (LibKa0s v1.151.0, OptionsSaveBox minor 1): no page and no
+        -- text box without the library, so there is no unsaved text to forget.
+        "SaveBox", "SaveBoxState", "DropSaveDrafts",
     }) do
         Helpers[name] = function() end
     end

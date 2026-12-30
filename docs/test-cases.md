@@ -50,7 +50,7 @@ Total.
 - load order: the domain files load data first, then parameters, families, conditions, registry, binder
 - load order: the domain lines carry their LOAD-BEARING notes
 
-### test_database.lua (15)
+### test_database.lua (16)
 
 - database: the schemaVersion stamp survives the logout strip
 - database: a raising step holds the stamp where the last good step left it
@@ -67,6 +67,7 @@ Total.
 - database: the outfit root answers outfit.* and trigger.* for a known id
 - database: the outfit root refuses a nil id, an unknown id and any other first segment
 - database: db.char starts in the §3.1 shape, and the outfit store's writes land in it
+- database: a profile switch, copy and reset each drop the settings page's unsaved text
 
 ### test_packaging.lua (17)
 
@@ -2181,7 +2182,7 @@ Total.
 | test_skeleton.lua | 15 |
 | test_toc.lua | 5 |
 | test_loadorder.lua | 13 |
-| test_database.lua | 15 |
+| test_database.lua | 16 |
 | test_packaging.lua | 17 |
 | test_vendor_sync.lua | 3 |
 | test_secrets.lua | 43 |
@@ -2272,4 +2273,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1886** |
+| **Total** | **1887** |

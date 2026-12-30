@@ -42,8 +42,8 @@ the row's `onChange` → one `SETTINGS_CHANGED (path, value)` on the bus. A `ins
 forwards the same call to `NS.OutfitSchema`, whose announce calls `NS.Outfits.Changed(id, what)` and
 so sends `OUTFIT_EDITED` instead ([schema.md](schema.md)).
 
-A profile switch, copy or reset runs `NS.OnProfileChanged` (`core/Database.lua`): hide the skin
-picker, apply the profile's skin, re-take the enabled hold (a reset runs no migration: the defaults are the current shape),
+A profile switch, copy or reset runs `NS.OnProfileChanged` (`core/Database.lua`): forget
+unsaved settings text, hide the skin picker, apply the profile's skin, re-take the enabled hold (a reset runs no migration: the defaults are the current shape),
 maybe show the skin picker, then `PROFILE_CHANGED`, on which the bar re-anchors, the trigger
 binder re-reads `auto.enabled`, the window redraws its trigger marks and sections, and the dock and
 the slot checkboxes pick up the new profile's `window.*` rows ([profiles.md](profiles.md)).

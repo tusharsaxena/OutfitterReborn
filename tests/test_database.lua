@@ -286,3 +286,20 @@ test("database: db.char starts in the §3.1 shape, and the outfit store's writes
     assertEqual(NS.Outfits.Get(id).name, "Kept")
     assertEqual(NS.db.char.nextID, 2)
 end)
+
+-- LibKa0s v1.151.0 (Options minor 44): the library keeps unsaved text of a settings text box in memory,
+-- and a host forgets it, all of it, when its profile is changed, copied or reset.
+test("database: a profile switch, copy and reset each drop the settings page's unsaved text", function()
+    local NS = T.load().NS
+    assertEqual(type(NS.Helpers.DropSaveDrafts), "function", "the library carries no DropSaveDrafts")
+    local calls, given = 0, 0
+    NS.Helpers.DropSaveDrafts = function(...) calls, given = calls + 1, given + select("#", ...) end
+    -- red under: no DropSaveDrafts call in NS.OnProfileChanged (core/Database.lua).
+    NS.db:SetProfile("Alt")
+    assertEqual(calls, 1, "the switch")
+    NS.db:CopyProfile("Default")
+    assertEqual(calls, 2, "the copy")
+    NS.db:ResetProfile()
+    assertEqual(calls, 3, "the reset")
+    assertEqual(given, 0, "called with rows: only their text would go")
+end)
