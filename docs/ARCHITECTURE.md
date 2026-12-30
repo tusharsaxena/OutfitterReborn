@@ -248,13 +248,15 @@ The full list, with the client checks still owed: [`known-limitations.md`](known
 Frozen and generated stores are named once each and not enumerated: `docs/audits/`,
 `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`,
 `docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/`, `docs/test-sim/<date>/`,
-`docs/settings/<date>/`, `docs/settings-rework/<date>/`, `docs/superpowers/` and `docs/investigations/` (documentation-§3).
+`docs/settings/<date>/`, `docs/debug-coverage/<date>/`, `docs/settings-rework/<date>/`, `docs/superpowers/` and `docs/investigations/` (documentation-§3).
 Of those, `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`,
-`docs/revendor/<date>-v<tag>/`, `docs/seed-research/`, `docs/test-sim/`, `docs/settings/`, `docs/settings-rework/` and
+`docs/revendor/<date>-v<tag>/`, `docs/seed-research/`, `docs/test-sim/`, `docs/settings/`, `docs/debug-coverage/`,
+`docs/settings-rework/` and
 `docs/superpowers/` exist today. `docs/seed-research/` holds the frozen per-build seed bundles
 `tools/seeds/seeds.py` writes (one `<date>-<flavor>/` per run; clients-§10); `docs/test-sim/` the
 test and sim mode re-look bundles (`/dev-copilot:wow-test-sim-mode-data`, one `<date>/` per run); `docs/settings/`
-the settings panel bundles (`/dev-copilot:wow-settings`, one `<date>/` per run); and
+the settings panel bundles (`/dev-copilot:wow-settings`, one `<date>/` per run); `docs/debug-coverage/`
+the debug coverage bundles (`/dev-copilot:wow-debug-coverage`, one `<date>/` per run); and
 `docs/settings-rework/` the settings rework bundles (`/dev-copilot:wow-settings-rework`, one `<date>/`
 per run). A test-sim or settings-rework bundle's plan ledger moves while its run is in progress, and
 the bundle is frozen once the run completes. `docs/perf-analysis/` holds its README and one capture,
