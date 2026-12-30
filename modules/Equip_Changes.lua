@@ -266,7 +266,6 @@ local function findSlot(changes, slot)
     end
     return nil
 end
-Opt.FindSlot = findSlot
 
 local function moveTo(changes, from, to)
     local c = table.remove(changes, from)
