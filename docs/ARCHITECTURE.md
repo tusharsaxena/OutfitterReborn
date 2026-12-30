@@ -245,21 +245,20 @@ The full list, with the client checks still owed: [`known-limitations.md`](known
 
 ## Documentation map
 
-Frozen and generated stores are named once each and not enumerated: `docs/audits/`,
+Frozen and generated stores are named once each and not enumerated (documentation-§3): `docs/audits/`,
 `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`,
 `docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/`, `docs/test-sim/<date>/`,
-`docs/settings/<date>/`, `docs/debug-coverage/<date>/`, `docs/settings-rework/<date>/`, `docs/superpowers/` and `docs/investigations/` (documentation-§3).
-Of those, `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`, `docs/perf-analysis/<run>/`,
-`docs/revendor/<date>-v<tag>/`, `docs/seed-research/`, `docs/test-sim/`, `docs/settings/`, `docs/debug-coverage/`,
-`docs/settings-rework/` and
-`docs/superpowers/` exist today. `docs/seed-research/` holds the frozen per-build seed bundles
-`tools/seeds/seeds.py` writes (one `<date>-<flavor>/` per run; clients-§10); `docs/test-sim/` the
-test and sim mode re-look bundles (`/dev-copilot:wow-test-sim-mode-data`, one `<date>/` per run); `docs/settings/`
-the settings panel bundles (`/dev-copilot:wow-settings`, one `<date>/` per run); `docs/debug-coverage/`
-the debug coverage bundles (`/dev-copilot:wow-debug-coverage`, one `<date>/` per run); and
-`docs/settings-rework/` the settings rework bundles (`/dev-copilot:wow-settings-rework`, one `<date>/`
-per run). A test-sim or settings-rework bundle's plan ledger moves while its run is in progress, and
-the bundle is frozen once the run completes. `docs/perf-analysis/` holds its README and one capture,
+`docs/settings/<date>/`, `docs/debug-coverage/<date>/`, `docs/settings-rework/<date>/`,
+`docs/pre-release-checklist/<date>/` and `docs/superpowers/`. All of them exist today.
+`docs/seed-research/` holds the frozen per-build seed bundles `tools/seeds/seeds.py` writes (one
+`<date>-<flavor>/` per run; clients-§10); `docs/test-sim/` the test and sim mode re-look bundles
+(`/dev-copilot:wow-test-sim-mode-data`, one `<date>/` per run); `docs/settings/` the settings panel
+bundles (`/dev-copilot:wow-settings`, one `<date>/` per run); `docs/debug-coverage/` the debug coverage
+bundles (`/dev-copilot:wow-debug-coverage`, one `<date>/` per run); and `docs/pre-release-checklist/` the
+pre-release records (`/dev-copilot:wow-release-checklist`, one `<date>/` per check), beside the attempt
+file of the release in progress. `docs/settings-rework/` is an older store, kept as history: nothing
+writes to it now. A test-sim bundle's plan ledger moves while its run is in progress, and the bundle is
+frozen once the run completes. `docs/perf-analysis/` holds its README and one capture,
 `20261210-121303`. `docs/superpowers/` holds the design, the plan and the research behind them, and
 `docs/reviews/2026-09-16/` is the fork's last review, kept frozen.
 
