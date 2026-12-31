@@ -23,6 +23,8 @@ return {
         -- The same field: tests/test_em_sync.lua sets it on the rebuild's 10 s AceTimer handle so the
         -- mock, which fires every queued timer at once, holds that cancel off.
         ["tests/test_em_sync.lua"] = { cancelled = true },
+        -- The same field, for the same reason, on the handle of a save waiting on its swap.
+        ["tests/test_debug_coverage.lua"] = { cancelled = true },
         -- The same field: tests/test_dialogs.lua and tests/test_outfit_menu.lua set it on the 10 s
         -- AceTimer handle of an Equipment Manager save waiting on its swap (smoke round 3 E12), for the
         -- same reason.
