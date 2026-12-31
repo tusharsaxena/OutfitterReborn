@@ -1,4 +1,4 @@
-Status: building
+Status: closed
 Lenses: coverage, layout, words
 
 # 04 - Plan (2026-12-30)
@@ -50,10 +50,10 @@ moves and no stored path changes. The counts after the change:
 
 | Decision | Findings | Ruling | Files | Test | Smoke row | Status | Commit |
 |---|---|---|---|---|---|---|---|
-| D-1 | SC-1 | build | | | | open | |
-| D-2 | SC-2 | fixed | | | | open | |
-| D-3 | SR-1 to SR-3 | fix | | | | open | |
-| D-4 | SR-4, SR-5 | fix | | | | open | |
-| D-5 | SR-6 to SR-8 | fix | | | | open | |
-| D-6 | SR-9 to SR-11 | fix | | | | open | |
-| D-7 | SR-12, SR-13 | fix | | | | open | |
+| D-1 | SC-1 | build | `modules/Window.lua`, `modules/Dock.lua`, `settings/OutfitWindow.lua`, `defaults/Profile.lua` | `test_window_settings`, four cases | SET-OR-1, SET-OR-2 | done | 7968bb9 |
+| D-2 | SC-2 | fixed | `docs/settings-panel.md` | none, a document | none | done | 4477771 |
+| D-3 | SR-1 to SR-3 | fix | `settings/General.lua`, `README.md` | `test_settings`, the Behavior case | SET-OR-3 | done | ef6901d |
+| D-4 | SR-4, SR-5 | fix | `settings/OutfitBar.lua`, `modules/Bar_Chrome.lua` | `test_settings`, `test_titlebar` | SET-OR-4 | done | 564acfe |
+| D-5 | SR-6 to SR-8 | fix | `settings/OutfitBar.lua` | `test_settings`, the Outfit Bar case | SET-OR-5 | done | 8b135c8 |
+| D-6 | SR-9 to SR-11 | fix | `settings/OutfitWindow.lua`, `docs/known-limitations.md` | `test_window_settings`, the Character sheet case | SET-OR-6 | done | 58e170d |
+| D-7 | SR-12, SR-13 | fix | `settings/*.lua`, `locales/enUS.lua` | `test_settings`, the default sentence case | SET-OR-7 | done | a4bb4fd |
