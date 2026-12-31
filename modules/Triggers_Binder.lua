@@ -109,7 +109,6 @@ local function Gate(ctx)
     if tr.combatDisabled and (PS.InCombat() or PS.MaybeInCombat()) then return false end
     return true
 end
-B.__gate = Gate   -- test seam only
 
 local function Fault(ctx, err)
     local key = ctx.outfitId .. ":" .. ctx.desc.id
