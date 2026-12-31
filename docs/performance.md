@@ -161,8 +161,9 @@ table and closures, about 14.8 KB a step) now clears it by a wide margin.
 - **Deterministic counts** strictly against `BUDGET_CEIL`, one row per check and kit profile: bytes
   allocated, client API calls, `CreateFrame` calls, list-model builds, window rows bound and bag-slot
   reads, plus console and chat lines for a report verb. The ceilings are the figures measured on
-  2026-12-20 plus about 2%; nine runs per profile gave identical figures. A ceiling moved since then
-  has its reason, date and old figure in the `HISTORY` comment above `BUDGET_CEIL`.
+  2026-12-20 plus about 2%; nine runs per profile gave identical figures. A ceiling moved or added
+  since then has its reason and date, and a moved one its old figure, in the `HISTORY` comment above
+  `BUDGET_CEIL`.
 
 Any breach exits 1. Run it on both kit profiles (`lua tests/perf.lua` and
 `KA0S_KIT_CLIENT=forever lua tests/perf.lua`), since the ceilings differ by client.
@@ -183,8 +184,11 @@ open and test mode is off.
 | `barFirstShow` | open | `/or bar show`: the write and the bar's first refresh, one button per outfit |
 | `barRender` | frame | A later render of the live bar |
 | `testModeStart`, `testModeStop` | transition | `/or test` on the shown window and off again: the strip and the sample list, then the real list from the kept caches |
+| `testModeFull`, `testModeSwap` | transition | `/or test full` from off, then a running session swapped between `empty` and `full` (OR-24) |
 | `outfitMenuFirstOpen`, `outfitMenuOpen` | open, frame | The outfit context menu, first and later |
 | `newOutfitDialog…`, `triggerDialog…`, `rebuildDialog…` | open, frame | Each dialog's first open and a reopen |
+| `progressDialogFirstOpen`, `progressDialogReopen` | open, frame | The search progress dialog, opened by `OPTIMIZE_STARTED` for an invented search (OR-24) |
+| `ammoPickerFirstOpen`, `ammoPickerReopen` | open, frame | WoW Forever's ammo picker, on that profile only: 80 bag slots walked, one button for each of three ammo types. Blizzard's item-button painters are no-ops offline, so their cost is not in the figure (OR-24) |
 | `iconBrowserFirstOpen`, `iconBrowserReopen` | open, frame | The library's icon browser through the host's lease, with the host tabs' lists |
 | `brokerHover` | frame | The Outfits broker's hover menu, from the list model's kept order and statuses (F7) |
 | `statBuild` | frame | The new-outfit dialog's *Best for* click: `Optimize.Trial` and the simple search sharing one score cache (F5) |
