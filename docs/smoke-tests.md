@@ -1255,6 +1255,7 @@ step passed. The Result column is the owner's to fill.
 |---|---|---|---|
 | FX-OR-1 (OR-20, both clients) | `/or diagnostics`; press **Copy** in the console at once. Run it again and `/or disable` at once, then `/or enable` | The report starts at once, with both of its markers and no stutter. One of 100 lines or fewer is there whole; a longer one (many outfits) fills in within a moment. The copied text holds the whole report. A disable in time to catch a long one leaves one line saying how many lines were not written. No Lua error | |
 | FX-OR-2 (TS-3, both clients) | Rename an outfit to a name longer than the outfit window's row, and look at a long item name in the window's item sections | Each name stays on its one line and ends in an ellipsis, touching neither the rows beside it nor the marks at its right. Shorter names look as before | |
+| FX-OR-3 (TS-2, both clients) | The character sheet closed, *Outfit window scale* at 1.25, `/or test`. Set the scale to 2, then to 0.5. Drag the window and set the scale to 2; end test mode. `/or test` again, drag the bar and set the scale back to 1.25 | At each size the bar moves to just left of the centered window, never under it. With the window dragged, the bar stays where it is; with the bar dragged, it stays where you dropped it. The bar's size never changes. No Lua error | |
 
 ## 53. Settings review (2026-12-31)
 

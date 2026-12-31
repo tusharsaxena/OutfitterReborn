@@ -296,3 +296,49 @@ test("test place: the test window takes Outfit window scale and opacity, and the
         "the window was not centered again")
     assertTrue(NS.Preview.IsActive() and w:IsShown(), "the change ended the session")
 end)
+
+--- A test session drawn at scale 1, then what `act` does, then the window's scale raised to 2.
+--- @return table bar, number x where the bar's right edge goes beside the larger window
+local function raised(act)
+    local NS, M = scene({ realScale = true })
+    NS.SetByPath("window.scale", 1)
+    NS.Preview.Start()
+    M.__fireTimers()
+    if act then act(NS, M) end
+    NS.SetByPath("window.scale", 2)
+    M.__fireTimers()
+    return NS.Bar.Frame(), (SCREEN_W - NS.Window.Size() * 2) / 2 - GAP - SCREEN_W, NS, M
+end
+
+test("test place: a new Outfit window scale in the session moves the bar beside the window again", function()
+    -- docs/test-sim/2026-12-31 TS-2: the larger window covered the bar.
+    local bar, x, NS, M = raised()
+    -- red under: a session place kept from the first draw
+    assertEqual(lastPoint(bar)[1], "TOPRIGHT")
+    assertEqual(lastPoint(bar)[4], x, "the bar is not just left of the larger window")
+    assertEqual(dump(NS.db.profile.windows.bar), dump(NS.defaults.profile.windows.bar), "the move wrote the bar's place")
+    -- A profile switch writes no row, and can bring another scale (a new profile's 1.25).
+    NS.db:SetProfile("Alt")
+    M.__fireTimers()
+    assertTrue(NS.Preview.IsActive(), "the switch ended the session")
+    -- red under: a place worked out again only on the row's own write
+    assertEqual(lastPoint(bar)[4], (SCREEN_W - NS.Window.Size() * 1.25) / 2 - GAP - SCREEN_W)
+end)
+
+test("test place: a new Outfit window scale leaves the bar alone once either one was dragged", function()
+    local first
+    local bar = raised(function(NS, M)
+        first = lastPoint(NS.Bar.Frame())[4]
+        local w = win(M)
+        w:__fire("OnDragStart", "LeftButton")
+        dropAt(w, 100, 700)
+        w:__fire("OnDragStop")
+    end)
+    -- red under: a place worked out again from the spot the window was dropped at
+    assertEqual(lastPoint(bar)[4], first, "the bar followed the dragged window")
+    bar = raised(function(NS)
+        NS.SetByPath("bar.position", NS.EncodeBarPosition({ point = "BOTTOMLEFT", x = 40, y = 30 }))
+    end)
+    -- red under: a new scale that starts the session's place again after the player's own
+    assertEqual(lastPoint(bar)[1], "BOTTOMLEFT", "the new scale moved the player's bar")
+end)

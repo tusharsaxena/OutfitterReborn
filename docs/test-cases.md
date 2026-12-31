@@ -1721,7 +1721,7 @@ Total.
 - preview bar: the dismissal ends with the General switch; a bar the player had on comes back
 - preview: test mode never draws the player's real name or realm, on the bar or in the window
 
-### test_preview_place.lua (10)
+### test_preview_place.lua (12)
 
 - test place: with the sheet closed, the test window opens alone in the screen center
 - test place: alone, the window drags; the drop holds for the session and nothing is saved
@@ -1733,6 +1733,8 @@ Total.
 - test place: Reset position in test mode moves the bar to its starting place, as it says
 - test place: a swap of the held state leaves a dragged window and a dragged bar where they are
 - test place: the test window takes Outfit window scale and opacity, and the bar starts beside it
+- test place: a new Outfit window scale in the session moves the bar beside the window again
+- test place: a new Outfit window scale leaves the bar alone once either one was dragged
 
 ### test_preview_samples.lua (11)
 
@@ -2293,7 +2295,7 @@ Total.
 | test_broker.lua | 19 |
 | test_triggers_parity.lua | 13 |
 | test_preview.lua | 37 |
-| test_preview_place.lua | 10 |
+| test_preview_place.lua | 12 |
 | test_preview_samples.lua | 11 |
 | test_window_settings.lua | 26 |
 | test_flyout_tint.lua | 12 |
@@ -2320,4 +2322,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1930** |
+| **Total** | **1932** |

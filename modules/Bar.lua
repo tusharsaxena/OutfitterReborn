@@ -42,7 +42,9 @@ local _, NS = ...
 -- the alone test window (its TOPRIGHT TEST_GAP left of NS.Dock.AloneSpot, worked out at the session's
 -- first draw and held in `st.testPlace`, never saved), so the two never stack. It stays draggable: a
 -- drag stop saves the place as it always does, and from then on the session draws the saved place;
--- so does any other write of `bar.position` in the session (Reset position, `/or set|reset`).
+-- so does any other write of `bar.position` in the session (Reset position, `/or set|reset`). A new
+-- `window.scale` centers the window at another size, so the place is worked out again beside it, unless
+-- the player has dragged either one (Dock.testSpot, st.testPlace false).
 -- While the test place holds, nothing re-saves it as the player's (CornerDisagrees and a grow-direction
 -- write leave the saved place alone), and test mode's end, by any route, draws the saved place again.
 -- ALPHA is the Master alpha, times `bar.combatAlpha` in combat (PLAYER_STATE_CHANGED "combat"); at 0
@@ -124,15 +126,17 @@ local TEST_GAP = 8
 
 --- The session's test place: { point = "TOPRIGHT", x, y } in screen pixels from UIParent's TOPRIGHT,
 --- as SavePosition writes a place; nil outside test mode, after a drag (st.testPlace false), or while
---- the window's spot is not known yet (worked out again at the next draw).
+--- the window's spot is not known yet (worked out again at the next draw). It keeps the window scale it
+--- was worked out for: another one works it out again, unless the player dragged the window.
 local function testPlace()
     if NS.Preview.IsActive() ~= true or st.testPlace == false then return nil end
-    if st.testPlace then return st.testPlace end
+    local place, winScale = st.testPlace, num(NS.Window.scale, 1)
+    if place and (place.winScale == winScale or NS.Dock.testSpot) then return place end
     local x, top = NS.Dock.AloneSpot()
     local uRight, uTop = num(UIParent:GetRight(), nil), num(UIParent:GetTop(), nil)
-    if not (x and top and uRight and uTop) then return nil end
+    if not (x and top and uRight and uTop) then return place end
     local u = num(UIParent:GetEffectiveScale(), 1)
-    st.testPlace = { point = "TOPRIGHT", x = (x - TEST_GAP - uRight) * u, y = (top - uTop) * u }
+    st.testPlace = { point = "TOPRIGHT", x = (x - TEST_GAP - uRight) * u, y = (top - uTop) * u, winScale = winScale }
     return st.testPlace
 end
 
@@ -569,6 +573,8 @@ local function onSettings(_, path)
     -- A write of the place in test mode (a drag's save, Reset position, `/or set bar.position`) is the
     -- player's own: it ends the session's place, so the bar shows where the write put it.
     if path == "bar.position" and NS.Preview.IsActive() == true then st.testPlace = false end
+    -- A new window scale moves the test window's edge, and the test place with it (testPlace).
+    if path == "window.scale" and NS.Preview.IsActive() == true then schedule() end
     -- The default outfit icon (IC-OR) is drawn by every button whose outfit has none of its own.
     if MASTER[path] or path:find("^bar%.") or path == "outfits.defaultIcon" then schedule() end
 end
