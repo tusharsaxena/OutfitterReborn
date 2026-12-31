@@ -24,7 +24,6 @@ local F = {}
 NS.TriggerFamilies = F
 local G = {}
 NS.TriggerGuards = G
-F.GUARDS = G
 
 local Secrets, Compat, D = NS.Secrets, NS.Compat, NS.TriggerData
 local L = NS.L
