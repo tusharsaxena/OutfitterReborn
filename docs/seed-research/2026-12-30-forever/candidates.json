@@ -183,18 +183,6 @@
    "target": null
   },
   {
-   "id": 242,
-   "key": "DIFFICULTY_GROUPS.NONE:242",
-   "list": "DIFFICULTY_GROUPS.NONE",
-   "name": "20 Player",
-   "notes": [
-    "InstanceType 2",
-    "MaxPlayers 20"
-   ],
-   "source": "difficulty",
-   "target": null
-  },
-  {
    "id": 243,
    "key": "DIFFICULTY_GROUPS.NONE:243",
    "list": "DIFFICULTY_GROUPS.NONE",
@@ -202,18 +190,6 @@
    "notes": [
     "InstanceType 2",
     "MaxPlayers 10"
-   ],
-   "source": "difficulty",
-   "target": null
-  },
-  {
-   "id": 255,
-   "key": "DIFFICULTY_GROUPS.NONE:255",
-   "list": "DIFFICULTY_GROUPS.NONE",
-   "name": "20 Player",
-   "notes": [
-    "InstanceType 2",
-    "MaxPlayers 20"
    ],
    "source": "difficulty",
    "target": null
@@ -591,9 +567,9 @@
  "flavor": "forever",
  "handMissing": [],
  "product": "wowf",
- "shipped": 98,
+ "shipped": 100,
  "shippedByKind": {
-  "difficulty": 3,
+  "difficulty": 5,
   "icon": 24,
   "item": 40,
   "map": 8,

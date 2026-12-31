@@ -44,8 +44,24 @@ Hyjal Summit is the one instance here with 20-player ids and none the addon ship
 it, *Equip in 20 player raids* does not match there. The Barrow Deeps lists only 243 and 256, the
 10-player ids D7 leaves out.
 
+## Addendum, 2026-12-31: the owner's 17 answers
+
+The text above is the run as it stood on 2026-12-30. The owner then answered all 17 rows, each as
+recommended, and none is marked **needs owner review** any more:
+
+- **Accepted, 2:** difficulty 242 and 255, Hyjal Summit's only ids. They join `raid20` in
+  `FOREVER_DIFFICULTY_GROUPS` by hand, because `apply` has no mechanical place in a difficulty group. The
+  contract waits for probe P18 on such ids, so this is the owner's exception.
+- **Rejected, 15:** 184, 198, 201, 207 and 215 (Normal dungeons, until a P17 reading), 185, 186 and 226
+  (raids, until a P18 reading), 202 to 204 (no dungeon uses them), 213 and 231 (a special mode of one
+  dungeon and of one raid), and maps 2997 and 3005 (the generic *Battleground* trigger covers them).
+
+`RULINGS.md` was regenerated while `candidates.json` still proposed 242 and 255, so it shows the two
+accepts. `candidates.json` was then re-derived with `--replay` from this bundle's `raw/`, on the same
+build: 100 shipped ids, 19 candidates and 30 flags, none unruled. `apply` then changed nothing.
+
 ## Re-check next time
 
-- The owner's answers on the 17 rows, and probes P17 and P18, whose `Result:` lines are still blank.
+- Probes P17 and P18, whose `Result:` lines are still blank, and smoke row SEED-OR-1.
 - Whether Hyjal Summit and The Barrow Deeps are open to players, and which ids they report.
 - Any new InstanceType 3 map and any new Difficulty row.

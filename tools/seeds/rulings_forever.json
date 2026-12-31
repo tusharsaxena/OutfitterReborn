@@ -8,15 +8,15 @@
     "ruling": "accept"
   },
   "DIFFICULTY_GROUPS.NONE:184": {
-    "reason": "needs owner review: a Normal party row; PROBE P17 (smoke F2-3) decides which id a Forever dungeon answers, and this build has six (1, 184, 198, 201, 207, 215)",
+    "reason": "a second Normal dungeon id, and its six dungeons also list id 1; stays out until a P17 reading (/dump GetInstanceInfo() in a dungeon) says otherwise, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:185": {
-    "reason": "needs owner review: a 20 Player raid row; PROBE P18 (smoke F2-4) decides which id Zul'Gurub and AQ20 answer, and this build has five (148, 185, 226, 242, 255)",
+    "reason": "a second 20-player id of Zul'Gurub and Ruins of Ahn'Qiraj, which also list 148; stays out until a P18 reading (/dump GetInstanceInfo() in the raid) says otherwise, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:186": {
-    "reason": "needs owner review: a second 40 Player raid row; PROBE P18 (smoke F2-4) decides which id Molten Core answers (9 or 186)",
+    "reason": "a second 40-player id, and its five raids also list 9; stays out until a P18 reading (/dump GetInstanceInfo() in the raid) says otherwise, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:197": {
@@ -24,31 +24,31 @@
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:198": {
-    "reason": "needs owner review: a Normal party row; PROBE P17 (smoke F2-3) decides which id a Forever dungeon answers, and this build has six (1, 184, 198, 201, 207, 215)",
+    "reason": "the 10-player Normal id of Blackfathom Deeps and Gnomeregan, which also list id 1; stays out until a P17 reading (/dump GetInstanceInfo() in a dungeon) says otherwise, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:201": {
-    "reason": "needs owner review: a Normal party row; PROBE P17 (smoke F2-3) decides which id a Forever dungeon answers, and this build has six (1, 184, 198, 201, 207, 215)",
+    "reason": "a third Normal dungeon id, and its 28 dungeons also list id 1; stays out until a P17 reading (/dump GetInstanceInfo() in a dungeon) says otherwise, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:202": {
-    "reason": "needs owner review: Difficulty A fits none of the groups ruling D7 gives Forever, and DB2 alone does not say which instance uses it",
+    "reason": "Difficulty A: no dungeon uses the row, so no player can meet it, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:203": {
-    "reason": "needs owner review: Difficulty B fits none of the groups ruling D7 gives Forever, and DB2 alone does not say which instance uses it",
+    "reason": "Difficulty B: no dungeon uses the row, so no player can meet it, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:204": {
-    "reason": "needs owner review: Difficulty C fits none of the groups ruling D7 gives Forever, and DB2 alone does not say which instance uses it",
+    "reason": "Difficulty C: no dungeon uses the row, so no player can meet it, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:207": {
-    "reason": "needs owner review: a Normal party row; PROBE P17 (smoke F2-3) decides which id a Forever dungeon answers, and this build has six (1, 184, 198, 201, 207, 215)",
+    "reason": "the 1-player Normal id, and its ten dungeons also list id 1; stays out until a P17 reading (/dump GetInstanceInfo() in a dungeon) says otherwise, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:213": {
-    "reason": "needs owner review: Infinite fits none of the groups ruling D7 gives Forever, and DB2 alone does not say which instance uses it",
+    "reason": "Infinite: a special mode of Deadmines alone, not a normal run, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:214": {
@@ -56,28 +56,28 @@
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:215": {
-    "reason": "needs owner review: a Normal party row; PROBE P17 (smoke F2-3) decides which id a Forever dungeon answers, and this build has six (1, 184, 198, 201, 207, 215)",
+    "reason": "the 20-player Normal id of Sunken Temple, which also lists id 1; stays out until a P17 reading (/dump GetInstanceInfo() in a dungeon) says otherwise, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:226": {
-    "reason": "needs owner review: a 20 Player raid row; PROBE P18 (smoke F2-4) decides which id Zul'Gurub and AQ20 answer, and this build has five (148, 185, 226, 242, 255)",
+    "reason": "a third 20-player id, listed by Molten Core and Zul'Gurub, which also list 9 and 148; stays out until a P18 reading (/dump GetInstanceInfo() in the raid) says otherwise, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:231": {
-    "reason": "needs owner review: Normal, InstanceType 2, MaxPlayers 1 fits none of the groups ruling D7 gives Forever, and DB2 alone does not say which instance uses it",
+    "reason": "a 1-player mode of Blackwing Lair alone; the raid toggles are for 20 and 40 players, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:242": {
-    "reason": "needs owner review: a 20 Player raid row; PROBE P18 (smoke F2-4) decides which id Zul'Gurub and AQ20 answer, and this build has five (148, 185, 226, 242, 255)",
-    "ruling": "reject"
+    "reason": "a 20-player id of Hyjal Summit (map 2981), whose only two ids are 242 and 255; joins raid20 before the P18 reading, as the owner's exception, owner ruling 2026-12-31",
+    "ruling": "accept"
   },
   "DIFFICULTY_GROUPS.NONE:243": {
     "reason": "a 10 Player raid row; ruling D7 gives Forever no 10-player group (open world, normal dungeon, 20 and 40 player raids)",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:255": {
-    "reason": "needs owner review: a 20 Player raid row; PROBE P18 (smoke F2-4) decides which id Zul'Gurub and AQ20 answer, and this build has five (148, 185, 226, 242, 255)",
-    "ruling": "reject"
+    "reason": "a 20-player id of Hyjal Summit (map 2981), whose only two ids are 242 and 255; joins raid20 before the P18 reading, as the owner's exception, owner ruling 2026-12-31",
+    "ruling": "accept"
   },
   "DIFFICULTY_GROUPS.NONE:256": {
     "reason": "a 10 Player raid row; ruling D7 gives Forever no 10-player group (open world, normal dungeon, 20 and 40 player raids)",
@@ -100,11 +100,11 @@
     "ruling": "accept"
   },
   "Zones.NEW:2997": {
-    "reason": "needs owner review: Forever's Map has Darkspear Islands as InstanceType 3; ruling D3 lists only AV, WSG and AB for Forever, so a row is the owner's call; the generic Battleground row already matches it by instance type",
+    "reason": "Darkspear Islands gets no row until players can queue for it; the generic Battleground trigger covers it, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "Zones.NEW:3005": {
-    "reason": "needs owner review: Forever's Map has Battle for Gilneas as InstanceType 3; ruling D3 lists only AV, WSG and AB for Forever, so a row is the owner's call; the generic Battleground row already matches it by instance type",
+    "reason": "Battle for Gilneas gets no row until players can queue for it; the generic Battleground trigger covers it, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "shipped:gone:ITEM.ALIASES:17074": {

@@ -1270,6 +1270,16 @@ marks a step passed. The Result column is the owner's to fill.
 | SET-OR-6 (D-1 and D-6, the page's layout, both clients) | Settings > AddOns > Ka0s Outfitter Reborn > Outfit Window: read both tabs, then turn each *Item flyouts* row off and on with the character sheet open | Character sheet shows *Outfit window* (*Show the button on the character sheet*, *Show slot check boxes*, *Window spacing (px)*, *Outfit window scale*, *Outfit window opacity*), then *Item flyouts* (*Sort the flyout, leave out worn items*, *Show flyout arrows and open outward*), each heading once and each label on one line. List is as before. Both rows still do what they did | |
 | SET-OR-7 (D-7, both clients) | Hover several rows on General > Behavior, on every Outfit Bar tab and on both Outfit Window tabs, then the *Defaults* button of General, Outfit Bar and Outfit Window | Each tooltip gives its default once, such as "Default: on." or "Default: 32 px.", before any *Needs* or *Multiplied by* ending. Each Defaults tooltip starts "Restore every ... setting on this profile to its default:" and lists what it covers | |
 
+## 54. Seed re-validation (2026-12-31)
+
+What the owner ruled in from the seed re-validation (`docs/seed-research/2026-12-30-forever/`): Hyjal
+Summit's two difficulty ids, 242 and 255, join *Equip in 20 player raids* on WoW Forever. Unrun: the
+builder never marks a step passed. The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| SEED-OR-1 (P18, WoW Forever, once Hyjal Summit is open to you) | Give an outfit *Instance Difficulty* with *Equip in 20 player raids* only. Enter Hyjal Summit, run `/dump GetInstanceInfo()`, then leave | The outfit goes on inside and comes off outside. The third value is 242 or 255; record which. No Lua error | |
+
 ## Release load check
 
 - **REL-LOAD-1. The release build loads clean on each client (releasing-§2.B7).** With Lua errors on
