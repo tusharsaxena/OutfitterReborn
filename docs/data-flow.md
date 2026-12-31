@@ -14,8 +14,8 @@ The design behind it is `superpowers/specs/2026-11-03-design.md`, §5 and §6.
    takes its degrade stub. `core/SkinSetup.lua` registers the skin owner at file scope;
    `core/OutfitterReborn.lua` calls `NewAddon(NS, "OutfitterReborn", "AceEvent-3.0", "AceTimer-3.0",
    "AceConsole-3.0")` and reclaims `NS.Print` from AceConsole's embed.
-2. **`OnInitialize`** (`ADDON_LOADED`): `InitDB` (AceDB on the shared "Default" profile, the three
-   profile callbacks), `RunMigrations`, `ApplySkinChoice`, `SyncEnabledHold` (so a disabled login
+2. **`OnInitialize`** (`ADDON_LOADED`): `InitDB` (AceDB on the shared "Default" profile, the
+   profile callbacks: switch, copy and reset, and a delete that only writes a log line), `RunMigrations`, `ApplySkinChoice`, `SyncEnabledHold` (so a disabled login
    registers nothing), `NS.Launcher:Register()`, `CreateOptionsPanel()` (eager categories, lazy
    bodies) and `NS.Slash:Register()` (`/or`, `/outfitterreborn`).
 3. **`OnEnable`** (`PLAYER_LOGIN`, `core/OutfitterReborn.lua`): the legacy guard first (a loaded

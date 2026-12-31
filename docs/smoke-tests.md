@@ -29,7 +29,8 @@ Section 46 is the slot click that opens its flyout (OR-CF, 2026-12-17). Section 
 titles that read the bare name (2026-12-18). Section 48 is the frame budgets fix round (2026-12-20).
 Section 49 is icon art cropped 0.08 through the library (LibKa0s v1.138.0, 2026-12-22). Section 50 is
 the test and sim mode re-look of 2026-12-26: the outfit window's list after test mode. Section 51 is
-that re-look of 2026-12-30: test mode's full and empty states. The Release
+that re-look of 2026-12-30: test mode's full and empty states. Sections 52 to 55 are the pre-release
+run of 2026-12-31: its fixes, the settings review, the seed re-validation and the debug log. The Release
 load check is the release build loading clean on each client (releasing-§2.B7).
 
 ## Sign-off
@@ -1252,7 +1253,7 @@ step passed. The Result column is the owner's to fill.
 
 | # | Do | See | Result |
 |---|---|---|---|
-| FX-OR-1 (OR-20, both clients) | `/or diagnostics`; press **Copy** in the console at once. Run it again and `/or disable` at once, then `/or enable` | The report starts at once and fills in within a moment, with both of its markers and no stutter. The copied text holds the whole report. A disable in time to catch it leaves one line saying how many lines were not written. No Lua error | |
+| FX-OR-1 (OR-20, both clients) | `/or diagnostics`; press **Copy** in the console at once. Run it again and `/or disable` at once, then `/or enable` | The report starts at once, with both of its markers and no stutter. One of 100 lines or fewer is there whole; a longer one (many outfits) fills in within a moment. The copied text holds the whole report. A disable in time to catch a long one leaves one line saying how many lines were not written. No Lua error | |
 | FX-OR-2 (TS-3, both clients) | Rename an outfit to a name longer than the outfit window's row, and look at a long item name in the window's item sections | Each name stays on its one line and ends in an ellipsis, touching neither the rows beside it nor the marks at its right. Shorter names look as before | |
 
 ## 53. Settings review (2026-12-31)

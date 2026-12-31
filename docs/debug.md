@@ -15,7 +15,8 @@ library's and are documented there.
 | *Debug console* checkbox | General › Master controls: the same window toggle |
 
 Trace lines go through the gated sink `NS.Debug(tag, fmt, …)`, which costs nothing while the flag is
-off. A repeating path uses `NS.DebugChanged` or `NS.DebugOnce`, and a state line written at
+off. A repeating path uses `NS.DebugChanged` or `NS.DebugOnce` (`NS.DebugForget(key)` re-arms a key,
+so its next line is written whatever it says), and a state line written at
 `OnEnable` uses `NS.DebugAtEnable`, held until logging is turned on (debug-logging-§8, §9). With the
 library absent, a stub keeps the flag and the acknowledgment and says once that the window is
 unavailable.

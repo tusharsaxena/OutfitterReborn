@@ -161,7 +161,8 @@ table and closures, about 14.8 KB a step) now clears it by a wide margin.
 - **Deterministic counts** strictly against `BUDGET_CEIL`, one row per check and kit profile: bytes
   allocated, client API calls, `CreateFrame` calls, list-model builds, window rows bound and bag-slot
   reads, plus console and chat lines for a report verb. The ceilings are the figures measured on
-  2026-12-20 plus about 2%; nine runs per profile gave identical figures.
+  2026-12-20 plus about 2%; nine runs per profile gave identical figures. A ceiling moved since then
+  has its reason, date and old figure in the `HISTORY` comment above `BUDGET_CEIL`.
 
 Any breach exits 1. Run it on both kit profiles (`lua tests/perf.lua` and
 `KA0S_KIT_CLIENT=forever lua tests/perf.lua`), since the ceilings differ by client.

@@ -49,11 +49,12 @@ Every window and the outfit bar fade in on show and out on hide (LibKa0s#98, FF-
 (`general.fade`, `general.fadeIn`, `general.fadeOut`; [settings-panel.md](settings-panel.md#window)). Each goes
 through `core/WidgetsSetup.lua`'s seam over the library's fader (`NS.FadeShow`, `NS.FadeHide`, `NS.FadeShown`),
 owner `OutfitterReborn`. The library's own windows also take their size from that tab's Tool window scale
-(`general.toolScale`, LibKa0s#167); this addon's windows do not. The routed frames:
+(`general.toolScale`, LibKa0s#167); this addon's windows do not (the outfit window has its own,
+`window.scale`). The routed frames:
 
 | Frame | Show | Hide | Where |
 |---|---|---|---|
-| The outfit window | fades in | at once: it holds secure children (`secure = true`, call C4) | `modules/Dock.lua` `Dock.Refresh`; `Dock.IsShown` is the logical state |
+| The outfit window | fades in to its own opacity, `NS.Window.Opacity` (`window.opacity`) | at once: it holds secure children (`secure = true`, call C4) | `modules/Dock.lua` `Dock.Refresh`; `Dock.IsShown` is the logical state |
 | The outfit bar | fades in to its resting alpha, `Bar.RestingAlpha` (Master opacity, times the combat opacity, full while hovered) | fades out, then hides; its test strip goes with it | `modules/Bar.lua` `Bar.Refresh`, `hideFrames` |
 | The dialogs (new outfit, rename, trigger, rebuild, progress) | fades in | fades out; Escape hides at once | `modules/UIDialogs.lua` `D.Show`, `D.Hide`, `D.IsOpen` |
 
