@@ -1376,6 +1376,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "OR-24",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Add frame-budget checks for the three surfaces that have none: test mode's full and empty states, the search progress dialog, and WoW Forever's ammo picker? (05_EXECUTION_PLAN.md row 1, performance-§13, a failed MUST, Low)",
+      "evidence": "tests/perf.lua:615",
+      "before": "The performance test runs 27 checks, but never `/or test full` or `/or test empty`, the search progress dialog or the ammo picker. docs/performance.md does not say why. A change that made one of them stutter would pass the release check.",
+      "after": "Each has a check with fixed ceilings, and a row in docs/performance.md. If the picker cannot be driven outside the game, the doc says so and why. Nothing changes for players.",
+      "recommendation": "Yes. It is a small change to a test and a doc. The test states and the dialog took 0.8 to 2.3 ms outside the game, so no slowness is expected; the picker has not been measured.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
