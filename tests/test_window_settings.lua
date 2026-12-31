@@ -75,7 +75,7 @@ test("window settings: the page holds the window's rows on two tabs, each with a
     end
     local gap = NS.FindSchemaRow("window.dockGap")
     assertTrue(gap.min == 0 and gap.max == 40 and gap.step == 1, "the gap's range")
-    assertEqual(gap.label, "Gap from the character sheet (px)")
+    assertEqual(gap.label, "Window spacing (px)")
     assertEqual(NS.WINDOW_PAGE.key, "window")
     assertEqual(NS.WINDOW_PAGE.title, "Outfit Window")
     assertEqual(NS.WINDOW_PAGE.panelName, "OutfitterRebornWindowPanel")
@@ -97,7 +97,13 @@ test("window settings: Character sheet draws Outfit window, then Item flyouts wi
     assertEqual(table.concat(runs, ","), "|Character sheet,Outfit window,Item flyouts,|List,Item sections,Outfit rows")
     local qs = NS.FindSchemaRow("quickSlots.enabled")
     assertEqual(qs.page, "window")
-    assertEqual(qs.label, "Sort the item flyout and leave out what you're wearing")
+    assertEqual(qs.label, "Sort the flyout, leave out worn items")
+    assertEqual(NS.FindSchemaRow("window.drawer").label, "Show flyout arrows and open outward")
+    -- options-ui-§35's budget (settings review 2026-12-30, D-6).
+    -- red under: any label over 40 characters on this page.
+    for _, r in ipairs(NS.SchemaForPage("window")) do
+        assertTrue(#r.label <= 40, r.path .. ": a label over 40 characters")
+    end
     assertEqual(type(qs.onChange), "function", "the sort row still reacts through NS.QuickSlots.SetEnabled")
     assertNil(qs.disabledIf, "the two flyout switches are independent")
     assertNil(NS.FindSchemaRow("window.drawer").disabledIf, "the arrows work with the sort row off")

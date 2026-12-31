@@ -36,7 +36,7 @@ open issues (§14); a row here leaves when its check passes or its owner rules.
   2026-12-13, [tusharsaxena/OutfitterReborn#4](https://github.com/tusharsaxena/OutfitterReborn/issues/4);
   review 2026-11-29 F-001). The fork forced Blizzard's flyout open on those clicks from addon code, which
   left the flyout tainted, so a later weapon swap from it in combat could be blocked. Open a flyout with
-  the slot's arrow (shown beside every slot while *Show the flyout arrows and open flyouts outward* is
+  the slot's arrow (shown beside every slot while *Show flyout arrows and open outward* is
   on). WoW Forever's ammo slot keeps its click: it opens the addon's own ammo picker, not Blizzard's
   flyout.
 - **Picking an item up from its slot opens the flyout only where the slot's arrow is shown, and only

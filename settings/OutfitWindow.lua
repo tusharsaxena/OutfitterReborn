@@ -61,8 +61,8 @@ NS.RegisterSchemaRows({
       tooltip = L["While an outfit is selected in the window, puts a check box on each character-sheet slot to choose which slots the outfit sets. With it off, use the window's Slots: All and None buttons."] },
     { path = "window.dockGap", page = PAGE, group = SHEET, subgroup = DOCKED, type = "number",
       min = 0, max = 40, step = 1,
-      startsLine = true, label = L["Gap from the character sheet (px)"], default = D.dockGap,
-      tooltip = L["Space between the character sheet's right edge and the outfit window, in pixels."] },
+      startsLine = true, label = L["Window spacing (px)"], default = D.dockGap,
+      tooltip = L["Gap between the character sheet and the outfit window, in pixels. Default: 0 px."] },
     { path = "window.scale", page = PAGE, group = SHEET, subgroup = DOCKED, type = "number",
       min = 0.5, max = 2, step = 0.05, label = L["Outfit window scale"], default = D.scale,
       tooltip = L["Scales the outfit window beside the character sheet. Its dialogs keep their size. Default: 1.25."] },
@@ -71,14 +71,14 @@ NS.RegisterSchemaRows({
       min = 0.2, max = 1, step = 0.05, label = L["Outfit window opacity"], default = D.opacity,
       tooltip = L["Opacity of the outfit window. Default: 100%."] },
     { path = "quickSlots.enabled", page = PAGE, group = SHEET, subgroup = FLYOUTS, type = "bool",
-      label = L["Sort the item flyout and leave out what you're wearing"],
+      label = L["Sort the flyout, leave out worn items"],
       default = NS.defaults.profile.quickSlots.enabled,
-      tooltip = L["When you open a character-sheet slot's flyout with its arrow, lists the items that fit it best first and leaves out the ones you already wear. On WoW Forever it also lets a click on the ammo slot open the ammo picker. The slot arrows are the next setting, and they work with this one off."],
+      tooltip = L["When you open a character-sheet slot's flyout with its arrow, lists the items that fit it best first and leaves out the ones you already wear. On WoW Forever it also lets a click on the ammo slot open the ammo picker. The slot arrows are the next setting, and they work with this one off. Default: on."],
       -- The hook bodies read the row themselves, so a profile switch needs no call.
       onChange = function(v) NS.QuickSlots.SetEnabled(v) end },
     { path = "window.drawer", page = PAGE, group = SHEET, subgroup = FLYOUTS, type = "bool",
-      label = L["Show the flyout arrows and open flyouts outward"], default = D.drawer,
-      tooltip = L["Shows the flyout arrow on every character-sheet slot and opens every flyout away from the character: the left column to the left, the right column to the right, the bottom row down. It works with or without the outfit window. With it off, the arrows and flyouts stay as the game draws them."] },
+      label = L["Show flyout arrows and open outward"], default = D.drawer,
+      tooltip = L["Shows the flyout arrow on every character-sheet slot and opens every flyout away from the character: the left column to the left, the right column to the right, the bottom row down. It works with or without the outfit window. With it off, the arrows and flyouts stay as the game draws them. Default: on."] },
 })
 
 -- ── List ───────────────────────────────────────────────────────────────────────────────────────
