@@ -1428,7 +1428,7 @@ Total.
 - dock: the next frame's sheet check does nothing once the doll is gone or stood down
 - dock: on Chonky the Reputation tab takes the button and window down, the Character tab brings them back
 - dock: on Retail the sheet button is a plain Button with no template
-- dock: the window is built at its own 1.25 scale, and the alone spot centers its scaled size
+- dock: the window is built at its own scale, 1.25 by default, and the alone spot centers its scaled size
 
 ### test_dock_forever.lua (15)
 
@@ -1747,11 +1747,15 @@ Total.
 - preview empty: the window keeps its headers and the bar its band, both under the strip, with no outfit
 - preview states: a held state swaps in place, writes nothing, and ends with test mode
 
-### test_window_settings.lua (22)
+### test_window_settings.lua (26)
 
 - window settings: the page holds the window's rows on two tabs, each with a tooltip
 - window settings: Character sheet draws Outfit window, then Item flyouts with both flyout switches
 - window settings: the page's Defaults puts every row back
+- window settings: Outfit window scale and opacity start at today's look and keep their bounds
+- window settings: Outfit window scale resizes the window at once and places it again
+- window settings: a scale changed in combat waits for the end of it
+- window settings: Outfit window opacity reaches the window, and its fade-in ends there
 - window settings: Show the button on the character sheet hides and shows the sheet button in place
 - window settings: a profile switch carries the sheet button's row
 - window settings: the window still opens without the button
@@ -2254,7 +2258,7 @@ Total.
 | test_preview.lua | 37 |
 | test_preview_place.lua | 9 |
 | test_preview_samples.lua | 11 |
-| test_window_settings.lua | 22 |
+| test_window_settings.lua | 26 |
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 36 |
 | test_dialogs.lua | 28 |
@@ -2278,4 +2282,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1892** |
+| **Total** | **1896** |

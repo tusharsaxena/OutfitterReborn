@@ -56,6 +56,7 @@ test("window settings: the page holds the window's rows on two tabs, each with a
     -- red under: the List rows registered ahead of the Character sheet rows.
     assertEqual(table.concat(out, ","), "window.sheetButton=Character sheet/Outfit window,"
         .. "window.slotBoxes=Character sheet/Outfit window,window.dockGap=Character sheet/Outfit window,"
+        .. "window.scale=Character sheet/Outfit window,window.opacity=Character sheet/Outfit window,"
         .. "quickSlots.enabled=Character sheet/Item flyouts,window.drawer=Character sheet/Item flyouts,"
         .. "window.sections.unused=List/Item sections,window.sections.warbound=List/Item sections,"
         .. "window.sections.boe=List/Item sections,window.marks.em=List/Outfit rows,"
@@ -112,6 +113,98 @@ test("window settings: the page's Defaults puts every row back", function()
     for _, path in ipairs(PATHS) do
         assertEqual(NS.GetSetting(path), path == "window.dockGap" and 0 or true, path)
     end
+end)
+
+-- ── the window's scale and opacity (settings review 2026-12-30, D-1) ─────────────────────────────
+
+test("window settings: Outfit window scale and opacity start at today's look and keep their bounds", function()
+    local NS = T.load().NS
+    local scale, opacity = NS.FindSchemaRow("window.scale"), NS.FindSchemaRow("window.opacity")
+    -- red under: any default but the 1.25 and the solid window the code drew before the rows.
+    assertEqual(scale.default, 1.25); assertEqual(NS.GetSetting("window.scale"), 1.25)
+    assertEqual(opacity.default, 1); assertEqual(NS.GetSetting("window.opacity"), 1)
+    assertEqual(scale.label, "Outfit window scale"); assertEqual(opacity.label, "Outfit window opacity")
+    assertTrue(scale.min == 0.5 and scale.max == 2 and scale.step == 0.05, "the scale's range")
+    assertTrue(opacity.min == 0.2 and opacity.max == 1 and opacity.step == 0.05 and opacity.isPercent == true,
+        "the opacity's range")
+    -- red under: a row without its bounds (`/or set` would store what the slider cannot show).
+    NS.Slash:OnSlash("set window.scale 5")
+    NS.Slash:OnSlash("set window.opacity 0")
+    assertTrue(NS.GetSetting("window.scale") <= 2, "a scale past the slider's end was stored")
+    assertTrue(NS.GetSetting("window.opacity") >= 0.2, "an invisible window was stored")
+    NS.Slash:OnSlash("set window.scale 1.5")
+    assertEqual(NS.GetSetting("window.scale"), 1.5)
+end)
+
+-- The window's own scale and alpha as last written, and how often the scale was.
+local function lookScene(opts)
+    opts = opts or {}
+    opts.realScale = true
+    local seen = { scales = 0 }
+    opts.mutate = function(M)
+        local create = M.CreateFrame
+        M.CreateFrame = function(kind, name, ...)
+            local f = create(kind, name, ...)
+            if name == "OutfitterRebornWindow" then
+                local setAlpha = f.SetAlpha
+                rawset(f, "SetScale", function(_, v) seen.scale, seen.scales = v, seen.scales + 1 end)
+                rawset(f, "SetAlpha", function(self, a) seen.alpha = a; return setAlpha(self, a) end)
+            end
+            return f
+        end
+    end
+    local NS, M, _, win = opened(opts)
+    return NS, M, win, seen
+end
+
+test("window settings: Outfit window scale resizes the window at once and places it again", function()
+    local NS, M, win, seen = lookScene()
+    assertEqual(seen.scale, 1.25)
+    local before = #win.__pts
+    NS.SetByPath("window.scale", 2)
+    -- red under: no window.scale in modules/Dock.lua's settings receiver.
+    assertEqual(seen.scale, 2)
+    -- red under: a scale written with no Attach (the corner's offsets are divided by the scale).
+    assertTrue(#win.__pts > before, "the window was not placed again")
+    -- A profile switch writes no row.
+    NS.db:SetProfile("Alt")
+    assertEqual(seen.scale, 1.25)
+    NS.SetByPath("window.scale", 0.5)
+    assertEqual(seen.scale, 0.5)
+    -- The alone test window centers by the scale it wears.
+    M.__sheets.place(M.UIParent, 1000, 800)
+    local x = NS.Dock.AloneSpot()
+    assertEqual(x, (1000 - NS.Window.Size() * 0.5) / 2)
+end)
+
+test("window settings: a scale changed in combat waits for the end of it", function()
+    local NS, M, _, seen = lookScene()
+    M.__fire("PLAYER_REGEN_DISABLED")
+    M.__lockdown = true
+    local writes = seen.scales
+    NS.SetByPath("window.scale", 1.5)
+    -- red under: applyWindowLook without its lockdown check (the window holds secure buttons).
+    assertEqual(seen.scales, writes, "the window was scaled in lockdown")
+    M.__lockdown = false
+    M.__fire("PLAYER_REGEN_ENABLED")
+    -- red under: Dock.Refresh with no ApplyScale.
+    assertEqual(seen.scale, 1.5)
+end)
+
+test("window settings: Outfit window opacity reaches the window, and its fade-in ends there", function()
+    local NS, M, win, seen = lookScene()
+    assertEqual(seen.alpha, 1)
+    NS.SetByPath("window.opacity", 0.4)
+    -- red under: no ApplyOpacity on the write.
+    assertEqual(seen.alpha, 0.4)
+    NS.Dock.Close()
+    NS.Dock.Open()
+    assertTrue(win:IsShown())
+    -- red under: the dock's fader without `alpha` (the fade-in would end at the solid window).
+    local W = M.LibStub("LibKa0s-Widgets-1.0")
+    W.FadeFinish()
+    assertEqual(seen.alpha, 0.4)
+    assertEqual(W.FaderOf(win):RestingAlpha(), 0.4)
 end)
 
 -- ── the sheet button ──────────────────────────────────────────────────────────────────────────

@@ -4,7 +4,8 @@ local _, NS = ...
 
 NS.defaults = {
     profile = {
-        -- Master controls (options-ui-§15): they govern the outfit bar; the docked window has no geometry.
+        -- Master controls (options-ui-§15): they govern the outfit bar; the docked window has its own scale
+        -- and opacity (`window`, below).
         enabled = true, visibility = "always", scale = 1.0, alpha = 1.0, locked = false,
         -- The General > Window tab (LibKa0s#98): every window and the outfit bar fade in and out, 0.2 s each.
         general    = {
@@ -40,8 +41,9 @@ NS.defaults = {
                                   borderStyleFromSkin = true, borderColorFromSkin = true } },
         -- The docked outfit window and the sheet surfaces it brings (smoke round 3 E11): the sheet's
         -- button, the slot check boxes, the outward drawer, the dock's gap, the item sections and the
-        -- row marks. Every switch on, gap 0: the window as it has always looked.
-        window     = { sheetButton = true, slotBoxes = true, drawer = true, dockGap = 0,
+        -- row marks. Every switch on, gap 0: the window as it has always looked. `scale` and `opacity`
+        -- are the window's own (settings review 2026-12-30, D-1): 1.25 is the scale it was fixed at.
+        window     = { sheetButton = true, slotBoxes = true, drawer = true, dockGap = 0, scale = 1.25, opacity = 1.0,
                        sections = { unused = true, warbound = true, boe = true },
                        marks = { em = true, trigger = true } },
         -- The icon an outfit with none of its own draws, the broker's idle icon and the sheet

@@ -41,6 +41,7 @@ profile = {
                             borderColor = { r = 0, g = 0, b = 0, a = 1 }, useClassColorBorder = false,
                             borderStyleFromSkin = true, borderColorFromSkin = true } },
   window     = { sheetButton = true, slotBoxes = true, drawer = true, dockGap = 0,         -- Outfit Window page
+                 scale = 1.25, opacity = 1.0,
                  sections = { unused = true, warbound = true, boe = true },
                  marks = { em = true, trigger = true } },
   outfits    = { defaultIcon = 132724 },                                            -- Outfit Window page (IC-OR)
@@ -55,8 +56,10 @@ char = {
 global = { schemaVersion = 0, minimap = { hide = false }, skinNotice = {} },
 ```
 
-- **Master controls** (options-ui-§15) govern the outfit bar; the docked window has no geometry, so
-  `scale`, `alpha` and `locked` apply to the bar only (O14).
+- **Master controls** (options-ui-§15) govern the outfit bar; `scale`, `alpha` and `locked`
+  apply to the bar only (O14). The docked window has its own `window.scale` and `window.opacity`, new
+  keys whose defaults are the look it was fixed at (settings review 2026-12-30, D-1), so no migration
+  step was needed.
 - **Positive phrasing.** The fork's inverted `Disable*` flags became positive rows (`auto.enabled`,
   `equip.showErrors`, `tooltip.usedBy`). A default where a falsy value is a real
   choice is read with `== nil` (savedvariables-§5).

@@ -3,12 +3,13 @@ local _, NS = ...
 -- between Outfit Bar and Profiles. Everything configurable about the docked outfit window and the
 -- character-sheet surfaces it brings. Tabs: Character sheet, in two subsections (settings rework
 -- 2026-12-09): Outfit window (the sheet's button, the slot check boxes, the gap between the sheet and
--- the window) and Item flyouts (the flyout's sort and worn-item filter, the flyout arrows' drawer); and List (which
+-- the window, the window's own scale and opacity) and Item flyouts (the flyout's sort and worn-item filter, the flyout arrows' drawer); and List (which
 -- item sections the window lists, which marks an outfit row draws, and the default outfit icon).
 --
 -- NO SECOND SWITCHES (options-ui-§15). Each row is a state no other row holds. The Master controls
--- govern the outfit bar only (the window follows the character sheet, O14), so the window takes no
--- scale, opacity or lock here. The two Item flyouts rows are two states of the character sheet's
+-- govern the outfit bar only (O14). The window's scale and opacity here are its own (settings review
+-- 2026-12-30, D-1): Master scale and Master opacity never multiply them, so neither tooltip carries
+-- that ending; it takes no lock, since it follows the character sheet. The two Item flyouts rows are two states of the character sheet's
 -- flyout: `quickSlots.enabled` is its lists (and the Forever ammo slot's click), `window.drawer` its arrows and where it opens.
 -- Both follow the paper doll whether or not the outfit window is open (Forever smoke S7,
 -- modules/QuickSlots.lua), so neither takes a disabledIf. The list row's literal lives here, not
@@ -21,7 +22,7 @@ local _, NS = ...
 -- read the row themselves, so a profile switch needs no call). The others carry none. The modules read
 -- these paths when they draw, and each surface follows a write (SETTINGS_CHANGED for a `window.*` path)
 -- and a profile switch (PROFILE_CHANGED) itself, so the panel, `/or set` and a reset all reach it the
--- same way: modules/Dock.lua (the sheet button, the drawer; the gap at the follow's next tick),
+-- same way: modules/Dock.lua (the sheet button, the drawer, the scale and opacity; the gap at the follow's next tick),
 -- modules/SlotEnables.lua (the boxes) and modules/Window.lua (the list's sections and marks, redrawn on
 -- the follow tick).
 --
@@ -62,6 +63,13 @@ NS.RegisterSchemaRows({
       min = 0, max = 40, step = 1,
       startsLine = true, label = L["Gap from the character sheet (px)"], default = D.dockGap,
       tooltip = L["Space between the character sheet's right edge and the outfit window, in pixels."] },
+    { path = "window.scale", page = PAGE, group = SHEET, subgroup = DOCKED, type = "number",
+      min = 0.5, max = 2, step = 0.05, label = L["Outfit window scale"], default = D.scale,
+      tooltip = L["Scales the outfit window beside the character sheet. Its dialogs keep their size. Default: 1.25."] },
+    -- Never 0: an invisible window would still catch clicks.
+    { path = "window.opacity", page = PAGE, group = SHEET, subgroup = DOCKED, type = "number", isPercent = true,
+      min = 0.2, max = 1, step = 0.05, label = L["Outfit window opacity"], default = D.opacity,
+      tooltip = L["Opacity of the outfit window. Default: 100%."] },
     { path = "quickSlots.enabled", page = PAGE, group = SHEET, subgroup = FLYOUTS, type = "bool",
       label = L["Sort the item flyout and leave out what you're wearing"],
       default = NS.defaults.profile.quickSlots.enabled,

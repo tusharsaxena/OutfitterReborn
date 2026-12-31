@@ -65,7 +65,7 @@ end)
 test("settings: Master controls is composed by the library, with the bar's notes", function()
     -- anti-patterns #68: the canonical block from H.MasterControls, never hand-built.
     local scale = NS.FindSchemaRow("scale")
-    assertTrue(scale.tooltip:find("Applies to the outfit bar. The outfit window follows the character sheet.", 1, true) ~= nil,
+    assertTrue(scale.tooltip:find("Applies to the outfit bar. The outfit window has its own scale on Outfit Window > Character sheet.", 1, true) ~= nil,
         "the scale note: " .. tostring(scale.tooltip))
     local locked = NS.FindSchemaRow("locked")
     assertTrue(locked.tooltip:find("Locks the outfit bar.", 1, true) ~= nil, "the lock note")

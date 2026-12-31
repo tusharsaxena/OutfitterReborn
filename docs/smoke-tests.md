@@ -1255,6 +1255,16 @@ step passed. The Result column is the owner's to fill.
 | FX-OR-1 (OR-20, both clients) | `/or diagnostics`; press **Copy** in the console at once. Run it again and `/or disable` at once, then `/or enable` | The report starts at once and fills in within a moment, with both of its markers and no stutter. The copied text holds the whole report. A disable in time to catch it leaves one line saying how many lines were not written. No Lua error | |
 | FX-OR-2 (TS-3, both clients) | Rename an outfit to a name longer than the outfit window's row, and look at a long item name in the window's item sections | Each name stays on its one line and ends in an ellipsis, touching neither the rows beside it nor the marks at its right. Shorter names look as before | |
 
+## 53. Settings review (2026-12-31)
+
+What the owner ruled in from the settings review (`docs/settings/2026-12-30/`). Unrun: the builder never
+marks a step passed. The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| SET-OR-1 (D-1, both clients) | Open the character sheet and the outfit window without touching any setting. Then Settings > Outfit Window > Character sheet: move *Outfit window scale* to 0.5, 2 and back to 1.25. Set it to 1.5 in a fight, then leave the fight | Before any change the window looks exactly as before. It resizes at once and stays flush with the sheet's edge and top at every size. The change made in the fight shows when the window comes back after it. The label reads on one line. No Lua error | |
+| SET-OR-2 (D-1, both clients) | Same tab: lower *Outfit window opacity* to 20%, close and open the window, click an outfit in it, then put it back to 100%. With the sheet closed, `/or test` at another scale | The window turns see-through at once, opens by fading in to that level, and its rows still take clicks. At 100% it is solid as before. The test window stands centered at its new size. The outfit bar never changes. No Lua error | |
+
 ## Release load check
 
 - **REL-LOAD-1. The release build loads clean on each client (releasing-§2.B7).** With Lua errors on

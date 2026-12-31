@@ -4,8 +4,8 @@ local _, NS = ...
 --
 -- `OutfitterRebornWindow` is built once, by modules/Dock.lua, which owns every Show and Hide of it,
 -- its position and its layers. This file draws what is in it. No tabs: the old Options and About
--- panels are the settings pages and their landing page. Its own scale is Win.SCALE (1.25) over
--- UIParent's.
+-- panels are the settings pages and their landing page. Its own scale and opacity are the Outfit
+-- Window page's rows (Win.Scale, Win.Opacity), over UIParent's.
 --
 -- DIRTY, THEN DRAWN. Window.MarkDirty(wipeCache) replaces the old Update(true): the bus receivers
 -- below mark the list dirty (and wipe the outfit status cache), and the dock's follow tick draws it
@@ -33,11 +33,11 @@ local _, NS = ...
 -- NS.Outfits.SetAllSlotsEnabled, NS.OutfitDialog.OpenNew, NS.OpenOptionsPanel, NS.Preview.IsActive,
 -- NS.MakeTestStrip, NS.MakeFooter, NS.HeaderButtons.
 
--- SCALE: the window's own scale, 1.25 (Forever smoke feedback 3, owner 2026-11-09: the window drawn
--- as at a 1.25 scale, on both clients). Its sizes stay in its own units; the dock converts the sheet's
--- corner by the scale ratio, so it still docks flush.
-local Win = { collapsed = {}, offset = 0, dirty = true, rebind = false, entries = {}, WIDTH = 260, HEIGHT = 320, inset = 0,
-              SCALE = 1.25 }
+-- SCALE: `window.scale`, 1.25 by default (Forever smoke feedback 3, owner 2026-11-09: the window drawn
+-- as at a 1.25 scale, on both clients; a setting since the settings review 2026-12-30, D-1). Its sizes
+-- stay in its own units; the dock converts the sheet's corner by the scale ratio, so it still docks
+-- flush. Win.scale is the scale the frame wears now, nil until it is built.
+local Win = { collapsed = {}, offset = 0, dirty = true, rebind = false, entries = {}, WIDTH = 260, HEIGHT = 320, inset = 0 }
 NS.Window = Win
 
 local L = NS.L
@@ -80,6 +80,37 @@ end
 
 --- @return table|nil the window frame, once built
 function Win.Frame() return frame end
+
+-- A `window.*` number above 0 as the profile stores it, else the defaults tree's.
+local function lookSetting(key)
+    local v = NS.SafeNumber(NS.GetSetting("window." .. key), 0)
+    return v > 0 and v or NS.defaults.profile.window[key]
+end
+
+--- The window's own scale (Outfit window scale).
+--- @return number
+function Win.Scale() return lookSetting("scale") end
+
+--- The window's opacity (Outfit window opacity): the alpha its fade-in ends at (modules/Dock.lua).
+--- @return number
+function Win.Opacity() return lookSetting("opacity") end
+
+--- Put the stored scale on the window. Out of lockdown only (it holds secure children): the dock
+--- calls it at every show and at a change, and places the window again when it answers true.
+--- @return boolean changed
+function Win.ApplyScale()
+    if not frame then return false end
+    local k = Win.Scale()
+    if k == Win.scale then return false end
+    Win.scale = k
+    frame:SetScale(k)
+    return true
+end
+
+--- Put the stored opacity on the window; while it fades in the alpha is the fader's, which ends there.
+function Win.ApplyOpacity()
+    if frame and not NS.FadeIsFading(frame) then frame:SetAlpha(Win.Opacity()) end
+end
 
 local function selectedFooter()
     local on = NS.Stack.Selected() ~= nil and not NS.Preview.IsActive()
@@ -358,13 +389,13 @@ end
 function Win.Build()
     if frame then return frame end
     local f = CreateFrame("Frame", "OutfitterRebornWindow", UIParent, "BackdropTemplate")
-    f:SetScale(Win.SCALE)
     f:SetSize(Win.WIDTH, Win.HEIGHT)
     f:Hide()
     titleStrip(f)
     body(f)
     footerRow(f)
     frame = f
+    Win.ApplyScale()
     return f
 end
 
@@ -395,6 +426,8 @@ function Win.Install()
     bus:RegisterMessage(NS.MSG.SETTINGS_CHANGED, function(_, path)
         if path == "auto.enabled" or path == "outfits.defaultIcon" then
             Win.MarkRebind()
+        elseif path == "window.scale" or path == "window.opacity" then
+            return   -- the dock's (modules/Dock.lua): neither changes what the list draws
         elseif type(path) == "string" and path:find("^window%.") then
             Win.MarkDirty(false)
         end

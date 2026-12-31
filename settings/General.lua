@@ -30,7 +30,7 @@ NS.LANDING = {
 -- ── Master controls ─────────────────────────────────────────────────────────────────────────────
 -- Composed from ONE declaration, the canonical rows in canonical order (options-ui-§15), nothing
 -- omitted: the outfit bar is a real movable frame. Scale, opacity and the lock govern the bar only;
--- the docked window follows the character sheet (O14).
+-- the docked window has a scale and an opacity of its own (settings/OutfitWindow.lua).
 local DEBUG_CONSOLE_PATH = "state.debugConsole"
 local TEST_MODE_PATH = "state.testMode"
 
@@ -48,7 +48,7 @@ local masterRows, masterTail = H.MasterControls({
         locked     = D.locked,
     },
     notes                = {
-        scale  = L["Applies to the outfit bar. The outfit window follows the character sheet."],
+        scale  = L["Applies to the outfit bar. The outfit window has its own scale on Outfit Window > Character sheet."],
         locked = L["Locks the outfit bar."],
     },
     resetPositionTooltip = L["Moves the outfit bar back to its starting place."],

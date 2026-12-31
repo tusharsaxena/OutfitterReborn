@@ -15,7 +15,7 @@ there is no LoadOnDemand split (H21; the comment is in `settings/OptionsSetup.lu
 |---|---|
 | General | Master controls, item tooltips and how outfits change (automatic changes, equip behavior), the window fade, the skin, and key bindings |
 | Outfit Bar | Whether the bar shows, opacity in combat; its layout (Grouped or Collapsed), the icons (their size, how they mark the worn outfit, their border), category labels, and its window frame (background and border) |
-| Outfit Window | The character sheet's button and slot check boxes and the window's gap from the sheet; the sheet's item flyout (its sort and worn-item filter, and the flyout arrows); which item sections the list shows and which marks an outfit row draws |
+| Outfit Window | The character sheet's button and slot check boxes, and the window's gap from the sheet, scale and opacity; the sheet's item flyout (its sort and worn-item filter, and the flyout arrows); which item sections the list shows and which marks an outfit row draws |
 | Profiles | AceDB profiles: settings only; outfits belong to each character |
 
 ## Landing page
@@ -38,7 +38,7 @@ Composed by `H.MasterControls` from one declaration, the canonical rows in canon
 |---|---|---|
 | Enable Ka0s Outfitter Reborn | `enabled` | `NS.ApplyEnabled`: the stand-down latch's `disabled` hold |
 | General visibility | `visibility` (`always`, `inCombat`, `outOfCombat`, `never`) | `NS.OnVisibilityChanged()`; governs the bar, after `bar.shown`. Out of combat, test mode sets it aside (preview-mode, *Placement outranks a visibility rule out of combat*); in combat it governs again, and the stored value never changes |
-| Master scale | `scale` | `NS.Bar.ApplyScale()`; the bar only (the note says the window follows the sheet), over the bar's 1.25 base (`Bar.BASE_SCALE`), so 1.0 draws as 1.25 did before |
+| Master scale | `scale` | `NS.Bar.ApplyScale()`; the bar only (the note points to *Outfit window scale*), over the bar's 1.25 base (`Bar.BASE_SCALE`), so 1.0 draws as 1.25 did before |
 | Master opacity | `alpha` | `NS.Bar.ApplyAlpha()` |
 | Lock frame | `locked` | `NS.Bar.SetLocked(v)` |
 | Debug console | `state.debugConsole` | `NS.DebugLog:ConsoleCheckbox()` (session; Reset all turns it off) |
@@ -217,7 +217,8 @@ its own get/set are its storage.
 
 `settings/OutfitWindow.lua`, page `window` (smoke round 3 E11): everything configurable about the
 docked outfit window and the sheet surfaces it brings. The Master controls govern the bar only, so
-the window takes no scale, opacity or lock here (it draws at its own fixed 1.25, `NS.Window.SCALE`).
+the window has a scale and an opacity of its own here (settings review 2026-12-30, D-1), which Master
+scale and Master opacity never multiply, and no lock: it follows the sheet.
 The Defaults tooltip says it resets every Outfit Window setting, the item flyout's sorting
 included. Tabs in declaration order:
 
@@ -228,6 +229,8 @@ included. Tabs in declaration order:
 | Outfit window | `window.sheetButton` | `true` | Show the button on the character sheet: off, the button stays hidden (still anchored); the window opens from the minimap button, a key binding or `/or show` |
 | Outfit window | `window.slotBoxes` | `true` | Show slot check boxes: off, no box shows for any selection |
 | Outfit window | `window.dockGap` | `0` (0 to 40) | Gap from the character sheet (px): sheet units right of the dock's edge; never the alone test window |
+| Outfit window | `window.scale` | `1.25` (0.5 to 2, step 0.05) | Outfit window scale: the window's own scale over UIParent's (`NS.Window.Scale`), the alone test window's too; its dialogs keep their size. The window is placed again at once; it holds secure buttons, so a change made in combat lands when combat ends |
+| Outfit window | `window.opacity` | `1.0` (0.2 to 1, step 0.05) | Outfit window opacity (a percent readout): the alpha the window's fade-in ends at (`NS.Window.Opacity`). Never 0, so an invisible window never catches clicks |
 | Item flyouts | `quickSlots.enabled` | `true` | Sort the item flyout and leave out what you're wearing: the flyout's order and worn-item filter, and on WoW Forever the ammo slot's click (the ammo picker). The fork's slot click-to-open went with #4, so the key keeps its old name; the slot click that opens a flyout now (OR-CF, `modules/QuickSlots_Click.lua`) is always on and reads neither row. Reacts with `NS.QuickSlots.SetEnabled(v)`; the hook bodies read the row themselves |
 | Item flyouts | `window.drawer` | `true` | Show the flyout arrows and open flyouts outward, on the character sheet whether or not the window is open (Forever smoke feedback S7): off, the arrows and flyouts stay Blizzard's, and a slot click opens a flyout only where Blizzard shows the slot's arrow (the Equipment Manager pane) |
 
@@ -250,7 +253,7 @@ literal is declared in `settings/OutfitWindow.lua`, since a page's rows sort by 
 
 Only `quickSlots.enabled` has an `onChange`, and the page draws no color, font or border block, so no
 FromSkin companion or composed group is owed. Each other surface follows a `window.*` write (`SETTINGS_CHANGED`) and a profile
-switch (`PROFILE_CHANGED`) itself: modules/Dock.lua (the button, the drawer; the gap through the
+switch (`PROFILE_CHANGED`) itself: modules/Dock.lua (the button, the drawer, the scale and opacity; the gap through the
 follow's corner compare), modules/SlotEnables.lua (the boxes) and modules/Window.lua (the sections and
 marks, redrawn on the follow tick). `outfits.defaultIcon` the same way: the window, the bar, the
 broker and the sheet button's icon each take its write and a profile switch.
