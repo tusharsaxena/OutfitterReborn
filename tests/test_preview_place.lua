@@ -230,7 +230,7 @@ test("test place: Reset position in test mode moves the bar to its starting plac
     M.__fireTimers()
     local bar = NS.Bar.Frame()
     assertEqual(lastPoint(bar)[1], "TOPRIGHT", "the test bar is not beside the window")
-    -- The Display tab's (and Master's) Reset position: the bar.position row's default.
+    -- The General tab's (and Master's) Reset position: the bar.position row's default.
     NS.ApplyDefault(NS.FindSchemaRow("bar.position"))
     M.__fireTimers()
     local pt = lastPoint(bar)

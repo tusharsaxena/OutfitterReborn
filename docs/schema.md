@@ -140,7 +140,7 @@ its storage is `profile.windows.bar` (`{ point, x, y }`, encoded as `POINT X Y`)
 through the seam: the bar's drag stop on its header (`NS.Bar.SavePosition`, at the corner the grow
 direction pins, or the nearest one on Automatic; a place stored at another corner is re-saved there
 on the next draw), `/or set|reset bar.position` and Reset position (`NS.ApplyDefault`, from the
-Display tab or Master controls), each decoding into a new table, never the default itself.
+General tab or Master controls), each decoding into a new table, never the default itself.
 
 ## Outfit and item records
 

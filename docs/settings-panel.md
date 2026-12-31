@@ -44,7 +44,7 @@ Composed by `H.MasterControls` from one declaration, the canonical rows in canon
 | Debug console | `state.debugConsole` | `NS.DebugLog:ConsoleCheckbox()` (session; Reset all turns it off) |
 | Minimap button | `global.minimap.shown` | `NS.Launcher:IsShown()`/`SetShown()`; exempt from reset. The launcher's Show window entry has a key binding of its own, **Toggle outfit window** (`CLICK OutfitterRebornToggleWindow:LeftButton`, first in `Bindings.xml`), set on the Keybindings tab below or in Options → Keybindings |
 | Test mode | `state.testMode` | `NS.Preview.Start`/`Stop` (session; Reset all ends it) |
-| Reset position | button | Resets `bar.position` (the Outfit Bar page's Display tab has the same button, writing the same row) |
+| Reset position | button | Resets `bar.position` (the Outfit Bar page's General tab has the same button, writing the same row) |
 | Reset all settings | button | `NS.ShowResetAll("settings")`; an accept after combat starts is refused through `O.RefuseInCombat` (options-ui-§2), and `/or resetall` keeps no combat rule |
 
 The Master reactions are resolved at call time. The host stamps `default = false` on the two session
@@ -129,7 +129,7 @@ General Defaults tooltip ends with `H.KEYBINDS_UNCHANGED`: no reset changes a ke
 the skin's title band is its header, with the title *Outfits* on the left and a lock, a minimize mark, a
 settings mark and a close on the right, and the header drags it. Tabs in declaration order:
 
-### Display
+### General
 
 | Path | Default | Label |
 |---|---|---|
@@ -155,7 +155,7 @@ settings mark and a close on the right, and the header drags it. Tabs in declara
 
 Under *Size and highlight*: `bar.icons.size` (`32`, 16 to 64, *Icon size (px)*) and `bar.worn.style`
 (`both`; `both`, `mark`, `border`, `none`; *Worn outfit highlight*: the corner check, the accent
-edge, both or neither on a worn outfit's icon). The highlight row was on Display until the settings
+edge, both or neither on a worn outfit's icon). The highlight row was on the first tab (then *Display*) until the settings
 rework 2026-12-09, which moved it here because it changes each icon's look and merged the one-row
 *Size* subsection. Then, under *Border*, the library's Border block (`H.BorderGroup`,
 prefix `bar.icons.`, on the skin's icon family): show, style, size, color and *Use class color*

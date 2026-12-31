@@ -1,12 +1,12 @@
 local _, NS = ...
 -- settings/OutfitBar.lua — the Outfit Bar settings page, `bar` (design §4.2, smoke round 2 design G6),
--- registered between General and Profiles. Tabs: Display (what shows, the bar's one anchor row,
+-- registered between General and Profiles. Tabs: General (what shows, the bar's one anchor row,
 -- `bar.position`, and its folded state, `bar.folded`, neither drawn), Layout (orientation, wrap, padding, spacing, grow direction), Icons
 -- (their size, the worn outfit's highlight and their border), Labels (each category's, a composed font block) and Frame (the background and the
 -- border, options-ui-§16's composed blocks).
 --
 -- NO SECOND SWITCHES (options-ui-§15). Scale, opacity, the lock, Reset position and General
--- visibility are the Master controls' and govern this one frame. The Display tab's Reset position
+-- visibility are the Master controls' and govern this one frame. The General tab's Reset position
 -- button and the header's lock (modules/Bar_Chrome.lua) write THE SAME paths (`bar.position` through
 -- NS.ApplyDefault, `locked` through the seam), and "hide in combat" is General visibility, which
 -- the combat opacity row points to.
@@ -22,7 +22,7 @@ local _, NS = ...
 local L = NS.L
 local D = NS.defaults.profile
 local PAGE = "bar"
-local DISPLAY = L["Display"]
+local GENERAL = L["General"]
 local LAYOUT = L["Layout"]
 local ICONS = L["Icons"]
 local SIZE_HIGHLIGHT = L["Size and highlight"]
@@ -101,15 +101,15 @@ end
 
 NS.RegisterSchemaRows({
     -- Leads the block (options-ui-§16).
-    { path = "bar.shown", page = PAGE, group = DISPLAY, type = "bool",
+    { path = "bar.shown", page = PAGE, group = GENERAL, type = "bool",
       label = L["Show outfit bar"], default = DB.shown,
       tooltip = L["Shows a bar of outfit buttons you can click to wear or remove an outfit."] },
-    { path = "bar.combatAlpha", page = PAGE, group = DISPLAY, type = "number", isPercent = true,
+    { path = "bar.combatAlpha", page = PAGE, group = GENERAL, type = "number", isPercent = true,
       min = 0, max = 1, step = 0.05, label = L["Opacity in combat (%)"], default = DB.combatAlpha,
-      tooltip = L["To hide the bar in combat, set General visibility on General > Master controls. Multiplied by Master opacity on General > Master controls."] },
+      tooltip = L["Opacity of the outfit bar in combat. To hide it in combat instead, set General visibility on the General page > Master controls. Default: 100%. Multiplied by Master opacity on the General page > Master controls."] },
     -- Never drawn: the header's drag places the bar, and Reset position (here, and on General > Master
     -- controls) resets this row. Its own get/set are its storage.
-    { path = "bar.position", page = PAGE, group = DISPLAY, type = "string", skipRender = true,
+    { path = "bar.position", page = PAGE, group = GENERAL, type = "string", skipRender = true,
       label = L["Outfit bar position"], default = encode(D.windows.bar),
       tooltip = L["The outfit bar's screen corner and offset, as POINT X Y (for example TOPLEFT 200 -200)."],
       validate = function(v) return decode(v) ~= nil end,
@@ -117,7 +117,7 @@ NS.RegisterSchemaRows({
       set = function(v) NS.db.profile.windows.bar = decode(v) end },
     -- Never drawn: the header's minimize mark folds the bar to its band and writes this row, the lock
     -- pattern (standalone-windows, *The minimize mark*; MIN-OR). A fold never touches `bar.position`.
-    { path = "bar.folded", page = PAGE, group = DISPLAY, type = "bool", skipRender = true,
+    { path = "bar.folded", page = PAGE, group = GENERAL, type = "bool", skipRender = true,
       label = L["Outfit bar minimized"], default = DB.folded,
       tooltip = L["The outfit bar shows only its Outfits band. The minimize mark on the band switches it."] },
 })
@@ -160,7 +160,7 @@ NS.RegisterSchemaRows({
 
 -- ── Icons ──────────────────────────────────────────────────────────────────────────────────────
 -- Size and highlight (the icon size, then how a worn outfit's icon is marked: settings rework
--- 2026-12-09 moved that row here from Display, since it changes each icon's look), then the Border
+-- 2026-12-09 moved that row here from the first tab, since it changes each icon's look), then the Border
 -- block on the skin's icon family (`fromSkin = "icon"`: its companion governs the thickness too),
 -- with *Use the skin's color* after it. Both companions on, the button wears the
 -- skin's own window icon outline (S.IconBorder); either off, the player's (modules/Bar_Buttons.lua).
@@ -269,8 +269,8 @@ NS.BAR_PAGE = {
     title           = L["Outfit Bar"],
     panelName       = "OutfitterRebornBarPanel",
     defaultsTooltip = L["Restore every Outfit Bar setting to its default. The bar's position is reset too."],
-    -- Reset position after the Display rows: the Master button's twin, the same row's default.
-    afterGroup      = { [DISPLAY] = function(ctx)
+    -- Reset position after the General tab's rows: the Master button's twin, the same row's default.
+    afterGroup      = { [GENERAL] = function(ctx)
         return H.InlineButtonPair(ctx, {
             text = L["Reset position"], tooltip = L["Moves the outfit bar back to its starting place."],
             onClick = function() NS.ApplyDefault(NS.FindSchemaRow("bar.position")) end,

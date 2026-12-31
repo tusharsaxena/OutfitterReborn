@@ -49,7 +49,7 @@ change is test-first and ends with the green gate ([testing.md](testing.md)). Ev
 ## Add an outfit-bar option
 
 1. The default goes under `bar.*` in `defaults/Profile.lua`; the row goes on its tab in
-   `settings/OutfitBar.lua` (Display, Layout, Icons, Labels or Frame). No `onChange`: the bar
+   `settings/OutfitBar.lua` (General, Layout, Icons, Labels or Frame). No `onChange`: the bar
    re-renders on `SETTINGS_CHANGED` for any `bar.*` path.
 2. A color comes with its FromSkin companion, default on, and its class-color companion
    (skinning-§6); prefer the library's composed blocks (`H.BorderGroup`, `H.FontGroup`,

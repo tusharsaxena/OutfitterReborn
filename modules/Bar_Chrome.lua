@@ -174,7 +174,7 @@ local function marks(f, header)
     if f.lock then
         f.lock:HookScript("OnEnter", function(self)
             NS.ShowTitleTip(self, L["Lock or unlock the outfit bar"],
-                L["The same switch as Lock frame on General > Master controls."])
+                L["The same switch as Lock frame on the General page > Master controls."])
         end)
         f.lock:HookScript("OnLeave", function(self) NS.HideTitleTip(self) end)
     end
