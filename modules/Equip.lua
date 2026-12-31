@@ -241,7 +241,6 @@ local GATES = {
     end, action = "reschedule" },
     { name = "combat",   pred = inCombat, action = waitOutCombat },
 }
-E.GATES = GATES
 
 -- The first gate that holds, acted on; nil when every gate passed. What holds a wanted update is one
 -- debug line per change of the reason, re-armed once an update has run.
