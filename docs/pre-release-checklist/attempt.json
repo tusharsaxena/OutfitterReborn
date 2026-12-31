@@ -1389,8 +1389,8 @@
       "recommendation": "Yes. It is a small change to a test and a doc. The test states and the dialog took 0.8 to 2.3 ms outside the game, so no slowness is expected; the picker has not been measured.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1405,8 +1405,8 @@
       "recommendation": "Yes. The standard asks for each refusal and its reason in the log, and it is a few lines of code. It can wait for the next release: the player already sees the reason on screen.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1421,8 +1421,8 @@
       "recommendation": "Yes, together with DC-1. It can wait for the next release: chat already gives the reason.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
