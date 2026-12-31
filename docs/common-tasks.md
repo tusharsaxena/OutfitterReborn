@@ -45,7 +45,8 @@ change is test-first and ends with the green gate ([testing.md](testing.md)). Ev
    `handler` (reach a verb through `NS.RunVerb` so key and verb are one handler), `label` and
    `tooltip` through `L[...]`. The refusal while stood down is the button's, already.
 3. Pin it in `tests/test_keybinds.lua`; the General page's Keybindings tab lists it from
-   `NS.BINDINGS`. Update the binding count in `ARCHITECTURE.md`, `taint.md` and `module-map.md`.
+   `NS.BINDINGS`. Update the binding count in `ARCHITECTURE.md`, `slash-dispatch.md`, `taint.md` and
+   `module-map.md`.
    Never rename a shipped button: the client stores the player's key against the name.
 
 ## Add an outfit-bar option

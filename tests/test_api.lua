@@ -347,7 +347,7 @@ local function allowed(k, v)
     if EXACT[k] then return true end
     if k:find("^SLASH_") then return true end                       -- AceConsole's slash names
     if k:find("^BINDING_NAME_CLICK OutfitterReborn%w+:LeftButton$") then return true end
-    -- the OutfitterReborn* frames, the 14 binding buttons among them: a frame, never a function or data
+    -- the OutfitterReborn* frames, the 15 binding buttons among them: a frame, never a function or data
     if k:find("^OutfitterReborn%u") and type(v) == "table" and type(v.GetObjectType) == "function" then
         return true
     end
