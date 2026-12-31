@@ -102,7 +102,7 @@ the cap; `modules/Diagnostics.lua` supplies this addon's sections:
 | `settings` | Every setting that differs from its default, and `enabled` always |
 | `state` | Outfit count and how many carry a trigger; whether the old Outfitter is loaded; test mode; the states that are on; the outfit window and the outfit bar, shown or hidden and why; the work held for combat |
 | `worn` | The worn outfits from the bottom up, a temporary one by its slots, and the outfit selected in the window |
-| `outfits` | Each outfit's id, name and category, its trigger and whether that is on, how many of its items are missing, and its key. At most 40, then how many are left out |
+| `outfits` | Each outfit's id, name and category, its trigger and whether that is on, how many of its items are missing (not read for an Equipment Manager outfit, or while the addon is disabled), and its key. At most 40, then how many are left out |
 | `zone` | What `/or zone` shows first: the instance with its map id, a map the zone table misses, and the zone outfits in force or "No zone outfits apply here"; while the addon is disabled, the instance and that zones are not followed |
 | `equip` | The equipment bracket's depth and pending update, the next update, the last error, and the STUCK line when the count outruns the running batches |
 | `bindings` | Every trigger binding switched off for the session with the error that did it (`outfitId:triggerId`), and the trigger ids no descriptor answers |

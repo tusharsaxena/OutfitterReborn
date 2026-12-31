@@ -128,8 +128,9 @@ NS.Equip.Batch(function()  NS.Stack.Wear / Remove (layer, byTrigger)  end) â—„â”
   (its `OnShow`/`OnHide` post-hooks, and the follow's probe for what a hook missed): open, they take
   the flyout's strata and a level over it, out of lockdown only (smoke round 3 E2). The Outfit
   Window page's rows (`window.*`) reach each surface on their `SETTINGS_CHANGED` and on
-  `PROFILE_CHANGED`: the dock shows or hides the sheet button and syncs the drawer, the follow's
-  corner compare re-docks for a new `window.dockGap`, `NS.SlotEnables` shows or hides the boxes, and
+  `PROFILE_CHANGED`: the dock shows or hides the sheet button, syncs the drawer and puts the
+  window's scale and opacity on it (a new scale places it again; in lockdown both wait for combat's end),
+  the follow's corner compare re-docks for a new `window.dockGap`, `NS.SlotEnables` shows or hides the boxes, and
   `NS.Window` redraws the list's sections and marks.
 - **Test mode.** `NS.Preview` flips the session-only `NS.State.testMode` and sends `PREVIEW_CHANGED`.
   The bar draws `Preview.Source` (the samples of `defaults/PreviewOutfits.lua`, in the held state

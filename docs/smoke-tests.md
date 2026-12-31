@@ -89,7 +89,7 @@ load check is the release build loading clean on each client (releasing-§2.B7).
 | # | Check | Pass when |
 |---|---|---|
 | D1 | `/or debug on`, `/or debug` | The console opens with one Init line (brand, version, schema, profile, outfit counts) |
-| D2 | `/or diagnostics` | The report is appended, with the brand in both markers, the addon's eight sections (identity, settings, state, zone, equip, bindings, rejected, timing), and no error |
+| D2 | `/or diagnostics` | The report is appended, with the brand in both markers, the addon's ten sections (identity, settings, state, worn, outfits, zone, equip, bindings, rejected, timing), and no error |
 | D3 | `/or diagnostics` while disabled | Still runs |
 | D4 | `/or perf start`, `measure a`, a fight, `measure b`, a fight, `finish`, `/reload`, `report` | A report and one JSON line |
 

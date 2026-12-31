@@ -13,7 +13,9 @@ change is test-first and ends with the green gate ([testing.md](testing.md)). Ev
    `group` is the tab; a page's tabs appear in `group` declaration order. Declare the row in the file
    of the page that draws it: a page's rows sort by declaration order across every settings file, so
    a row stamped to a later page from an earlier file sorts ahead of that page's own rows. Keep a
-   `subgroup`'s rows together, or its heading is drawn twice.
+   `subgroup`'s rows together, or its heading is drawn twice. The tooltip says the default (`Default: on.`,
+   `Default: 8 px.`), before any *Needs ...* or *Multiplied by ...* ending (options-ui-§32); `test_settings`
+   compares it with the row's real default.
 3. If something must react, put it in `onChange` or in a module's `SETTINGS_CHANGED` handler, never
    both. Never write the store directly: `NS.SetByPath(path, value)` is the one seam.
 4. Add the English strings to the right `locales/enUS*.lua` file (the key is the string).
@@ -110,8 +112,9 @@ proposes every such map a client's pinned build has and no row holds. The displa
 
 1. Create `modules/<Name>.lua` opening with `local addonName, NS = ...` and a `-- modules/<Name>.lua —
    purpose` line 2, publishing `NS.<Name>`.
-2. Add its TOC line in dependency order, with a `# LOAD-BEARING` comment if a later file reads it at
-   file scope (`test_loadorder` pins those).
+2. Add its TOC line in dependency order, with a `# LOAD-BEARING` comment above the line of a
+   file that reads another at file scope, naming both (`test_loadorder` pins those), and a row in
+   [module-map.md](module-map.md)'s load-order table.
 3. If it owns events, timers or pending work, give it `Suspend()`/`Resume()` and add it to `MODULES`
    in `core/LifecycleSetup.lua`; `test_disabled` checks it goes quiet.
 4. Read client APIs only through `NS.Compat`, and possibly secret values only through `NS.Secrets`.

@@ -57,8 +57,9 @@ its children.
 ## Captures
 
 One capture so far, on WoW Forever. It measured an idle profile (no triggers, bar off, window
-closed), so six of the ten bracketed paths are still unmeasured in game; its `ANALYSIS.md` lists
-them and what a retake needs.
+closed), so six of the ten paths bracketed then are still unmeasured in game; its `ANALYSIS.md`
+lists them and what a retake needs. The eleventh, `statePoll`, was bracketed after it and has no in-game
+figure either.
 
 | Bundle | Addon version | Label | Context | Headline |
 |---|---|---|---|---|
