@@ -177,6 +177,9 @@ local function documentedTags()
     return tags
 end
 
+-- The calls that write a line: the sink, its on-change form (the key comes first) and its held form.
+local TAG_CALLS = { 'NS%.Debug%(%s*"([^"]+)"', 'NS%.DebugChanged%([^,]+,%s*"([^"]+)"', 'NS%.DebugAtEnable%(%s*"([^"]+)"' }
+
 test("skeleton: every literal debug tag the code writes is in docs/debug.md's tag register", function()
     local documented, seen = documentedTags(), 0
     assertTrue(documented.Init and documented.Set, "the register parse found no rows; nothing below can fail")
@@ -184,10 +187,12 @@ test("skeleton: every literal debug tag the code writes is in docs/debug.md's ta
         local f = assert(io.open(T.root .. "/" .. rel, "r"))
         local code = f:read("*a")
         f:close()
-        for tag in code:gmatch('NS%.Debug%(%s*"([^"]+)"') do
-            seen = seen + 1
-            -- red under: docs/debug.md without its `Test` row (modules/Preview.lua writes it)
-            assertTrue(documented[tag] == true, rel .. " writes the undocumented debug tag " .. tag)
+        for _, call in ipairs(TAG_CALLS) do
+            for tag in code:gmatch(call) do
+                seen = seen + 1
+                -- red under: docs/debug.md without its `Test` row (modules/Preview.lua writes it)
+                assertTrue(documented[tag] == true, rel .. " writes the undocumented debug tag " .. tag)
+            end
         end
     end
     assertTrue(seen > 0, "no NS.Debug call was found; the scan is broken")

@@ -137,6 +137,20 @@ function Dock.ShouldShow()
     return Dock.TestWanted() and not Dock.followDisabled
 end
 
+--- Whether the window is up, and if not why: the debug line's words and the diagnostics report's.
+--- @return string
+function Dock.State()
+    if Dock.IsShown() then return "shown" end
+    if NS.IsStoodDown() then return "hidden (stood down)" end
+    if Dock.suspended then return "hidden (combat)" end
+    if Dock.wanted and locked() then return "wanted, waiting: combat" end
+    if Dock.wanted and PaperDollFrame:IsVisible() ~= true then return "wanted, waiting: the sheet is closed" end
+    return "hidden (closed)"
+end
+
+-- One line per change of that state (debug-logging-§9): Refresh runs on every redraw.
+local function traceState() NS.DebugChanged("dock.state", "Dock", Dock.State()) end
+
 -- ── position and layers ───────────────────────────────────────────────────────────────────────
 
 --- Where the window stands alone in test mode, in UIParent's units: the spot the player dropped it
@@ -556,6 +570,7 @@ local function onWindowHide()
     NS.Stack.Select(nil)
     NS.CloseMenu()
     NS.IconBrowser.Close("opener")
+    traceState()
 end
 
 -- ── the show model ────────────────────────────────────────────────────────────────────────────
@@ -577,7 +592,7 @@ end
 --- THE ONLY place OutfitterRebornWindow is shown or hidden; never in lockdown. Both through the fader
 --- (core/WidgetsSetup.lua): it fades in, and as a secure window it hides at once.
 function Dock.Refresh()
-    if locked() then return end
+    if locked() then return traceState() end
     if Dock.ShouldShow() then
         -- An open (the window not shown yet) is timed: one TIMING line in /or debug (NS.OpenTimer).
         local timer = not (win and NS.FadeShown(win)) and NS.OpenTimer("outfit window", "open")
@@ -596,6 +611,7 @@ function Dock.Refresh()
     elseif win and NS.FadeShown(win) then
         NS.FadeHide(win)
     end
+    traceState()
 end
 
 --- Open the window, showing the sheet first when it is hidden (INV §7.1). In lockdown it says once
@@ -612,6 +628,7 @@ function Dock.Open()
     Dock.wanted = true
     if not OPENS_SHEET and CharacterFrame:IsShown() ~= true then
         NS.Print(L["Open the character sheet to see the outfit window."])
+        traceState()
         return false
     end
     if PaperDollFrame:IsVisible() ~= true then ToggleCharacter("PaperDollFrame") end
@@ -620,6 +637,7 @@ function Dock.Open()
             toldCombat = true
             NS.Print(L["The Outfitter window opens when combat ends."])
         end
+        traceState()
         return false
     end
     Dock.Refresh()
@@ -803,6 +821,7 @@ local function onRegenDisabled()
         NS.WindowRows.DisarmSecure()
         Dock.suspended = true
         win:Hide()
+        traceState()
     end
 end
 

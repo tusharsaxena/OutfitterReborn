@@ -188,14 +188,28 @@ function Bar.LayoutSpec(counts, strip)
     }
 end
 
---- Whether the bar is up: the one show decision (see the header).
---- @return boolean
+--- Whether the bar is up: the one show decision (see the header), and when it is not, why (two parts,
+--- joined by whoever prints them: the debug line and the diagnostics report).
+--- @return boolean shown, string|nil why, string|nil detail
 function Bar.ShouldShow()
-    if not st.active or NS.IsStoodDown() or st.inPetBattle then return false end
+    if not st.active or NS.IsStoodDown() then return false, "stood down" end
+    if st.inPetBattle then return false, "pet battle" end
     local testing = NS.Preview.IsActive() == true
-    if not (testing and not st.inCombat) and not visibilityAllows() then return false end
-    if testing then return not st.testDismissed end
-    return NS.GetSetting("bar.shown") == true
+    if not (testing and not st.inCombat) and not visibilityAllows() then
+        return false, "visibility: ", NS.GetSetting("visibility")
+    end
+    if testing then
+        if st.testDismissed then return false, "closed in test mode" end
+        return true
+    end
+    if NS.GetSetting("bar.shown") == true then return true end
+    return false, "switched off"
+end
+
+-- One line per change of the answer (debug-logging-§9): Refresh runs on every redraw.
+local function traceState(shown, why, detail)
+    if shown then return NS.DebugChanged("bar.state", "Bar", "shown") end
+    NS.DebugChanged("bar.state", "Bar", "hidden (%s%s)", why, detail or "")
 end
 
 --- Whether the player has the bar on: in test mode, not dismissed for this test session; else
@@ -405,7 +419,9 @@ end
 function Bar.Refresh()
     if st.timer and mod then mod:CancelTimer(st.timer) end
     st.timer = nil
-    if not Bar.ShouldShow() then
+    local shown, why, detail = Bar.ShouldShow()
+    traceState(shown, why, detail)
+    if not shown then
         hideFrames()
         return false
     end

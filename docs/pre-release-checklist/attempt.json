@@ -735,7 +735,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Equip.lua:Update",
@@ -751,7 +751,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/OutfitStack.lua:Wear",
@@ -767,7 +767,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Triggers_Binder.lua:Dispatch",
@@ -783,7 +783,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Outfits.lua:Create",
@@ -799,7 +799,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/OutfitStack_Watch.lua:absorb",
@@ -815,7 +815,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/EquipmentManager.lua:Sync",
@@ -831,7 +831,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Dock.lua:Open",
@@ -847,7 +847,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Bar.lua:Refresh",
@@ -863,7 +863,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Outfits_Seed.lua:LoadPass",
@@ -879,7 +879,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:core/Database.lua:InitDB:OnProfileDeleted",
@@ -895,7 +895,7 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:diagnostics:settings",
@@ -911,7 +911,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/States.lua:Set",
@@ -927,7 +927,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:core/SecureQueue.lua:Run",
@@ -943,7 +943,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Bank.lua:run",
@@ -959,7 +959,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/Optimize.lua:deliver",
@@ -975,7 +975,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:modules/QuickSlots_Ammo.lua:Open",
@@ -991,7 +991,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:diagnostics:state",
@@ -1007,7 +1007,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:noise:modules/Triggers_Binder.lua:Dispatch",
@@ -1023,7 +1023,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:noise:modules/Companion.lua:reconcile",
@@ -1039,7 +1039,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:missing:docs/debug.md:not-traced-on-purpose",
@@ -1055,7 +1055,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DEBUG:unsafe:LibKa0s/DebugLogTiming.lua:OpenTimer",

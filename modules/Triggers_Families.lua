@@ -91,12 +91,27 @@ end
 -- The guards a `skipAll` row runs; each is a no-op without its toggle.
 local SKIP_ALL = { G.instance, G.bg, G.pvp, G.vashjir }
 
-local function anyBlocks(ctx, guards)
+-- What each guard is, for the binder's debug line (ctx.why).
+local WHY = {
+    [G.instance] = "in a dungeon or raid", [G.bg] = "in PvP", [G.pvp] = "flagged for PvP",
+    [G.vashjir] = "in Vashj'ir", [G.specOff] = "off for this specialization",
+    [G.noControl] = "not in control of the character",
+}
+
+--- Whether any of `guards` blocks; the first that does leaves its reason in ctx.why.
+--- @param ctx table
+--- @param guards function[]
+--- @return boolean
+function G.Any(ctx, guards)
     for _, g in ipairs(guards) do
-        if g(ctx) then return true end
+        if g(ctx) then
+            ctx.why = WHY[g]
+            return true
+        end
     end
     return false
 end
+local anyBlocks = G.Any
 
 -- ── the spec toggles ──────────────────────────────────────────────────────────────────────────
 

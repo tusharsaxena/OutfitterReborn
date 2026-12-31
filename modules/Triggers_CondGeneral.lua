@@ -87,6 +87,7 @@ function Cond.INSTANCE_DIFFICULTY(ctx)
     local param = DIFFICULTY_PARAM[difficultyID]
     if param and ctx.params[param] then return EQUIP end
     if ctx:DidEquip() then return UNEQUIP end
+    if param then ctx.why = "this difficulty is not ticked" end
     return nil
 end
 
@@ -100,13 +101,16 @@ local function hasAnySpell(ids)
     return false
 end
 
+local buffGuards   -- HAS_BUFF's guards, built at the first match
+
 --- Any listed spellID on the player at the last aura scan -> EQUIP, unless a guard toggle blocks
 --- (then nothing changes); no match -> UNEQUIP if this trigger equipped it. While an add-on
 --- restriction is active the scan reads nothing, so every buff reads false (O28, ported as is).
 function Cond.HAS_BUFF(ctx)
     if hasAnySpell(ctx.params.spellIDs) then
         local G = NS.TriggerGuards
-        if G.instance(ctx) or G.bg(ctx) or G.pvp(ctx) then return nil end
+        buffGuards = buffGuards or { G.instance, G.bg, G.pvp }
+        if G.Any(ctx, buffGuards) then return nil end
         return EQUIP
     end
     if ctx:DidEquip() then return UNEQUIP end

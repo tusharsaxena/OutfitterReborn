@@ -150,7 +150,7 @@ test("diagnostics: the report's sections, in order", function()
         assertEqual(type(sec[2]), "function", sec[1])
     end
     -- red under: Sections() without the zone, equip and bindings entries.
-    assertEqual(table.concat(names, ","), "identity,settings,state,zone,equip,bindings,rejected,timing")
+    assertEqual(table.concat(names, ","), "identity,settings,state,worn,outfits,zone,equip,bindings,rejected,timing")
 end)
 
 test("diagnostics: the timing section says no large data loads, then the session's timed opens", function()

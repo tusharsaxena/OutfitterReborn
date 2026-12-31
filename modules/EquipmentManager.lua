@@ -353,19 +353,21 @@ end
 local function restoreOrStub(setID, name)
     local pres = store().emPreserved
     local saved = pres and pres[name:lower()]
-    local opts = { kind = "em", setID = setID }
+    local opts = { kind = "em", setID = setID, quiet = true }
     if saved then opts.fields = fieldsOf(saved) end
     return NS.Outfits.Create(name, saved and saved.items or {}, opts)
 end
 
 -- Match one set; false when the set cannot be read (its name is not plain). A mirror matched to a
--- new set id is listed in `moves`, its glyph override re-keyed once the sync is done.
-local function adoptSet(setID, unused, moves)
+-- new set id is listed in `moves`, its glyph override re-keyed once the sync is done. `added` collects
+-- the new mirrors' names for the debug line; nil while logging is off.
+local function adoptSet(setID, unused, moves, added)
     local info = Compat.EMSetInfo(setID)
     if not info then return false end
     local id, rec = findByName(unused, info.name:lower())
     if not id then
         restoreOrStub(setID, info.name)
+        if added then added[#added + 1] = info.name end
         return true
     end
     unused[id] = nil
@@ -377,23 +379,40 @@ local function adoptSet(setID, unused, moves)
 end
 
 -- Remove the mirrors no set matched, in id order. The sets are gone already: they are not deleted.
-local function pruneUnused(unused)
+local function pruneUnused(unused, removed)
     local ids = {}
     for id in pairs(unused) do ids[#ids + 1] = id end
     table.sort(ids)
     for _, id in ipairs(ids) do
         st.keep[id] = true
-        NS.Outfits.Delete(id)
+        if removed then removed[#removed + 1] = unused[id].name end
+        NS.Outfits.Delete(id, true)
         st.keep[id] = nil
     end
 end
 
-local function adoptAll(ids, unused, moves)
+local function adoptAll(ids, unused, moves, added)
     local readable = true
     for _, setID in ipairs(ids) do
-        if not adoptSet(setID, unused, moves) then readable = false end
+        if not adoptSet(setID, unused, moves, added) then readable = false end
     end
     return readable
+end
+
+local function quoted(lead, names)
+    if #names == 0 then return "" end
+    return lead .. "'" .. table.concat(names, "', '") .. "'"
+end
+
+-- A sync's debug line: what it added and removed, or on change that it held back. A sync that changed
+-- nothing writes none. `added` and `removed` are nil while logging is off.
+local function traceSync(sets, held, added, removed)
+    if not added then return end
+    if held then return NS.DebugChanged("em.sync", "EM", "%s", held) end
+    NS.DebugForget("em.sync")
+    if #added + #removed == 0 then return end
+    NS.Debug("EM", "%s %s: %s%s%s", sets, sets == 1 and "set" or "sets", quoted("added ", added),
+        #added > 0 and #removed > 0 and ", " or "", quoted("removed ", removed))
 end
 
 --- Mirror the Equipment Manager. Refused inside and just after an own save (INV §16 #14). Zero sets
@@ -404,12 +423,18 @@ function EM.Sync()
     if st.saving > 0 or Compat.GetTime() < st.ignoreUntil then return false end
     synced = true
     local unused, ids, moves = mirrors(), Compat.EMSetIDs(), {}
+    local added, removed, held
+    if NS.State.debug then added, removed = {}, {} end
     if #ids == 0 then
         preserveAll(unused)
-    elseif adoptAll(ids, unused, moves) then
-        pruneUnused(unused)
+        if next(unused) then held = "no sets seen: the outfits of the known ones are kept" end
+    elseif adoptAll(ids, unused, moves, added) then
+        pruneUnused(unused, removed)
         store().emPreserved = nil
+    else
+        held = "a set could not be read: nothing is removed"
     end
+    traceSync(#ids, held, added, removed)
     -- After the prune, all at once: two mirrors that traded ids keep their own glyphs, and a pruned
     -- mirror's Delete cannot clear the id a matched one just moved to.
     if #moves > 0 then NS.Outfits.MoveEMGlyphs(moves) end
@@ -423,9 +448,14 @@ end
 function EM.SyncAfterCombat()
     if not Compat.InCombatLockdown() then return EM.Sync() end
     local t = ensure()
+    NS.Debug("EM", "sync held for combat")
     NS.SafeRegisterEvent(t, "PLAYER_REGEN_ENABLED", function()
         t:UnregisterEvent("PLAYER_REGEN_ENABLED")
-        t:ScheduleTimer(function() if not NS.IsStoodDown() then EM.Sync() end end, 0)
+        t:ScheduleTimer(function()
+            if NS.IsStoodDown() then return end
+            NS.Debug("EM", "sync after combat")
+            EM.Sync()
+        end, 0)
     end, NS.rejectedEvents)
     return false
 end
@@ -443,8 +473,10 @@ local function replace(oldId, newId)
     moveBinding(oldId, newId)
     NS.Stack.Wear(newId)
     NS.Stack.Select(newId)
-    NS.Outfits.Delete(oldId)
+    NS.Outfits.Delete(oldId, true)
 end
+
+local function traceNotSaved(rec, why) NS.Debug("EM", "'%s' not saved as a set: %s", rec.name, why) end
 
 -- A set of that name, or another mirror of it (case-insensitively): CreateEquipmentSet would make
 -- nothing and the store would mirror the existing set a second time.
@@ -460,8 +492,12 @@ end
 -- Why native outfit `rec` cannot become a set now: the EM-full popup's key, or true once the name line
 -- is printed; nil when it can.
 local function storeRefusal(id, rec)
-    if Compat.EMNumSets() >= Compat.EMMaxSets() then return "OUTFITTERREBORN_EM_FULL" end
+    if Compat.EMNumSets() >= Compat.EMMaxSets() then
+        traceNotSaved(rec, "the game holds no more sets")
+        return "OUTFITTERREBORN_EM_FULL"
+    end
     if nameTaken(id, EM.TruncateName(rec.name or "")) then
+        traceNotSaved(rec, "a set has that name")
         NS.Print(L["That name is already used"])
         return true
     end
@@ -487,9 +523,13 @@ function EM.StoreOnServer(id)
     local glyph = type(rec.icon) == "string" and rec.icon or nil
     withSaving(Compat.EMCreateSet, name, (not glyph and rec.icon) or NO_ICON)
     local setID = Compat.EMSetID(name)
-    if not setID then return false end
-    local newId = O.Create(name, {}, { kind = "em", setID = setID, fields = fieldsOf(rec) })
+    if not setID then
+        traceNotSaved(rec, "the game made none")
+        return false
+    end
+    local newId = O.Create(name, {}, { kind = "em", setID = setID, fields = fieldsOf(rec), quiet = true })
     if glyph then O.SetIcon(newId, glyph, rec.iconColor) end
+    NS.Debug("EM", "saved '%s' as a set (%s is now %s)", name, id, newId)
     replace(id, newId)
     return true, nil, newId
 end
@@ -507,14 +547,22 @@ function EM.StoreLocally(id)
     local glyph, color = O.EMGlyph(rec)
     local fields = fieldsOf(rec)
     fields.iconColor = glyph and color or nil
-    local newId = O.Create(rec.name, EM.Items(rec), { icon = glyph or EM.Icon(rec), fields = fields })
+    local newId = O.Create(rec.name, EM.Items(rec), { icon = glyph or EM.Icon(rec), fields = fields, quiet = true })
+    NS.Debug("EM", "took '%s' out of the Equipment Manager (%s is now %s)", rec.name, id, newId)
     replace(id, newId)
     return newId
 end
 
 -- ── the rebuild path ──────────────────────────────────────────────────────────────────────────
 
+-- A save that waited for its outfit to be worn and ran out of time.
+local function traceGaveUp(id)
+    local rec = NS.Outfits.Get(id)
+    if rec then NS.Debug("EM", "gave up saving '%s': not worn in %s s", rec.name, PENDING_TIMEOUT) end
+end
+
 local function expire()
+    if st.pending then traceGaveUp(st.pending.id) end
     st.pending, st.timer = nil, nil
 end
 
@@ -536,6 +584,7 @@ local function onSwapComplete()
     if not rec then return end
     EM.SetSlotsFromItems(p.items)
     EM.Save(rec)
+    NS.Debug("EM", "saved the worn gear into the set '%s'", rec.name)
     NS.Print(L["Saved outfit to Equipment Manager"])
     NS.Outfits.Changed(p.id, "items")
 end
@@ -565,6 +614,7 @@ end
 -- ── the one toggle (smoke round 3 E12) ────────────────────────────────────────────────────────
 
 local function storeExpired()
+    if st.store then traceGaveUp(st.store) end
     st.store, st.storeTimer = nil, nil
     NS.Print(L["The outfit could not be worn, so it was not saved in the Equipment Manager"])
 end
@@ -596,6 +646,7 @@ function EM.SetStored(id, on)
     if not rec then return false end
     if (rec.kind == "em") == (on == true) then return true end
     if Compat.InCombatLockdown() then
+        NS.Debug("EM", "'%s' not changed: in combat", rec.name)
         NS.Print(L["Outfits can't be changed in combat."])
         return false
     end

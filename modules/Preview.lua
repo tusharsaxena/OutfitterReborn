@@ -62,6 +62,7 @@ function Preview.Start()
     if NS.IsStoodDown() then return false end
     if Preview.active then return true end
     if NS.Compat.InCombatLockdown() then
+        debug("refused (combat)")
         NS.Print(L["Test mode is not available in combat."])
         return false
     end
@@ -71,7 +72,7 @@ function Preview.Start()
     Preview.openedBar = NS.GetSetting("bar.shown") ~= true
     NS.SendBus(NS.MSG.PREVIEW_CHANGED, true)
     repaintPanel()
-    debug("on (bar opened=%s)", tostring(Preview.openedBar))
+    debug("on (bar opened=%s)", Preview.openedBar)
     return true
 end
 

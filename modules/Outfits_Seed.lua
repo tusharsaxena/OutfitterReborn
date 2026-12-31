@@ -47,10 +47,18 @@ local SEED_CLASS = {
 
 local function store() return NS.db.char end
 
+-- What the pass did is one debug line each, only when it happened. The login's own pass runs before
+-- logging can be on, so its lines are held until it is; a later pass (Delete all) writes at once.
+local function say(fmt, ...)
+    local write = O.FirstPassDone() and NS.Debug or NS.DebugAtEnable
+    write("Init", fmt, ...)
+end
+
 -- ── repair ────────────────────────────────────────────────────────────────────────────────────
 
+-- Each prune answers how many entries it dropped.
 local function pruneRecent(c)
-    local seen, out = {}, {}
+    local seen, out, had = {}, {}, #c.recent
     for _, id in ipairs(c.recent) do
         if O.Get(id) and not seen[id] then
             seen[id] = true
@@ -58,20 +66,27 @@ local function pruneRecent(c)
         end
     end
     c.recent = out
+    return had - #out
 end
 
 local function pruneStack(c)
-    local out = {}
+    local out, had = {}, #c.stack
     for _, entry in ipairs(c.stack) do
         if type(entry) == "table" and (entry.temp or O.Get(entry.id)) then out[#out + 1] = entry end
     end
     c.stack = out
+    return had - #out
 end
 
 local function pruneBindings(c)
+    local dropped = 0
     for n, id in pairs(c.bindings) do
-        if not O.Get(id) then c.bindings[n] = nil end
+        if not O.Get(id) then
+            c.bindings[n] = nil
+            dropped = dropped + 1
+        end
     end
+    return dropped
 end
 
 local function reassertNextID(c)
@@ -84,7 +99,8 @@ local function reassertNextID(c)
 end
 
 --- Rebuild both orders: the stored order first (stale ids and duplicates dropped), then any record
---- the orders missed, by id; every record lands in the order its category says.
+--- the orders missed, by id; every record lands in the order its category says. Answers how many were
+--- missed.
 local function rebuildOrders(c)
     local seen, ids = {}, {}
     for _, cat in ipairs(O.Categories()) do
@@ -104,15 +120,16 @@ local function rebuildOrders(c)
         rec.category = nil
         O.__place(rec)
     end
+    return #rest
 end
 
 local function repair()
     local c = store()
-    pruneRecent(c)
-    pruneStack(c)
-    pruneBindings(c)
+    local dropped = pruneRecent(c) + pruneStack(c) + pruneBindings(c)
     reassertNextID(c)
-    rebuildOrders(c)
+    local missed = rebuildOrders(c)
+    if dropped > 0 then say("repaired: references to lost outfits dropped: %s", dropped) end
+    if missed > 0 then say("repaired: outfits put back in the list: %s", missed) end
     ID.ApplyFactionAliases(Compat.PlayerFaction())
 end
 
@@ -126,6 +143,8 @@ local function existing(builtin, name)
     return O.FindByName(name)
 end
 
+local added = 0   -- how many outfits this seeding made
+
 --- Seed one outfit unless it exists. An adopted outfit takes the seed key and the trigger when it has
 --- none, and the seed's icon (the spec icon), as the legacy SetIcon did on the outfit
 --- CreateEmptySpecialOccasionOutfit returned, created or found (Outfitter.lua:5736-5745, 5788-5790).
@@ -135,6 +154,7 @@ local function seedOne(builtin, name, items, opts)
     local id = existing(builtin, name)
     if not id then
         opts.builtin = builtin
+        added = added + 1
         return O.Create(name, items, opts)
     end
     local rec = O.Get(id)
@@ -183,6 +203,7 @@ end
 
 local function seed()
     local c = store()
+    added = 0
     NS.EM.Sync()
     local normal = seedOne("NORMAL", L["Normal"], wornItems(), {})
     c.stack = { { id = normal } }
@@ -190,6 +211,7 @@ local function seed()
     seedSpecs()
     seedClass()
     c.seeded = true
+    if added > 0 then say("built-in outfits added: %s", added) end
 end
 
 local firstDone = false   -- the session's first LoadPass has run
@@ -231,6 +253,7 @@ local function fire()
     if NS.IsStoodDown() then return end
     if Compat.InCombatLockdown() then
         NS.SafeRegisterEvent(events, "PLAYER_REGEN_ENABLED", afterCombat, NS.rejectedEvents)
+        say("waiting for combat to end before the outfits load")
         return
     end
     O.LoadPass()

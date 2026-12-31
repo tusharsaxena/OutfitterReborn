@@ -47,11 +47,17 @@ function Commands.ResolveOutfit(rest)
     arg = arg:match("^%s*(.-)%s*$")
     if arg == "" then
         local id = NS.Stack.CurrentComplete()
-        if not id then out(L["No Complete outfit is equipped."]) end
+        if not id then
+            NS.Debug("Stack", "no outfit worn is Complete, and none was named")
+            out(L["No Complete outfit is equipped."])
+        end
         return id
     end
     local id = NS.Outfits.FindByName(arg)
-    if not id then out(L["Couldn't find an outfit named %s."]:format(arg)) end
+    if not id then
+        NS.Debug("Stack", "no outfit named '%s'", arg)
+        out(L["Couldn't find an outfit named %s."]:format(arg))
+    end
     return id
 end
 

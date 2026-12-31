@@ -243,16 +243,50 @@ local GATES = {
 }
 E.GATES = GATES
 
--- The first gate that holds, acted on; nil when every gate passed.
+-- The first gate that holds, acted on; nil when every gate passed. What holds a wanted update is one
+-- debug line per change of the reason, re-armed once an update has run.
 local function gate(PS, now)
     for _, g in ipairs(GATES) do
         if g.pred(PS, now) then
+            if g.name ~= "idle" then NS.DebugChanged("equip.wait", "Equip", "waiting: %s", g.name) end
             if type(g.action) == "function" then g.action(PS, now)
             elseif g.action == "reschedule" then scheduleUpdate() end
             return g.name
         end
     end
+    NS.DebugForget("equip.wait")
     return nil
+end
+
+-- ── the update's debug line ───────────────────────────────────────────────────────────────────
+
+local missed   -- the items this update could not place, { item, claimedDup, slot }; only while logging
+
+local function onMissed(item, claimedDup, slot)
+    if missed then missed[#missed + 1] = { item, claimedDup, slot } end
+    E.ShowEquipError(item, claimedDup, slot)
+end
+
+local function missedText(list)
+    local parts = {}
+    for i, m in ipairs(list) do
+        parts[i] = ("%s (%s%s)"):format(NS.SafeToString(m[1] and (m[1].name or m[1].link) or "?"), tostring(m[3]),
+            m[2] and ", worn in another slot" or "")
+    end
+    return table.concat(parts, ", ")
+end
+
+-- One line per update that found something to do. An update that moves nothing because an item is not
+-- there says so on change only: a trigger may ask for the same outfit over and over.
+local function traceUpdate(changes, list)
+    if not list or (#changes == 0 and #list == 0) then return end
+    local slots = {}
+    for i, c in ipairs(changes) do slots[i] = tostring(c.slot) end
+    local text = #changes == 0 and "nothing to change"
+        or ("%d %s: %s"):format(#changes, #changes == 1 and "change" or "changes", table.concat(slots, ", "))
+    if #list > 0 then text = text .. "; not found: " .. missedText(list) end
+    if #changes > 0 then NS.DebugForget("equip.update") end
+    NS.DebugChanged("equip.update", "Equip", "%s", text)
 end
 
 --- Take the worn gear to the compiled stack, unless a gate says not now. Answers the gate that
@@ -269,8 +303,11 @@ function E.Update()
         st.needsUpdate = false
         local St = NS.Stack
         local compiled = St.Compile()
+        missed = NS.State.debug and {} or nil
         local changes = NS.Changes.Build(compiled, NS.Inventory.Cache(),
-            { canDW2H = PS.CanDualWield2H(), showError = E.ShowEquipError })
+            { canDW2H = PS.CanDualWield2H(), showError = onMissed })
+        traceUpdate(changes, missed)
+        missed = nil
         if #changes > 0 then
             local t1 = Perf.on and debugprofilestop()
             E.Execute(changes, NS.Moves.EmptyBagSlots())

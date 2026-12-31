@@ -415,6 +415,10 @@ local BUDGET_CLIENT = (os.getenv("KA0S_KIT_CLIENT") == "forever") and "forever" 
 -- its first lines only (lines 121 -> 4, api 210 -> 91, 212 -> 91); the rest comes at up to 50 lines a
 -- frame. reportZone's bytes re-pinned up (6000 -> 6300): it is now the check that first grows the
 -- console's emptied line table, which the 119 lines before it grew until now.
+-- DC-12 + DC-18 (2026-12-31): the settings section lists what is off its default instead of every
+-- setting, and the report gains the worn outfits, the outfits and the live state. It is 97 lines, under
+-- the console's 100-line limit, so it is written in the verb's own frame again: reportDiagnostics is the
+-- whole report (lines 4 -> 97, api 91 -> 182, bytes 399200 -> 448400, 396100 -> 444600).
 -- SETTINGS D-1 (2026-12-31): `/or list` prints a line for each setting, and Outfit window scale and
 -- opacity are two more, so reportList is up two lines (chat 89 -> 91, bytes 50100 -> 51500).
 local BUDGET_CEIL = {
@@ -442,7 +446,7 @@ local BUDGET_CEIL = {
         iconBrowserReopen        = { bytes = 75000, api = 55, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         optimizeResume           = { bytes = 46752900, api = 29471, rows = 0, bagReads = 0, builds = 0, frames = 0, steps = 289, children = 29197 },
         statBuild                = { bytes = 99900, api = 412, rows = 0, bagReads = 0, builds = 0, frames = 0, scores = 94 },
-        reportDiagnostics        = { bytes = 399200, api = 91, rows = 0, bagReads = 0, builds = 0, frames = 17, chat = 2, lines = 4 },
+        reportDiagnostics        = { bytes = 448400, api = 182, rows = 0, bagReads = 0, builds = 0, frames = 17, chat = 2, lines = 97 },
         reportList               = { bytes = 51500, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 91, lines = 0 },
         reportZone               = { bytes = 6300, api = 9, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 7 },
         reportMissing            = { bytes = 389700, api = 14, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 14 },
@@ -471,7 +475,7 @@ local BUDGET_CEIL = {
         iconBrowserReopen        = { bytes = 71900, api = 55, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         optimizeResume           = { bytes = 47380900, api = 29758, rows = 0, bagReads = 0, builds = 0, frames = 0, steps = 292, children = 29478 },
         statBuild                = { bytes = 100600, api = 381, rows = 0, bagReads = 0, builds = 0, frames = 0, scores = 94 },
-        reportDiagnostics        = { bytes = 396100, api = 91, rows = 0, bagReads = 0, builds = 0, frames = 17, chat = 2, lines = 4 },
+        reportDiagnostics        = { bytes = 444600, api = 182, rows = 0, bagReads = 0, builds = 0, frames = 17, chat = 2, lines = 97 },
         reportList               = { bytes = 51500, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 91, lines = 0 },
         reportZone               = { bytes = 6300, api = 9, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 7 },
         reportMissing            = { bytes = 331600, api = 14, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 14 },

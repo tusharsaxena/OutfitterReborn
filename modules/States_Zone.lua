@@ -98,17 +98,35 @@ local function unchanged(itype, mapID, text)
     return last ~= nil and last.type == itype and last.mapID == mapID and last.text == text
 end
 
+-- The zone states that are on, in wear order.
+local function activeZones()
+    local on = {}
+    for _, id in ipairs(ORDER) do
+        if current[id] then on[#on + 1] = id end
+    end
+    return on
+end
+
+-- One line per move, for all the zone states it set.
+local function traceZone(where)
+    if not NS.State.debug then return end
+    local on = activeZones()
+    NS.Debug("Zone", "%s (%s, map %s): %s", where, last.type, last.mapID,
+        #on > 0 and table.concat(on, ", ") or "no zone outfit applies")
+end
+
 --- Re-read where the player is and, when it moved, set every zone state in wear order inside one
 --- Batch. Perf bucket zoneUpdate.
 function S.UpdateZone()
     timer = nil
     if not zoneActive or NS.IsStoodDown() then return end
     local t0 = Perf.on and debugprofilestop()
-    local _, itype, mapID = readInstance()
+    local name, itype, mapID = readInstance()
     local text = NS.Secrets.PlainString(GetZoneText())
     if not unchanged(itype, mapID, text) then
         last = { type = itype, mapID = mapID, text = text }
         current = S.CurrentIds(itype, mapID)
+        traceZone(text or name)
         NS.Equip.Batch(emit)
     end
     if t0 then Perf.Note("zoneUpdate", debugprofilestop() - t0) end
@@ -143,10 +161,7 @@ function S.ZoneInfo()
     local name, itype, mapID = readInstance()
     local lines = { L["Instance: %s (type %s, map ID %s)"]:format(tostring(name), tostring(itype), tostring(mapID)) }
     if mapID == nil or BY_MAP_ID[mapID] == nil then lines[#lines + 1] = L["This map has no entry in the zone table"] end
-    local on = {}
-    for _, id in ipairs(ORDER) do
-        if current[id] then on[#on + 1] = id end
-    end
+    local on = activeZones()
     if #on == 0 then
         lines[#lines + 1] = L["No zone outfits apply here"]
     else

@@ -339,7 +339,7 @@ function GA.Start(name, rows, job, rng)
     job.ga = ctx
     job.generated = 0
     ctx.ticker = timerTarget():ScheduleRepeatingTimer(function() step(ctx) end, 0)
-    NS.Debug("Opt", "genetic search for %s over %d slots", NS.SafeToString(name), #ctx.slots)
+    NS.Debug("Opt", "genetic search for %s over %s slots", name, #ctx.slots)
 end
 
 --- Cancel the job's ticker; safe to call twice, and for a job the search never started.

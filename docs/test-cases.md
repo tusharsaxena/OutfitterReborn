@@ -1920,6 +1920,42 @@ Total.
 - diagnostics: disabling the addon stops a report that is still filling
 - diagnostics: the report written to the console carries the zone and STUCK lines
 
+### test_debug_coverage.lua (33)
+
+- debug: a wear and a removal say who asked, and the update what changed
+- debug: a trigger that asks again for the outfit on top writes nothing
+- debug: an item that is not there is named with its slot, once per state
+- debug: a swap held by combat or death says so once, and runs after
+- debug: a wear key names itself, its ignored repeat and a key with no outfit
+- debug: with no Complete outfit left, the one put back on is named once
+- debug: gear changed by hand names the slots and where they went
+- debug: gear changed by hand with an outfit selected names the outfit it was saved into
+- debug: a trigger's line names the outfit, and says why it did nothing
+- debug: a trigger switched off in combat says so
+- debug: the triggers set up are counted, with those off and those unavailable
+- debug: a trigger that faults is named with its error
+- debug: an outfit made, renamed, edited and deleted is one line each, and no edit is none
+- debug: an Equipment Manager sync names what it added and removed, and is silent otherwise
+- debug: a set kept because the game lists none is one line, however often it asks
+- debug: an outfit saved as a set, taken out again, and one that could not be
+- debug: the bar says whether it is up and why not, once per change
+- debug: the outfit window says whether it is up and why not
+- debug: a refusal in combat and a wrong outfit name are in the log
+- debug: what login did is written when logging is turned on
+- debug: a data upgrade, a repair and the old Outfitter are named once logging is on
+- debug: a login in combat says the outfits wait, then what they did
+- debug: every profile event is a line in words, a deletion included
+- debug: a move is one zone line with what it set, and an unreadable aura one line
+- debug: work held for combat is named once, and counted when it is done
+- debug: a bank move says how much, or why it was refused
+- debug: an optimize search says how it ended
+- debug: a pet that waits for combat to end is one line, not one a second
+- debug: the report lists each setting off its default, with its value
+- debug: the report lists the worn outfits, every outfit, the windows and what waits
+- debug: the report stops listing outfits at forty and says how many are left
+- debug: a steady state writes nothing
+- debug: with logging off nothing is written and no text is built
+
 ### test_credits.lua (8)
 
 - credits: the landing page's Credits section is the one host credits line
@@ -2266,6 +2302,7 @@ Total.
 | test_fade.lua | 22 |
 | test_trigger_dialog.lua | 11 |
 | test_diagnostics.lua | 16 |
+| test_debug_coverage.lua | 33 |
 | test_credits.lua | 8 |
 | test_skin.lua | 18 |
 | test_titlebar.lua | 12 |
@@ -2283,4 +2320,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1897** |
+| **Total** | **1930** |

@@ -32,12 +32,12 @@ function Bank.IsOpen()
     return NS.Inventory.BankOpen()
 end
 
--- The refusal line for a move now, or nil.
+-- The refusal line for a move now and the debug line's word for it, or nil.
 local function refusal()
     local down = NS.StoodDownRefusal()
-    if down then return down end
-    if not NS.Inventory.BankOpen() then return L["The bank must be open"] end
-    if NS.PlayerState.InCombat() then return L["Bank items can't be moved in combat."] end
+    if down then return down, "stood down" end
+    if not NS.Inventory.BankOpen() then return L["The bank must be open"], "the bank is closed" end
+    if NS.PlayerState.InCombat() then return L["Bank items can't be moved in combat."], "combat" end
     return nil
 end
 
@@ -60,19 +60,32 @@ local function append(into, list)
     for _, c in ipairs(list) do into[#into + 1] = c end
 end
 
+-- Move them; answers how many moves were asked for and how many more than the free slots that was.
 local function execute(changes, toBank)
-    if toBank then return NS.Equip.Execute(changes, NS.Moves.EmptyBankSlots(), "bankFull") end
-    return NS.Equip.Execute(changes, NS.Moves.EmptyBagSlots(), "withdrawFull")
+    local slots = toBank and NS.Moves.EmptyBankSlots() or NS.Moves.EmptyBagSlots()
+    local over = math.max(0, #changes - #slots)
+    NS.Equip.Execute(changes, slots, toBank and "bankFull" or "withdrawFull")
+    return #changes, over
 end
 
 -- Refuse or run `body(rec)` inside one bracket, then announce the edit. A body that raised (Batch
--- surfaced it) answers false and announces nothing (ORB-11).
-local function run(id, body)
-    local why = refusal()
-    if why then return false, why end
+-- surfaced it) answers false and announces nothing (ORB-11). `what` names the move in the one debug
+-- line each request writes; `body` answers execute's two counts.
+local function run(id, what, body)
     local rec = NS.Outfits.Get(id)
+    local why, word = refusal()
+    if why then
+        NS.Debug("Bank", "%s '%s': refused (%s)", what, rec and rec.name, word)
+        return false, why
+    end
     if not rec then return false end
-    if not NS.Equip.Batch(body, rec) then return false end
+    local moves, over = 0, 0
+    if not NS.Equip.Batch(function() moves, over = body(rec) end) then
+        NS.Debug("Bank", "%s '%s': failed", what, rec.name)
+        return false
+    end
+    NS.Debug("Bank", over > 0 and "%s '%s': %s to move, %s without a free slot" or "%s '%s': %s to move",
+        what, rec.name, moves, over)
     NS.Outfits.Changed(id, "bank")
     return true
 end
@@ -105,13 +118,13 @@ end
 --- @param uniqueOnly boolean|nil
 --- @return boolean ok, string|nil why
 function Bank.Deposit(id, uniqueOnly)
-    return run(id, function(rec)
+    return run(id, uniqueOnly and "deposit unique" or "deposit", function(rec)
         NS.Stack.Select(nil)
         local cache = NS.Inventory.Cache()
         local items = {}
         for slot, item in pairs(NS.Outfits.Items(rec)) do items[slot] = item end
         if uniqueOnly then subtractShared(rec, items, cache) end
-        execute((NS.Changes.ForMoves(items, cache, notInBank)), true)
+        return execute((NS.Changes.ForMoves(items, cache, notInBank)), true)
     end)
 end
 
@@ -136,9 +149,9 @@ end
 --- @param id string
 --- @return boolean ok, string|nil why
 function Bank.DepositOthers(id)
-    return run(id, function(rec)
+    return run(id, "deposit others for", function(rec)
         NS.Stack.Select(nil)
-        execute(othersMoves(rec, notInBank, true), true)
+        return execute(othersMoves(rec, notInBank, true), true)
     end)
 end
 
@@ -148,8 +161,8 @@ end
 --- @param id string
 --- @return boolean ok, string|nil why
 function Bank.Withdraw(id)
-    return run(id, function(rec)
-        execute((NS.Changes.ForMoves(NS.Outfits.Items(rec), NS.Inventory.Cache(), inBank)), false)
+    return run(id, "withdraw", function(rec)
+        return execute((NS.Changes.ForMoves(NS.Outfits.Items(rec), NS.Inventory.Cache(), inBank)), false)
     end)
 end
 
@@ -157,8 +170,8 @@ end
 --- @param id string
 --- @return boolean ok, string|nil why
 function Bank.WithdrawOthers(id)
-    return run(id, function(rec)
-        execute(othersMoves(rec, inBank, false), false)
+    return run(id, "withdraw others for", function(rec)
+        return execute(othersMoves(rec, inBank, false), false)
     end)
 end
 

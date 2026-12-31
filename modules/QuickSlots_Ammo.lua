@@ -370,7 +370,10 @@ end
 function Ammo.Open()
     local slot = ammoSlot()
     if not ON or not slot or NS.IsStoodDown() then return end
-    if Compat.InCombatLockdown() then return NS.Print(L["Ammo can't be changed in combat"]) end
+    if Compat.InCombatLockdown() then
+        NS.Debug("Dock", "ammo refused (combat)")
+        return NS.Print(L["Ammo can't be changed in combat"])
+    end
     frame = frame or build(slot)
     if not draw(frame) then return NS.Print(nothingLine()) end
     place(frame, slot)
