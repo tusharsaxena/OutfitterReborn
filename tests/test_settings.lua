@@ -252,7 +252,7 @@ test("settings: the Outfit Bar page's tabs and rows, the position and folded row
     range("bar.layout.padding", 0, 20, 1)
     range("bar.layout.spacing", 0, 20, 1)
     range("bar.icons.size", 16, 64, 1)
-    assertEqual(NS.FindSchemaRow("bar.layout.perLine").label, "Per row or column (0 = one line)")
+    assertEqual(NS.FindSchemaRow("bar.layout.perLine").label, "Maximum icons per line (0 = no limit)")
     for _, path in ipairs({ "bar.layout.growH", "bar.layout.growV" }) do
         local values = NS.FindSchemaRow(path).values
         assertEqual(values.auto, "Automatic", path)
@@ -260,7 +260,12 @@ test("settings: the Outfit Bar page's tabs and rows, the position and folded row
     assertEqual(NS.FindSchemaRow("bar.layout.growH").values.left, "Left")
     assertEqual(NS.FindSchemaRow("bar.layout.growV").values.up, "Up")
     assertEqual(NS.FindSchemaRow("bar.shown").label, "Show outfit bar")
-    assertEqual(NS.FindSchemaRow("bar.vertical").tooltip, "One column per category.")
+    -- options-ui-§33's names, and a tooltip true in both groupings (settings review 2026-12-30, D-5).
+    -- red under: "Grow horizontally"/"Grow vertically", or "One column per category."
+    assertEqual(NS.FindSchemaRow("bar.layout.growH").label, "Horizontal growth direction")
+    assertEqual(NS.FindSchemaRow("bar.layout.growV").label, "Vertical growth direction")
+    assertEqual(NS.FindSchemaRow("bar.vertical").tooltip, "Draws each category as a column instead of a row. "
+        .. "With Grouping at Collapsed, the single group is a column. Default: off.")
     local ca = NS.FindSchemaRow("bar.combatAlpha")
     assertEqual(ca.label, "Opacity in combat (%)")
     -- options-ui-§15: no "hide in combat" of the bar's own; the row points at General visibility.

@@ -145,9 +145,9 @@ settings mark and a close on the right, and the header drags it. Tabs in declara
 |---|---|---|
 | `bar.layout.mode` | `grouped` (`grouped`, `collapsed`) | Grouping: Grouped is one block per category under its label; Collapsed is every shown outfit in one block with no labels, and every Labels row is hidden (a note stands in) |
 | `bar.vertical` | `false` | Vertical layout |
-| `bar.layout.perLine` | `0` (0 to 20) | Per row or column (0 = one line) |
-| `bar.layout.growH` | `auto` (`auto`, `right`, `left`) | Grow horizontally |
-| `bar.layout.growV` | `auto` (`auto`, `down`, `up`) | Grow vertically |
+| `bar.layout.perLine` | `0` (0 to 20) | Maximum icons per line (0 = no limit) |
+| `bar.layout.growH` | `auto` (`auto`, `right`, `left`) | Horizontal growth direction |
+| `bar.layout.growV` | `auto` (`auto`, `down`, `up`) | Vertical growth direction |
 | `bar.layout.padding` | `8` (0 to 20) | Padding (px) |
 | `bar.layout.spacing` | `4` (0 to 20) | Spacing (px) |
 
