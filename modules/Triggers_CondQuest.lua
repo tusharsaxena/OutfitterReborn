@@ -88,9 +88,17 @@ local function ownedPet(guid)
     return ok and Secrets.PlainNumber(speciesID) ~= nil
 end
 
+-- Why the pet `guid` was not summoned, for the debug log.
+local function petRefusal(guid, owned)
+    if guid == "" then return "no pet chosen" end
+    return owned and "the summon was refused" or "no such pet in the journal"
+end
+
 local function summonPet(ctx)
     local guid = ctx.params.pet
-    if ownedPet(guid) and NS.Companion.SummonByGUID(guid, PET_DELAY) then return end
+    local owned = ownedPet(guid)
+    if owned and NS.Companion.SummonByGUID(guid, PET_DELAY) then return end
+    NS.Debug("Pet", "not summoned for '%s': %s", ctx.outfit.name, petRefusal(guid, owned))
     NS.Print(L["Couldn't find that pet"])
 end
 

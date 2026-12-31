@@ -1922,7 +1922,7 @@ Total.
 - diagnostics: disabling the addon stops a report that is still filling
 - diagnostics: the report written to the console carries the zone and STUCK lines
 
-### test_debug_coverage.lua (33)
+### test_debug_coverage.lua (37)
 
 - debug: a wear and a removal say who asked, and the update what changed
 - debug: a trigger that asks again for the outfit on top writes nothing
@@ -1952,6 +1952,10 @@ Total.
 - debug: a bank move says how much, or why it was refused
 - debug: an optimize search says how it ended
 - debug: a pet that waits for combat to end is one line, not one a second
+- debug: an outfit the dialog refuses to make or rename is a line with its reason
+- debug: an item dropped on the bar that can make no outfit is a line with its reason
+- debug: a companion pet that is not there is named with its outfit, once per wear
+- debug: the ammo slot with nothing to list says so
 - debug: the report lists each setting off its default, with its value
 - debug: the report lists the worn outfits, every outfit, the windows and what waits
 - debug: the report stops listing outfits at forty and says how many are left
@@ -2304,7 +2308,7 @@ Total.
 | test_fade.lua | 22 |
 | test_trigger_dialog.lua | 11 |
 | test_diagnostics.lua | 16 |
-| test_debug_coverage.lua | 33 |
+| test_debug_coverage.lua | 37 |
 | test_credits.lua | 8 |
 | test_skin.lua | 18 |
 | test_titlebar.lua | 12 |
@@ -2322,4 +2326,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1932** |
+| **Total** | **1936** |

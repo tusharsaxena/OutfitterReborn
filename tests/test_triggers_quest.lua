@@ -21,7 +21,7 @@ end
 local function ctxFor(ns, id, over)
     over = over or {}
     local desc = assert(ns.Triggers.Get(id), id)
-    local ctx = { desc = desc, outfitId = "o1", state = over.state or {}, now = over.now or 100,
+    local ctx = { desc = desc, outfitId = "o1", outfit = { name = "One" }, state = over.state or {}, now = over.now or 100,
                   params = ns.TriggerParams.Resolve(desc, over.params) }
     function ctx.IsWorn() return over.worn == true end
     function ctx.DidEquip() return over.did == true end

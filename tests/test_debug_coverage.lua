@@ -1,5 +1,5 @@
 -- tests/test_debug_coverage.lua — what the debug log says, flow by flow (the owner's rulings of
--- 2026-12-31 on docs/debug-coverage/2026-12-30/: DC-1 to DC-20). Each case drives the real modules on a
+-- 2026-12-31 on docs/debug-coverage/2026-12-30/, DC-1 to DC-20, and on 2026-12-31-2/, both rows). Each case drives the real modules on a
 -- whole login and reads the console's own buffer, so a line is checked as a player would send it: the
 -- tag, the names, the reason. The two last cases hold the other half of the contract: a steady state
 -- writes nothing, and with logging off nothing is written and no text is put together.
@@ -7,6 +7,7 @@
 local T = _G.OUTFITTERREBORN_TEST
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
 
+local FOREVER = dofile("tests/_kit/mock_client.lua").current() == "forever"
 local ITEMS = dofile(T.root .. "/tests/fixtures/items.lua").db
 
 -- ── the scene ─────────────────────────────────────────────────────────────────────────────────
@@ -505,6 +506,89 @@ test("debug: a pet that waits for combat to end is one line, not one a second", 
     for _, l in ipairs(s.said()) do if l:find("blocked (", 1, true) then n = n + 1 end end
     -- red under: reconcile writing its blocked line through NS.Debug.
     assertEqual(n, 1)
+end)
+
+-- ── refusals the player is shown (2026-12-31-2, DC-1 and DC-2) ────────────────────────────────
+
+-- Runs `act` with logging on, and again with it off, when it may write nothing. Answers the first
+-- run's lines, "[Tag] text" each.
+local function onThenOff(NS, act)
+    local D, out = NS.DebugLog, {}
+    D:SetEnabled(true)
+    local from = #D.buffer
+    act()
+    for i = from + 1, #D.buffer do out[#out + 1] = tostring(D.buffer[i]):gsub("^.-| ", "", 1) end
+    D:SetEnabled(false)
+    from = #D.buffer
+    act()
+    assertEqual(#D.buffer, from, "a line written with logging off")
+    return out
+end
+
+test("debug: an outfit the dialog refuses to make or rename is a line with its reason", function()
+    local NS = dofile(T.root .. "/tests/dialog_scene.lua")(T)()
+    local OD, O = NS.OutfitDialog, NS.Outfits
+    local tank = O.Create("Tank", {})
+    O.Create("Healer", {})
+    local function press() assertFalse(OD.Done()) end
+    OD.OpenNew(); OD.Frame().name:SetText("Healer")
+    -- red under: traceRefused dropped from OD.Done (modules/Dialog_Outfit.lua).
+    assertEqual(table.concat(onThenOff(NS, press), "/"), "[Outfit] new 'Healer': refused (That name is already used)")
+    OD.Frame().name:SetText("Levels"); OD.SetBuild("stat"); OD.SetStat("GONE")
+    assertEqual(table.concat(onThenOff(NS, press), "/"), "[Outfit] new 'Levels': refused (Unknown stat ID: GONE)")
+    OD.OpenRename(tank); OD.Frame().name:SetText("Healer")
+    -- red under: traceRefused without its rename form.
+    assertEqual(table.concat(onThenOff(NS, press), "/"),
+        "[Outfit] rename 'Tank' to 'Healer': refused (That name is already used)")
+end)
+
+test("debug: an item dropped on the bar that can make no outfit is a line with its reason", function()
+    local s = scene(true)
+    local link
+    s.M.IsAltKeyDown = function() return false end
+    s.M.GetCursorInfo = function() return "item", 6948, link end
+    local function drop() s.NS.Bar.Drop({ outfit = {} }) end
+    link = "|cffffffff|Hitem:6948::::::::::::|h[Hearthstone]|h|r"
+    -- red under: dropItem printing its reason and nothing more (modules/Bar_Buttons.lua).
+    assertEqual(table.concat(onThenOff(s.NS, drop), "/"), "[Outfit] item drop: refused (not equippable)")
+    link = nil
+    assertEqual(table.concat(onThenOff(s.NS, drop), "/"), "[Outfit] item drop: refused (no item information)")
+end)
+
+test("debug: a companion pet that is not there is named with its outfit, once per wear", function()
+    local s = scene(true)
+    local id = s.outfit("Pet", "greatsword", "MainHandSlot", { trigger = "COMPANION" })
+    local function choose(guid)
+        s.O.Get(id).triggerParams = { COMPANION = { pet = guid } }
+        s.NS.TriggerBinder.Bind(id)
+    end
+    local function wear()
+        s.St.Wear(id, { now = true, hw = true }); s.settle()
+        s.St.Remove(id, { now = true }); s.settle()
+    end
+    local function petLines()
+        local out = {}
+        for _, l in ipairs(onThenOff(s.NS, wear)) do
+            if l:find("^%[Pet%]") then out[#out + 1] = l end
+        end
+        return table.concat(out, "/")
+    end
+    choose("BattlePet-0-0000000000FF")
+    -- red under: summonPet printing its reason and nothing more (modules/Triggers_CondQuest.lua).
+    assertEqual(petLines(), "[Pet] not summoned for 'Pet': no such pet in the journal")
+    choose("")
+    -- red under: petRefusal without its empty case.
+    assertEqual(petLines(), "[Pet] not summoned for 'Pet': no pet chosen")
+end)
+
+test("debug: the ammo slot with nothing to list says so", function()
+    if not FOREVER then T.skip("WoW Forever's ammo slot; Retail has none") end
+    local s = scene(true, function(M)
+        M.CharacterAmmoSlot = M.CreateFrame("Button", "CharacterAmmoSlot", M.PaperDollItemsFrame)
+        rawset(M.CharacterAmmoSlot, "GetID", function() return 0 end)
+    end)
+    -- red under: Ammo.Open printing its reason and nothing more (modules/QuickSlots_Ammo.lua).
+    assertEqual(table.concat(onThenOff(s.NS, s.NS.QuickSlots.Ammo.Open), "/"), "[Dock] ammo refused (none to list)")
 end)
 
 -- ── the report (DC-12, DC-18) ─────────────────────────────────────────────────────────────────

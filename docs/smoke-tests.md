@@ -1285,7 +1285,7 @@ builder never marks a step passed. The Result column is the owner's to fill.
 ## 55. Debug coverage (2026-12-31)
 
 The log lines and the report the owner ruled in from the debug coverage check
-(`docs/debug-coverage/2026-12-30/`). Turn on `/or debug on` first and keep the console open. Unrun: the
+(`docs/debug-coverage/2026-12-30/`, and `2026-12-31-2/` for DBG-OR-8). Turn on `/or debug on` first and keep the console open. Unrun: the
 builder never marks a step passed. The Result column is the owner's to fill.
 
 | # | Do | See | Result |
@@ -1297,6 +1297,7 @@ builder never marks a step passed. The Result column is the owner's to fill.
 | DBG-OR-5 (DC-10, DC-11, both clients) | `/reload`, then `/or debug on`; on the Profiles page switch, copy, reset and delete a spare profile | After the reload the trigger count from login is there. Each profile action is one `[Set]` line in words, the deletion included | |
 | DBG-OR-6 (DC-12, DC-18, both clients) | Change two settings, wear an outfit, `/or diagnostics`; then `/or disable` and run it again | The settings section lists those two (and any other setting off its default) with their values, not every setting. The worn outfits, each outfit with its trigger, missing items and key, the window and the bar with a reason are there. Disabled, it says zones are not followed. No Lua error | |
 | DBG-OR-7 (DC-2, DC-9, DC-20, both clients) | Stand still for a minute with the console open, then fight for a minute with nothing to change | No line while standing still. In the fight, only what changed: combat on and off, and a window or bar that hides | |
+| DBG-OR-8 (2026-12-31-2 DC-1 and DC-2, both clients) | Make a new outfit with a name already in use; rename one to a name in use; drop a Hearthstone on an outfit of the bar; wear an outfit whose *Companion* trigger has no pet chosen. On WoW Forever, with no ammo in the bags, click the ammo slot | One line each: `[Outfit] new '...': refused (That name is already used)`, `[Outfit] rename '...' to '...': refused (...)`, `[Outfit] item drop: refused (not equippable)`, `[Pet] not summoned for '...': no pet chosen`, `[Dock] ammo refused (none to list)`. The dialog and chat say what they said before. No Lua error | |
 
 ## Release load check
 
