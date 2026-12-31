@@ -114,7 +114,7 @@ NS.RegisterSchemaRows({
     -- The tooltip hook bodies read both rows themselves with `~= false` (design §7.10).
     { path = "tooltip.usedBy", page = PAGE, group = BEHAVIOR, subgroup = TOOLTIPS, type = "bool",
       label = L["Show which outfits use an item"], default = D.tooltip.usedBy,
-      tooltip = L["Adds a line to an item's tooltip naming every outfit that uses it."],
+      tooltip = L["Adds a line to an item's tooltip naming every outfit that uses it. Default: on."],
       onChange = function() NS.Tooltips.Refresh() end },
     { path = "tooltip.compare", page = PAGE, group = BEHAVIOR, subgroup = TOOLTIPS, type = "bool",
       label = L["Compare items with your outfits"], default = D.tooltip.compare,
@@ -124,13 +124,13 @@ NS.RegisterSchemaRows({
     -- `/or auto`, the key bindings and a profile change all reach SetActive the same way (design §6.9).
     { path = "auto.enabled", page = PAGE, group = BEHAVIOR, subgroup = CHANGES, type = "bool",
       label = L["Switch outfits automatically"], default = D.auto.enabled,
-      tooltip = L["Lets outfits with a trigger equip and unequip themselves. Turning this off stops every trigger; outfits you wear by hand are unaffected."] },
+      tooltip = L["Lets outfits with a trigger equip and unequip themselves. Turning this off stops every trigger; outfits you wear by hand are unaffected. Default: on."] },
     { path = "equip.muteSounds", page = PAGE, group = BEHAVIOR, subgroup = CHANGES, type = "bool",
       label = L["Mute sounds while changing outfits"], default = D.equip.muteSounds,
       tooltip = L["Turns the game's sound effects off during an outfit change and back on after it. Default: on."] },
     { path = "equip.showErrors", page = PAGE, group = BEHAVIOR, subgroup = CHANGES, type = "bool",
       label = L["Show equip errors"], default = D.equip.showErrors,
-      tooltip = L["Prints a line in chat when an item can't be equipped during an outfit change."] },
+      tooltip = L["Prints a line in chat when an item can't be equipped during an outfit change. Default: on."] },
     { path = "equip.announceKeys", page = PAGE, group = BEHAVIOR, subgroup = CHANGES, type = "bool",
       label = L["Announce outfits worn by key binding"], default = D.equip.announceKeys,
       tooltip = L["Shows 'Outfit equipped' on screen when a key binding wears or removes an outfit. Default: on."] },
@@ -247,7 +247,7 @@ local function build(mainCategory)
         defaultsButton  = true,
         -- A page reset (options-ui-§13). Defaults never reaches a key: the game keeps them, not the
         -- profile (options-ui-§20).
-        defaultsTooltip = L["Restore every General setting on this profile to its addon default: Master controls, Behavior, Window and the skin."]
+        defaultsTooltip = L["Restore every General setting on this profile to its default: Master controls, Behavior, Window and the skin."]
             .. " " .. H.KEYBINDS_UNCHANGED,
     })
     ctx.panel.defaultsOnClick = function() H.RestoreDefaults(PAGE, ctx) end

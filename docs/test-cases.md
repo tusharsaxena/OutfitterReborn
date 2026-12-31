@@ -273,7 +273,7 @@ Total.
 - schema: a trigger flag written on an outfit with no trigger leaves no trigger table (design §3.3)
 - schema: an outfit batch is all or nothing and forwards through NS.Schema.SetMany
 
-### test_settings.lua (21)
+### test_settings.lua (22)
 
 - settings: the parent category registers eagerly and every page body renders quietly
 - settings: the pages register General first, then Outfit Bar, Outfit Window, and Profiles last
@@ -284,6 +284,7 @@ Total.
 - settings: General's strip draws Behavior's Tooltips before Outfit changes, each heading once
 - settings: the flyout and tooltip rows react through their modules
 - settings: Delete all outfits closes Behavior with no heading and asks through the popup
+- settings: every drawn row's tooltip says its real default, before its fixed endings
 - settings: the Outfit Bar page's tabs and rows, the position and folded rows never drawn
 - settings: the Outfit Bar page's strip puts Worn outfit highlight under Icons > Size and highlight
 - settings: the Outfit Bar page's Reset position writes the Master button's path, bar.position's default
@@ -2200,7 +2201,7 @@ Total.
 | test_surface_parity.lua | 31 |
 | test_perf_harness.lua | 19 |
 | test_schema.lua | 25 |
-| test_settings.lua | 21 |
+| test_settings.lua | 22 |
 | test_slash.lua | 50 |
 | test_launcher.lua | 13 |
 | test_keybinds.lua | 22 |
@@ -2282,4 +2283,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1896** |
+| **Total** | **1897** |

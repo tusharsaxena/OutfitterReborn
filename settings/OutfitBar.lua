@@ -51,7 +51,7 @@ end
 local function borderColorFollow(prefix, d)
     return { path = prefix .. "borderColorFromSkin", type = "bool", startsLine = true,
              label = L["Use the skin's color"], default = d.borderColorFromSkin,
-             tooltip = L["Draw this border in the skin's color. The Border color swatch is not read while this is on, and Use class color comes first."] }
+             tooltip = L["Draw this border in the skin's color. The Border color swatch is not read while this is on, and Use class color comes first. Default: on."] }
 end
 
 -- ── bar.position ────────────────────────────────────────────────────────────────────────────────
@@ -103,7 +103,7 @@ NS.RegisterSchemaRows({
     -- Leads the block (options-ui-§16).
     { path = "bar.shown", page = PAGE, group = GENERAL, type = "bool",
       label = L["Show outfit bar"], default = DB.shown,
-      tooltip = L["Shows a bar of outfit buttons you can click to wear or remove an outfit."] },
+      tooltip = L["Shows a bar of outfit buttons you can click to wear or remove an outfit. Default: off."] },
     { path = "bar.combatAlpha", page = PAGE, group = GENERAL, type = "number", isPercent = true,
       min = 0, max = 1, step = 0.05, label = L["Opacity in combat (%)"], default = DB.combatAlpha,
       tooltip = L["Opacity of the outfit bar in combat. To hide it in combat instead, set General visibility on the General page > Master controls. Default: 100%. Multiplied by Master opacity on the General page > Master controls."] },
@@ -135,7 +135,7 @@ NS.RegisterSchemaRows({
     { path = "bar.layout.mode", page = PAGE, group = LAYOUT, type = "string",
       values = MODES, sorting = { "grouped", "collapsed" },
       label = L["Grouping"], default = DB.layout.mode,
-      tooltip = L["Grouped: one row of icons per category (one column in the vertical layout), each under its label. Collapsed: every outfit the bar shows in a single group with no labels, and the Labels tab's rows are hidden."] },
+      tooltip = L["Grouped: one row of icons per category (one column in the vertical layout), each under its label. Collapsed: every outfit the bar shows in a single group with no labels, and the Labels tab's rows are hidden. Default: Grouped."] },
     { path = "bar.vertical", page = PAGE, group = LAYOUT, type = "bool",
       label = L["Vertical layout"], default = DB.vertical,
       tooltip = L["Draws each category as a column instead of a row. With Grouping at Collapsed, the single group is a column. Default: off."] },
@@ -152,7 +152,7 @@ NS.RegisterSchemaRows({
       tooltip = L["Which way the bar grows when it gets taller. Automatic grows away from the screen edge it is nearest. Default: Automatic."] },
     { path = "bar.layout.padding", page = PAGE, group = LAYOUT, type = "number", min = 0, max = 20, step = 1,
       startsLine = true, label = L["Padding (px)"], default = DB.layout.padding,
-      tooltip = L["Space between the icons and the bar's edge, in pixels."] },
+      tooltip = L["Space between the icons and the bar's edge, in pixels. Default: 8 px."] },
     { path = "bar.layout.spacing", page = PAGE, group = LAYOUT, type = "number", min = 0, max = 20, step = 1,
       label = L["Spacing (px)"], default = DB.layout.spacing,
       tooltip = L["Gap between two icons, and between two rows or columns, in pixels. Default: 4 px."] },
@@ -167,12 +167,12 @@ NS.RegisterSchemaRows({
 NS.RegisterSchemaRows({
     { path = "bar.icons.size", page = PAGE, group = ICONS, subgroup = SIZE_HIGHLIGHT, type = "number",
       min = 16, max = 64, step = 1, label = L["Icon size (px)"], default = DB.icons.size,
-      tooltip = L["The width and height of each outfit icon, in pixels."] },
+      tooltip = L["The width and height of each outfit icon, in pixels. Default: 32 px."] },
     { path = "bar.worn.style", page = PAGE, group = ICONS, subgroup = SIZE_HIGHLIGHT, type = "string",
       values = { mark = L["Corner mark"], border = L["Border"], both = L["Mark and border"], none = L["None"] },
       sorting = { "both", "mark", "border", "none" },
       label = L["Worn outfit highlight"], default = DB.worn.style,
-      tooltip = L["How the bar marks an outfit you are wearing: a check mark in its corner, a border in the skin's highlight color, both, or nothing."] },
+      tooltip = L["How the bar marks an outfit you are wearing: a check mark in its corner, a border in the skin's highlight color, both, or nothing. Default: Mark and border."] },
 })
 registerComposed(H.BorderGroup({
     prefix = "bar.icons.", page = PAGE, group = ICONS, subgroup = L["Border"], order = 100, show = true,
@@ -198,7 +198,7 @@ NS.RegisterSchemaRows({
       text = L["Category labels are drawn only while Grouping is Grouped (Outfit Bar > Layout)."] },
     { path = "bar.labels.show", page = PAGE, group = LABELS, type = "bool", shownWhen = GROUPED,
       label = L["Show category labels"], default = DB.labels.show,
-      tooltip = L["Names each row of the bar: Complete outfits, Accessories."] },
+      tooltip = L["Names each row of the bar: Complete outfits, Accessories. Default: on."] },
 })
 do
     local d = DB.labels
@@ -211,10 +211,10 @@ do
         extra = {
             { path = "bar.labels.fontColorFromSkin", type = "bool", startsLine = true,
               label = L["Use the skin's color"], default = d.fontColorFromSkin,
-              tooltip = L["Draw the labels in the skin's HUD label color. The Font color swatch is not read while this is on, and Use class color comes first. Needs Show category labels."] },
+              tooltip = L["Draw the labels in the skin's HUD label color. The Font color swatch is not read while this is on, and Use class color comes first. Default: on. Needs Show category labels."] },
             { path = "bar.labels.fontShadowFromSkin", type = "bool",
               label = L["Use the skin's shadow"], default = d.fontShadowFromSkin,
-              tooltip = L["Draw the labels with the skin's shadow. Font shadow is not read while this is on. Needs Show category labels."] },
+              tooltip = L["Draw the labels with the skin's shadow. Font shadow is not read while this is on. Default: on. Needs Show category labels."] },
         },
     })
     for _, row in ipairs(rows) do
@@ -253,13 +253,13 @@ registerComposed(H.ColorPair({
     extra = { {
         path = "bar.bgFromSkin", type = "bool", startsLine = true, label = L["Use the skin's background"],
         default = DB.bgFromSkin,
-        tooltip = L["Draw the bar as a window of the skin: its background, border and header band. While this is on the Background color rows and the border's style, thickness and color are not read; Show border still hides the edge, except under a skin whose own border style Use the skin's border follows."],
+        tooltip = L["Draw the bar as a window of the skin: its background, border and header band. While this is on the Background color rows and the border's style, thickness and color are not read; Show border still hides the edge, except under a skin whose own border style Use the skin's border follows. Default: on."],
     } },
 }))
 registerComposed(H.BorderGroup({
     prefix = "bar.frame.", page = PAGE, group = FRAME, subgroup = L["Border"], order = 200, show = true,
     fromSkin = "bar", classColor = PLAYER_CLASS, defaults = DB.frame,
-    tooltips = { borderShow = L["Draw a border around the bar. While Use the skin's border is on under a skin with a border style of its own, the border is the skin's, so this switch is dimmed and not read; under a skin with no border style it stays yours, and turning Use the skin's border off makes it yours in every skin."] },
+    tooltips = { borderShow = L["Draw a border around the bar. While Use the skin's border is on under a skin with a border style of its own, the border is the skin's, so this switch is dimmed and not read; under a skin with no border style it stays yours, and turning Use the skin's border off makes it yours in every skin. Default: on."] },
     extra = { borderColorFollow("bar.frame.", DB.frame) },
 }))
 
@@ -268,7 +268,7 @@ NS.BAR_PAGE = {
     key             = PAGE,
     title           = L["Outfit Bar"],
     panelName       = "OutfitterRebornBarPanel",
-    defaultsTooltip = L["Restore every Outfit Bar setting to its default. The bar's position is reset too."],
+    defaultsTooltip = L["Restore every Outfit Bar setting on this profile to its default: whether it shows, its place, layout, icons, labels and frame."],
     -- Reset position after the General tab's rows: the Master button's twin, the same row's default.
     afterGroup      = { [GENERAL] = function(ctx)
         return H.InlineButtonPair(ctx, {

@@ -197,6 +197,36 @@ test("settings: Delete all outfits closes Behavior with no heading and asks thro
     T.mocks.StaticPopup_Hide("OUTFITTERREBORN_DELETE_ALL")
 end)
 
+test("settings: every drawn row's tooltip says its real default, before its fixed endings", function()
+    -- options-ui-§32 (settings review 2026-12-30, D-7). The library adds the sentence to a row it
+    -- composes; this addon types its own. Its words come from the row's default, so they are the measure.
+    local inst = T.load()
+    local lib, typed = inst.mocks.LibStub("LibKa0s-Options-1.0"), 0
+    for _, page in ipairs({ "general", "bar", "window" }) do
+        for _, r in ipairs(inst.NS.SchemaForPage(page)) do
+            local icon = r.path == "outfits.defaultIcon"   -- drawn by the List tab's icon chooser
+            if r.tooltip and r.type ~= "color" and (icon or not r.skipRender) then
+                -- An icon's number means nothing to a player.
+                local want = icon and "Default: a chest armor icon." or lib.__defaultSentence(r)
+                local body = lib.__withDefault(r, r.tooltip)
+                -- red under: a tooltip with no default, or one that does not match defaults/Profile.lua.
+                local at, stop = body:find(want, 1, true)
+                assertTrue(at ~= nil, r.path .. " does not say " .. want)
+                assertNil(body:find("Default: ", stop, true), r.path .. " says it twice")
+                if r.tooltip:find("Default: ", 1, true) then
+                    typed = typed + 1
+                    local rest = body:sub(stop + 1)
+                    -- red under: the sentence typed after a "Needs ..." or "Multiplied by ..." ending.
+                    assertTrue(rest == "" or rest:find("^ Needs ") ~= nil or rest:find("^ Multiplied by ") ~= nil,
+                        r.path .. ": text after the default: " .. rest)
+                end
+            end
+        end
+    end
+    -- The review's 35 rows and D-1's two.
+    assertEqual(typed, 37)
+end)
+
 -- ── Outfit Bar (design §4.2) ──────────────────────────────────────────────────────────────────
 
 test("settings: the Outfit Bar page's tabs and rows, the position and folded rows never drawn", function()
@@ -279,7 +309,7 @@ test("settings: the Outfit Bar page's tabs and rows, the position and folded row
     assertEqual(NS.BAR_PAGE.title, "Outfit Bar")
     assertEqual(NS.BAR_PAGE.panelName, "OutfitterRebornBarPanel")
     assertEqual(NS.BAR_PAGE.defaultsTooltip,
-        "Restore every Outfit Bar setting to its default. The bar's position is reset too.")
+        "Restore every Outfit Bar setting on this profile to its default: whether it shows, its place, layout, icons, labels and frame.")
 end)
 
 test("settings: the Outfit Bar page's strip puts Worn outfit highlight under Icons > Size and highlight", function()

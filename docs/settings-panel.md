@@ -18,6 +18,10 @@ there is no LoadOnDemand split (H21; the comment is in `settings/OptionsSetup.lu
 | Outfit Window | The character sheet's button and slot check boxes, and the window's gap from the sheet, scale and opacity; the sheet's item flyout (its sort and worn-item filter, and the flyout arrows); which item sections the list shows and which marks an outfit row draws |
 | Profiles | AceDB profiles: settings only; outfits belong to each character |
 
+Every row's tooltip says its default (options-ui-§32). The library adds the sentence to the rows it
+composes; this addon's own rows carry it in their locale string, before a *Needs ...* or *Multiplied by
+...* ending, and `tests/test_settings.lua` holds each one to the row's real default.
+
 ## Landing page
 
 The parent category (`OutfitterRebornMainPanel`), built from `NS.LANDING` (`settings/General.lua`):
@@ -219,8 +223,7 @@ its own get/set are its storage.
 docked outfit window and the sheet surfaces it brings. The Master controls govern the bar only, so
 the window has a scale and an opacity of its own here (settings review 2026-12-30, D-1), which Master
 scale and Master opacity never multiply, and no lock: it follows the sheet.
-The Defaults tooltip says it resets every Outfit Window setting, the item flyout's sorting
-included. Tabs in declaration order:
+The Defaults tooltip lists what it resets, as every page's does (options-ui-§33). Tabs in declaration order:
 
 ### Character sheet
 

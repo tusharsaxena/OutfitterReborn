@@ -55,10 +55,10 @@ local FLYOUTS = L["Item flyouts"]
 NS.RegisterSchemaRows({
     { path = "window.sheetButton", page = PAGE, group = SHEET, subgroup = DOCKED, type = "bool",
       label = L["Show the button on the character sheet"], default = D.sheetButton,
-      tooltip = L["Shows the button beside the Equipment Manager tab that opens and closes the outfit window. With it off, open the window from the minimap button, a key binding or /or show."] },
+      tooltip = L["Shows the button beside the Equipment Manager tab that opens and closes the outfit window. With it off, open the window from the minimap button, a key binding or /or show. Default: on."] },
     { path = "window.slotBoxes", page = PAGE, group = SHEET, subgroup = DOCKED, type = "bool",
       label = L["Show slot check boxes"], default = D.slotBoxes,
-      tooltip = L["While an outfit is selected in the window, puts a check box on each character-sheet slot to choose which slots the outfit sets. With it off, use the window's Slots: All and None buttons."] },
+      tooltip = L["While an outfit is selected in the window, puts a check box on each character-sheet slot to choose which slots the outfit sets. With it off, use the window's Slots: All and None buttons. Default: on."] },
     { path = "window.dockGap", page = PAGE, group = SHEET, subgroup = DOCKED, type = "number",
       min = 0, max = 40, step = 1,
       startsLine = true, label = L["Window spacing (px)"], default = D.dockGap,
@@ -90,26 +90,26 @@ local ROWS = L["Outfit rows"]
 NS.RegisterSchemaRows({
     { path = "window.sections.unused", page = PAGE, group = LIST, subgroup = SECTIONS, type = "bool",
       label = L["Show Odds 'n ends"], default = D.sections.unused,
-      tooltip = L["Lists the soulbound items none of your outfits uses, under the outfits."] },
+      tooltip = L["Lists the soulbound items none of your outfits uses, under the outfits. Default: on."] },
     { path = "window.sections.warbound", page = PAGE, group = LIST, subgroup = SECTIONS, type = "bool",
       label = L["Show Warbound until equipped"], default = D.sections.warbound,
-      tooltip = L["Lists the warbound items that become soulbound once equipped, under the outfits."] },
+      tooltip = L["Lists the warbound items that become soulbound once equipped, under the outfits. Default: on."] },
     { path = "window.sections.boe", page = PAGE, group = LIST, subgroup = SECTIONS, type = "bool",
       label = L["Show Unopened"], default = D.sections.boe,
-      tooltip = L["Lists the items still in their original Binds on Equip state, under the outfits."] },
+      tooltip = L["Lists the items still in their original Binds on Equip state, under the outfits. Default: on."] },
     { path = "window.marks.em", page = PAGE, group = LIST, subgroup = ROWS, type = "bool",
       label = L["Show the Equipment Manager mark"], default = D.marks.em,
-      tooltip = L["Shows the Equipment Manager's icon on each outfit row: full when the outfit is stored there, dimmed when it is not."] },
+      tooltip = L["Shows the Equipment Manager's icon on each outfit row: full when the outfit is stored there, dimmed when it is not. Default: on."] },
     { path = "window.marks.trigger", page = PAGE, group = LIST, subgroup = ROWS, type = "bool",
       label = L["Show the automation mark"], default = D.marks.trigger,
-      tooltip = L["Shows a lightning mark on each outfit that has a trigger, dimmed while the trigger or automatic outfit changes are off."] },
+      tooltip = L["Shows a lightning mark on each outfit that has a trigger, dimmed while the trigger or automatic outfit changes are off. Default: on."] },
 })
 
 -- ── The default outfit icon ── (IC-OR) closes the List tab, under the Outfit rows heading.
 NS.RegisterSchemaRows({
     { path = DEFAULT_ICON_PATH, page = PAGE, group = LIST, subgroup = ROWS, type = "number", skipRender = true,
       label = L["Default outfit icon"], default = NS.defaults.profile.outfits.defaultIcon, validate = NS.Glyph.ValidFileId,
-      tooltip = L["The icon an outfit with no icon of its own shows: on its row in the window, on the outfit bar and on the Outfits data broker. The character sheet's button shows it too."] },
+      tooltip = L["The icon an outfit with no icon of its own shows: on its row in the window, on the outfit bar and on the Outfits data broker. The character sheet's button shows it too. Default: a chest armor icon."] },
 })
 
 --- The List tab's closing act: the library's icon chooser row over `outfits.defaultIcon`.
@@ -137,7 +137,7 @@ NS.WINDOW_PAGE = {
     key             = PAGE,
     title           = L["Outfit Window"],
     panelName       = "OutfitterRebornWindowPanel",
-    defaultsTooltip = L["Restore every Outfit Window setting to its default, the item flyout's sorting included."],
+    defaultsTooltip = L["Restore every Outfit Window setting on this profile to its default: the sheet button, slot check boxes, the window's size and opacity, item flyouts, what the list shows and the default outfit icon."],
     afterGroup      = { [LIST] = afterList },
 }
 

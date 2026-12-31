@@ -80,7 +80,7 @@ test("window settings: the page holds the window's rows on two tabs, each with a
     assertEqual(NS.WINDOW_PAGE.title, "Outfit Window")
     assertEqual(NS.WINDOW_PAGE.panelName, "OutfitterRebornWindowPanel")
     assertEqual(NS.WINDOW_PAGE.defaultsTooltip,
-        "Restore every Outfit Window setting to its default, the item flyout's sorting included.")
+        "Restore every Outfit Window setting on this profile to its default: the sheet button, slot check boxes, the window's size and opacity, item flyouts, what the list shows and the default outfit icon.")
 end)
 
 test("window settings: Character sheet draws Outfit window, then Item flyouts with both flyout switches", function()
