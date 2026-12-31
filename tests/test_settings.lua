@@ -125,9 +125,19 @@ test("settings: Behavior holds the item tooltips, then the outfit changes", func
     assertEqual(NS.FindSchemaRow("tooltip.usedBy").label, "Show which outfits use an item")
     assertEqual(NS.FindSchemaRow("tooltip.compare").label, "Compare items with your outfits")
     assertEqual(NS.FindSchemaRow("auto.enabled").label, "Switch outfits automatically")
-    assertEqual(NS.FindSchemaRow("equip.muteSounds").label, "Mute sound effects while changing outfits")
+    assertEqual(NS.FindSchemaRow("equip.muteSounds").label, "Mute sounds while changing outfits")
     assertEqual(NS.FindSchemaRow("equip.showErrors").label, "Show equip errors")
-    assertEqual(NS.FindSchemaRow("equip.announceKeys").label, "Announce outfit changes from key bindings")
+    assertEqual(NS.FindSchemaRow("equip.announceKeys").label, "Announce outfits worn by key binding")
+    -- options-ui-§35: a label is 40 characters at most, and §32: a tooltip says what really happens
+    -- (settings review 2026-12-30, D-3).
+    -- red under: the two 41-character labels, or the old tooltips.
+    for _, path in ipairs({ "equip.muteSounds", "equip.announceKeys" }) do
+        assertTrue(#NS.FindSchemaRow(path).label <= 40, path .. ": a label over 40 characters")
+    end
+    assertEqual(NS.FindSchemaRow("equip.muteSounds").tooltip,
+        "Turns the game's sound effects off during an outfit change and back on after it. Default: on.")
+    assertTrue(NS.FindSchemaRow("tooltip.compare").tooltip:find("While you hold the item comparison key", 1, true) == 1,
+        "the compare tooltip leaves out the key")
     assertTrue(NS.FindSchemaRow("auto.enabled").tooltip:find("Turning this off stops every trigger", 1, true) ~= nil)
     -- The binder's SETTINGS_CHANGED handler is auto.enabled's one route (design §6.9).
     -- red under: an onChange on the auto.enabled row.

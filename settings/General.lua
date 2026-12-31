@@ -118,7 +118,7 @@ NS.RegisterSchemaRows({
       onChange = function() NS.Tooltips.Refresh() end },
     { path = "tooltip.compare", page = PAGE, group = BEHAVIOR, subgroup = TOOLTIPS, type = "bool",
       label = L["Compare items with your outfits"], default = D.tooltip.compare,
-      tooltip = L["Shows the items your outfits wear in that slot beside an item's tooltip."],
+      tooltip = L["While you hold the item comparison key, shows the items your outfits wear in that slot beside an item's tooltip: up to five, of uncommon quality or better. Default: on."],
       onChange = function() NS.Compare.Refresh() end },
     -- No onChange: the trigger binder's SETTINGS_CHANGED handler is this row's one route, so the panel,
     -- `/or auto`, the key bindings and a profile change all reach SetActive the same way (design §6.9).
@@ -126,14 +126,14 @@ NS.RegisterSchemaRows({
       label = L["Switch outfits automatically"], default = D.auto.enabled,
       tooltip = L["Lets outfits with a trigger equip and unequip themselves. Turning this off stops every trigger; outfits you wear by hand are unaffected."] },
     { path = "equip.muteSounds", page = PAGE, group = BEHAVIOR, subgroup = CHANGES, type = "bool",
-      label = L["Mute sound effects while changing outfits"], default = D.equip.muteSounds,
-      tooltip = L["Silences the equip sounds during a swap and restores them afterwards."] },
+      label = L["Mute sounds while changing outfits"], default = D.equip.muteSounds,
+      tooltip = L["Turns the game's sound effects off during an outfit change and back on after it. Default: on."] },
     { path = "equip.showErrors", page = PAGE, group = BEHAVIOR, subgroup = CHANGES, type = "bool",
       label = L["Show equip errors"], default = D.equip.showErrors,
       tooltip = L["Prints a line in chat when an item can't be equipped during an outfit change."] },
     { path = "equip.announceKeys", page = PAGE, group = BEHAVIOR, subgroup = CHANGES, type = "bool",
-      label = L["Announce outfit changes from key bindings"], default = D.equip.announceKeys,
-      tooltip = L["Shows 'Outfit equipped' on screen when a key binding wears or removes an outfit."] },
+      label = L["Announce outfits worn by key binding"], default = D.equip.announceKeys,
+      tooltip = L["Shows 'Outfit equipped' on screen when a key binding wears or removes an outfit. Default: on."] },
 })
 
 --- Behavior's closing act (design §3.6): an act on the tab's whole subject, every outfit on the

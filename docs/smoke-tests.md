@@ -1264,6 +1264,7 @@ marks a step passed. The Result column is the owner's to fill.
 |---|---|---|---|
 | SET-OR-1 (D-1, both clients) | Open the character sheet and the outfit window without touching any setting. Then Settings > Outfit Window > Character sheet: move *Outfit window scale* to 0.5, 2 and back to 1.25. Set it to 1.5 in a fight, then leave the fight | Before any change the window looks exactly as before. It resizes at once and stays flush with the sheet's edge and top at every size. The change made in the fight shows when the window comes back after it. The label reads on one line. No Lua error | |
 | SET-OR-2 (D-1, both clients) | Same tab: lower *Outfit window opacity* to 20%, close and open the window, click an outfit in it, then put it back to 100%. With the sheet closed, `/or test` at another scale | The window turns see-through at once, opens by fading in to that level, and its rows still take clicks. At 100% it is solid as before. The test window stands centered at its new size. The outfit bar never changes. No Lua error | |
+| SET-OR-3 (D-3, both clients) | Settings > General > Behavior: read *Mute sounds while changing outfits* and *Announce outfits worn by key binding*, and hover both and *Compare items with your outfits* | Each label reads on one line. The mute tooltip says it turns the game's sound effects off during a change; the compare tooltip names the comparison key and the limit of five. Both switches still do what they did | |
 
 ## Release load check
 

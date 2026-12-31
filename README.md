@@ -98,7 +98,7 @@ Everything else is on the addon's page under Settings → AddOns, which `/or` (o
 - Taking an outfit off gives you back what the outfits under it want, so leaving a battleground or dropping out of bear form returns the gear you had before. The stack is saved, so a `/reload` keeps it.
 - A trigger watches for one thing, such as a mount, a buff, a druid form, a spec, a zone or a cast of your fishing line. When that starts it puts its outfit on, and when it stops it takes the outfit off again. Most triggers only take off an outfit they put on themselves, so gear you chose by hand stays put.
 - Battlegrounds and arenas are recognized by their map, not their name, so they work in any language, including the maps Blizzard reissued under a second ID. There is a general Battleground trigger and an Arena trigger, plus one for each map, and the map's own outfit goes on over the general one.
-- A change waits for a moment when the game allows it. You can't swap most gear in combat, so a change asked for in combat, or while you're casting or dead, happens as soon as you're free. The equip sounds are muted during a change unless you turn off *Mute sound effects while changing outfits*.
+- A change waits for a moment when the game allows it. You can't swap most gear in combat, so a change asked for in combat, or while you're casting or dead, happens as soon as you're free. The game's sound effects are muted during a change unless you turn off *Mute sounds while changing outfits*.
 - If something goes wrong partway through a change, the error goes to the debug console and the next change still happens. A trigger that fails says so in chat and stays off until you reload.
 
 ## FAQ

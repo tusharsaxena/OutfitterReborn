@@ -57,9 +57,9 @@ rows, so the reset's session sweep reaches them (design §3.6).
 | Tooltips | `tooltip.usedBy` | `true` | Show which outfits use an item |
 | Tooltips | `tooltip.compare` | `true` | Compare items with your outfits |
 | Outfit changes | `auto.enabled` | `true` | Switch outfits automatically |
-| Outfit changes | `equip.muteSounds` | `true` | Mute sound effects while changing outfits |
+| Outfit changes | `equip.muteSounds` | `true` | Mute sounds while changing outfits |
 | Outfit changes | `equip.showErrors` | `true` | Show equip errors |
-| Outfit changes | `equip.announceKeys` | `true` | Announce outfit changes from key bindings |
+| Outfit changes | `equip.announceKeys` | `true` | Announce outfits worn by key binding |
 | *(last, no heading)* | act | button | Delete all outfits… (`NS.Popups.ShowDeleteAll("settings")`; an accept after combat starts is refused through `O.RefuseInCombat`, while `/or deleteall` keeps its own combat line) |
 
 The tooltip reactions are `NS.Tooltips.Refresh()` and `NS.Compare.Refresh()`; the hook bodies read
