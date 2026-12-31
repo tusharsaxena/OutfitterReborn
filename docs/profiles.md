@@ -32,8 +32,7 @@ and character.
 `OnProfileChanged`, `OnProfileCopied` and `OnProfileReset` all run `NS.OnProfileChanged`
 (`core/Database.lua`), in this order:
 
-1. Forget unsaved text in the settings page's text boxes (the library's `DropSaveDrafts`), hide the
-   first-run skin picker, then apply the new profile's skin.
+1. Hide the first-run skin picker, then apply the new profile's skin.
 2. Re-take the enabled hold (`NS.SyncEnabledHold`), so a profile with the addon disabled stands it
    down.
 3. Show the skin picker if the profile has never seen it.

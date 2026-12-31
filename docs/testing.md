@@ -163,7 +163,7 @@ has no row here, or a row leaves its §9.3 group or order.
 
 | Suite | What it covers |
 |---|---|
-| `test_database` | The store: the migration stamp, a raising step, the profile and char walks, no `gOutfitter_*` reader, both `resolveRoot` functions; a profile switch, copy or reset drops the settings page's unsaved text |
+| `test_database` | The store: the migration stamp, a raising step, the profile and char walks, no `gOutfitter_*` reader, both `resolveRoot` functions |
 | `test_schema` | The settings rows, the write seam, its forward to the outfit instance, the reset's reach |
 | `test_settings` | Page registration and order, the General tabs, Master controls, each page's strip (its tabs and subsection runs: Behavior's Tooltips before Outfit changes, Outfit Bar's General first and its Icons > Size and highlight), every drawn row's default in its tooltip, the reset wording, the landing page |
 | `test_reset` | Reset all keeps the character's outfits and the profile list; Delete all outfits re-seeds after the accept; switch and copy keep outfits |

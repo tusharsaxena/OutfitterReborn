@@ -40,9 +40,6 @@ function NS.OnProfileChanged(event, _db, key)
     if NS.Debug then
         NS.Debug("Set", PROFILE_LINE[event] or "profile '%s'", key or (NS.db and NS.db:GetCurrentProfile()) or "?")
     end
-    -- Unsaved text in a settings text box belongs to the profile it was typed under (LibKa0s v1.151.0,
-    -- Options minor 44): all of it goes.
-    if NS.Helpers and NS.Helpers.DropSaveDrafts then NS.Helpers.DropSaveDrafts() end
     -- The first-run skin picker goes down first, then the new profile's skin (core/SkinSetup.lua).
     if NS.HideSkinPicker then NS.HideSkinPicker() end
     if NS.ApplySkinChoice then NS.ApplySkinChoice() end
