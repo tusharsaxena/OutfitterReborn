@@ -88,8 +88,6 @@ local Perf = NS.Perf
 local MAX_ROWS = 2                      -- one per category
 local BAR_FADE = 0.5                    -- StartFrameFades (OutfitterBar.lua:236-248)
 
-Bar.BAR_FADE = BAR_FADE
-
 --- The direction a bar saved at each corner grows in: the sign of x, then of y.
 local QUADRANT = {
     TOPLEFT = { 1, -1 }, TOPRIGHT = { -1, -1 }, BOTTOMLEFT = { 1, 1 }, BOTTOMRIGHT = { -1, 1 },
