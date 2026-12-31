@@ -72,8 +72,6 @@ local TITLE_H_FALLBACK = 30                             -- Ka0s Default's title.
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local SOLID = "Solid"
 
-Bar.CONTROL = CONTROL
-
 local function num(v, fallback) return NS.Secrets.UnsecretNumber(v, fallback) end
 local function setting(path) return NS.GetSetting(path) end
 local function locked() return setting("locked") == true end
