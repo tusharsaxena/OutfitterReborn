@@ -1261,8 +1261,8 @@
       "recommendation": "yes: a small fix with a test, in test mode only",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1277,8 +1277,8 @@
       "recommendation": "Yes: no addon file and no test reads it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1293,8 +1293,8 @@
       "recommendation": "Yes: no addon file and no test reads it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1309,8 +1309,8 @@
       "recommendation": "Yes: no addon file and no test reads it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1325,8 +1325,8 @@
       "recommendation": "Yes: no addon file and no test reads it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1341,8 +1341,8 @@
       "recommendation": "Yes: no addon file and no test reads it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1357,8 +1357,8 @@
       "recommendation": "Yes: no addon file and no test reads it.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     },
     {
@@ -1373,8 +1373,8 @@
       "recommendation": "Yes: replace '14' with '15' in those four comments.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2026-12-31",
       "applied": false
     }
   ],
