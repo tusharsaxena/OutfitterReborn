@@ -1392,6 +1392,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "DEBUG:missing:modules/Dialog_Outfit.lua:Done",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "Write a debug line when an outfit can't be made or renamed, with the reason (DC-1)?",
+      "evidence": "modules/Dialog_Outfit.lua:191",
+      "before": "Nothing in the log. The dialog shows the reason (a name in use, a name too long, no items for the stat), and an item dropped on the bar that can't be worn gets a chat line.",
+      "after": "One line each time, such as: [Outfit] new 'Healer': refused (That name is already used). Nothing changes for players.",
+      "recommendation": "Yes. The standard asks for each refusal and its reason in the log, and it is a few lines of code. It can wait for the next release: the player already sees the reason on screen.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "DEBUG:missing:modules/Triggers_CondQuest.lua:summonPet",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "Write a debug line when an outfit's companion pet is not in the journal, or there is no ammo to list (DC-2)?",
+      "evidence": "modules/Triggers_CondQuest.lua:94",
+      "before": "Chat only: 'Couldn't find that pet' and, on WoW Forever, 'No ammo in your bags' (modules/QuickSlots_Ammo.lua:378).",
+      "after": "One line each: [Pet] not summoned for 'Riding': no such pet in the journal, and [Dock] ammo refused (none to list). Nothing changes for players.",
+      "recommendation": "Yes, together with DC-1. It can wait for the next release: chat already gives the reason.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
