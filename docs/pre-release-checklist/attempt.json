@@ -1248,6 +1248,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": false
+    },
+    {
+      "id": "SIM:2026-12-31:TS-2",
+      "asked_by": "sim",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "In test mode, should the outfit bar move aside when you change Outfit window scale, so that the window does not cover it?",
+      "evidence": "docs/test-sim/2026-12-31/03_FIX_LIST.md:23",
+      "before": "The bar's place beside the window is worked out once, when test mode starts. Raise the scale after that with the character sheet closed, and the window grows over the bar: by about 90 px from the default 1.25 to 2. Dragging either one, or turning test mode off and on, clears it.",
+      "after": "The bar moves to just left of the window at its new size. If you have dragged either one, the bar stays where it is.",
+      "recommendation": "yes: a small fix with a test, in test mode only",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

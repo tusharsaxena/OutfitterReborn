@@ -266,3 +266,33 @@ test("test place: a swap of the held state leaves a dragged window and a dragged
     M.__fireTimers()
     assertTrue(bar:IsShown() and w:IsShown(), "the held state left a closed surface hidden")
 end)
+
+test("test place: the test window takes Outfit window scale and opacity, and the bar starts beside it", function()
+    -- docs/test-sim/2026-12-31 TS-1: the two rows of the settings review (D-1), in test mode.
+    local NS, M = scene({ realScale = true })
+    NS.SetByPath("window.scale", 2)
+    NS.SetByPath("window.opacity", 0.4)
+    NS.Preview.Start()
+    M.__fireTimers()
+    local w = win(M)
+    local width, height = NS.Window.Size()
+    local x = (SCREEN_W - width * 2) / 2
+    -- red under: an alone spot that centers the window's unscaled size
+    assertTrue(pointIs(M, lastPoint(w), x, (SCREEN_H + height * 2) / 2), "the window at scale 2 is not centered")
+    -- red under: a test-mode bar placed for the default scale (the larger window covers it)
+    local bar = NS.Bar.Frame()
+    local p = lastPoint(bar)
+    assertEqual(p[1], "TOPRIGHT")
+    assertEqual(p[4], x - GAP - SCREEN_W, "the bar is not just left of the larger window")
+    -- red under: a dock fader with no `alpha`, or a test window that skips Window.ApplyOpacity
+    local W = M.LibStub("LibKa0s-Widgets-1.0")
+    W.FadeFinish()
+    assertEqual(W.FaderOf(w):RestingAlpha(), 0.4)
+    assertEqual(w:GetAlpha(), 0.4)
+    -- A change while the test window stands alone centers it again at its new size.
+    NS.SetByPath("window.scale", 0.5)
+    -- red under: a scale written with no Attach
+    assertTrue(pointIs(M, lastPoint(w), (SCREEN_W - width * 0.5) / 2, (SCREEN_H + height * 0.5) / 2),
+        "the window was not centered again")
+    assertTrue(NS.Preview.IsActive() and w:IsShown(), "the change ended the session")
+end)
