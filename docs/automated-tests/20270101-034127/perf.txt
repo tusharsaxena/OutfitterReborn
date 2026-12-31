@@ -1,0 +1,51 @@
+budget: windowFirstOpen open ok ms=11.354/100 bytes=2856643/2902900 api=1353/1373 rows=14/14 bagReads=80/81 builds=1/1 frames=125/127
+budget: windowScroll transition ok ms=0.570/32 bytes=37400/38200 api=140/142 rows=14/14 bagReads=0/0 builds=0/0 frames=0/0
+budget: windowSelect transition ok ms=2.771/32 bytes=860231/875400 api=405/413 rows=14/14 bagReads=0/0 builds=0/0 frames=37/37
+budget: windowFold transition ok ms=0.555/32 bytes=67457/68900 api=137/139 rows=14/14 bagReads=0/0 builds=1/1 frames=0/0
+budget: windowDirtyInventory repaint ok ms=5.333/32 bytes=117721/120100 api=233/237 rows=14/14 bagReads=0/0 builds=1/1 frames=0/0
+budget: windowReopen frame ok ms=0.581/32 bytes=68862/70300 api=145/147 rows=14/14 bagReads=0/0 builds=1/1 frames=0/0
+budget: barFirstShow open ok ms=11.914/100 bytes=7852911/8083100 api=1618/1650 rows=0/0 bagReads=0/0 builds=0/0 frames=639/651
+budget: barRender frame ok ms=1.222/32 bytes=115381/117700 api=68/69 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0
+budget: testModeStart transition ok ms=0.492/32 bytes=40940/41800 api=118/120 rows=14/14 bagReads=0/0 builds=1/1 frames=1/1
+budget: testModeStop transition ok ms=1.470/32 bytes=135863/138600 api=279/284 rows=28/28 bagReads=0/0 builds=2/2 frames=0/0
+budget: outfitMenuFirstOpen open ok ms=1.114/100 bytes=637209/648500 api=136/138 rows=0/0 bagReads=0/0 builds=0/0 frames=20/20
+budget: outfitMenuOpen frame ok ms=0.728/32 bytes=260701/265600 api=103/105 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0
+budget: brokerHover frame ok ms=2.920/32 bytes=410088/414800 api=614/623 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0 statuses=0/0
+budget: newOutfitDialogFirstOpen open ok ms=1.432/100 bytes=440509/448300 api=127/129 rows=0/0 bagReads=0/0 builds=0/0 frames=18/18
+budget: newOutfitDialogReopen frame ok ms=0.110/32 bytes=9248/9500 api=2/2 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0
+budget: triggerDialogFirstOpen open ok ms=0.896/100 bytes=292401/297400 api=97/98 rows=0/0 bagReads=0/0 builds=0/0 frames=16/16
+budget: triggerDialogReopen frame ok ms=0.053/32 bytes=8000/8200 api=2/2 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0
+budget: rebuildDialogFirstOpen open ok ms=0.933/100 bytes=312427/317800 api=85/86 rows=0/0 bagReads=0/0 builds=0/0 frames=17/17
+budget: rebuildDialogReopen frame ok ms=0.044/32 bytes=4064/4200 api=0/0 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0
+budget: progressDialogFirstOpen open ok ms=0.541/100 bytes=165420/168800 api=53/54 rows=0/0 bagReads=0/0 builds=0/0 frames=10/10
+budget: progressDialogReopen frame ok ms=0.046/32 bytes=976/1000 api=0/0 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0
+budget: iconBrowserFirstOpen open ok ms=2.488/100 bytes=1458188/1580400 api=392/399 rows=0/0 bagReads=0/0 builds=0/0 frames=106/108
+budget: iconBrowserReopen frame ok ms=0.450/32 bytes=73624/75000 api=54/55 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0
+budget: optimizeResume step ok ms=4.505/10 bytes=45836084/46752900 api=28894/29471 rows=0/0 steps=284/289 bagReads=0/0 builds=0/0 children=28625/29197 frames=0/0
+budget: statBuild frame ok ms=3.697/32 bytes=99770/99900 api=407/412 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0 scores=93/94
+budget: testModeFull transition ok ms=1.097/32 bytes=61653/62900 api=268/273 rows=28/28 bagReads=0/0 builds=2/2 frames=0/0
+budget: testModeSwap transition ok ms=0.847/32 bytes=51268/52300 api=267/272 rows=28/28 bagReads=0/0 builds=2/2 frames=0/0
+budget: reportDiagnostics frame ok ms=3.145/32 bytes=443751/448400 api=182/182 rows=0/0 bagReads=0/0 builds=0/0 chat=2/2 frames=17/17 lines=97/97
+budget: reportList frame ok ms=0.388/32 bytes=50458/51500 api=0/0 rows=0/0 bagReads=0/0 builds=0/0 chat=91/91 frames=0/0 lines=0/0
+budget: reportZone frame ok ms=0.085/32 bytes=5983/6300 api=9/9 rows=0/0 bagReads=0/0 builds=0/0 chat=1/1 frames=0/0 lines=7/7
+budget: reportMissing frame ok ms=5.406/32 bytes=382156/389700 api=14/14 rows=0/0 bagReads=0/0 builds=0/0 chat=1/1 frames=0/0 lines=14/14
+Ka0s Outfitter Reborn — offline perf  (v2.2.0, label 'offline')
+
+scenario                    iters     ms/iter notes/iter  bytes/iter
+equipPlanCaptureOff           500     0.78239       0.00    132279.9
+equipPlanCaptureOn            500     0.80281       3.00    132279.9
+zoneFlipsCaptureOff            50     1.21436       0.00    117934.4
+zoneFlipsCaptureOn             50     1.21750     100.00    117934.4
+triggerFanoutCaptureOff       100     0.77724       0.00     61715.2
+triggerFanoutCaptureOn        100     0.80501      40.00     61715.2
+tooltipsCaptureOff             50     0.69616       0.00    138493.6
+tooltipsCaptureOn              50     0.72332     100.00    138493.6
+gaGenerationCaptureOff        200     4.28382       0.00    468132.3
+gaGenerationCaptureOn         200     4.38265       3.00    468132.3
+dockIdleCaptureOff           2000     0.00555       0.00       192.3
+dockIdleCaptureOn            2000     0.00601       2.00       192.3
+tooltipsAbsent                 50     0.67940       0.00    138493.6
+
+timings are for orientation only — compare scenarios within a run, never across machines
+wrote docs/automated-tests/20270101-034127/perf.json
+budget: 31 checks, 0 over (factor 2)
