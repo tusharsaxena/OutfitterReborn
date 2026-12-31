@@ -92,7 +92,6 @@ local BAR_FADE = 0.5                    -- StartFrameFades (OutfitterBar.lua:236
 local QUADRANT = {
     TOPLEFT = { 1, -1 }, TOPRIGHT = { -1, -1 }, BOTTOMLEFT = { 1, 1 }, BOTTOMRIGHT = { -1, 1 },
 }
-Bar.QUADRANT = QUADRANT
 
 -- The Master rows that govern the bar (options-ui-§15); every `bar.*` row does too.
 local MASTER = { scale = true, alpha = true, locked = true, visibility = true }
