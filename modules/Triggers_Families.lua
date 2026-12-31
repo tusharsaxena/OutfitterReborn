@@ -140,7 +140,6 @@ local function hsv(r, g, b)
     if h < 0 then h = h + 360 end
     return h, s, v
 end
-F.__hsv = hsv   -- test seam only
 
 -- Orange or red to the player: saturated, bright, and not green, yellow or gray.
 local function difficult(fontString)
