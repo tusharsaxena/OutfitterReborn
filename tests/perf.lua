@@ -415,6 +415,8 @@ local BUDGET_CLIENT = (os.getenv("KA0S_KIT_CLIENT") == "forever") and "forever" 
 -- its first lines only (lines 121 -> 4, api 210 -> 91, 212 -> 91); the rest comes at up to 50 lines a
 -- frame. reportZone's bytes re-pinned up (6000 -> 6300): it is now the check that first grows the
 -- console's emptied line table, which the 119 lines before it grew until now.
+-- SETTINGS D-1 (2026-12-31): `/or list` prints a line for each setting, and Outfit window scale and
+-- opacity are two more, so reportList is up two lines (chat 89 -> 91, bytes 50100 -> 51500).
 local BUDGET_CEIL = {
     retail = {
         windowFirstOpen          = { bytes = 2902900, api = 1373, rows = 14, bagReads = 81, builds = 1, frames = 127 },
@@ -441,7 +443,7 @@ local BUDGET_CEIL = {
         optimizeResume           = { bytes = 46752900, api = 29471, rows = 0, bagReads = 0, builds = 0, frames = 0, steps = 289, children = 29197 },
         statBuild                = { bytes = 99900, api = 412, rows = 0, bagReads = 0, builds = 0, frames = 0, scores = 94 },
         reportDiagnostics        = { bytes = 399200, api = 91, rows = 0, bagReads = 0, builds = 0, frames = 17, chat = 2, lines = 4 },
-        reportList               = { bytes = 50100, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 89, lines = 0 },
+        reportList               = { bytes = 51500, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 91, lines = 0 },
         reportZone               = { bytes = 6300, api = 9, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 7 },
         reportMissing            = { bytes = 389700, api = 14, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 14 },
     },
@@ -470,7 +472,7 @@ local BUDGET_CEIL = {
         optimizeResume           = { bytes = 47380900, api = 29758, rows = 0, bagReads = 0, builds = 0, frames = 0, steps = 292, children = 29478 },
         statBuild                = { bytes = 100600, api = 381, rows = 0, bagReads = 0, builds = 0, frames = 0, scores = 94 },
         reportDiagnostics        = { bytes = 396100, api = 91, rows = 0, bagReads = 0, builds = 0, frames = 17, chat = 2, lines = 4 },
-        reportList               = { bytes = 50100, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 89, lines = 0 },
+        reportList               = { bytes = 51500, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 91, lines = 0 },
         reportZone               = { bytes = 6300, api = 9, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 7 },
         reportMissing            = { bytes = 331600, api = 14, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 14 },
     },
