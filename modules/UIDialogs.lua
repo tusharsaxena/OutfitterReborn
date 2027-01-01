@@ -225,7 +225,6 @@ end
 --- Hide every dialog New built (design §7.6: host hide, stand-down, Reset all, Delete all).
 --- @param reason string
 function D.CloseAll(reason)
-    D.lastClose = reason
     for _, f in ipairs(frames) do
         -- A `keep` frame (the progress dialog) goes only with the stand-down.
         if D.IsOpen(f) and not (f.keep and reason ~= "standdown") then D.Hide(f) end

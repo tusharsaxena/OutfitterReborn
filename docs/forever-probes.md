@@ -48,8 +48,10 @@ site.
 - **Run:** inside Zul'Gurub or AQ20, then inside Molten Core, `/dump GetInstanceInfo()`. Smoke row F2-4
   (section 14).
 - **Read:** the third and fourth returns, the difficulty id and its name.
-- **Safe default:** `FOREVER_DIFFICULTY_GROUPS.raid20 = { 148 }` and `raid40 = { 9 }` in
-  `defaults/TriggerData.lua`. A wrong id leaves that difficulty toggle unmatched.
+- **Safe default:** `FOREVER_DIFFICULTY_GROUPS.raid20 = { 148, 242, 255 }` and `raid40 = { 9 }` in
+  `defaults/TriggerData.lua`. A wrong id leaves that difficulty toggle unmatched. 242 and 255 are Hyjal
+  Summit's only ids in the game data, added by the owner's ruling of 2026-12-31; smoke row SEED-OR-1
+  (section 54) reads which one the raid answers.
 - **Result:**
 
 ## P25: the flyouts

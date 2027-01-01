@@ -1,12 +1,12 @@
 local _, NS = ...
 -- settings/OutfitBar.lua — the Outfit Bar settings page, `bar` (design §4.2, smoke round 2 design G6),
--- registered between General and Profiles. Tabs: Display (what shows, the bar's one anchor row,
+-- registered between General and Profiles. Tabs: General (what shows, the bar's one anchor row,
 -- `bar.position`, and its folded state, `bar.folded`, neither drawn), Layout (orientation, wrap, padding, spacing, grow direction), Icons
 -- (their size, the worn outfit's highlight and their border), Labels (each category's, a composed font block) and Frame (the background and the
 -- border, options-ui-§16's composed blocks).
 --
 -- NO SECOND SWITCHES (options-ui-§15). Scale, opacity, the lock, Reset position and General
--- visibility are the Master controls' and govern this one frame. The Display tab's Reset position
+-- visibility are the Master controls' and govern this one frame. The General tab's Reset position
 -- button and the header's lock (modules/Bar_Chrome.lua) write THE SAME paths (`bar.position` through
 -- NS.ApplyDefault, `locked` through the seam), and "hide in combat" is General visibility, which
 -- the combat opacity row points to.
@@ -22,7 +22,7 @@ local _, NS = ...
 local L = NS.L
 local D = NS.defaults.profile
 local PAGE = "bar"
-local DISPLAY = L["Display"]
+local GENERAL = L["General"]
 local LAYOUT = L["Layout"]
 local ICONS = L["Icons"]
 local SIZE_HIGHLIGHT = L["Size and highlight"]
@@ -51,7 +51,7 @@ end
 local function borderColorFollow(prefix, d)
     return { path = prefix .. "borderColorFromSkin", type = "bool", startsLine = true,
              label = L["Use the skin's color"], default = d.borderColorFromSkin,
-             tooltip = L["Draw this border in the skin's color. The Border color swatch is not read while this is on, and Use class color comes first."] }
+             tooltip = L["Draw this border in the skin's color. The Border color swatch is not read while this is on, and Use class color comes first. Default: on."] }
 end
 
 -- ── bar.position ────────────────────────────────────────────────────────────────────────────────
@@ -101,15 +101,15 @@ end
 
 NS.RegisterSchemaRows({
     -- Leads the block (options-ui-§16).
-    { path = "bar.shown", page = PAGE, group = DISPLAY, type = "bool",
+    { path = "bar.shown", page = PAGE, group = GENERAL, type = "bool",
       label = L["Show outfit bar"], default = DB.shown,
-      tooltip = L["Shows a bar of outfit buttons you can click to wear or remove an outfit."] },
-    { path = "bar.combatAlpha", page = PAGE, group = DISPLAY, type = "number", isPercent = true,
+      tooltip = L["Shows a bar of outfit buttons you can click to wear or remove an outfit. Default: off."] },
+    { path = "bar.combatAlpha", page = PAGE, group = GENERAL, type = "number", isPercent = true,
       min = 0, max = 1, step = 0.05, label = L["Opacity in combat (%)"], default = DB.combatAlpha,
-      tooltip = L["To hide the bar in combat, set General visibility on General > Master controls. Multiplied by Master opacity on General > Master controls."] },
+      tooltip = L["Opacity of the outfit bar in combat. To hide it in combat instead, set General visibility on the General page > Master controls. Default: 100%. Multiplied by Master opacity on the General page > Master controls."] },
     -- Never drawn: the header's drag places the bar, and Reset position (here, and on General > Master
     -- controls) resets this row. Its own get/set are its storage.
-    { path = "bar.position", page = PAGE, group = DISPLAY, type = "string", skipRender = true,
+    { path = "bar.position", page = PAGE, group = GENERAL, type = "string", skipRender = true,
       label = L["Outfit bar position"], default = encode(D.windows.bar),
       tooltip = L["The outfit bar's screen corner and offset, as POINT X Y (for example TOPLEFT 200 -200)."],
       validate = function(v) return decode(v) ~= nil end,
@@ -117,7 +117,7 @@ NS.RegisterSchemaRows({
       set = function(v) NS.db.profile.windows.bar = decode(v) end },
     -- Never drawn: the header's minimize mark folds the bar to its band and writes this row, the lock
     -- pattern (standalone-windows, *The minimize mark*; MIN-OR). A fold never touches `bar.position`.
-    { path = "bar.folded", page = PAGE, group = DISPLAY, type = "bool", skipRender = true,
+    { path = "bar.folded", page = PAGE, group = GENERAL, type = "bool", skipRender = true,
       label = L["Outfit bar minimized"], default = DB.folded,
       tooltip = L["The outfit bar shows only its Outfits band. The minimize mark on the band switches it."] },
 })
@@ -135,44 +135,44 @@ NS.RegisterSchemaRows({
     { path = "bar.layout.mode", page = PAGE, group = LAYOUT, type = "string",
       values = MODES, sorting = { "grouped", "collapsed" },
       label = L["Grouping"], default = DB.layout.mode,
-      tooltip = L["Grouped: one row of icons per category (one column in the vertical layout), each under its label. Collapsed: every outfit the bar shows in a single group with no labels, and the Labels tab's rows are hidden."] },
+      tooltip = L["Grouped: one row of icons per category (one column in the vertical layout), each under its label. Collapsed: every outfit the bar shows in a single group with no labels, and the Labels tab's rows are hidden. Default: Grouped."] },
     { path = "bar.vertical", page = PAGE, group = LAYOUT, type = "bool",
       label = L["Vertical layout"], default = DB.vertical,
-      tooltip = L["One column per category."] },
+      tooltip = L["Draws each category as a column instead of a row. With Grouping at Collapsed, the single group is a column. Default: off."] },
     { path = "bar.layout.perLine", page = PAGE, group = LAYOUT, type = "number", min = 0, max = 20, step = 1,
-      label = L["Per row or column (0 = one line)"], default = DB.layout.perLine,
-      tooltip = L["How many icons a row (or a column, in the vertical layout) holds before the next one starts. 0 keeps each category on one line."] },
+      label = L["Maximum icons per line (0 = no limit)"], default = DB.layout.perLine,
+      tooltip = L["The most icons a row (or a column, in the vertical layout) holds before the next one starts. 0 keeps each group on one line. Default: 0."] },
     { path = "bar.layout.growH", page = PAGE, group = LAYOUT, type = "string", startsLine = true,
       values = GROW_H, sorting = { "auto", "right", "left" },
-      label = L["Grow horizontally"], default = DB.layout.growH,
-      tooltip = L["Which way the bar grows when it gets wider. Automatic grows away from the screen edge it is nearest."] },
+      label = L["Horizontal growth direction"], default = DB.layout.growH,
+      tooltip = L["Which way the bar grows when it gets wider. Automatic grows away from the screen edge it is nearest. Default: Automatic."] },
     { path = "bar.layout.growV", page = PAGE, group = LAYOUT, type = "string",
       values = GROW_V, sorting = { "auto", "down", "up" },
-      label = L["Grow vertically"], default = DB.layout.growV,
-      tooltip = L["Which way the bar grows when it gets taller. Automatic grows away from the screen edge it is nearest."] },
+      label = L["Vertical growth direction"], default = DB.layout.growV,
+      tooltip = L["Which way the bar grows when it gets taller. Automatic grows away from the screen edge it is nearest. Default: Automatic."] },
     { path = "bar.layout.padding", page = PAGE, group = LAYOUT, type = "number", min = 0, max = 20, step = 1,
       startsLine = true, label = L["Padding (px)"], default = DB.layout.padding,
-      tooltip = L["Space between the icons and the bar's edge, in pixels."] },
+      tooltip = L["Space between the icons and the bar's edge, in pixels. Default: 8 px."] },
     { path = "bar.layout.spacing", page = PAGE, group = LAYOUT, type = "number", min = 0, max = 20, step = 1,
       label = L["Spacing (px)"], default = DB.layout.spacing,
-      tooltip = L["Space between two icons, and between two rows or columns, in pixels."] },
+      tooltip = L["Gap between two icons, and between two rows or columns, in pixels. Default: 4 px."] },
 })
 
 -- ── Icons ──────────────────────────────────────────────────────────────────────────────────────
 -- Size and highlight (the icon size, then how a worn outfit's icon is marked: settings rework
--- 2026-12-09 moved that row here from Display, since it changes each icon's look), then the Border
+-- 2026-12-09 moved that row here from the first tab, since it changes each icon's look), then the Border
 -- block on the skin's icon family (`fromSkin = "icon"`: its companion governs the thickness too),
 -- with *Use the skin's color* after it. Both companions on, the button wears the
 -- skin's own window icon outline (S.IconBorder); either off, the player's (modules/Bar_Buttons.lua).
 NS.RegisterSchemaRows({
     { path = "bar.icons.size", page = PAGE, group = ICONS, subgroup = SIZE_HIGHLIGHT, type = "number",
       min = 16, max = 64, step = 1, label = L["Icon size (px)"], default = DB.icons.size,
-      tooltip = L["The width and height of each outfit icon, in pixels."] },
+      tooltip = L["The width and height of each outfit icon, in pixels. Default: 32 px."] },
     { path = "bar.worn.style", page = PAGE, group = ICONS, subgroup = SIZE_HIGHLIGHT, type = "string",
       values = { mark = L["Corner mark"], border = L["Border"], both = L["Mark and border"], none = L["None"] },
       sorting = { "both", "mark", "border", "none" },
       label = L["Worn outfit highlight"], default = DB.worn.style,
-      tooltip = L["How the bar marks an outfit you are wearing: a check mark in its corner, a border in the skin's highlight color, both, or nothing."] },
+      tooltip = L["How the bar marks an outfit you are wearing: a check mark in its corner, a border in the skin's highlight color, both, or nothing. Default: Mark and border."] },
 })
 registerComposed(H.BorderGroup({
     prefix = "bar.icons.", page = PAGE, group = ICONS, subgroup = L["Border"], order = 100, show = true,
@@ -198,7 +198,7 @@ NS.RegisterSchemaRows({
       text = L["Category labels are drawn only while Grouping is Grouped (Outfit Bar > Layout)."] },
     { path = "bar.labels.show", page = PAGE, group = LABELS, type = "bool", shownWhen = GROUPED,
       label = L["Show category labels"], default = DB.labels.show,
-      tooltip = L["Names each row of the bar: Complete outfits, Accessories."] },
+      tooltip = L["Names each row of the bar: Complete outfits, Accessories. Default: on."] },
 })
 do
     local d = DB.labels
@@ -211,10 +211,10 @@ do
         extra = {
             { path = "bar.labels.fontColorFromSkin", type = "bool", startsLine = true,
               label = L["Use the skin's color"], default = d.fontColorFromSkin,
-              tooltip = L["Draw the labels in the skin's HUD label color. The Font color swatch is not read while this is on, and Use class color comes first. Needs Show category labels."] },
+              tooltip = L["Draw the labels in the skin's HUD label color. The Font color swatch is not read while this is on, and Use class color comes first. Default: on. Needs Show category labels."] },
             { path = "bar.labels.fontShadowFromSkin", type = "bool",
               label = L["Use the skin's shadow"], default = d.fontShadowFromSkin,
-              tooltip = L["Draw the labels with the skin's shadow. Font shadow is not read while this is on. Needs Show category labels."] },
+              tooltip = L["Draw the labels with the skin's shadow. Font shadow is not read while this is on. Default: on. Needs Show category labels."] },
         },
     })
     for _, row in ipairs(rows) do
@@ -253,13 +253,13 @@ registerComposed(H.ColorPair({
     extra = { {
         path = "bar.bgFromSkin", type = "bool", startsLine = true, label = L["Use the skin's background"],
         default = DB.bgFromSkin,
-        tooltip = L["Draw the bar as a window of the skin: its background, border and header band. While this is on the Background color rows and the border's style, thickness and color are not read; Show border still hides the edge, except under a skin whose own border style Use the skin's border follows."],
+        tooltip = L["Draw the bar as a window of the skin: its background, border and header band. While this is on the Background color rows and the border's style, thickness and color are not read; Show border still hides the edge, except under a skin whose own border style Use the skin's border follows. Default: on."],
     } },
 }))
 registerComposed(H.BorderGroup({
     prefix = "bar.frame.", page = PAGE, group = FRAME, subgroup = L["Border"], order = 200, show = true,
     fromSkin = "bar", classColor = PLAYER_CLASS, defaults = DB.frame,
-    tooltips = { borderShow = L["Draw a border around the bar. While Use the skin's border is on under a skin with a border style of its own, the border is the skin's, so this switch is dimmed and not read; under a skin with no border style it stays yours, and turning Use the skin's border off makes it yours in every skin."] },
+    tooltips = { borderShow = L["Draw a border around the bar. While Use the skin's border is on under a skin with a border style of its own, the border is the skin's, so this switch is dimmed and not read; under a skin with no border style it stays yours, and turning Use the skin's border off makes it yours in every skin. Default: on."] },
     extra = { borderColorFollow("bar.frame.", DB.frame) },
 }))
 
@@ -268,9 +268,9 @@ NS.BAR_PAGE = {
     key             = PAGE,
     title           = L["Outfit Bar"],
     panelName       = "OutfitterRebornBarPanel",
-    defaultsTooltip = L["Restore every Outfit Bar setting to its default. The bar's position is reset too."],
-    -- Reset position after the Display rows: the Master button's twin, the same row's default.
-    afterGroup      = { [DISPLAY] = function(ctx)
+    defaultsTooltip = L["Restore every Outfit Bar setting on this profile to its default: whether it shows, its place, layout, icons, labels and frame."],
+    -- Reset position after the General tab's rows: the Master button's twin, the same row's default.
+    afterGroup      = { [GENERAL] = function(ctx)
         return H.InlineButtonPair(ctx, {
             text = L["Reset position"], tooltip = L["Moves the outfit bar back to its starting place."],
             onClick = function() NS.ApplyDefault(NS.FindSchemaRow("bar.position")) end,

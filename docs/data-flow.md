@@ -14,8 +14,8 @@ The design behind it is `superpowers/specs/2026-11-03-design.md`, §5 and §6.
    takes its degrade stub. `core/SkinSetup.lua` registers the skin owner at file scope;
    `core/OutfitterReborn.lua` calls `NewAddon(NS, "OutfitterReborn", "AceEvent-3.0", "AceTimer-3.0",
    "AceConsole-3.0")` and reclaims `NS.Print` from AceConsole's embed.
-2. **`OnInitialize`** (`ADDON_LOADED`): `InitDB` (AceDB on the shared "Default" profile, the three
-   profile callbacks), `RunMigrations`, `ApplySkinChoice`, `SyncEnabledHold` (so a disabled login
+2. **`OnInitialize`** (`ADDON_LOADED`): `InitDB` (AceDB on the shared "Default" profile, the
+   profile callbacks: switch, copy and reset, and a delete that only writes a log line), `RunMigrations`, `ApplySkinChoice`, `SyncEnabledHold` (so a disabled login
    registers nothing), `NS.Launcher:Register()`, `CreateOptionsPanel()` (eager categories, lazy
    bodies) and `NS.Slash:Register()` (`/or`, `/outfitterreborn`).
 3. **`OnEnable`** (`PLAYER_LOGIN`, `core/OutfitterReborn.lua`): the legacy guard first (a loaded
@@ -53,7 +53,7 @@ the slot checkboxes pick up the new profile's `window.*` rows ([profiles.md](pro
 
 `core/LifecycleSetup.lua` holds one latch with two holds: `disabled` (persisted through `enabled`)
 and `perf` (session, while a capture runs). Any hold stands the addon down: unregister every event and
-message, cancel every timer, stand the bus down, and call each module's `Suspend()` in the design's
+message, cancel every timer, stop a console report still filling, stand the bus down, and call each module's `Suspend()` in the design's
 `MODULES` order (top to bottom; stand-up runs `Resume()` bottom to top and rebuilds from the current
 settings). Hooks that cannot be unhooked check `NS.IsStoodDown()` first in their body. What survives
 a stand-down: both chat commands, the dispatcher, the settings categories, AceDB with its callbacks and
@@ -128,16 +128,19 @@ NS.Equip.Batch(function()  NS.Stack.Wear / Remove (layer, byTrigger)  end) ◄�
   (its `OnShow`/`OnHide` post-hooks, and the follow's probe for what a hook missed): open, they take
   the flyout's strata and a level over it, out of lockdown only (smoke round 3 E2). The Outfit
   Window page's rows (`window.*`) reach each surface on their `SETTINGS_CHANGED` and on
-  `PROFILE_CHANGED`: the dock shows or hides the sheet button and syncs the drawer, the follow's
-  corner compare re-docks for a new `window.dockGap`, `NS.SlotEnables` shows or hides the boxes, and
+  `PROFILE_CHANGED`: the dock shows or hides the sheet button, syncs the drawer and puts the
+  window's scale and opacity on it (a new scale places it again; in lockdown both wait for combat's end),
+  the follow's corner compare re-docks for a new `window.dockGap`, `NS.SlotEnables` shows or hides the boxes, and
   `NS.Window` redraws the list's sections and marks.
 - **Test mode.** `NS.Preview` flips the session-only `NS.State.testMode` and sends `PREVIEW_CHANGED`.
-  The bar draws `Preview.Source` (the samples of `defaults/PreviewOutfits.lua`) under its test strip;
+  The bar draws `Preview.Source` (the samples of `defaults/PreviewOutfits.lua`, in the held state
+  `Preview.state` if there is one: `full` or `empty`) under its test strip;
   the dock clears the selection and calls `Dock.Refresh`, which shows the window with the samples
   under its own strip, beside the sheet when it is open or alone in the screen center
   (`Dock.AloneSpot`) when it is not, never in lockdown. Alone it drags for the session (`Dock.testSpot`,
   never saved); the bar starts just left of it (`st.testPlace`) until the player drags the bar, which
-  saves as usual, or writes `bar.position` (Reset position). X or Escape sets `testDismissed` for that test session. Every row action
+  saves as usual, or writes `bar.position` (Reset position). A new `window.scale` works that place out
+  again, unless the player has dragged the window. X or Escape sets `testDismissed` for that test session. Every row action
   refuses a `preview:` id but the gear, which opens the sample's browse-only outfit menu (every data
   row disabled around a no-op, `L["Not available in test mode"]`), so nothing reaches `NS.Outfits` or
   `NS.Stack`. Combat

@@ -2,9 +2,9 @@ local addonName, NS = ...
 -- core/DebugLogSetup.lua — NS.DebugLog, the one debug console from LibKa0s-DebugLog-1.0; publishes the
 -- gated sink NS.Debug and the console's change gates (debug-logging-§5, §8, §9).
 --
--- Tags (one word each, design §1.1): Equip, Stack, Trigger, States, Zone, Dock, Bar, EM, Opt, Pet and
--- Test for the engine and the UI, plus the seams' own Set (core/Database.lua), Skin (core/SkinSetup.lua)
--- and Perf (core/PerfSetup.lua). docs/debug.md's ## Tags is the register (tests/test_skeleton.lua holds
+-- Tags (one word each, design §1.1): Equip, Stack, Trigger, States, Zone, Queue, Dock, Bar, Outfit, EM, Bank,
+-- Opt, Pet and Test for the engine and the UI, plus the seams' own Set (core/Database.lua), Skin
+-- (core/SkinSetup.lua) and Perf (core/PerfSetup.lua). docs/debug.md's ## Tags is the register (tests/test_skeleton.lua holds
 -- every literal tag to it). A trigger id, an outfit name or a slot goes in the message, never the tag.
 
 local L = NS.L
@@ -70,6 +70,8 @@ if not lib then
             end
             return n
         end,
+        -- Every report above is written whole, so nothing is ever left to stop.
+        CancelReport    = function() return 0 end,
         Serialize       = function(_, v) return { NS.SafeToString(type(v) == "table" and "<table>" or v) } end,
         DebugVerb       = function() return false end,
         DebugOnce       = function() return false end,
@@ -80,6 +82,7 @@ if not lib then
     NS.DebugLog = D
     NS.Debug = D.Debug
     NS.DebugOnce, NS.DebugChanged, NS.DebugAtEnable = D.DebugOnce, D.DebugChanged, D.DebugAtEnable
+    NS.DebugForget = D.DebugForget
     return
 end
 
@@ -134,6 +137,9 @@ NS.DebugLog = lib:New({
     -- The diagnostics dump (debug-logging-§14): the full brand in both markers, the sections read at
     -- RUN time because modules/Diagnostics.lua loads after this file. A run turns logging on for the
     -- session; this addon takes no opt-out and never calls SetEnabled around a run.
+    -- A report past the library's one-frame limit (100 lines) fills in over the next frames instead of
+    -- all at once (performance-§13); standDown (core/LifecycleSetup.lua) stops one still filling.
+    stepReports = true,
     brandName   = NS.BRAND,
     diagnostics = function()
         local Diag = NS.Diagnostics
@@ -153,3 +159,4 @@ if NS.DebugLog.WatchLongFrames then NS.DebugLog:WatchLongFrames(true) end
 NS.DebugOnce     = NS.DebugLog.DebugOnce
 NS.DebugChanged  = NS.DebugLog.DebugChanged
 NS.DebugAtEnable = NS.DebugLog.DebugAtEnable
+NS.DebugForget   = NS.DebugLog.DebugForget

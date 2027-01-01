@@ -175,6 +175,13 @@ local function doneNew(name)
     return true
 end
 
+-- A refusal in the debug log: the dialog shows the reason and nothing keeps it.
+local function traceRefused(name, why)
+    if st.mode ~= "rename" then return NS.Debug("Outfit", "new '%s': refused (%s)", name, why) end
+    local rec = NS.Outfits.Get(st.id)
+    NS.Debug("Outfit", "rename '%s' to '%s': refused (%s)", rec and rec.name or st.id, name, why)
+end
+
 --- Done: create (or rename). False, with the reason on the error line, when refused.
 --- @return boolean
 function OD.Done()
@@ -189,6 +196,7 @@ function OD.Done()
     end
     if not ok then
         setError(why)
+        traceRefused(name, why)
         return false
     end
     D.Hide(frame)

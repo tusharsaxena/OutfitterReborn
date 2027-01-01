@@ -243,6 +243,7 @@ local SUITES = {
     { name = "test_trigger_dialog" },
 
     { name = "test_diagnostics" },
+    { name = "test_debug_coverage" },
 
     { name = "test_credits" },
 

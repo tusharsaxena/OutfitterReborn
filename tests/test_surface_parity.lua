@@ -52,7 +52,7 @@ test("parity: the degraded load still initializes, enables and answers /or versi
     d.mocks.__resetPrinted()
     d.NS.Slash:OnSlash("version")
     local said = table.concat(d.mocks.__printed(), "\n")
-    assertTrue(said:find("2.2.0", 1, true) ~= nil, "/or version answered: " .. said)
+    assertTrue(said:find("2.3.0", 1, true) ~= nil, "/or version answered: " .. said)
 end)
 
 --- Form two against an INSTANCE: the stub mirrors what `lib:New(descriptor)` returned, so the
@@ -127,6 +127,8 @@ test("parity: the DebugLog stub carries every member this addon calls", function
         DebugOnce = "function", DebugChanged = "function", DebugAtEnable = "function",
         -- the report seam (debug-logging-§15): modules/Commands.lua's report verbs call Report
         Report = "function", Serialize = "function",
+        -- standDown stops a report still filling (core/LifecycleSetup.lua)
+        CancelReport = "function",
     })
     bothArms("NS", function(NS) return NS end, {
         Debug = "function", DebugOnce = "function", DebugChanged = "function", DebugAtEnable = "function",

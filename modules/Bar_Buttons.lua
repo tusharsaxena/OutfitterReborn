@@ -109,11 +109,13 @@ local function dropItem(link)
     local plain = Secrets.PlainString(link)
     local info = plain and NS.ItemInfo.FromLink(plain)
     if not info then
+        NS.Debug("Outfit", "item drop: refused (no item information)")
         NS.Print(L["Couldn't get information about the item being dropped"])
         return false
     end
     local id = NS.Outfits.CreateFromItem(plain)
     if not id then
+        NS.Debug("Outfit", "item drop: refused (not equippable)")
         NS.Print(L["Couldn't make an outfit from %s because it isn't equippable"]:format(
             Secrets.PlainString(info.name) or plain))
         return false

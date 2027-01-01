@@ -208,11 +208,27 @@ local function snapshot(items)
     return out
 end
 
+-- How a search ended, in the debug line's words.
+local ENDED = { empty = "nothing found", canceled = "canceled", ["stood-down"] = "stopped, the addon stood down",
+                error = "failed" }
+
+local function traceEnd(job, items, reason)
+    if not NS.State.debug then return end
+    if not items then
+        NS.Debug("Opt", "'%s' (%s): %s", job.name, job.statName, ENDED[reason] or reason)
+        return
+    end
+    local n = 0
+    for _ in pairs(items) do n = n + 1 end
+    NS.Debug("Opt", "'%s' (%s): %s items", job.name, job.statName, n)
+end
+
 -- The one way a job ends (B7): a second call for the same job does nothing.
 local function deliver(job, items, reason)
     if job.done then return end
     job.done = true
     job.candidates = nil
+    traceEnd(job, items, reason)
     if job.genetic then
         NS.OptimizeGA.Stop(job)
         if running == job then running = nil end
@@ -282,7 +298,10 @@ function Opt.Generate(name, cfg, opts, onDone)
     opts = opts or {}
     local rows = normalize(cfg)
     local resolved, err = resolve(rows)
-    if not resolved then return nil, err end
+    if not resolved then
+        NS.Debug("Opt", "'%s': refused (%s)", name, err)
+        return nil, err
+    end
     local job = newJob(name, rows, resolved, opts, onDone)
     -- The simple search, scoring included, runs in one frame (F5's deviation in docs/performance.md):
     -- timed, so /or debug shows its cost in the client.

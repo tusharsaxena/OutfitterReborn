@@ -138,7 +138,7 @@ test("title bar: the bar's lock keeps its body line, and the drag strip's tip ta
     probe(Skin)
     f.lock:__fire("OnEnter")
     assertEqual(tip.TextLeft1:GetText(), NS.L["Lock or unlock the outfit bar"])
-    assertEqual(tip.TextLeft2:GetText(), NS.L["The same switch as Lock frame on General > Master controls."])
+    assertEqual(tip.TextLeft2:GetText(), NS.L["The same switch as Lock frame on the General page > Master controls."])
     f.lock:__fire("OnLeave")
     f.drag:__fire("OnEnter")
     assertTrue(tip:IsShown() and tip:GetOwner() == f.drag, "the drag strip shows no tooltip")

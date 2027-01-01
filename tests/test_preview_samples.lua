@@ -4,12 +4,14 @@
 -- Outfit 6's dimmed automation mark and Disabled name (TS-2), Test Outfit 7's banked name (TS-3) and
 -- its colored glyph (TS-7), and Test Outfit 3 on WoW Forever's spec shape, a class-wide spec with no
 -- icon (TS-6); then each sample's own trigger read on the live path, in the browse-only menu's
--- regrouped picker per client and the window's lightning (docs/test-sim/2026-12-14 TS-1). Every sample is fed through the live renderers (Bar.SetButton, RENDER.outfit), so each
+-- regrouped picker per client and the window's lightning (docs/test-sim/2026-12-14 TS-1); then the two
+-- held states, `/or test full` and `/or test empty` (docs/test-sim/2026-12-30 TS-1, TS-2). Every sample is fed through the live renderers (Bar.SetButton, RENDER.outfit), so each
 -- case here goes red when a sample's field stops reaching its renderer. test_preview pins the sample
 -- set itself, the mode's lifetime and its refusals.
 
 local T = _G.OUTFITTERREBORN_TEST
-local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
+local test, assertEqual, assertTrue, assertFalse, assertNil =
+    T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
 
 local GLYPH, GLYPH_COLOR = "ph:t-shirt", "33ccff"
 
@@ -254,4 +256,109 @@ test("preview window: a sample's lightning follows the live rule, so auto off di
     for _, i in ipairs({ 1, 3, 4, 5, 7 }) do
         assertFalse(rows[i].trig:IsShown(), "sample " .. i .. " shows an automation mark")
     end
+end)
+
+-- ── the held states (docs/test-sim/2026-12-30 TS-1, TS-2) ─────────────────────────────────────
+
+--- The window beside the open sheet with test mode held in `state` through the verb's own seam, drawn.
+local function heldWindow(state)
+    local NS, M = testScene()
+    M.__sheets.place(M.CharacterFrame, 300, 500)
+    M.__world:openCharacter()
+    NS.Dock.Open()
+    assertTrue(NS.Preview.Hold(state), state .. " did not start")
+    M.OutfitterRebornDockDriver:__fire("OnUpdate", 1)
+    return NS, M
+end
+
+test("preview full: the window's list overflows its rows, scrolls to its end, and has a name too long for its row", function()
+    local NS, M = heldWindow("full")
+    local Win, Rows = NS.Window, NS.WindowRows
+    -- red under: a `full` that answers the seven default samples (nine entries, no scroll bar)
+    assertTrue(#Win.entries > Rows.COUNT, "the full list fits its rows: " .. #Win.entries)
+    Win.SetOffset(1000)
+    assertEqual(Win.offset, #Win.entries - Rows.COUNT, "the list did not scroll to its end")
+    assertEqual(Rows.rows[Rows.COUNT].entry.id, Win.entries[#Win.entries].id, "the last sample is not on the last row")
+    local longest = 0
+    for _, e in ipairs(Win.entries) do
+        if e.kind == "outfit" then
+            assertTrue(e.placeholder == true and e.rec.placeholder == true, e.id .. " is not a placeholder")
+            assertNil(NS.Outfits.Get(e.id), e.id .. " resolves in the store")
+            assertTrue(NS.PreviewOutfits.Get(e.id) == e.rec, e.id .. "'s menu cannot find its record")
+            longest = math.max(longest, #e.rec.name)
+        end
+    end
+    -- The name column is 122 px wide: about twenty letters of the row's font.
+    assertTrue(longest > 40, "no sample name is longer than its row")
+    -- Back to the default set in place: the list shrinks and the offset with it.
+    NS.Preview.Stop()
+    NS.Preview.Start()
+    M.OutfitterRebornDockDriver:__fire("OnUpdate", 1)
+    assertEqual(Win.offset, 0, "the default set kept the full list's scroll")
+    assertEqual(#Win.entries, 9)
+end)
+
+test("preview full: the bar draws every sample of the full set, the seven default ones first in their rows", function()
+    local NS, M = scene()
+    assertTrue(NS.Preview.Hold("full"))
+    settle(M)
+    local n, seen = 0, {}
+    for _, row in ipairs(NS.PreviewOutfits.Rows("full")) do n = n + #row.outfits end
+    for _, btn in ipairs(NS.Bar.Buttons()) do
+        assertNil(seen[btn.outfit.id], btn.outfit.id .. " drawn twice")
+        seen[btn.outfit.id] = true
+    end
+    -- red under: a Preview.Source that ignores the held state (seven buttons)
+    assertEqual(#NS.Bar.Buttons(), n)
+    assertEqual(NS.Bar.Buttons()[1].outfit.id, "preview:1")
+    for i = 1, 7 do assertTrue(seen["preview:" .. i], "preview:" .. i .. " left the full set") end
+    assertTrue(NS.Bar.Frame().strip:IsShown(), "the full bar has no strip")
+end)
+
+test("preview empty: the window keeps its headers and the bar its band, both under the strip, with no outfit", function()
+    local NS = heldWindow("empty")
+    -- red under: an `empty` that answers the default samples
+    assertEqual(#outfitRows(NS), 0, "the empty window lists an outfit")
+    assertEqual(#NS.Window.entries, 2, "the category headers are not what is left")
+    assertTrue(NS.Window.Frame().strip:IsShown(), "the empty window has no strip")
+    local barNS, M = scene()
+    assertTrue(barNS.Preview.Hold("empty"))
+    settle(M)
+    assertEqual(#barNS.Bar.Buttons(), 0, "the empty bar draws a button")
+    assertTrue(barNS.Bar.Frame():IsShown(), "the empty bar is hidden")
+    assertTrue(barNS.Bar.Frame().strip:IsShown(), "the empty bar has no strip")
+end)
+
+test("preview states: a held state swaps in place, writes nothing, and ends with test mode", function()
+    local NS, M = scene()
+    local function count() return #NS.Bar.Buttons() end
+    local sent = {}
+    NS.NewBusTarget():RegisterMessage(NS.MSG.PREVIEW_CHANGED, function(_, on, swapped)
+        sent[#sent + 1] = tostring(on) .. ":" .. tostring(swapped)
+    end)
+    assertTrue(NS.Preview.Hold("empty"))
+    settle(M)
+    assertEqual(count(), 0)
+    assertTrue(NS.Preview.Hold("full"))
+    assertTrue(NS.Preview.Hold("full"))
+    settle(M)
+    assertTrue(count() > 7, "empty did not give way to full")
+    -- red under: a repeat that redraws, or a swap announced as a new session
+    assertEqual(table.concat(sent, ","), "true:nil,true:true")
+    NS.Preview.Toggle()     -- the launcher's entry and a bare `/or test`
+    settle(M)
+    assertFalse(NS.Preview.IsActive(), "a bare toggle did not end a held state")
+    NS.Preview.Start()
+    settle(M)
+    -- red under: a Stop that keeps the held state
+    assertEqual(count(), 7, "the held state outlived its session")
+    NS.Preview.Stop()
+    local lockdown = M.InCombatLockdown
+    M.InCombatLockdown = function() return true end
+    assertFalse(NS.Preview.Hold("full"), "a held state started in combat")
+    M.InCombatLockdown = lockdown
+    NS.Preview.Start()
+    settle(M)
+    -- red under: a refused Hold that leaves its state for the next start
+    assertEqual(count(), 7, "a refused state was kept")
 end)

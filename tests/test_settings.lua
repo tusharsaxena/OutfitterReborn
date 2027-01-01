@@ -65,7 +65,7 @@ end)
 test("settings: Master controls is composed by the library, with the bar's notes", function()
     -- anti-patterns #68: the canonical block from H.MasterControls, never hand-built.
     local scale = NS.FindSchemaRow("scale")
-    assertTrue(scale.tooltip:find("Applies to the outfit bar. The outfit window follows the character sheet.", 1, true) ~= nil,
+    assertTrue(scale.tooltip:find("Applies to the outfit bar. The outfit window has its own scale on Outfit Window > Character sheet.", 1, true) ~= nil,
         "the scale note: " .. tostring(scale.tooltip))
     local locked = NS.FindSchemaRow("locked")
     assertTrue(locked.tooltip:find("Locks the outfit bar.", 1, true) ~= nil, "the lock note")
@@ -125,9 +125,19 @@ test("settings: Behavior holds the item tooltips, then the outfit changes", func
     assertEqual(NS.FindSchemaRow("tooltip.usedBy").label, "Show which outfits use an item")
     assertEqual(NS.FindSchemaRow("tooltip.compare").label, "Compare items with your outfits")
     assertEqual(NS.FindSchemaRow("auto.enabled").label, "Switch outfits automatically")
-    assertEqual(NS.FindSchemaRow("equip.muteSounds").label, "Mute sound effects while changing outfits")
+    assertEqual(NS.FindSchemaRow("equip.muteSounds").label, "Mute sounds while changing outfits")
     assertEqual(NS.FindSchemaRow("equip.showErrors").label, "Show equip errors")
-    assertEqual(NS.FindSchemaRow("equip.announceKeys").label, "Announce outfit changes from key bindings")
+    assertEqual(NS.FindSchemaRow("equip.announceKeys").label, "Announce outfits worn by key binding")
+    -- options-ui-§35: a label is 40 characters at most, and §32: a tooltip says what really happens
+    -- (settings review 2026-12-30, D-3).
+    -- red under: the two 41-character labels, or the old tooltips.
+    for _, path in ipairs({ "equip.muteSounds", "equip.announceKeys" }) do
+        assertTrue(#NS.FindSchemaRow(path).label <= 40, path .. ": a label over 40 characters")
+    end
+    assertEqual(NS.FindSchemaRow("equip.muteSounds").tooltip,
+        "Turns the game's sound effects off during an outfit change and back on after it. Default: on.")
+    assertTrue(NS.FindSchemaRow("tooltip.compare").tooltip:find("While you hold the item comparison key", 1, true) == 1,
+        "the compare tooltip leaves out the key")
     assertTrue(NS.FindSchemaRow("auto.enabled").tooltip:find("Turning this off stops every trigger", 1, true) ~= nil)
     -- The binder's SETTINGS_CHANGED handler is auto.enabled's one route (design §6.9).
     -- red under: an onChange on the auto.enabled row.
@@ -187,14 +197,44 @@ test("settings: Delete all outfits closes Behavior with no heading and asks thro
     T.mocks.StaticPopup_Hide("OUTFITTERREBORN_DELETE_ALL")
 end)
 
+test("settings: every drawn row's tooltip says its real default, before its fixed endings", function()
+    -- options-ui-§32 (settings review 2026-12-30, D-7). The library adds the sentence to a row it
+    -- composes; this addon types its own. Its words come from the row's default, so they are the measure.
+    local inst = T.load()
+    local lib, typed = inst.mocks.LibStub("LibKa0s-Options-1.0"), 0
+    for _, page in ipairs({ "general", "bar", "window" }) do
+        for _, r in ipairs(inst.NS.SchemaForPage(page)) do
+            local icon = r.path == "outfits.defaultIcon"   -- drawn by the List tab's icon chooser
+            if r.tooltip and r.type ~= "color" and (icon or not r.skipRender) then
+                -- An icon's number means nothing to a player.
+                local want = icon and "Default: a chest armor icon." or lib.__defaultSentence(r)
+                local body = lib.__withDefault(r, r.tooltip)
+                -- red under: a tooltip with no default, or one that does not match defaults/Profile.lua.
+                local at, stop = body:find(want, 1, true)
+                assertTrue(at ~= nil, r.path .. " does not say " .. want)
+                assertNil(body:find("Default: ", stop, true), r.path .. " says it twice")
+                if r.tooltip:find("Default: ", 1, true) then
+                    typed = typed + 1
+                    local rest = body:sub(stop + 1)
+                    -- red under: the sentence typed after a "Needs ..." or "Multiplied by ..." ending.
+                    assertTrue(rest == "" or rest:find("^ Needs ") ~= nil or rest:find("^ Multiplied by ") ~= nil,
+                        r.path .. ": text after the default: " .. rest)
+                end
+            end
+        end
+    end
+    -- The review's 35 rows and D-1's two.
+    assertEqual(typed, 37)
+end)
+
 -- ── Outfit Bar (design §4.2) ──────────────────────────────────────────────────────────────────
 
 test("settings: the Outfit Bar page's tabs and rows, the position and folded rows never drawn", function()
     local out = {}
     for _, r in ipairs(NS.SchemaForPage("bar")) do out[#out + 1] = (r.path or "(" .. r.type .. ")") .. "=" .. r.group end
-    -- red under: a layout row registered on the Display tab
-    assertEqual(table.concat(out, ","), "bar.shown=Display,"
-        .. "bar.combatAlpha=Display,bar.position=Display,bar.folded=Display,"
+    -- red under: a layout row registered on the General tab
+    assertEqual(table.concat(out, ","), "bar.shown=General,"
+        .. "bar.combatAlpha=General,bar.position=General,bar.folded=General,"
         .. "bar.layout.mode=Layout,bar.vertical=Layout,bar.layout.perLine=Layout,bar.layout.growH=Layout,bar.layout.growV=Layout,"
         .. "bar.layout.padding=Layout,bar.layout.spacing=Layout,"
         .. "bar.icons.size=Icons,bar.worn.style=Icons,bar.icons.borderShow=Icons,bar.icons.borderStyle=Icons,bar.icons.borderSize=Icons,"
@@ -242,7 +282,7 @@ test("settings: the Outfit Bar page's tabs and rows, the position and folded row
     range("bar.layout.padding", 0, 20, 1)
     range("bar.layout.spacing", 0, 20, 1)
     range("bar.icons.size", 16, 64, 1)
-    assertEqual(NS.FindSchemaRow("bar.layout.perLine").label, "Per row or column (0 = one line)")
+    assertEqual(NS.FindSchemaRow("bar.layout.perLine").label, "Maximum icons per line (0 = no limit)")
     for _, path in ipairs({ "bar.layout.growH", "bar.layout.growV" }) do
         local values = NS.FindSchemaRow(path).values
         assertEqual(values.auto, "Automatic", path)
@@ -250,12 +290,17 @@ test("settings: the Outfit Bar page's tabs and rows, the position and folded row
     assertEqual(NS.FindSchemaRow("bar.layout.growH").values.left, "Left")
     assertEqual(NS.FindSchemaRow("bar.layout.growV").values.up, "Up")
     assertEqual(NS.FindSchemaRow("bar.shown").label, "Show outfit bar")
-    assertEqual(NS.FindSchemaRow("bar.vertical").tooltip, "One column per category.")
+    -- options-ui-§33's names, and a tooltip true in both groupings (settings review 2026-12-30, D-5).
+    -- red under: "Grow horizontally"/"Grow vertically", or "One column per category."
+    assertEqual(NS.FindSchemaRow("bar.layout.growH").label, "Horizontal growth direction")
+    assertEqual(NS.FindSchemaRow("bar.layout.growV").label, "Vertical growth direction")
+    assertEqual(NS.FindSchemaRow("bar.vertical").tooltip, "Draws each category as a column instead of a row. "
+        .. "With Grouping at Collapsed, the single group is a column. Default: off.")
     local ca = NS.FindSchemaRow("bar.combatAlpha")
     assertEqual(ca.label, "Opacity in combat (%)")
     -- options-ui-§15: no "hide in combat" of the bar's own; the row points at General visibility.
     -- red under: a tooltip that does not end with the Multiplied-by sentence (options-ui-§21).
-    assertEqual(ca.tooltip, "To hide the bar in combat, set General visibility on General > Master controls. Multiplied by Master opacity on General > Master controls.")
+    assertEqual(ca.tooltip, "Opacity of the outfit bar in combat. To hide it in combat instead, set General visibility on the General page > Master controls. Default: 100%. Multiplied by Master opacity on the General page > Master controls.")
     assertTrue(ca.min == 0 and ca.max == 1 and ca.step == 0.05 and ca.isPercent == true, "the 0..1 percent slider")
     -- red under: the position row without skipRender (the panel would draw a text box for it).
     assertEqual(NS.FindSchemaRow("bar.position").skipRender, true)
@@ -264,14 +309,16 @@ test("settings: the Outfit Bar page's tabs and rows, the position and folded row
     assertEqual(NS.BAR_PAGE.title, "Outfit Bar")
     assertEqual(NS.BAR_PAGE.panelName, "OutfitterRebornBarPanel")
     assertEqual(NS.BAR_PAGE.defaultsTooltip,
-        "Restore every Outfit Bar setting to its default. The bar's position is reset too.")
+        "Restore every Outfit Bar setting on this profile to its default: whether it shows, its place, layout, icons, labels and frame.")
 end)
 
 test("settings: the Outfit Bar page's strip puts Worn outfit highlight under Icons > Size and highlight", function()
     -- options-ui-§7: the one-row Size subsection merged; the highlight changes each icon's look
-    -- (modules/Bar_Buttons.lua), so it sits with the icons, not on Display (rework P4, P5).
-    -- red under: bar.worn.style left on Display, or declared after the Border block.
-    assertEqual(strip("bar"), "Display|Layout|Icons[Size and highlight,Border]|Labels[Font]|Frame[Background,Border]")
+    -- (modules/Bar_Buttons.lua), so it sits with the icons, not on General (rework P4, P5).
+    -- red under: bar.worn.style left on General, or declared after the Border block.
+    -- options-ui-§13: the first tab holds the bar's own switch, so it is General (settings review
+    -- 2026-12-30, D-4).
+    assertEqual(strip("bar"), "General|Layout|Icons[Size and highlight,Border]|Labels[Font]|Frame[Background,Border]")
     assertEqual(NS.FindSchemaRow("bar.worn.style").subgroup, "Size and highlight")
     assertEqual(NS.FindSchemaRow("bar.icons.size").subgroup, "Size and highlight")
 end)
@@ -279,8 +326,8 @@ end)
 test("settings: the Outfit Bar page's Reset position writes the Master button's path, bar.position's default", function()
     local inst = T.load()
     local NS2 = inst.NS
-    local hook = NS2.BAR_PAGE.afterGroup and NS2.BAR_PAGE.afterGroup["Display"]
-    assertTrue(type(hook) == "function", "a button after the Display rows")
+    local hook = NS2.BAR_PAGE.afterGroup and NS2.BAR_PAGE.afterGroup["General"]
+    assertTrue(type(hook) == "function", "a button after the General tab's rows")
     local spec
     local real = NS2.Helpers.InlineButtonPair
     NS2.Helpers.InlineButtonPair = function(_, a) spec = a end

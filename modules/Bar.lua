@@ -42,7 +42,9 @@ local _, NS = ...
 -- the alone test window (its TOPRIGHT TEST_GAP left of NS.Dock.AloneSpot, worked out at the session's
 -- first draw and held in `st.testPlace`, never saved), so the two never stack. It stays draggable: a
 -- drag stop saves the place as it always does, and from then on the session draws the saved place;
--- so does any other write of `bar.position` in the session (Reset position, `/or set|reset`).
+-- so does any other write of `bar.position` in the session (Reset position, `/or set|reset`). A new
+-- `window.scale` centers the window at another size, so the place is worked out again beside it, unless
+-- the player has dragged either one (Dock.testSpot, st.testPlace false).
 -- While the test place holds, nothing re-saves it as the player's (CornerDisagrees and a grow-direction
 -- write leave the saved place alone), and test mode's end, by any route, draws the saved place again.
 -- ALPHA is the Master alpha, times `bar.combatAlpha` in combat (PLAYER_STATE_CHANGED "combat"); at 0
@@ -86,13 +88,10 @@ local Perf = NS.Perf
 local MAX_ROWS = 2                      -- one per category
 local BAR_FADE = 0.5                    -- StartFrameFades (OutfitterBar.lua:236-248)
 
-Bar.BAR_FADE = BAR_FADE
-
 --- The direction a bar saved at each corner grows in: the sign of x, then of y.
 local QUADRANT = {
     TOPLEFT = { 1, -1 }, TOPRIGHT = { -1, -1 }, BOTTOMLEFT = { 1, 1 }, BOTTOMRIGHT = { -1, 1 },
 }
-Bar.QUADRANT = QUADRANT
 
 -- The Master rows that govern the bar (options-ui-§15); every `bar.*` row does too.
 local MASTER = { scale = true, alpha = true, locked = true, visibility = true }
@@ -124,15 +123,17 @@ local TEST_GAP = 8
 
 --- The session's test place: { point = "TOPRIGHT", x, y } in screen pixels from UIParent's TOPRIGHT,
 --- as SavePosition writes a place; nil outside test mode, after a drag (st.testPlace false), or while
---- the window's spot is not known yet (worked out again at the next draw).
+--- the window's spot is not known yet (worked out again at the next draw). It keeps the window scale it
+--- was worked out for: another one works it out again, unless the player dragged the window.
 local function testPlace()
     if NS.Preview.IsActive() ~= true or st.testPlace == false then return nil end
-    if st.testPlace then return st.testPlace end
+    local place, winScale = st.testPlace, num(NS.Window.scale, 1)
+    if place and (place.winScale == winScale or NS.Dock.testSpot) then return place end
     local x, top = NS.Dock.AloneSpot()
     local uRight, uTop = num(UIParent:GetRight(), nil), num(UIParent:GetTop(), nil)
-    if not (x and top and uRight and uTop) then return nil end
+    if not (x and top and uRight and uTop) then return place end
     local u = num(UIParent:GetEffectiveScale(), 1)
-    st.testPlace = { point = "TOPRIGHT", x = (x - TEST_GAP - uRight) * u, y = (top - uTop) * u }
+    st.testPlace = { point = "TOPRIGHT", x = (x - TEST_GAP - uRight) * u, y = (top - uTop) * u, winScale = winScale }
     return st.testPlace
 end
 
@@ -188,14 +189,28 @@ function Bar.LayoutSpec(counts, strip)
     }
 end
 
---- Whether the bar is up: the one show decision (see the header).
---- @return boolean
+--- Whether the bar is up: the one show decision (see the header), and when it is not, why (two parts,
+--- joined by whoever prints them: the debug line and the diagnostics report).
+--- @return boolean shown, string|nil why, string|nil detail
 function Bar.ShouldShow()
-    if not st.active or NS.IsStoodDown() or st.inPetBattle then return false end
+    if not st.active or NS.IsStoodDown() then return false, "stood down" end
+    if st.inPetBattle then return false, "pet battle" end
     local testing = NS.Preview.IsActive() == true
-    if not (testing and not st.inCombat) and not visibilityAllows() then return false end
-    if testing then return not st.testDismissed end
-    return NS.GetSetting("bar.shown") == true
+    if not (testing and not st.inCombat) and not visibilityAllows() then
+        return false, "visibility: ", NS.GetSetting("visibility")
+    end
+    if testing then
+        if st.testDismissed then return false, "closed in test mode" end
+        return true
+    end
+    if NS.GetSetting("bar.shown") == true then return true end
+    return false, "switched off"
+end
+
+-- One line per change of the answer (debug-logging-§9): Refresh runs on every redraw.
+local function traceState(shown, why, detail)
+    if shown then return NS.DebugChanged("bar.state", "Bar", "shown") end
+    NS.DebugChanged("bar.state", "Bar", "hidden (%s%s)", why, detail or "")
 end
 
 --- Whether the player has the bar on: in test mode, not dismissed for this test session; else
@@ -405,7 +420,9 @@ end
 function Bar.Refresh()
     if st.timer and mod then mod:CancelTimer(st.timer) end
     st.timer = nil
-    if not Bar.ShouldShow() then
+    local shown, why, detail = Bar.ShouldShow()
+    traceState(shown, why, detail)
+    if not shown then
         hideFrames()
         return false
     end
@@ -553,6 +570,8 @@ local function onSettings(_, path)
     -- A write of the place in test mode (a drag's save, Reset position, `/or set bar.position`) is the
     -- player's own: it ends the session's place, so the bar shows where the write put it.
     if path == "bar.position" and NS.Preview.IsActive() == true then st.testPlace = false end
+    -- A new window scale moves the test window's edge, and the test place with it (testPlace).
+    if path == "window.scale" and NS.Preview.IsActive() == true then schedule() end
     -- The default outfit icon (IC-OR) is drawn by every button whose outfit has none of its own.
     if MASTER[path] or path:find("^bar%.") or path == "outfits.defaultIcon" then schedule() end
 end
@@ -572,8 +591,10 @@ local function onGameEvent(event)
 end
 
 -- A test session starts or ends: either way the session's dismissal and place are over (see the header).
-local function onPreviewChanged()
-    st.testDismissed, st.testPlace = false, nil
+-- A swap of its held state brings a dismissed bar back and leaves the place alone.
+local function onPreviewChanged(_, _, swapped)
+    st.testDismissed = false
+    if not swapped then st.testPlace = nil end
     schedule()
 end
 

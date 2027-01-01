@@ -92,7 +92,7 @@ local function sameOutfit(a, b, cache)
     return true
 end
 
--- UpdateTemporaryOutfit (Outfitter.lua:4481-4536).
+-- UpdateTemporaryOutfit (Outfitter.lua:4481-4536). Answers what became of it, for the debug line.
 local function updateTemp(newItems, cache)
     local s = NS.db.char.stack
     local top = s[#s]
@@ -105,11 +105,13 @@ local function updateTemp(newItems, cache)
             table.remove(s, #s)
             St.__collapseTemps()
             NS.Equip.Touch()
+            return "the temporary outfit is gone"
         end
-    else
-        if not existing then s[#s + 1] = { temp = temp } end
-        NS.Equip.Touch()
+        return "as the worn outfits have it"
     end
+    if not existing then s[#s + 1] = { temp = temp } end
+    NS.Equip.Touch()
+    return "kept as a temporary outfit"
 end
 
 -- The slots of the outfit in the "unknown" state BEFORE the swap (used, its item not the one worn):
@@ -133,14 +135,41 @@ local function recordInto(id, newItems, prev, cache)
             NS.Print(L["Adding %s to %s outfit"]:format(NS.SafeToString(item.name or item.link), tostring(rec.name)))
         end
     end
+    return unknown
+end
+
+-- The slots of `items` in display order, those in `skip` left out or, with `only`, those alone.
+local function slotText(items, skip, only)
+    local out = {}
+    for _, slot in ipairs(ID.SLOT_NAMES) do
+        if items[slot] and (skip[slot] == true) == (only == true) then out[#out + 1] = slot end
+    end
+    return table.concat(out, ", ")
+end
+
+local NONE = {}
+
+-- One line per swap by hand: what was put on, and where it went.
+local function traceRecorded(id, items, unknown)
+    if not NS.State.debug then return end
+    local name = NS.Outfits.Get(id).name
+    local saved, left = slotText(items, unknown), slotText(items, unknown, true)
+    if saved ~= "" then NS.Debug("Stack", "worn by hand: %s, saved into '%s'", saved, name) end
+    if left ~= "" then
+        NS.Debug("Stack", "worn by hand: %s, not saved into '%s' (its own item was not on)", left, name)
+    end
+end
+
+local function traceTemp(items, what)
+    if NS.State.debug then NS.Debug("Stack", "worn by hand: %s, %s", slotText(items, NONE), what) end
 end
 
 local function absorb(newItems, prev, cache)
     local sel = St.Selected()
     if sel and NS.Dock.IsShown() then
-        recordInto(sel, newItems, prev, cache)
+        traceRecorded(sel, newItems, recordInto(sel, newItems, prev, cache))
     else
-        updateTemp(newItems, cache)
+        traceTemp(newItems, updateTemp(newItems, cache))
     end
     local exp = St.Expected()
     for slot, item in pairs(newItems) do exp[slot] = item end

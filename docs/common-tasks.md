@@ -13,7 +13,9 @@ change is test-first and ends with the green gate ([testing.md](testing.md)). Ev
    `group` is the tab; a page's tabs appear in `group` declaration order. Declare the row in the file
    of the page that draws it: a page's rows sort by declaration order across every settings file, so
    a row stamped to a later page from an earlier file sorts ahead of that page's own rows. Keep a
-   `subgroup`'s rows together, or its heading is drawn twice.
+   `subgroup`'s rows together, or its heading is drawn twice. The tooltip says the default (`Default: on.`,
+   `Default: 8 px.`), before any *Needs ...* or *Multiplied by ...* ending (options-ui-§32); `test_settings`
+   compares it with the row's real default.
 3. If something must react, put it in `onChange` or in a module's `SETTINGS_CHANGED` handler, never
    both. Never write the store directly: `NS.SetByPath(path, value)` is the one seam.
 4. Add the English strings to the right `locales/enUS*.lua` file (the key is the string).
@@ -43,13 +45,14 @@ change is test-first and ends with the green gate ([testing.md](testing.md)). Ev
    `handler` (reach a verb through `NS.RunVerb` so key and verb are one handler), `label` and
    `tooltip` through `L[...]`. The refusal while stood down is the button's, already.
 3. Pin it in `tests/test_keybinds.lua`; the General page's Keybindings tab lists it from
-   `NS.BINDINGS`. Update the binding count in `ARCHITECTURE.md`, `taint.md` and `module-map.md`.
+   `NS.BINDINGS`. Update the binding count in `ARCHITECTURE.md`, `slash-dispatch.md`, `taint.md` and
+   `module-map.md`.
    Never rename a shipped button: the client stores the player's key against the name.
 
 ## Add an outfit-bar option
 
 1. The default goes under `bar.*` in `defaults/Profile.lua`; the row goes on its tab in
-   `settings/OutfitBar.lua` (Display, Layout, Icons, Labels or Frame). No `onChange`: the bar
+   `settings/OutfitBar.lua` (General, Layout, Icons, Labels or Frame). No `onChange`: the bar
    re-renders on `SETTINGS_CHANGED` for any `bar.*` path.
 2. A color comes with its FromSkin companion, default on, and its class-color companion
    (skinning-§6); prefer the library's composed blocks (`H.BorderGroup`, `H.FontGroup`,
@@ -110,8 +113,9 @@ proposes every such map a client's pinned build has and no row holds. The displa
 
 1. Create `modules/<Name>.lua` opening with `local addonName, NS = ...` and a `-- modules/<Name>.lua —
    purpose` line 2, publishing `NS.<Name>`.
-2. Add its TOC line in dependency order, with a `# LOAD-BEARING` comment if a later file reads it at
-   file scope (`test_loadorder` pins those).
+2. Add its TOC line in dependency order, with a `# LOAD-BEARING` comment above the line of a
+   file that reads another at file scope, naming both (`test_loadorder` pins those), and a row in
+   [module-map.md](module-map.md)'s load-order table.
 3. If it owns events, timers or pending work, give it `Suspend()`/`Resume()` and add it to `MODULES`
    in `core/LifecycleSetup.lua`; `test_disabled` checks it goes quiet.
 4. Read client APIs only through `NS.Compat`, and possibly secret values only through `NS.Secrets`.

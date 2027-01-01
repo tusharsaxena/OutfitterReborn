@@ -9,7 +9,7 @@ local L = NS.L
 local function out(line) NS.Print(line) end
 
 local cli   -- built at the bottom, once NS.COMMANDS exists; handlers reach it at CALL time
-local doEnabled, doDebug, doPerf, doAuto, doBar, writeRow
+local doEnabled, doDebug, doPerf, doAuto, doBar, doTest, writeRow
 
 --- A feature verb's handler behind the stand-down: the dispatcher refuses every feature verb while the
 --- `disabled` hold is taken, and this answers the `perf` hold's line (slash-commands-§7, "Which
@@ -84,7 +84,9 @@ NS.COMMANDS = {
                                                                    function(rest) doAuto(rest) end },
     { "zone",        L["Show what Outfitter knows about where you are"], function() NS.Commands.Zone() end },
     { "iteminfo",    L["Print an item link's fields"], function(rest) NS.Commands.ItemInfo(rest) end },
-    { "test",        L["Sample outfits on the outfit bar and window: /or test"], feature(function() NS.Preview.Toggle() end) },
+    -- No word toggles test mode; `full` and `empty` hold a state of it (docs/test-sim/2026-12-30).
+    { "test",        L["Sample outfits on the outfit bar and window: /or test, or /or test full or empty for a full or an empty list"],
+                                                                   feature(function(rest) doTest(rest) end) },
     -- A feature noun with its own sub-verbs (slash-commands-§2: the top-level `toggle` reservation
     -- binds the top level only). Writes `bar.shown` through the CLI (in test mode it dismisses the bar
     -- for that test session instead, NS.Bar.SetTestShown); the key binding runs it too.
@@ -272,6 +274,16 @@ function doBar(rest)
         return out(want and L["Outfit bar shown for this test session"] or L["Outfit bar hidden for this test session"])
     end
     writeRow("bar.shown", want)
+end
+
+local TEST_WORDS = { full = true, empty = true }
+
+--- `/or test` toggles test mode, whatever state it holds; `full` and `empty` hold that state.
+function doTest(rest)
+    local word = tostring(rest or ""):match("^%s*(%S*)"):lower()
+    if word == "" then return NS.Preview.Toggle() end
+    if not TEST_WORDS[word] then return out(L["%s test takes full or empty, or no word"]:format(NS.SLASH)) end
+    NS.Preview.Hold(word)
 end
 
 --- `diagnostics` is tested FIRST (debug-logging-§14), then `on`/`off`; any other word, or none,

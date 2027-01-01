@@ -79,13 +79,6 @@ end
 -- dismount.
 local RIDING_GUARDS = { G.instance, G.bg, G.pvp }
 
-local function ridingBlocked(ctx)
-    for _, g in ipairs(RIDING_GUARDS) do
-        if g(ctx) then return true end
-    end
-    return false
-end
-
 local function stopWaiting(ctx)
     ctx.state.waitLand, ctx.state.dismountAt = nil, nil
     ctx:StopTicker()
@@ -94,7 +87,7 @@ end
 local function ridingEdge(ctx, mounted)
     if mounted then
         stopWaiting(ctx)                    -- a remount cancels a landing still awaited
-        if ridingBlocked(ctx) then return nil end
+        if G.Any(ctx, RIDING_GUARDS) then return nil end
         return EQUIP
     end
     if ctx.params.stayWhileFalling then

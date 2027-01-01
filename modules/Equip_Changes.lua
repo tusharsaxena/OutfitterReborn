@@ -188,7 +188,6 @@ local function rankOf(change, offsets)
     if pos then return 3 end
     return 1
 end
-Unique.RankOf = rankOf
 
 -- By rank, then rank2; `seq` (the position before this sort) breaks the remaining ties, so the
 -- order is as stable as the passes need.
@@ -267,7 +266,6 @@ local function findSlot(changes, slot)
     end
     return nil
 end
-Opt.FindSlot = findSlot
 
 local function moveTo(changes, from, to)
     local c = table.remove(changes, from)
@@ -392,7 +390,6 @@ local function classify(c)
     if NS.ItemData.SLOT_SWAP[c.slot] then return "swap" end
     return nil
 end
-Opt.Classify = classify
 
 --- Re-order the changes so the client accepts each in turn (INV §3.3). In place, bounded.
 --- @param changes table[]

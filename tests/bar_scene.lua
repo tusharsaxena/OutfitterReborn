@@ -74,7 +74,7 @@ return function(T)
         -- place beside the real window).
         T.fake(NS, "Dock", { IsShown = function() return false end, DollVisible = function() return false end,
             AloneSpot = true, Suspend = true, Resume = true })
-        local preview = T.fake(NS, "Preview", { IsActive = function() return ctl.preview end, Suspend = true,
+        local preview = T.fake(NS, "Preview", { state = false, IsActive = function() return ctl.preview end, Suspend = true,
                                                 Resume = true })
         rawset(preview, "Source", { Rows = function() return ctl.previewRows end })
         -- The bar's geometry cases are pinned at base scale 1 (unless opts.baseScale); the 1.25 base

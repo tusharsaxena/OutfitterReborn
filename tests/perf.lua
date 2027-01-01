@@ -359,8 +359,9 @@ end
 -- which a report should step) and `chat` (chat lines).
 --
 -- COVERED: the outfit window's first open and its transitions (below); test mode's start (a
--- transition, S-4); the outfit menu's
--- first open and a later one; the new-outfit, trigger and rebuild dialogs' first opens and reopens;
+-- transition, S-4), its held states and the swap between them; the outfit menu's
+-- first open and a later one; the new-outfit, trigger, rebuild and search progress dialogs' first
+-- opens and reopens; WoW Forever's ammo picker, first open and reopen, on that profile alone;
 -- the icon browser's first open through the host's lease (its host tabs' lists are built here) and a
 -- reopen; the outfit bar's first show and a later render; the report
 -- verbs `diagnostics`, `list`, `zone` and `missing` (the last over an open bank). The settings pages
@@ -411,6 +412,19 @@ local BUDGET_CLIENT = (os.getenv("KA0S_KIT_CLIENT") == "forever") and "forever" 
 -- REVIEW (2026-12-20): windowDirtyInventory re-pinned up (api 224 -> 237, 221 -> 234; bytes 109100 ->
 -- 120100, 106500 -> 117500): a kept bag slot whose binding was "boe" or "warbound" asks IsBound once
 -- a walk (13 such slots in the fixture), since an item binds in place with its link unchanged.
+-- OR-20 (2026-12-31): the console steps a long report, so reportDiagnostics is the verb's own frame,
+-- its first lines only (lines 121 -> 4, api 210 -> 91, 212 -> 91); the rest comes at up to 50 lines a
+-- frame. reportZone's bytes re-pinned up (6000 -> 6300): it is now the check that first grows the
+-- console's emptied line table, which the 119 lines before it grew until now.
+-- DC-12 + DC-18 (2026-12-31): the settings section lists what is off its default instead of every
+-- setting, and the report gains the worn outfits, the outfits and the live state. It is 97 lines, under
+-- the console's 100-line limit, so it is written in the verb's own frame again: reportDiagnostics is the
+-- whole report (lines 4 -> 97, api 91 -> 182, bytes 399200 -> 448400, 396100 -> 444600).
+-- SETTINGS D-1 (2026-12-31): `/or list` prints a line for each setting, and Outfit window scale and
+-- opacity are two more, so reportList is up two lines (chat 89 -> 91, bytes 50100 -> 51500).
+-- OR-24 (2026-12-31): six new rows, no old one moved: testModeFull, testModeSwap, progressDialogFirstOpen
+-- and progressDialogReopen on both clients, ammoPickerFirstOpen and ammoPickerReopen on Forever. The
+-- figures are the largest of nine runs per profile, plus about 2%.
 local BUDGET_CEIL = {
     retail = {
         windowFirstOpen          = { bytes = 2902900, api = 1373, rows = 14, bagReads = 81, builds = 1, frames = 127 },
@@ -423,6 +437,8 @@ local BUDGET_CEIL = {
         barRender                = { bytes = 117700, api = 69, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         testModeStart            = { bytes = 41800, api = 120, rows = 14, bagReads = 0, builds = 1, frames = 1 },
         testModeStop             = { bytes = 138600, api = 284, rows = 28, bagReads = 0, builds = 2, frames = 0 },
+        testModeFull             = { bytes = 62900, api = 273, rows = 28, bagReads = 0, builds = 2, frames = 0 },
+        testModeSwap             = { bytes = 52300, api = 272, rows = 28, bagReads = 0, builds = 2, frames = 0 },
         outfitMenuFirstOpen      = { bytes = 648500, api = 138, rows = 0, bagReads = 0, builds = 0, frames = 20 },
         outfitMenuOpen           = { bytes = 265600, api = 105, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         brokerHover              = { bytes = 414800, api = 623, rows = 0, bagReads = 0, builds = 0, frames = 0, statuses = 0 },
@@ -432,13 +448,15 @@ local BUDGET_CEIL = {
         triggerDialogReopen      = { bytes = 8200, api = 2, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         rebuildDialogFirstOpen   = { bytes = 317800, api = 86, rows = 0, bagReads = 0, builds = 0, frames = 17 },
         rebuildDialogReopen      = { bytes = 4200, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        progressDialogFirstOpen  = { bytes = 168800, api = 54, rows = 0, bagReads = 0, builds = 0, frames = 10 },
+        progressDialogReopen     = { bytes = 1000, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         iconBrowserFirstOpen     = { bytes = 1580400, api = 399, rows = 0, bagReads = 0, builds = 0, frames = 108 },
         iconBrowserReopen        = { bytes = 75000, api = 55, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         optimizeResume           = { bytes = 46752900, api = 29471, rows = 0, bagReads = 0, builds = 0, frames = 0, steps = 289, children = 29197 },
         statBuild                = { bytes = 99900, api = 412, rows = 0, bagReads = 0, builds = 0, frames = 0, scores = 94 },
-        reportDiagnostics        = { bytes = 436700, api = 210, rows = 0, bagReads = 0, builds = 0, frames = 17, chat = 2, lines = 121 },
-        reportList               = { bytes = 50100, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 89, lines = 0 },
-        reportZone               = { bytes = 6000, api = 9, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 7 },
+        reportDiagnostics        = { bytes = 448400, api = 182, rows = 0, bagReads = 0, builds = 0, frames = 17, chat = 2, lines = 97 },
+        reportList               = { bytes = 51500, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 91, lines = 0 },
+        reportZone               = { bytes = 6300, api = 9, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 7 },
         reportMissing            = { bytes = 389700, api = 14, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 14 },
     },
     forever = {
@@ -452,6 +470,8 @@ local BUDGET_CEIL = {
         barRender                = { bytes = 113900, api = 69, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         testModeStart            = { bytes = 41800, api = 120, rows = 14, bagReads = 0, builds = 1, frames = 1 },
         testModeStop             = { bytes = 136900, api = 278, rows = 28, bagReads = 0, builds = 2, frames = 0 },
+        testModeFull             = { bytes = 60800, api = 273, rows = 28, bagReads = 0, builds = 2, frames = 0 },
+        testModeSwap             = { bytes = 62800, api = 272, rows = 28, bagReads = 0, builds = 2, frames = 0 },
         outfitMenuFirstOpen      = { bytes = 529100, api = 144, rows = 0, bagReads = 0, builds = 0, frames = 21 },
         outfitMenuOpen           = { bytes = 194400, api = 110, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         brokerHover              = { bytes = 413800, api = 623, rows = 0, bagReads = 0, builds = 0, frames = 0, statuses = 0 },
@@ -461,14 +481,18 @@ local BUDGET_CEIL = {
         triggerDialogReopen      = { bytes = 7200, api = 3, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         rebuildDialogFirstOpen   = { bytes = 297800, api = 86, rows = 0, bagReads = 0, builds = 0, frames = 17 },
         rebuildDialogReopen      = { bytes = 4600, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0 },
+        progressDialogFirstOpen  = { bytes = 165200, api = 54, rows = 0, bagReads = 0, builds = 0, frames = 10 },
+        progressDialogReopen     = { bytes = 1000, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         iconBrowserFirstOpen     = { bytes = 1557000, api = 399, rows = 0, bagReads = 0, builds = 0, frames = 108 },
         iconBrowserReopen        = { bytes = 71900, api = 55, rows = 0, bagReads = 0, builds = 0, frames = 0 },
         optimizeResume           = { bytes = 47380900, api = 29758, rows = 0, bagReads = 0, builds = 0, frames = 0, steps = 292, children = 29478 },
         statBuild                = { bytes = 100600, api = 381, rows = 0, bagReads = 0, builds = 0, frames = 0, scores = 94 },
-        reportDiagnostics        = { bytes = 433600, api = 212, rows = 0, bagReads = 0, builds = 0, frames = 17, chat = 2, lines = 121 },
-        reportList               = { bytes = 50100, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 89, lines = 0 },
-        reportZone               = { bytes = 6000, api = 9, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 7 },
+        reportDiagnostics        = { bytes = 444600, api = 182, rows = 0, bagReads = 0, builds = 0, frames = 17, chat = 2, lines = 97 },
+        reportList               = { bytes = 51500, api = 0, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 91, lines = 0 },
+        reportZone               = { bytes = 6300, api = 9, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 7 },
         reportMissing            = { bytes = 331600, api = 14, rows = 0, bagReads = 0, builds = 0, frames = 0, chat = 1, lines = 14 },
+        ammoPickerFirstOpen      = { bytes = 61500, api = 201, rows = 0, bagReads = 0, builds = 0, frames = 4 },
+        ammoPickerReopen         = { bytes = 18900, api = 197, rows = 0, bagReads = 0, builds = 0, frames = 0 },
     },
 }
 local function ceil(name) return BUDGET_CEIL[BUDGET_CLIENT][name] end
@@ -655,6 +679,18 @@ do
         after()
     end
 
+    -- The search progress dialog (OR-24), for an invented search: OPTIMIZE_STARTED opens it and
+    -- OPTIMIZE_DONE closes it. Before the genetic check below, whose own search would build it.
+    local search = { name = "Outfit 001", statName = "Stamina" }
+    local function startSearch() NSb.SendBus(NSb.MSG.OPTIMIZE_STARTED, search) end
+    local function endSearch() NSb.SendBus(NSb.MSG.OPTIMIZE_DONE, search, true); after() end
+    B:open("progressDialogFirstOpen", startSearch, { ceilings = ceil("progressDialogFirstOpen") })
+    assert(NSb.ProgressDialog.IsOpen(), "perf: the progress dialog did not open")
+    B:frame("progressDialogReopen", startSearch, {
+        iters = 10, setup = endSearch, ceilings = ceil("progressDialogReopen") })
+    endSearch()
+    assert(not NSb.ProgressDialog.IsOpen(), "perf: the progress dialog did not close")
+
     -- ── the icon browser (the library's, leased; the host tabs' lists are the addon's) ──────
     B:open("iconBrowserFirstOpen", function() NSb.IconBrowser.Open(ids[1]) end,
         { ceilings = ceil("iconBrowserFirstOpen") })
@@ -709,6 +745,23 @@ do
     sta.score = realScore
     after()
 
+    -- ── test mode's held states (OR-24) ─────────────────────────────────────────────────────
+    -- `/or test full` from off, 18 samples over the window's 14 rows, then a running session swapped
+    -- by turns to empty and to full, the larger of the two counted. Each builds once or twice, by the
+    -- bus order testModeStop's note describes, so the ceilings allow the two. They run here, not after
+    -- testModeStop, so that the first opens between keep their own one-time table growth.
+    B:transition("testModeFull", function() NSb.Preview.Hold("full"); follow() end, {
+        iters = 10, setup = function() NSb.Preview.Stop(); follow(); after() end,
+        ceilings = ceil("testModeFull") })
+    assert(NSb.Preview.state == "full", "perf: test mode did not hold full")
+    B:transition("testModeSwap", function()
+        NSb.Preview.Hold(NSb.Preview.state == "full" and "empty" or "full")
+        follow()
+    end, { iters = 10, setup = after, ceilings = ceil("testModeSwap") })
+    NSb.Preview.Stop()
+    follow()
+    after()
+
     -- ── report verbs ────────────────────────────────────────────────────────────────────────
     -- Each writes its body in one frame. `missing` reads the bank, so it runs over an open one.
     local console = NSb.DebugLog
@@ -727,6 +780,30 @@ do
             counters = { lines = lines, chat = chat }, ceilings = ceil(r[1]) })
     end
     console:Clear()
+
+    -- ── WoW Forever's ammo picker (OR-24; Retail has no ammo slot) ──────────────────────────
+    -- Last, because it changes the bags: the fifth bag holds 16 stacks of the three fixture ammo
+    -- types, so the list walks all 80 slots and draws one button a type. FrameXML's three item-button
+    -- painters, which the mock lacks, are no-ops, so the figures leave Blizzard's painting out.
+    if BUDGET_CLIENT == "forever" then
+        local AMMO = { "ammo_arrow_low", "ammo_arrow_high", "ammo_bullet" }
+        local quiver = {}
+        for slot = 1, 16 do quiver[slot] = { key = AMMO[(slot - 1) % #AMMO + 1], count = 200 } end
+        bagSlots[4] = { bag = "bag_backpack16", items = quiver }
+        M.__gear:load("geared", { bags = bagSlots })
+        for _, name in ipairs({ "SetItemButtonTexture", "SetItemButtonCount", "SetItemButtonQuality" }) do
+            M[name] = M[name] or function() end
+        end
+        after()
+        local Ammo = NSb.QuickSlots.Ammo
+        assert(not M.OutfitterRebornAmmoPicker, "perf: the ammo picker was built before its first open")
+        assert(#Ammo.List() == #AMMO, "perf: the ammo picker's list is not the three fixture types")
+        B:open("ammoPickerFirstOpen", Ammo.Open, { ceilings = ceil("ammoPickerFirstOpen") })
+        assert(Ammo.IsOpen(), "perf: the ammo picker did not open")
+        B:frame("ammoPickerReopen", Ammo.Open, {
+            iters = 10, setup = function() Ammo.Close(); after() end, ceilings = ceil("ammoPickerReopen") })
+        Ammo.Close()
+    end
 end
 
 -- ── report ──────────────────────────────────────────────────────────────────────────────────────

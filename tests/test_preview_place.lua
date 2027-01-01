@@ -230,7 +230,7 @@ test("test place: Reset position in test mode moves the bar to its starting plac
     M.__fireTimers()
     local bar = NS.Bar.Frame()
     assertEqual(lastPoint(bar)[1], "TOPRIGHT", "the test bar is not beside the window")
-    -- The Display tab's (and Master's) Reset position: the bar.position row's default.
+    -- The General tab's (and Master's) Reset position: the bar.position row's default.
     NS.ApplyDefault(NS.FindSchemaRow("bar.position"))
     M.__fireTimers()
     local pt = lastPoint(bar)
@@ -238,4 +238,107 @@ test("test place: Reset position in test mode moves the bar to its starting plac
     -- write lands, the bar stays put, and it jumps there only when test mode ends)
     assertEqual(pt[1], "TOPLEFT", "Reset position left the bar at the session's place")
     assertEqual(pt[4], 200); assertEqual(pt[5], -200)
+end)
+
+test("test place: a swap of the held state leaves a dragged window and a dragged bar where they are", function()
+    -- docs/test-sim/2026-12-30: `/or test full` while test mode is on swaps the samples in place.
+    local NS, M = scene()
+    NS.Preview.Start()
+    M.__fireTimers()
+    local w, bar = win(M), NS.Bar.Frame()
+    w:__fire("OnDragStart", "LeftButton")
+    dropAt(w, 100, 700)
+    w:__fire("OnDragStop")
+    NS.SetByPath("bar.position", NS.EncodeBarPosition({ point = "BOTTOMLEFT", x = 40, y = 30 }))
+    M.__fireTimers()
+    assertEqual(lastPoint(bar)[1], "BOTTOMLEFT", "the player's place did not end the session's")
+    assertTrue(NS.Preview.Hold("full"))
+    M.__fireTimers()
+    -- red under: a swap that clears the session's spot (the window jumps back to the center)
+    assertTrue(pointIs(M, lastPoint(w), 100, 700), "the swap moved the dropped window")
+    -- red under: a swap that starts a new test place (the bar jumps back beside the window)
+    assertEqual(lastPoint(bar)[1], "BOTTOMLEFT", "the swap moved the dragged bar")
+    -- A surface the player closed for the session comes back with the state they ask for.
+    NS.Bar.SetTestShown(false)
+    NS.Dock.Close()
+    assertFalse(bar:IsShown() or w:IsShown(), "the close did not hide them")
+    NS.Preview.Hold("empty")
+    M.__fireTimers()
+    assertTrue(bar:IsShown() and w:IsShown(), "the held state left a closed surface hidden")
+end)
+
+test("test place: the test window takes Outfit window scale and opacity, and the bar starts beside it", function()
+    -- docs/test-sim/2026-12-31 TS-1: the two rows of the settings review (D-1), in test mode.
+    local NS, M = scene({ realScale = true })
+    NS.SetByPath("window.scale", 2)
+    NS.SetByPath("window.opacity", 0.4)
+    NS.Preview.Start()
+    M.__fireTimers()
+    local w = win(M)
+    local width, height = NS.Window.Size()
+    local x = (SCREEN_W - width * 2) / 2
+    -- red under: an alone spot that centers the window's unscaled size
+    assertTrue(pointIs(M, lastPoint(w), x, (SCREEN_H + height * 2) / 2), "the window at scale 2 is not centered")
+    -- red under: a test-mode bar placed for the default scale (the larger window covers it)
+    local bar = NS.Bar.Frame()
+    local p = lastPoint(bar)
+    assertEqual(p[1], "TOPRIGHT")
+    assertEqual(p[4], x - GAP - SCREEN_W, "the bar is not just left of the larger window")
+    -- red under: a dock fader with no `alpha`, or a test window that skips Window.ApplyOpacity
+    local W = M.LibStub("LibKa0s-Widgets-1.0")
+    W.FadeFinish()
+    assertEqual(W.FaderOf(w):RestingAlpha(), 0.4)
+    assertEqual(w:GetAlpha(), 0.4)
+    -- A change while the test window stands alone centers it again at its new size.
+    NS.SetByPath("window.scale", 0.5)
+    -- red under: a scale written with no Attach
+    assertTrue(pointIs(M, lastPoint(w), (SCREEN_W - width * 0.5) / 2, (SCREEN_H + height * 0.5) / 2),
+        "the window was not centered again")
+    assertTrue(NS.Preview.IsActive() and w:IsShown(), "the change ended the session")
+end)
+
+--- A test session drawn at scale 1, then what `act` does, then the window's scale raised to 2.
+--- @return table bar, number x where the bar's right edge goes beside the larger window
+local function raised(act)
+    local NS, M = scene({ realScale = true })
+    NS.SetByPath("window.scale", 1)
+    NS.Preview.Start()
+    M.__fireTimers()
+    if act then act(NS, M) end
+    NS.SetByPath("window.scale", 2)
+    M.__fireTimers()
+    return NS.Bar.Frame(), (SCREEN_W - NS.Window.Size() * 2) / 2 - GAP - SCREEN_W, NS, M
+end
+
+test("test place: a new Outfit window scale in the session moves the bar beside the window again", function()
+    -- docs/test-sim/2026-12-31 TS-2: the larger window covered the bar.
+    local bar, x, NS, M = raised()
+    -- red under: a session place kept from the first draw
+    assertEqual(lastPoint(bar)[1], "TOPRIGHT")
+    assertEqual(lastPoint(bar)[4], x, "the bar is not just left of the larger window")
+    assertEqual(dump(NS.db.profile.windows.bar), dump(NS.defaults.profile.windows.bar), "the move wrote the bar's place")
+    -- A profile switch writes no row, and can bring another scale (a new profile's 1.25).
+    NS.db:SetProfile("Alt")
+    M.__fireTimers()
+    assertTrue(NS.Preview.IsActive(), "the switch ended the session")
+    -- red under: a place worked out again only on the row's own write
+    assertEqual(lastPoint(bar)[4], (SCREEN_W - NS.Window.Size() * 1.25) / 2 - GAP - SCREEN_W)
+end)
+
+test("test place: a new Outfit window scale leaves the bar alone once either one was dragged", function()
+    local first
+    local bar = raised(function(NS, M)
+        first = lastPoint(NS.Bar.Frame())[4]
+        local w = win(M)
+        w:__fire("OnDragStart", "LeftButton")
+        dropAt(w, 100, 700)
+        w:__fire("OnDragStop")
+    end)
+    -- red under: a place worked out again from the spot the window was dropped at
+    assertEqual(lastPoint(bar)[4], first, "the bar followed the dragged window")
+    bar = raised(function(NS)
+        NS.SetByPath("bar.position", NS.EncodeBarPosition({ point = "BOTTOMLEFT", x = 40, y = 30 }))
+    end)
+    -- red under: a new scale that starts the session's place again after the player's own
+    assertEqual(lastPoint(bar)[1], "BOTTOMLEFT", "the new scale moved the player's bar")
 end)

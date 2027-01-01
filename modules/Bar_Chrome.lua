@@ -72,8 +72,6 @@ local TITLE_H_FALLBACK = 30                             -- Ka0s Default's title.
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local SOLID = "Solid"
 
-Bar.CONTROL = CONTROL
-
 local function num(v, fallback) return NS.Secrets.UnsecretNumber(v, fallback) end
 local function setting(path) return NS.GetSetting(path) end
 local function locked() return setting("locked") == true end
@@ -174,7 +172,7 @@ local function marks(f, header)
     if f.lock then
         f.lock:HookScript("OnEnter", function(self)
             NS.ShowTitleTip(self, L["Lock or unlock the outfit bar"],
-                L["The same switch as Lock frame on General > Master controls."])
+                L["The same switch as Lock frame on the General page > Master controls."])
         end)
         f.lock:HookScript("OnLeave", function(self) NS.HideTitleTip(self) end)
     end

@@ -1,10 +1,10 @@
 {
   "AURA_SPELL_STATE:102547": {
-    "reason": "needs owner review: a Druid-line Prowl with MOD_STEALTH (aura 16), the variant a druid casts in combat under Incarnation: Avatar of Ashamane; a Retail-only id here needs the NS.PerClient key shape Shadowmeld uses, and which id the player's aura carries is unconfirmed in game",
+    "reason": "left out for now: ordinary Prowl (5215) passed in game on Retail (smoke D10-4); asked again if Prowl during Incarnation: Avatar of Ashamane misses the outfit, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:150": {
-    "reason": "needs owner review: Normal Scaling (1-5) (InstanceType 1) fits none of the groups design 6.8.1 row 17 lists, and the header does not name it among the ids left out",
+    "reason": "Normal Scaling (1-5): only a new character's first dungeon uses it, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:151": {
@@ -12,11 +12,11 @@
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:18": {
-    "reason": "needs owner review: Event (InstanceType 2) fits none of the groups design 6.8.1 row 17 lists, and the header does not name it among the ids left out",
+    "reason": "no toggle describes an event raid, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:19": {
-    "reason": "needs owner review: Event (InstanceType 1) fits none of the groups design 6.8.1 row 17 lists, and the header does not name it among the ids left out",
+    "reason": "no toggle describes an event dungeon, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:205": {
@@ -24,7 +24,7 @@
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:216": {
-    "reason": "needs owner review: Quest (InstanceType 1) fits none of the groups design 6.8.1 row 17 lists, and the header does not name it among the ids left out",
+    "reason": "Quest: a quest version of a dungeon, not a normal group run, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:220": {
@@ -32,27 +32,43 @@
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:232": {
-    "reason": "needs owner review: Event (InstanceType 1) fits none of the groups design 6.8.1 row 17 lists, and the header does not name it among the ids left out",
+    "reason": "the Dastardly Dome event; no toggle describes an event dungeon, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:233": {
     "reason": "the TriggerData.lua header (O24, 2026-11-03) leaves 233 (the second Mythic raid row) out: no group the design lists covers it",
     "ruling": "reject"
   },
+  "DIFFICULTY_GROUPS.NONE:234": {
+    "reason": "Veteran is a 1 to 3 player raid row that only Tales of the Storyteller (map 2910) uses, and the raid toggles mean 10 or more players, owner ruling 2026-12-31",
+    "ruling": "reject"
+  },
   "DIFFICULTY_GROUPS.NONE:236": {
-    "reason": "needs owner review: Lorewalking (InstanceType 1) fits none of the groups design 6.8.1 row 17 lists, and the header does not name it among the ids left out",
+    "reason": "Lorewalking dungeons are story runs, left out like Follower and Story, owner ruling 2026-12-31",
+    "ruling": "reject"
+  },
+  "DIFFICULTY_GROUPS.NONE:238": {
+    "reason": "Heroic is a 1 to 3 player raid row that only Tales of the Storyteller (map 2910) uses, and the raid toggles mean 10 or more players, owner ruling 2026-12-31",
+    "ruling": "reject"
+  },
+  "DIFFICULTY_GROUPS.NONE:239": {
+    "reason": "Mythic is a 1 to 3 player raid row that only Tales of the Storyteller (map 2910) uses, and the raid toggles mean 10 or more players, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:24": {
     "reason": "the TriggerData.lua header (O24, 2026-11-03) leaves 24 (Timewalking) out: no group the design lists covers it",
     "ruling": "reject"
   },
+  "DIFFICULTY_GROUPS.NONE:240": {
+    "reason": "Normal is a 1 to 3 player raid row that only Tales of the Storyteller (map 2910) uses, and the raid toggles mean 10 or more players, owner ruling 2026-12-31",
+    "ruling": "reject"
+  },
   "DIFFICULTY_GROUPS.NONE:241": {
-    "reason": "needs owner review: Lorewalking (InstanceType 2) fits none of the groups design 6.8.1 row 17 lists, and the header does not name it among the ids left out",
+    "reason": "Lorewalking raids are story runs, left out like Follower and Story, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:250": {
-    "reason": "needs owner review: World (InstanceType 2) fits none of the groups design 6.8.1 row 17 lists, and the header does not name it among the ids left out",
+    "reason": "World: one raid (The Tidebound Grotto), and none of the toggles is named for it, owner ruling 2026-12-31",
     "ruling": "reject"
   },
   "DIFFICULTY_GROUPS.NONE:257": {
@@ -64,11 +80,11 @@
     "ruling": "reject"
   },
   "shipped:gone:SKILL_LINES:633": {
-    "reason": "needs owner review: Retail's SkillLine has no row 633; GetTradeSkillDisplayName(633) then reads nothing and D4's L[\"Requires Lockpicking\"] fallback carries LOCKPICKING; O22's client check decides whether the line or the fallback stays",
+    "reason": "Retail has no row 633, so L[\"Requires Lockpicking\"] carries the trigger, which passed on both clients (smoke OR3-38); WoW Forever still has the id, owner ruling 2026-12-31",
     "ruling": "keep"
   },
   "shipped:renamed:ITEM.CORRECTIONS:27503": {
-    "reason": "needs owner review: 27503 is Scroll of Strength V on this build, while the legacy comment says Scroll of Protection V (27500); the correction (subType Scroll) fits either, so whether the legacy meant 27500 is the owner's call (Outfitter.lua:3903-3908)",
+    "reason": "27503 is Scroll of Strength V, a scroll too, so the correction is right whichever scroll the legacy table meant, owner ruling 2026-12-31",
     "ruling": "keep"
   },
   "shipped:renamed:ITEM.PHANTOM_IDS:128479": {
@@ -84,7 +100,7 @@
     "ruling": "keep"
   },
   "shipped:wrong-kind:FORM_SPELL_STATE:1784": {
-    "reason": "needs owner review: rogue Stealth's form-bar id (legacy parity, Outfitter.lua:1297-1307; States.lua reads it as a form with no aura); this build gives 1784 aura 443 in place of the shapeshift aura 36, so confirm in game that GetShapeshiftFormInfo still reports 1784 while stealthed",
+    "reason": "the game data no longer marks Stealth as a form, but the trigger passed in game on Retail (smoke OR3-39 and D10-4), owner ruling 2026-12-31",
     "ruling": "keep"
   },
   "shipped:wrong-kind:FORM_SPELL_STATE:783": {

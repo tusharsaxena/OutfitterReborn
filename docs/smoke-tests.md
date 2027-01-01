@@ -2,7 +2,7 @@
 
 The in-game checks no headless run can reach: real rendering, layering, taint, and client behavior
 the design could not measure ahead of time (audit-review-history). The owner runs them end to end
-before a release. Each row has a pass criterion, and every row can run on the 2.2.0 build; section 10 maps what the headless gate leaves unverified to the
+before a release. Each row has a pass criterion, and every row can run on the 2.3.0 build; section 10 maps what the headless gate leaves unverified to the
 rows that verify it. Section 11 is the sheet, window and broker round of 2026-11-04, the owner's CP4
 pass; section 12 is smoke round 2 of 2026-11-05 (the sheet button, slots, flyouts, menus, the
 outfit bar and test mode), the owner's CP5 pass; section 13 is smoke round 3 of 2026-11-05 (the flyout,
@@ -28,7 +28,9 @@ Section 45 is the test and sim mode re-look of 2026-12-16: test mode under the f
 Section 46 is the slot click that opens its flyout (OR-CF, 2026-12-17). Section 47 is the window
 titles that read the bare name (2026-12-18). Section 48 is the frame budgets fix round (2026-12-20).
 Section 49 is icon art cropped 0.08 through the library (LibKa0s v1.138.0, 2026-12-22). Section 50 is
-the test and sim mode re-look of 2026-12-26: the outfit window's list after test mode. The Release
+the test and sim mode re-look of 2026-12-26: the outfit window's list after test mode. Section 51 is
+that re-look of 2026-12-30: test mode's full and empty states. Sections 52 to 55 are the pre-release
+run of 2026-12-31: its fixes, the settings review, the seed re-validation and the debug log. The Release
 load check is the release build loading clean on each client (releasing-§2.B7).
 
 ## Sign-off
@@ -55,7 +57,7 @@ load check is the release build loading clean on each client (releasing-§2.B7).
 |---|---|---|
 | L1 | Log in | No Lua error; nothing is printed except the first-run skin picker on a new profile |
 | L2 | The AddOns list | The entry reads **Ka0s Outfitter Reborn** with the 128 px logo; Category is accepted (O7) |
-| L3 | `/or version` and `/outfitterreborn version` | Both print `[OR]` and `2.2.0` |
+| L3 | `/or version` and `/outfitterreborn version` | Both print `[OR]` and `2.3.0` |
 | L4 | `/reload` | No error; settings kept |
 
 ## 2. Settings panel
@@ -63,7 +65,7 @@ load check is the release build loading clean on each client (releasing-§2.B7).
 | # | Check | Pass when |
 |---|---|---|
 | S1 | Settings → AddOns → Ka0s Outfitter Reborn | The landing page shows the logo, the notes, the command list and the credits line |
-| S2 | General (settings rework 2026-12-09: rewritten; Result: pass (owner-marked 2026-12-10)) | Tabs in order: Master controls, Behavior, Skin, Keybindings. Behavior shows the *Tooltips* heading and its two rows, then *Outfit changes* and its four, then *Delete all outfits…* last, under *Outfit changes* |
+| S2 | General (settings rework 2026-12-09: rewritten; Result: pass (owner-marked 2026-12-10)) | Tabs in order: Master controls, Behavior, Window (added 2026-12-15, after that pass; checked in section 44), Skin, Keybindings. Behavior shows the *Tooltips* heading and its two rows, then *Outfit changes* and its four, then *Delete all outfits…* last, under *Outfit changes* |
 | S3 | Master controls | Every row reads and writes; Reset all asks first, and resets the profile only |
 | S4 | Skin | Choosing a skin repaints the panel; the choice survives `/reload` |
 | S5 | Keybindings | The Toggle outfit window binding is listed first under the addon's own header, then Toggle outfit bar |
@@ -87,7 +89,7 @@ load check is the release build loading clean on each client (releasing-§2.B7).
 | # | Check | Pass when |
 |---|---|---|
 | D1 | `/or debug on`, `/or debug` | The console opens with one Init line (brand, version, schema, profile, outfit counts) |
-| D2 | `/or diagnostics` | The report is appended, with the brand in both markers, the addon's seven sections (identity, settings, state, zone, equip, bindings, rejected), and no error |
+| D2 | `/or diagnostics` | The report is appended, with the brand in both markers, the addon's ten sections (identity, settings, state, worn, outfits, zone, equip, bindings, rejected, timing), and no error | pass (the owner's word, 2027-01-01) |
 | D3 | `/or diagnostics` while disabled | Still runs |
 | D4 | `/or perf start`, `measure a`, a fight, `measure b`, a fight, `finish`, `/reload`, `report` | A report and one JSON line |
 
@@ -350,8 +352,8 @@ Its Character Sheet skin must be on, as in section 11.2.
 |---|---|---|
 | RB1 | With test mode off, `/or bar show`, `/or bar hide`, `/or bar toggle` twice, `/or bar`, `/or bar foo`; bind *Toggle outfit bar* and press it; click the bar header's X | Show and hide do; toggle and the bare verb flip it; `foo` prints *bar takes show, hide or toggle*. The key flips it. The X hides it and *Show outfit bar* unticks on the Outfit Bar page |
 | RB2 | Look at the bar; drag it by its header; click the header's lock, try to drag; right-click the header | A Ka0s window: the skin's background, edge and title band, *Outfits* on the left of the band, a lock and an X on the right, each category's row labeled (*Complete outfits*, *Accessories*). The header drags it. Locked, it does not move and *Lock frame* on General → Master controls is ticked. The right-click opens the Outfit Bar page. There is no separate handle above the bar |
-| RB3 (Result: pass (owner-marked 2026-12-10)) | Outfit Bar → Icons → Size and highlight: each *Worn outfit highlight* value while wearing an outfit; Outfit Bar → Display: *Opacity in combat* at 50 % and fight; *Reset position* there and on Master controls | Mark and border: the corner check and an accent edge; Corner mark and Border: one each; None: neither. In combat the bar draws at half its opacity. Both Reset buttons put the bar back at its start |
-| RB4 | Layout: *Vertical layout*; *Per row or column* 2; *Padding* 0 then 20; *Spacing* 0 then 20; each *Grow* direction; with both on *Automatic*, drag the bar to each screen corner and add an outfit | Vertical stands each category in a column; 2 wraps every two icons; padding and spacing move as named; an explicit direction grows that way and a drag never makes the bar jump or flip; on Automatic the bar grows away from the nearest screen edges |
+| RB3 (Result: pass (owner-marked 2026-12-10)) | Outfit Bar → Icons → Size and highlight: each *Worn outfit highlight* value while wearing an outfit; Outfit Bar → General: *Opacity in combat* at 50 % and fight; *Reset position* there and on Master controls | Mark and border: the corner check and an accent edge; Corner mark and Border: one each; None: neither. In combat the bar draws at half its opacity. Both Reset buttons put the bar back at its start |
+| RB4 | Layout: *Vertical layout*; *Maximum icons per line* 2; *Padding* 0 then 20; *Spacing* 0 then 20; each *growth direction*; with both on *Automatic*, drag the bar to each screen corner and add an outfit | Vertical stands each category in a column; 2 wraps every two icons; padding and spacing move as named; an explicit direction grows that way and a drag never makes the bar jump or flip; on Automatic the bar grows away from the nearest screen edges | pass (the owner's word, 2027-01-01) |
 | RB5 | Icons: *Icon size* 16, then 64; the Border block with *Use the skin's border* and *Use the skin's color* off: show off and on, a style, a thickness, a color, *Use class color* | Every icon resizes and the bar fits them. With the skin's border and color on the edge is the skin's window icon outline; off, each Border row changes it as named |
 | RB6 | Labels: *Show category labels* off and on; the Font block: face, size, outline, shadow, color and *Use class color*, each with its *Use the skin's ...* companion off; then the vertical layout | Each part changes as named only with its companion off; off, the labels go and the rows close up. Vertical: each label sits over its column, truncated to its width |
 | RB7 | (Superseded by R3B2: *Show background* is gone.) Frame: *Show background* off and on; *Use the skin's background* off, then a *Background color*, *Use class color*, and the Border block | Background off: no chrome, the buttons alone. Skin's background off: the bar draws in the picked color with the picked border; on, it is a Ka0s window again |
@@ -388,7 +390,7 @@ colored window border. E1, E7 and E12 are built to the owner's rulings of 2026-1
 | R3S6 (E1) | Window open with a flyout up: attack a training dummy | The window steps aside before combat locks it and the flyout's rim is Blizzard's gold through the fight; after it, with the window back, the next flyout is tinted. No `ADDON_ACTION_BLOCKED` |
 | R3S2 (E2) | Window open, an outfit selected: open the Head flyout, then the Hands flyout; close each | While a flyout is open, its slot's check box stays on top of the flyout's slot highlight, as it is with the flyout closed. After the close the box is where it was, and the other slots' boxes never moved. No `ADDON_ACTION_BLOCKED` |
 | R3S3 (E10) | Press `C`; compare the outfit tab with the Equipment Manager tab beside it; hover it; open the window | The chest-armor icon is the same size as the neighbors' icons, centered where theirs are, with the tab's bevel showing around it; the tab's bottom and spacing match the tabs between themselves; its border, hover light and selected look are those of the Blizzard tabs |
-| R3S4 (E11; Result: pass (owner-marked 2026-12-10)) | Outfit Window → Character sheet → Outfit window: untick *Show the button on the character sheet*, then tick it; untick *Show slot check boxes* with an outfit selected; then under Item flyouts untick *Show the flyout arrows and open flyouts outward*; back under Outfit window set *Gap from the character sheet (px)* to 20, then 0 | The tab goes and comes back in place; `/or show` still opens the window without it. No box on any slot; ticked again, they return for the selection. With the window open no arrow shows and a flyout opens at Blizzard's place. At 20 the window stands 20 px right of the sheet, at 0 flush again |
+| R3S4 (E11; Result: pass (owner-marked 2026-12-10)) | Outfit Window → Character sheet → Outfit window: untick *Show the button on the character sheet*, then tick it; untick *Show slot check boxes* with an outfit selected; then under Item flyouts untick *Show flyout arrows and open outward*; back under Outfit window set *Window spacing (px)* to 20, then 0 | The tab goes and comes back in place; `/or show` still opens the window without it. No box on any slot; ticked again, they return for the selection. With the window open no arrow shows and a flyout opens at Blizzard's place. At 20 the window stands 20 px right of the sheet, at 0 flush again |
 
 ### 13.2 EllesmereUI
 
@@ -432,7 +434,7 @@ colored window border. E1, E7 and E12 are built to the owner's rulings of 2026-1
 
 | # | Do | See |
 |---|---|---|
-| R3W1 (E11) | Settings → AddOns → Ka0s Outfitter Reborn: open *Outfit Window*; hover each row; hover the Defaults button (settings rework 2026-12-09: rewritten; Result: pass (owner-marked 2026-12-10)) | The page sits between Outfit Bar and Profiles, with the tabs Character sheet and List. Character sheet shows *Outfit window* (*Show the button on the character sheet*, *Show slot check boxes*, *Gap from the character sheet (px)*), then *Item flyouts* (*Open the item flyout when you click an empty slot or drop an item on it*, then *Show the flyout arrows and open flyouts outward*), each heading once. Every row has a tooltip; the two flyout rows' tooltips say they work apart, and Defaults names the flyout's click-to-open |
+| R3W1 (E11) | Settings → AddOns → Ka0s Outfitter Reborn: open *Outfit Window*; hover each row; hover the Defaults button (settings rework 2026-12-09: rewritten; the page as it is since 2026-12-31 is SET-OR-6; Result: pass (owner-marked 2026-12-10)) | The page sits between Outfit Bar and Profiles, with the tabs Character sheet and List. Character sheet shows *Outfit window* (*Show the button on the character sheet*, *Show slot check boxes*, *Window spacing (px)*), then *Item flyouts* (*Open the item flyout when you click an empty slot or drop an item on it*, then *Show flyout arrows and open outward*), each heading once. Every row has a tooltip; the two flyout rows' tooltips say they work apart, and Defaults names the flyout's click-to-open |
 | R3W2 (E11) | List: untick *Show Odds 'n ends*, *Show Warbound until equipped* and *Show Unopened*, each with the window open | Each section leaves the list at once; ticked again, it returns |
 | R3W3 (E11) | List: untick *Show the Equipment Manager mark*, then *Show the automation mark* | The EM icon goes and the name starts where it was; the lightning goes from outfits with a trigger. Ticked again, both return |
 | R3W4 (E11) | Change a few rows, then switch to another profile and back | Each surface (the tab, the boxes, the arrows, the gap, the sections, the marks) follows the profile at once |
@@ -516,7 +518,7 @@ On WoW Forever, unless a row says Retail. The TOC declares `## Interface: 120105
 
 | # | Do | See |
 |---|---|---|
-| F6-1 | Install the build in the Forever client's `Interface\AddOns\OutfitterReborn\`; open the AddOns list at the character screen; log in | The addon is listed without *Out of date*, loads with no Lua error, and `/or version` prints 2.2.0 |
+| F6-1 | Install the build in the Forever client's `Interface\AddOns\OutfitterReborn\`; open the AddOns list at the character screen; log in | The addon is listed without *Out of date*, loads with no Lua error, and `/or version` prints 2.3.0 |
 | F6-2 | With no saved settings, log in | The skin is *WoW Forever* (the per-client default); `/or skin` offers the others |
 | F6-3 (P1) | Log in a new character | *Normal* and *Birthday Suit* are seeded, plus the class outfits for a druid, rogue or shaman. Record which spec outfits appear: Forever has one specialization per class |
 | F6-4 | `/or diagnostics` | It prints with no Lua error, and nothing in it reads as failed |
@@ -538,7 +540,7 @@ row says Retail. Run the sheet rows on the stock sheet, on EllesmereUI's skin, a
 | FS1-6 (S5) | Stock, EllesmereUI, and Chonky with its tabs off: open the window | The window starts at the sheet's edge and is wider. The tabs lie over an empty band of its own background, and the title, list and footer start right of the tabs. Nothing floats in empty space. Open a Chonky side panel: the window moves past it and loses the band |
 | FS1-7 (S6) | Any client and skin: point at an outfit row, its check box, its EM mark and its gear | The row lights up in the skin's hover color, and stays lit over its controls. The check box and EM mark take an accent wash, and the gear brightens as the title gear does. Switch the skin: the colors follow |
 | FS1-8 (S7) | With the window closed, open the character sheet; then open the Equipment Manager (Retail) and the window | Every slot shows its arrow. The left column's flyouts open left, the right column's right and the bottom row's down, on the plain Character tab, on the Equipment Manager and with the window open |
-| FS1-9 (S7) | Turn off *Show the flyout arrows and open flyouts outward* | The arrows and flyouts are Blizzard's own again; turned on, they are outward |
+| FS1-9 (S7) | Turn off *Show flyout arrows and open outward* | The arrows and flyouts are Blizzard's own again; turned on, they are outward | pass (the owner's word, 2027-01-01) |
 | FS1-10 (Retail) | FS1-7 to FS1-9 on Retail | The same |
 
 ## 20. WoW Forever smoke feedback 2 (2026-11-09)
@@ -950,11 +952,11 @@ which. Unrun: the builder never marks a step passed. The Result column is the ow
 |---|---|---|---|
 | OR4-1 (slot clicks, both clients; expectation amended by OR-CF, 2026-12-17) | Default settings. Open the character sheet. Left-click an empty slot; left-click a filled slot while holding an item from the bags on the cursor | Neither click opens Blizzard's flyout. The held item drops into the slot as the game does it. No Lua error. (A filled slot clicked with an empty cursor now opens its flyout: §46, CF-1) | pass (owner-marked 2026-12-17) |
 | OR4-2 (arrow open and close, both clients) | Open a slot's flyout with its arrow; click the arrow again; open it again and press Escape; open it again and click another slot's arrow | Each arrow click toggles the flyout, Escape closes it, and the second arrow moves the flyout to its own slot. The list is sorted with worn items left out, as before. No Lua error | pass (owner-marked 2026-12-16) |
-| OR4-3 (sheet closed with a flyout open, both clients) | With *Show the flyout arrows and open flyouts outward* on, open a left-column slot's flyout with its arrow and leave it open. Close the character sheet (`C`), then reopen it | The flyout closes with the sheet and does not come back on its own. On reopening every arrow is shown, turned outward, and none is stuck in its open (reversed) look. No Lua error | pass (owner-marked 2026-12-16) |
+| OR4-3 (sheet closed with a flyout open, both clients) | With *Show flyout arrows and open outward* on, open a left-column slot's flyout with its arrow and leave it open. Close the character sheet (`C`), then reopen it | The flyout closes with the sheet and does not come back on its own. On reopening every arrow is shown, turned outward, and none is stuck in its open (reversed) look. No Lua error | pass (owner-marked 2026-12-16) |
 | OR4-4 (drawer turned off with a flyout open, Retail) | The sheet open, the drawer on. Open a slot's flyout with its arrow. With it still open, `/or set window.drawer false` | The open flyout and its arrow stay; every other arrow hides at once. Close the flyout with its arrow: that arrow hides then. `/or set window.drawer true` brings every arrow back. No Lua error | pass (owner-marked 2026-12-16) |
 | OR4-5 (Equipment Manager pane, Retail) | The drawer on, a slot's flyout open with its arrow. Click the Equipment Manager tab, then back to the character stats tab | Blizzard's own handling: the flyout closes when the pane hides, and the arrows show again afterward (the drawer is still on). No arrow is left hidden or stuck open. No Lua error | pass (owner-marked 2026-12-16) |
 | OR4-6 (ammo slot, WoW Forever, a hunter) | Pick up a stack of ammo from the bags and left-click the ammo slot with it on the cursor (or left-click the slot while it is empty); close the picker; then click the ammo slot's arrow | Both still open the addon's ammo picker (not Blizzard's flyout), and a pick equips out of combat as before | pass (owner-marked 2026-12-16) |
-| OR4-7 (settings text, both clients) | Settings > Outfit Window > Character sheet: hover the first *Item flyouts* row, then the page's Defaults button | The row reads *Sort the item flyout and leave out what you're wearing*, and its tooltip says the flyout opens with the slot's arrow. Defaults names "the item flyout's sorting". Unticking the row gives Blizzard's own order with worn items back in | pass (owner-marked 2026-12-16) |
+| OR4-7 (settings text, both clients) | Settings > Outfit Window > Character sheet: hover the first *Item flyouts* row, then the page's Defaults button | The row reads *Sort the flyout, leave out worn items*, and its tooltip says the flyout opens with the slot's arrow. Defaults names "item flyouts". Unticking the row gives Blizzard's own order with worn items back in | pass (owner-marked 2026-12-16) |
 
 ## 37. The window key opens a closed sheet on WoW Forever (OR-2, #2, 2026-12-14)
 
@@ -1129,7 +1131,7 @@ column is the owner's to fill.
 | FF-OR-12 test mode (both clients) | `/or test` with the sheet closed, then end test mode | The bar (with its amber strip) and the stand-alone window fade in; ending test mode fades the bar out with its strip, which never vanishes before the bar does | pass (owner-marked 2026-12-16) |
 | FF-OR-13 Tool window scale (both clients; RV-OR, LibKa0s#167) | General > Window: set the fourth row, *Tool window scale* (0.5 to 2, at 1), to 1.5 with the debug console open (`/or debug`). Open the copy window (the console's Copy), the performance panel (`/or perf`), the icon browser (*Choose icon...* in an outfit's editor) and the skin picker (`/or skin`). Fold the console. Set the row back to 1. Then at 2, on the smallest screen you use, drag the console, `/reload` and open it | The console grows around its own center; each window is larger and opens where it did before; the outfit window and the outfit bar do not change size; folded, the console's title bar stays put; at 1 every open one returns to its size; at 2 the title bar and close mark can be reached, and after the reload it is on screen. No Lua error | pass (owner-marked 2026-12-29) |
 | FF-OR-14 the default in a tooltip (both clients; RV-OR, LibKa0s#168) | Hover three rows the library composes: General > Master controls > Master scale, General > Window > Fade-in duration (s) and Outfit Bar > Labels > Font size | Each tooltip gives the default once ("Default: 1.", "Default: 0.2 seconds.", "Default: 11."), before any "Needs ..." line. No Lua error | pass (owner-marked 2026-12-29) |
-| FF-OR-15 Tool window scale names this addon's windows (both clients; R2-OR, LibKa0s#179) | General > Window: hover *Tool window scale*. Then open each window it names: `/or debug`, the console's Copy, `/or perf`, an outfit's menu > *Change icon...*, and `/or skin` | The tooltip says "Scales this addon's debug console, copy, performance, icon and skin picker windows. Separate from Master scale.", then "Default: 1."; no export or simulator window is named, and each of the five opens. No Lua error | |
+| FF-OR-15 Tool window scale names this addon's windows (both clients; R2-OR, LibKa0s#179) | General > Window: hover *Tool window scale*. Then open each window it names: `/or debug`, the console's Copy, `/or perf`, an outfit's menu > *Change icon...*, and `/or skin` | The tooltip says "Scales this addon's debug console, copy, performance, icon and skin picker windows. Separate from Master scale.", then "Default: 1."; no export or simulator window is named, and each of the five opens. No Lua error | pass (the owner's word, 2027-01-01) |
 
 Owed by the LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-v1.148.0/`, RV-OR of Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): FF-OR-13 and FF-OR-14, new. Results blank.
 
@@ -1154,7 +1156,7 @@ and also opens that slot's flyout, out of combat, on both clients. `modules/Quic
 the slot's own arrow while the pointer is over a filled slot, so the one click reaches Blizzard's arrow
 and slot handlers; no Blizzard flyout function is called ([taint.md](taint.md)). This section is numbered
 46 because §45 was already taken. Pre-flight as §30 (`/console scriptErrors 1`, `/console taintLog 1`,
-BugSack, a target dummy, default settings so *Show the flyout arrows and open flyouts outward* is on).
+BugSack, a target dummy, default settings so *Show flyout arrows and open outward* is on).
 Unrun: the builder never marks a step passed. The Result column is the owner's to fill.
 
 | # | Do | See | Result |
@@ -1233,10 +1235,74 @@ Unrun: the builder never marks a step passed. The Result column is the owner's t
 |---|---|---|---|
 | TSM-OR-13 (TS-1, both clients) | Open the character sheet with the outfit window docked. `/or test`; move an item one of your outfits uses into another bag; `/or test` again | The window lists your real outfits again, and the moved item shows where it now is, with no `/reload`. No Lua error | ruled passed (owner, 2026-12-26) |
 
+## 51. Test and sim mode re-look (2026-12-30)
+
+The held states of test mode (bundle `docs/test-sim/2026-12-30/`, TS-1 and TS-2, the `04_PLAN.md`
+ledger): `/or test full` and `/or test empty`. Unrun: the builder never marks a step passed. The Result
+column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| TSM-OR-14 (TS-1, both clients) | `/or test full`; scroll the outfit window's list to its end with the wheel and the scroll bar; look at Test Outfit 8's row; then, in Outfit Bar > Layout, set *Maximum icons per line (0 = no limit)* to 4 and back to 0 | The window shows a scroll bar and reaches the last sample, Test Outfit 18. The bar shows eighteen outfits, in lines of 4 while the setting says so. Both carry the strip. Test Outfit 8's long name stays on its one line and ends in an ellipsis (TS-3). No Lua error | pass (the owner's word, 2027-01-01) |
+| TSM-OR-15 (TS-2, both clients) | With test mode on, drag the bar and, with the sheet closed, the window; `/or test empty`; `/or test full`; then `/or test` | Empty shows the two category headers with nothing under them and a bar with no icons, both under the strip. Neither the bar nor the window moves on a swap. The last command ends test mode. No Lua error | pass (the owner's word, 2027-01-01) |
+
+## 52. Pre-release fixes (2026-12-31)
+
+The fixes the owner ruled in for the pre-release run of 2026-12-31. Unrun: the builder never marks a
+step passed. The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| FX-OR-1 (OR-20, both clients) | `/or diagnostics`; press **Copy** in the console at once. Run it again and `/or disable` at once, then `/or enable` | The report starts at once, with both of its markers and no stutter. One of 100 lines or fewer is there whole; a longer one (many outfits) fills in within a moment. The copied text holds the whole report. A disable in time to catch a long one leaves one line saying how many lines were not written. No Lua error | pass (the owner's word, 2027-01-01) |
+| FX-OR-2 (TS-3, both clients) | Rename an outfit to a name longer than the outfit window's row, and look at a long item name in the window's item sections | Each name stays on its one line and ends in an ellipsis, touching neither the rows beside it nor the marks at its right. Shorter names look as before | pass (the owner's word, 2027-01-01) |
+| FX-OR-3 (TS-2, both clients) | The character sheet closed, *Outfit window scale* at 1.25, `/or test`. Set the scale to 2, then to 0.5. Drag the window and set the scale to 2; end test mode. `/or test` again, drag the bar and set the scale back to 1.25 | At each size the bar moves to just left of the centered window, never under it. With the window dragged, the bar stays where it is; with the bar dragged, it stays where you dropped it. The bar's size never changes. No Lua error | pass (the owner's word, 2027-01-01) |
+
+## 53. Settings review (2026-12-31)
+
+What the owner ruled in from the settings review (`docs/settings/2026-12-30/`). Unrun: the builder never
+marks a step passed. The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| SET-OR-1 (D-1, both clients) | Open the character sheet and the outfit window without touching any setting. Then Settings > Outfit Window > Character sheet: move *Outfit window scale* to 0.5, 2 and back to 1.25. Set it to 1.5 in a fight, then leave the fight | Before any change the window looks exactly as before. It resizes at once and stays flush with the sheet's edge and top at every size. The change made in the fight shows when the window comes back after it. The label reads on one line. No Lua error | pass (the owner's word, 2027-01-01) |
+| SET-OR-2 (D-1, both clients) | Same tab: lower *Outfit window opacity* to 20%, close and open the window, click an outfit in it, then put it back to 100%. Set the scale to 2, close the sheet, then `/or test` | The window turns see-through at once, opens by fading in to that level, and its rows still take clicks. At 100% it is solid as before. The test window stands centered at its new size under its strip, with the bar just left of it. The outfit bar never changes size or opacity. No Lua error | pass (the owner's word, 2027-01-01) |
+| SET-OR-3 (D-3, both clients) | Settings > General > Behavior: read *Mute sounds while changing outfits* and *Announce outfits worn by key binding*, and hover both and *Compare items with your outfits* | Each label reads on one line. The mute tooltip says it turns the game's sound effects off during a change; the compare tooltip names the comparison key and the limit of five. Both switches still do what they did | pass (the owner's word, 2027-01-01) |
+| SET-OR-4 (D-4, both clients) | Settings > Outfit Bar: read the first tab's name; hover *Opacity in combat (%)*; hover the lock on the bar's header | The first tab reads *General* and holds the bar's switch, the slider and *Reset position*. Both texts point to *the General page > Master controls* | pass (the owner's word, 2027-01-01) |
+| SET-OR-5 (D-5, both clients) | Settings > Outfit Bar > Layout: read *Maximum icons per line (0 = no limit)*, *Horizontal growth direction* and *Vertical growth direction*; hover *Vertical layout*, then tick it with *Grouping* at Grouped and at Collapsed | Each label reads on one line. The tooltip matches both groupings: a column for each category, or one column. The bar draws as before with nothing changed | pass (the owner's word, 2027-01-01) |
+| SET-OR-6 (D-1 and D-6, the page's layout, both clients) | Settings > AddOns > Ka0s Outfitter Reborn > Outfit Window: read both tabs, then turn each *Item flyouts* row off and on with the character sheet open | Character sheet shows *Outfit window* (*Show the button on the character sheet*, *Show slot check boxes*, *Window spacing (px)*, *Outfit window scale*, *Outfit window opacity*), then *Item flyouts* (*Sort the flyout, leave out worn items*, *Show flyout arrows and open outward*), each heading once and each label on one line. List is as before. Both rows still do what they did | pass (the owner's word, 2027-01-01) |
+| SET-OR-7 (D-7, both clients) | Hover several rows on General > Behavior, on every Outfit Bar tab and on both Outfit Window tabs, then the *Defaults* button of General, Outfit Bar and Outfit Window | Each tooltip gives its default once, such as "Default: on." or "Default: 32 px.", before any *Needs* or *Multiplied by* ending. Each Defaults tooltip starts "Restore every ... setting on this profile to its default:" and lists what it covers | pass (the owner's word, 2027-01-01) |
+
+## 54. Seed re-validation (2026-12-31)
+
+What the owner ruled in from the seed re-validation (`docs/seed-research/2026-12-30-forever/`): Hyjal
+Summit's two difficulty ids, 242 and 255, join *Equip in 20 player raids* on WoW Forever. Unrun: the
+builder never marks a step passed. The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| SEED-OR-1 (P18, WoW Forever, once Hyjal Summit is open to you) | Give an outfit *Instance Difficulty* with *Equip in 20 player raids* only. Enter Hyjal Summit, run `/dump GetInstanceInfo()`, then leave | The outfit goes on inside and comes off outside. The third value is 242 or 255; record which. No Lua error | pass (the owner's word, 2027-01-01) |
+
+## 55. Debug coverage (2026-12-31)
+
+The log lines and the report the owner ruled in from the debug coverage check
+(`docs/debug-coverage/2026-12-30/`, and `2026-12-31-2/` for DBG-OR-8). Turn on `/or debug on` first and keep the console open. Unrun: the
+builder never marks a step passed. The Result column is the owner's to fill.
+
+| # | Do | See | Result |
+|---|---|---|---|
+| DBG-OR-1 (DC-2, DC-3, DC-14, both clients) | Wear an outfit from the window, by its key, and by `/or wear` with a wrong name; wear one in a fight, then leave the fight | Each wear is a `[Stack]` line with the outfit and who asked, and an `[Equip]` line with the slots changed. The wrong name is a line. In the fight, one `waiting: combat` line and no repeat; the change follows when the fight ends | pass (the owner's word, 2027-01-01) |
+| DBG-OR-2 (DC-4, DC-13, DC-19, both clients) | Give an outfit the Riding trigger; mount and dismount; tick its option that leaves it alone in dungeons and mount inside one; turn the trigger off | `MOUNTED on` and `off`, the trigger with the outfit's name and `equip` or `unequip`; inside, `nothing (in a dungeon or raid)`; then `not set up (off)`. No line repeats while you stay mounted or falling | pass (the owner's word, 2027-01-01) |
+| DBG-OR-3 (DC-5, DC-6, DC-7, both clients) | Create, rename and delete an outfit; tick and clear a slot; swap a weapon by hand; make and delete a set in the game's Equipment Manager | One `[Outfit]` line per edit; one `[Stack] worn by hand` line with the slot and where it went; one `[EM]` line naming the set added or removed | pass (the owner's word, 2027-01-01) |
+| DBG-OR-4 (DC-8, DC-9, DC-15, DC-16, DC-17, both clients) | Open and close the outfit window; show and hide the bar; `/or test` in a fight; deposit an outfit with the bank closed, then open; build an outfit for a stat | One line per change: the window and the bar with the reason when hidden, `[Test] refused (combat)`, `[Bank] ... refused (the bank is closed)` then how many items were to move, `[Opt]` with how many items | pass (the owner's word, 2027-01-01) |
+| DBG-OR-5 (DC-10, DC-11, both clients) | `/reload`, then `/or debug on`; on the Profiles page switch, copy, reset and delete a spare profile | After the reload the trigger count from login is there. Each profile action is one `[Set]` line in words, the deletion included | pass (the owner's word, 2027-01-01) |
+| DBG-OR-6 (DC-12, DC-18, both clients) | Change two settings, wear an outfit, `/or diagnostics`; then `/or disable` and run it again | The settings section lists those two (and any other setting off its default) with their values, not every setting. The worn outfits, each outfit with its trigger, missing items and key, the window and the bar with a reason are there. Disabled, it says zones are not followed. No Lua error | pass (the owner's word, 2027-01-01) |
+| DBG-OR-7 (DC-2, DC-9, DC-20, both clients) | Stand still for a minute with the console open, then fight for a minute with nothing to change | No line while standing still. In the fight, only what changed: combat on and off, and a window or bar that hides | pass (the owner's word, 2027-01-01) |
+| DBG-OR-8 (2026-12-31-2 DC-1 and DC-2, both clients) | Make a new outfit with a name already in use; rename one to a name in use; drop a Hearthstone on an outfit of the bar; wear an outfit whose *Companion* trigger has no pet chosen. On WoW Forever, with no ammo in the bags, click the ammo slot | One line each: `[Outfit] new '...': refused (That name is already used)`, `[Outfit] rename '...' to '...': refused (...)`, `[Outfit] item drop: refused (not equippable)`, `[Pet] not summoned for '...': no pet chosen`, `[Dock] ammo refused (none to list)`. The dialog and chat say what they said before. No Lua error | pass (the owner's word, 2027-01-01) |
+
 ## Release load check
 
 - **REL-LOAD-1. The release build loads clean on each client (releasing-§2.B7).** With Lua errors on
   (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
   Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
   any Lua error naming this addon or LibKa0s, at login or after the reload.
-  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
+  Result: Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)

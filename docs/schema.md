@@ -41,11 +41,12 @@ profile = {
                             borderColor = { r = 0, g = 0, b = 0, a = 1 }, useClassColorBorder = false,
                             borderStyleFromSkin = true, borderColorFromSkin = true } },
   window     = { sheetButton = true, slotBoxes = true, drawer = true, dockGap = 0,         -- Outfit Window page
+                 scale = 1.25, opacity = 1.0,
                  sections = { unused = true, warbound = true, boe = true },
                  marks = { em = true, trigger = true } },
   outfits    = { defaultIcon = 132724 },                                            -- Outfit Window page (IC-OR)
   windows    = { bar = { point = "TOPLEFT", x = 200, y = -200 }, dialogs = {} },     -- named non-setting state
-  skin       = { source = "ka0s", skin = "ka0s", ignorePanel = true, ignoreFonts = false,
+  skin       = { source = "ka0s", skin = NS.DEFAULT_SKIN, ignorePanel = true, ignoreFonts = false,
                  font = "", texture = "", outline = "hud", pickerSeen = false },
 },
 char = {
@@ -55,8 +56,10 @@ char = {
 global = { schemaVersion = 0, minimap = { hide = false }, skinNotice = {} },
 ```
 
-- **Master controls** (options-ui-§15) govern the outfit bar; the docked window has no geometry, so
-  `scale`, `alpha` and `locked` apply to the bar only (O14).
+- **Master controls** (options-ui-§15) govern the outfit bar; `scale`, `alpha` and `locked`
+  apply to the bar only (O14). The docked window has its own `window.scale` and `window.opacity`, new
+  keys whose defaults are the look it was fixed at (settings review 2026-12-30, D-1), so no migration
+  step was needed.
 - **Positive phrasing.** The fork's inverted `Disable*` flags became positive rows (`auto.enabled`,
   `equip.showErrors`, `tooltip.usedBy`). A default where a falsy value is a real
   choice is read with `== nil` (savedvariables-§5).
@@ -72,7 +75,7 @@ global = { schemaVersion = 0, minimap = { hide = false }, skinNotice = {} },
   `bar.layout.padding` and `spacing` to 8 and 4 (E8), so a profile that never wrote them takes the
   new values; and removed `bar.showBackground` (E6). A stored `bar.showBackground` stays in the
   saved variables and is never read, the bar always drawing one of its two backgrounds; no
-  migration step was needed, so `NS.SCHEMA_VERSION` is still 1.
+  migration step was needed.
 - **`bar.folded`** (MIN-OR, 2026-12-14; standalone-windows, *The minimize mark*): the outfit bar's
   header minimize mark folds it to its band and writes this row, as the lock writes `locked`. A new
   key with default `false`, so a profile that never wrote it comes up expanded and no migration step
@@ -137,7 +140,7 @@ its storage is `profile.windows.bar` (`{ point, x, y }`, encoded as `POINT X Y`)
 through the seam: the bar's drag stop on its header (`NS.Bar.SavePosition`, at the corner the grow
 direction pins, or the nearest one on Automatic; a place stored at another corner is re-saved there
 on the next draw), `/or set|reset bar.position` and Reset position (`NS.ApplyDefault`, from the
-Display tab or Master controls), each decoding into a new table, never the default itself.
+General tab or Master controls), each decoding into a new table, never the default itself.
 
 ## Outfit and item records
 

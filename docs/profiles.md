@@ -40,7 +40,10 @@ and character.
    row and so sends no `SETTINGS_CHANGED`: the bar rebuilds and re-anchors from the new profile's
    `windows.bar` at its scale and alpha, the trigger binder re-reads `auto.enabled` and binds or
    unbinds the triggers, the outfit window redraws its sections and marks, and the sheet button, the
-   drawer and the slot check boxes follow the new profile's `window.*` rows.
+   drawer and the slot check boxes follow the new profile's `window.*` rows. The window takes the new
+   profile's scale and opacity on the same message.
+
+`OnProfileDeleted` only writes one `[Set]` debug line: the profile in use is never the one deleted.
 
 The callbacks are setup, not features: they stay live while the addon is disabled
 (slash-commands-§7).

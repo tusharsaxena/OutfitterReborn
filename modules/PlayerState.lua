@@ -48,6 +48,10 @@ local castFrame         -- the per-unit frame for the player's casts
 local function set(name, value, key)
     if flags[name] == value then return false end
     flags[name] = value
+    -- Combat, death and the spec; the casts are setCast's, and too many for a line each.
+    local word = value
+    if value == true then word = "on" elseif value == false then word = "off" end
+    NS.Debug("States", "%s %s", key, word)
     NS.SendBus(NS.MSG.PLAYER_STATE_CHANGED, key, value)
     return true
 end

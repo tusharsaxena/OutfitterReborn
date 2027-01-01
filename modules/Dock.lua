@@ -57,7 +57,9 @@ local _, NS = ...
 -- (still anchored, so turning it on shows it in place); `window.dockGap` moves the docked window that
 -- many sheet units right of the sheet's edge (never the alone test window); `window.drawer` is read by
 -- the drawer itself, which follows the paper doll (Forever smoke feedback S7). A write of any `window.*` row or a profile switch re-shows the button and syncs
--- the drawer here; the follow's corner compare picks up the gap.
+-- the drawer here; the follow's corner compare picks up the gap. `window.scale` and `window.opacity` are
+-- applied at every show and at a change (applyWindowLook): the scale out of lockdown only, so one
+-- changed in combat lands at the regen's Refresh, which places the window again at its new size.
 --
 -- THE ONLY SHOW AND HIDE. Dock.Refresh is the one place this addon shows or hides
 -- `OutfitterRebornWindow`. It never does so in combat lockdown (design §7.0 rule 2): the window hides
@@ -135,6 +137,20 @@ function Dock.ShouldShow()
     return Dock.TestWanted() and not Dock.followDisabled
 end
 
+--- Whether the window is up, and if not why: the debug line's words and the diagnostics report's.
+--- @return string
+function Dock.State()
+    if Dock.IsShown() then return "shown" end
+    if NS.IsStoodDown() then return "hidden (stood down)" end
+    if Dock.suspended then return "hidden (combat)" end
+    if Dock.wanted and locked() then return "wanted, waiting: combat" end
+    if Dock.wanted and PaperDollFrame:IsVisible() ~= true then return "wanted, waiting: the sheet is closed" end
+    return "hidden (closed)"
+end
+
+-- One line per change of that state (debug-logging-§9): Refresh runs on every redraw.
+local function traceState() NS.DebugChanged("dock.state", "Dock", Dock.State()) end
+
 -- ── position and layers ───────────────────────────────────────────────────────────────────────
 
 --- Where the window stands alone in test mode, in UIParent's units: the spot the player dropped it
@@ -147,9 +163,9 @@ function Dock.AloneSpot()
     if spot then return spot[1], spot[2] end
     local right, top = NS.SafeNumber(UIParent:GetRight(), nil), NS.SafeNumber(UIParent:GetTop(), nil)
     if not (right and top) then return nil, nil end
-    -- The window's size in its own units, times its scale (Win.SCALE), is its size in UIParent's.
+    -- The window's size in its own units, times its scale (Win.scale), is its size in UIParent's.
     local w, h = NS.Window.Size()
-    local k = NS.SafeNumber(NS.Window.SCALE, 1)
+    local k = NS.SafeNumber(NS.Window.scale, 1)
     return (right - w * k) / 2, (top + h * k) / 2
 end
 
@@ -554,6 +570,7 @@ local function onWindowHide()
     NS.Stack.Select(nil)
     NS.CloseMenu()
     NS.IconBrowser.Close("opener")
+    traceState()
 end
 
 -- ── the show model ────────────────────────────────────────────────────────────────────────────
@@ -563,8 +580,9 @@ function Dock.build()
     Dock.built = true
     win = NS.Window.Build()
     -- The fade (LibKa0s#98, C4): the window owns secure children (the rows' SecureActionButtons), so its
-    -- fader is `secure`: it fades in on show and hides at once, never lingering through a fade-out.
-    NS.Fader(win, { secure = true })
+    -- fader is `secure`: it fades in on show and hides at once, never lingering through a fade-out. The
+    -- fade-in ends at Outfit window opacity.
+    NS.Fader(win, { secure = true, alpha = NS.Window.Opacity })
     win:HookScript("OnShow", onWindowShow)
     win:HookScript("OnHide", onWindowHide)
     installDrag()
@@ -574,11 +592,13 @@ end
 --- THE ONLY place OutfitterRebornWindow is shown or hidden; never in lockdown. Both through the fader
 --- (core/WidgetsSetup.lua): it fades in, and as a secure window it hides at once.
 function Dock.Refresh()
-    if locked() then return end
+    if locked() then return traceState() end
     if Dock.ShouldShow() then
         -- An open (the window not shown yet) is timed: one TIMING line in /or debug (NS.OpenTimer).
         local timer = not (win and NS.FadeShown(win)) and NS.OpenTimer("outfit window", "open")
         Dock.build()
+        NS.Window.ApplyScale()
+        NS.Window.ApplyOpacity()
         NS.Window.SetTestMode(NS.Preview.IsActive())
         Dock.Attach()
         Dock.ApplyLayers()
@@ -591,6 +611,7 @@ function Dock.Refresh()
     elseif win and NS.FadeShown(win) then
         NS.FadeHide(win)
     end
+    traceState()
 end
 
 --- Open the window, showing the sheet first when it is hidden (INV §7.1). In lockdown it says once
@@ -607,6 +628,7 @@ function Dock.Open()
     Dock.wanted = true
     if not OPENS_SHEET and CharacterFrame:IsShown() ~= true then
         NS.Print(L["Open the character sheet to see the outfit window."])
+        traceState()
         return false
     end
     if PaperDollFrame:IsVisible() ~= true then ToggleCharacter("PaperDollFrame") end
@@ -615,6 +637,7 @@ function Dock.Open()
             toldCombat = true
             NS.Print(L["The Outfitter window opens when combat ends."])
         end
+        traceState()
         return false
     end
     Dock.Refresh()
@@ -742,10 +765,10 @@ end
 
 -- Test mode on: a fresh session's window (not dismissed, centered), and no selection for the samples
 -- to act on. On or off, Refresh shows, re-docks or hides the window and swaps its chrome (never in
--- lockdown).
-local function onPreviewChanged(_, on)
+-- lockdown). A swap of the held state (`swapped`) keeps the spot the window was dragged to.
+local function onPreviewChanged(_, on, swapped)
     if NS.IsStoodDown() then return end
-    Dock.testSpot = nil
+    if not swapped then Dock.testSpot = nil end
     if on then
         Dock.testDismissed = false
         NS.Stack.Select(nil)
@@ -770,11 +793,20 @@ local function paintDefaultIcon()
     if own then own:SetTexture(tex); own:SetTexCoord(0, 1, 0, 1) end
 end
 
+-- The window's own scale and opacity on the built window. A new scale moves its docked corner's
+-- offsets, so the window is placed again; in lockdown both wait for the regen's Refresh.
+local function applyWindowLook()
+    if not win or locked() then return end
+    if NS.Window.ApplyScale() then Dock.Attach() end
+    NS.Window.ApplyOpacity()
+end
+
 local function onWindowSettings()
     paintDefaultIcon()
     if NS.IsStoodDown() then return end
     local host = BUTTON_FOLLOWS_FRAME and CharacterFrame or PaperDollFrame
     if button and host:IsVisible() == true then button:SetShown(buttonWanted()) end
+    applyWindowLook()
     NS.QuickSlots.DrawerSync()
 end
 
@@ -789,6 +821,7 @@ local function onRegenDisabled()
         NS.WindowRows.DisarmSecure()
         Dock.suspended = true
         win:Hide()
+        traceState()
     end
 end
 

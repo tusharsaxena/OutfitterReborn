@@ -59,7 +59,8 @@ end
 
 local known = {}
 for _, id in ipairs(S.STATES) do known[id] = true end
-for _, row in ipairs(NS.Zones.rows) do known[row.id] = true end
+local zoneState = {}   -- their edges are the zone's one debug line (modules/States_Zone.lua)
+for _, row in ipairs(NS.Zones.rows) do known[row.id], zoneState[row.id] = true, true end
 
 -- The states an aura can set, from the two aura tables, sorted: the scan sets each of them every
 -- time, on or off, so a fade is an edge.
@@ -93,6 +94,7 @@ local state = {}                   -- [id] = true | false; nil until first seen
 local demand = {}                  -- [key] = count, from the binder (Demand)
 local formCache = {}               -- [form index] = state id: the runtime form-index cache (C9)
 local auraSpells = {}              -- the plain spell ids of the last scan, for PlayerHasSpell
+local aurasSealed = false          -- the last scan could not read the auras
 local feigning = false
 local auraStealth, formStealth = false, false
 local formsRead = false            -- a form poll (or the scan's own read) has run since the stand-up
@@ -144,7 +146,7 @@ end
 --- @return boolean changed
 function S.Set(id, on)
     if not known[id] then
-        NS.Debug("States", "unknown state %s", tostring(id))
+        NS.Debug("States", "unknown state %s", id)
         return false
     end
     on = on and true or false
@@ -152,6 +154,7 @@ function S.Set(id, on)
     if id == "DINING" then setDiningWatch(on) end
     if state[id] == on then return false end
     state[id] = on
+    if not zoneState[id] then NS.Debug("States", "%s %s", id, on and "on" or "off") end
     NS.SendBus(NS.MSG.STATE_CHANGED, id, on)
     return true
 end
@@ -159,6 +162,16 @@ end
 --- @param id string
 --- @return boolean
 function S.IsActive(id) return state[id] == true end
+
+--- The states that are on, zones left out, in S.STATES' order (the diagnostics report's read).
+--- @return string[]
+function S.ActiveIds()
+    local out = {}
+    for _, id in ipairs(S.STATES) do
+        if state[id] then out[#out + 1] = id end
+    end
+    return out
+end
 
 -- ── the reads ─────────────────────────────────────────────────────────────────────────────────
 
@@ -225,7 +238,12 @@ end
 -- Bounded rather than to the first empty index: a secret aura cannot be told from the end of the
 -- list without inspecting it, so IsSecret runs first and a secret is skipped (INV §8.1).
 local function readAuras(want, spells)
-    if S.AuraRestricted() then return end
+    local sealed = S.AuraRestricted()
+    if sealed ~= aurasSealed then
+        aurasSealed = sealed
+        NS.Debug("States", sealed and "buffs can't be read now" or "buffs can be read again")
+    end
+    if sealed then return end
     local get = C_UnitAuras and C_UnitAuras.GetAuraDataByIndex
     if not get then return end
     for i = 1, MAX_AURAS do

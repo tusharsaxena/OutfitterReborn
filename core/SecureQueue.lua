@@ -77,7 +77,10 @@ function Q.Run(key, fn)
         return true
     end
     local first = #order == 0
-    if waiting[key] == nil then order[#order + 1] = key end
+    if waiting[key] == nil then
+        order[#order + 1] = key
+        NS.Debug("Queue", "held for combat: %s", key)
+    end
     waiting[key] = fn
     if first then arm() end
     return false
@@ -94,11 +97,17 @@ function Q.Flush()
         local ok, err = pcall(fns[key])
         if not ok then report(err) end
     end
+    NS.Debug("Queue", "done after combat: %s", #keys)
     return #keys
 end
 
+--- The waiting keys, first-queued first (the diagnostics report's read): never written to.
+--- @return string[]
+function Q.Waiting() return order end
+
 --- Drop every waiting fn and the registration.
 function Q.Clear()
+    if #order > 0 then NS.Debug("Queue", "dropped, the addon stood down: %s", #order) end
     order, waiting = {}, {}
     disarm()
 end

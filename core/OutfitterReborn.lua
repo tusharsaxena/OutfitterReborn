@@ -21,6 +21,7 @@ NS.Print = NS.Util.print
 local function checkLegacy()
     if not NS.Compat.IsAddOnLoaded("Outfitter") then return end
     NS.State.legacyLoaded = true
+    NS.DebugAtEnable("Init", "the old Outfitter is loaded")
     if NS.IsStoodDown() then return end
     NS.Print(L["The old Outfitter addon is also loaded. Disable it: both change your gear."])
 end

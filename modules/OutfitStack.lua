@@ -96,6 +96,14 @@ local function collapseTemps()
 end
 St.__collapseTemps = collapseTemps   -- the Watch's updateTemp removes a temp through the same rule
 
+-- Who asked for a wear or a removal, as two arguments of a debug line (nothing is built here).
+local function who(opts)
+    if opts.key then return "key ", opts.key end
+    if opts.byTrigger then return "by its trigger", "" end
+    if opts.hw then return "by hand", "" end
+    return "by the addon", ""
+end
+
 local function announceRemoved(entry, byTrigger)
     if entry.id then NS.SendBus(NS.MSG.OUTFIT_REMOVED, entry.id, byTrigger) end
 end
@@ -170,7 +178,8 @@ local function wearFallbackComplete(hw)
         local id = r[#r]
         if id == nil then return end
         if isComplete(getRec(id)) then
-            St.Wear(id, { hw = hw })
+            NS.Debug("Stack", "no outfit worn is Complete: '%s' put on", getRec(id).name)
+            St.Wear(id, { hw = hw, fallback = true })
             return
         end
         table.remove(r)
@@ -240,8 +249,18 @@ local function clearDisabledStep(id, rec, opts)
     end
 end
 
+-- One debug line per wear. A trigger that asks again for the outfit already on top changes nothing and
+-- says nothing (it may ask on every event), and the fallback above has written its own.
+local function traceWear(id, opts, wasTop)
+    if opts.fallback or (wasTop and opts.byTrigger) then return end
+    local by, key = who(opts)
+    NS.Debug("Stack", "wear '%s' (%s%s), %s", getRec(id).name, by, key,
+        wasTop and "already worn" or (St.Top() == id and "now on top" or "now below the top"))
+end
+
 local function wearBody(id, opts)
     local rec = getRec(id)
+    local wasTop = St.Top() == id
     clearDisabledStep(id, rec, opts)
     local complete = isComplete(rec)
     if complete then
@@ -250,6 +269,7 @@ local function wearBody(id, opts)
         removeWhere(isAccessory)
     end
     local pushed = pushEntry(id, opts.layer)
+    traceWear(id, opts, wasTop)
     if complete then pushRecent(id) end
     followSelection(id)
     local r = runtime(id)
@@ -259,7 +279,8 @@ local function wearBody(id, opts)
     if opts.hw then St.UpdateTitle(true) end
 end
 
---- Wear an outfit. `opts = { layer, byTrigger, now, hw, clearDisabled }` (design §5.8).
+--- Wear an outfit. `opts = { layer, byTrigger, now, hw, clearDisabled }` (design §5.8), and for the
+--- debug line `key` (the wear key pressed) and `fallback` (wearFallbackComplete wrote it).
 --- @param id string
 --- @param opts table|nil
 --- @return boolean  false for an id that is not an outfit
@@ -276,6 +297,8 @@ end
 local function removeBody(id, opts)
     local rec = getRec(id)
     clearDisabledStep(id, rec, opts)
+    local by, key = who(opts)
+    NS.Debug("Stack", "remove '%s' (%s%s)", rec.name, by, key)
     table.remove(stack(), indexOf(id))
     collapseTemps()
     local complete = isComplete(rec)
@@ -339,16 +362,20 @@ function St.WearBound(n)
     local now = Compat.GetTime()
     if lastBinding.n == n and now - lastBinding.at < BINDING_REPEAT then
         lastBinding.at = now
+        NS.Debug("Stack", "key %s: repeat ignored", n)
         return nil, nil, true
     end
     local id = NS.Outfits.BoundTo(n)
-    if not id then return nil end
+    if not id then
+        NS.Debug("Stack", "key %s: no outfit", n)
+        return nil
+    end
     local rec = getRec(id)
     local worn
     if isComplete(rec) then
-        worn = St.Wear(id, { now = true, hw = true, clearDisabled = true })
+        worn = St.Wear(id, { now = true, hw = true, clearDisabled = true, key = n })
     else
-        worn = St.Toggle(id, { now = true, hw = true, clearDisabled = true })
+        worn = St.Toggle(id, { now = true, hw = true, clearDisabled = true, key = n })
     end
     lastBinding.n, lastBinding.at = n, now
     return worn, rec

@@ -3,6 +3,7 @@
 -- (NS.WindowListModel.Build) and which only bind the visible rows again from the cached entries.
 -- tests/perf.lua holds the same rows as budget checks over the 120-outfit stress world; these cases
 -- pin the same rules on a small scene, and the caches dropped across test mode (docs/test-sim/2026-12-26/).
+-- One drawing rule too: a long name stays on its row's one line (docs/test-sim/2026-12-30/ TS-3).
 
 local T = _G.OUTFITTERREBORN_TEST
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
@@ -31,6 +32,16 @@ test("window render: a scroll step binds the rows from the cached entries and bu
     Win.SetOffset(0)
     assertEqual(n.builds, 0)
     assertEqual(NS.WindowRows.rows[1].entry, Win.entries[1])
+end)
+
+test("window render: a long outfit or item name is cut off on one line, never wrapped over its neighbors", function()
+    local NS = opened()
+    for i, row in ipairs(NS.WindowRows.rows) do
+        -- red under: SetWordWrap(false) dropped from either name in modules/Window_Rows.lua's regions().
+        assertEqual(row.name:CanWordWrap(), false, "row " .. i .. "'s outfit name wraps")
+        assertEqual(row.itemName:CanWordWrap(), false, "row " .. i .. "'s item name wraps")
+    end
+    assertEqual(#NS.WindowRows.rows, NS.WindowRows.COUNT)
 end)
 
 test("window render: a marked list is rebuilt on its next render", function()

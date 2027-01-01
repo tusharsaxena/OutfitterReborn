@@ -112,6 +112,8 @@ D.LEVIATHAN_NPCS = {
 --
 -- PER CLIENT (clients-§5, owner ruling D7). WoW Forever has the open world, normal dungeons and the
 -- 20- and 40-player raids; every other group is Retail's alone, so its toggle does not exist there.
+-- Hyjal Summit (map 2981) has 242 and 255 as its only ids, so both ship before a P18 reading (owner
+-- ruling 2026-12-31; docs/seed-research/2026-12-30-forever, wago.tools wowf 1.60.1.71619).
 local RETAIL_DIFFICULTY_GROUPS = {
     openWorld     = { 0 },
     dungeonNormal = { 1 },
@@ -128,7 +130,7 @@ local RETAIL_DIFFICULTY_GROUPS = {
 local FOREVER_DIFFICULTY_GROUPS = {
     openWorld     = { 0 },
     dungeonNormal = { 1 },          -- PROBE P17: a Forever dungeon answering 1
-    raid20        = { 148 },        -- PROBE P18: the Classic 20 Player row (Zul'Gurub, AQ20)
+    raid20        = { 148, 242, 255 }, -- PROBE P18: the Classic 20 Player row (Zul'Gurub, AQ20); Hyjal Summit's two
     raid40        = { 9 },          -- PROBE P18: 40 Player (Molten Core)
 }
 D.DIFFICULTY_GROUPS = NS.PerClient({ retail = RETAIL_DIFFICULTY_GROUPS, forever = FOREVER_DIFFICULTY_GROUPS })

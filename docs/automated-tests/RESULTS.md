@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20270101-034127`](20270101-034127/) | `e968554` | clean | 2.2.0 → 2.3.0 | 0/0 | 218 | 1853/84/1937 | pass (budgets 31/31) | 56684 | 7094 | 7.1 | 2.3 | 15 | 0 | **green** |
 | [`20261226-134104`](20261226-134104/) | `6a8c8d7` | clean | 2.1.1 → 2.2.0 | 0/0 | 217 | 1793/83/1876 | pass (budgets 27/27) | 55115 | 6927 | 7.1 | 2.3 | 15 | 0 | **green** |
 | [`20261226-113621`](20261226-113621/) | `8b8c24d` | clean | 2.1.0 → 2.1.1 | 0/0 | 217 | 1793/83/1876 | pass (budgets 27/27) | 55115 | 6927 | 7.1 | 2.3 | 15 | 0 | **green** |
 | [`20261217-221938`](20261217-221938/) | `1c74761` | clean | 2.0.0 → 2.1.0 | 0/0 | 215 | 1761/81/1842 | pass | 54127 | 6775 | 7.1 | 2.3 | 15 | 0 | **green** |
@@ -52,18 +53,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**1876 cases** — 1793 passed, 0 failed, 83 skipped. The generated inventory
-[`20261226-134104/test-cases.md`](20261226-134104/test-cases.md) is the authority on which cases existed at this run;
+**1937 cases** — 1853 passed, 0 failed, 84 skipped. The generated inventory
+[`20270101-034127/test-cases.md`](20270101-034127/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Unchanged from the previous run at 1876 cases.
+Moved **1876 → 1937** since the previous run.
 
-**83 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
+**84 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 217 files** (`luacheck .`).
+**0 warnings / 0 errors over 218 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 6 path(s) from it — `libs/`, `tests/_kit/`, `docs/audits/`, `docs/reviews/`, `docs/revendor/`, `_dev/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -73,64 +74,68 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **13 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261226-134104/perf.json`](20261226-134104/perf.json).
+[`20270101-034127/perf.json`](20270101-034127/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `notes/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `equipPlanCaptureOff` | 500 | 1.25827 | 0.00 | 132279.9 |
-| `equipPlanCaptureOn` | 500 | 1.31314 | 3.00 | 132279.9 |
-| `zoneFlipsCaptureOff` | 50 | 2.03256 | 0.00 | 117934.4 |
-| `zoneFlipsCaptureOn` | 50 | 2.16668 | 100.00 | 117934.4 |
-| `triggerFanoutCaptureOff` | 100 | 1.41016 | 0.00 | 61715.2 |
-| `triggerFanoutCaptureOn` | 100 | 1.19116 | 40.00 | 61715.2 |
-| `tooltipsCaptureOff` | 50 | 1.09372 | 0.00 | 138493.6 |
-| `tooltipsCaptureOn` | 50 | 1.27236 | 100.00 | 138493.6 |
-| `gaGenerationCaptureOff` | 200 | 6.20516 | 0.00 | 468136.3 |
-| `gaGenerationCaptureOn` | 200 | 6.15456 | 3.00 | 468136.3 |
-| `dockIdleCaptureOff` | 2000 | 0.00727 | 0.00 | 192.3 |
-| `dockIdleCaptureOn` | 2000 | 0.00847 | 2.00 | 192.3 |
-| `tooltipsAbsent` | 50 | 1.07866 | 0.00 | 138493.6 |
+| `equipPlanCaptureOff` | 500 | 0.78239 | 0.00 | 132279.9 |
+| `equipPlanCaptureOn` | 500 | 0.80281 | 3.00 | 132279.9 |
+| `zoneFlipsCaptureOff` | 50 | 1.21436 | 0.00 | 117934.4 |
+| `zoneFlipsCaptureOn` | 50 | 1.21750 | 100.00 | 117934.4 |
+| `triggerFanoutCaptureOff` | 100 | 0.77724 | 0.00 | 61715.2 |
+| `triggerFanoutCaptureOn` | 100 | 0.80501 | 40.00 | 61715.2 |
+| `tooltipsCaptureOff` | 50 | 0.69616 | 0.00 | 138493.6 |
+| `tooltipsCaptureOn` | 50 | 0.72332 | 100.00 | 138493.6 |
+| `gaGenerationCaptureOff` | 200 | 4.28382 | 0.00 | 468132.3 |
+| `gaGenerationCaptureOn` | 200 | 4.38265 | 3.00 | 468132.3 |
+| `dockIdleCaptureOff` | 2000 | 0.00555 | 0.00 | 192.3 |
+| `dockIdleCaptureOn` | 2000 | 0.00601 | 2.00 | 192.3 |
+| `tooltipsAbsent` | 50 | 0.67940 | 0.00 | 138493.6 |
 
-**Frame budgets: 27 of 27 checks within budget** (`performance-§13`; the kit's
+**Frame budgets: 31 of 31 checks within budget** (`performance-§13`; the kit's
 `perf_budget.lua`: ms against the budget times the machine factor, the other figures against
 their ceilings).
 
 | Check | Kind | Result | Figures |
 |---|---|---|---|
-| `windowFirstOpen` | open | ok | `ms=19.152/100 bytes=2856443/2902900 api=1353/1373 rows=14/14 bagReads=80/81 builds=1/1 frames=125/127` |
-| `windowScroll` | transition | ok | `ms=1.437/32 bytes=37400/38200 api=140/142 rows=14/14 bagReads=0/0 builds=0/0 frames=0/0` |
-| `windowSelect` | transition | ok | `ms=5.167/32 bytes=860231/875400 api=405/413 rows=14/14 bagReads=0/0 builds=0/0 frames=37/37` |
-| `windowFold` | transition | ok | `ms=1.549/32 bytes=67457/68900 api=137/139 rows=14/14 bagReads=0/0 builds=1/1 frames=0/0` |
-| `windowDirtyInventory` | repaint | ok | `ms=12.384/32 bytes=117721/120100 api=233/237 rows=14/14 bagReads=0/0 builds=1/1 frames=0/0` |
-| `windowReopen` | frame | ok | `ms=1.588/32 bytes=68862/70300 api=145/147 rows=14/14 bagReads=0/0 builds=1/1 frames=0/0` |
-| `barFirstShow` | open | ok | `ms=20.164/100 bytes=7852911/8083100 api=1618/1650 rows=0/0 bagReads=0/0 builds=0/0 frames=639/651` |
-| `barRender` | frame | ok | `ms=3.256/32 bytes=115381/117700 api=68/69 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
-| `testModeStart` | transition | ok | `ms=1.152/32 bytes=40940/41800 api=118/120 rows=14/14 bagReads=0/0 builds=1/1 frames=1/1` |
-| `testModeStop` | transition | ok | `ms=2.953/32 bytes=135863/138600 api=279/284 rows=28/28 bagReads=0/0 builds=2/2 frames=0/0` |
-| `outfitMenuFirstOpen` | open | ok | `ms=1.982/100 bytes=637209/648500 api=136/138 rows=0/0 bagReads=0/0 builds=0/0 frames=20/20` |
-| `outfitMenuOpen` | frame | ok | `ms=1.677/32 bytes=260701/265600 api=103/105 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
-| `brokerHover` | frame | ok | `ms=6.471/32 bytes=410088/414800 api=614/623 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0 statuses=0/0` |
-| `newOutfitDialogFirstOpen` | open | ok | `ms=2.658/100 bytes=440509/448300 api=127/129 rows=0/0 bagReads=0/0 builds=0/0 frames=18/18` |
-| `newOutfitDialogReopen` | frame | ok | `ms=0.101/32 bytes=9248/9500 api=2/2 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
-| `triggerDialogFirstOpen` | open | ok | `ms=1.230/100 bytes=292401/297400 api=97/98 rows=0/0 bagReads=0/0 builds=0/0 frames=16/16` |
-| `triggerDialogReopen` | frame | ok | `ms=0.257/32 bytes=8000/8200 api=2/2 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
-| `rebuildDialogFirstOpen` | open | ok | `ms=1.284/100 bytes=312427/317800 api=85/86 rows=0/0 bagReads=0/0 builds=0/0 frames=17/17` |
-| `rebuildDialogReopen` | frame | ok | `ms=0.127/32 bytes=4064/4200 api=0/0 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
-| `iconBrowserFirstOpen` | open | ok | `ms=3.814/100 bytes=1458095/1580400 api=392/399 rows=0/0 bagReads=0/0 builds=0/0 frames=106/108` |
-| `iconBrowserReopen` | frame | ok | `ms=1.030/32 bytes=73480/75000 api=54/55 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
-| `optimizeResume` | step | ok | `ms=5.800/10 bytes=45836084/46752900 api=28894/29471 rows=0/0 steps=284/289 bagReads=0/0 builds=0/0 children=28625/29197 frames=0/0` |
-| `statBuild` | frame | ok | `ms=8.572/32 bytes=99770/99900 api=407/412 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0 scores=93/94` |
-| `reportDiagnostics` | frame | ok | `ms=3.108/32 bytes=428294/436700 api=203/210 rows=0/0 bagReads=0/0 builds=0/0 chat=2/2 frames=17/17 lines=118/121` |
-| `reportList` | frame | ok | `ms=0.730/32 bytes=49021/50100 api=0/0 rows=0/0 bagReads=0/0 builds=0/0 chat=88/89 frames=0/0 lines=0/0` |
-| `reportZone` | frame | ok | `ms=0.244/32 bytes=5983/6000 api=9/9 rows=0/0 bagReads=0/0 builds=0/0 chat=1/1 frames=0/0 lines=7/7` |
-| `reportMissing` | frame | ok | `ms=13.336/32 bytes=382156/389700 api=14/14 rows=0/0 bagReads=0/0 builds=0/0 chat=1/1 frames=0/0 lines=14/14` |
+| `windowFirstOpen` | open | ok | `ms=11.354/100 bytes=2856643/2902900 api=1353/1373 rows=14/14 bagReads=80/81 builds=1/1 frames=125/127` |
+| `windowScroll` | transition | ok | `ms=0.570/32 bytes=37400/38200 api=140/142 rows=14/14 bagReads=0/0 builds=0/0 frames=0/0` |
+| `windowSelect` | transition | ok | `ms=2.771/32 bytes=860231/875400 api=405/413 rows=14/14 bagReads=0/0 builds=0/0 frames=37/37` |
+| `windowFold` | transition | ok | `ms=0.555/32 bytes=67457/68900 api=137/139 rows=14/14 bagReads=0/0 builds=1/1 frames=0/0` |
+| `windowDirtyInventory` | repaint | ok | `ms=5.333/32 bytes=117721/120100 api=233/237 rows=14/14 bagReads=0/0 builds=1/1 frames=0/0` |
+| `windowReopen` | frame | ok | `ms=0.581/32 bytes=68862/70300 api=145/147 rows=14/14 bagReads=0/0 builds=1/1 frames=0/0` |
+| `barFirstShow` | open | ok | `ms=11.914/100 bytes=7852911/8083100 api=1618/1650 rows=0/0 bagReads=0/0 builds=0/0 frames=639/651` |
+| `barRender` | frame | ok | `ms=1.222/32 bytes=115381/117700 api=68/69 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
+| `testModeStart` | transition | ok | `ms=0.492/32 bytes=40940/41800 api=118/120 rows=14/14 bagReads=0/0 builds=1/1 frames=1/1` |
+| `testModeStop` | transition | ok | `ms=1.470/32 bytes=135863/138600 api=279/284 rows=28/28 bagReads=0/0 builds=2/2 frames=0/0` |
+| `outfitMenuFirstOpen` | open | ok | `ms=1.114/100 bytes=637209/648500 api=136/138 rows=0/0 bagReads=0/0 builds=0/0 frames=20/20` |
+| `outfitMenuOpen` | frame | ok | `ms=0.728/32 bytes=260701/265600 api=103/105 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
+| `brokerHover` | frame | ok | `ms=2.920/32 bytes=410088/414800 api=614/623 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0 statuses=0/0` |
+| `newOutfitDialogFirstOpen` | open | ok | `ms=1.432/100 bytes=440509/448300 api=127/129 rows=0/0 bagReads=0/0 builds=0/0 frames=18/18` |
+| `newOutfitDialogReopen` | frame | ok | `ms=0.110/32 bytes=9248/9500 api=2/2 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
+| `triggerDialogFirstOpen` | open | ok | `ms=0.896/100 bytes=292401/297400 api=97/98 rows=0/0 bagReads=0/0 builds=0/0 frames=16/16` |
+| `triggerDialogReopen` | frame | ok | `ms=0.053/32 bytes=8000/8200 api=2/2 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
+| `rebuildDialogFirstOpen` | open | ok | `ms=0.933/100 bytes=312427/317800 api=85/86 rows=0/0 bagReads=0/0 builds=0/0 frames=17/17` |
+| `rebuildDialogReopen` | frame | ok | `ms=0.044/32 bytes=4064/4200 api=0/0 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
+| `progressDialogFirstOpen` | open | ok | `ms=0.541/100 bytes=165420/168800 api=53/54 rows=0/0 bagReads=0/0 builds=0/0 frames=10/10` |
+| `progressDialogReopen` | frame | ok | `ms=0.046/32 bytes=976/1000 api=0/0 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
+| `iconBrowserFirstOpen` | open | ok | `ms=2.488/100 bytes=1458188/1580400 api=392/399 rows=0/0 bagReads=0/0 builds=0/0 frames=106/108` |
+| `iconBrowserReopen` | frame | ok | `ms=0.450/32 bytes=73624/75000 api=54/55 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0` |
+| `optimizeResume` | step | ok | `ms=4.505/10 bytes=45836084/46752900 api=28894/29471 rows=0/0 steps=284/289 bagReads=0/0 builds=0/0 children=28625/29197 frames=0/0` |
+| `statBuild` | frame | ok | `ms=3.697/32 bytes=99770/99900 api=407/412 rows=0/0 bagReads=0/0 builds=0/0 frames=0/0 scores=93/94` |
+| `testModeFull` | transition | ok | `ms=1.097/32 bytes=61653/62900 api=268/273 rows=28/28 bagReads=0/0 builds=2/2 frames=0/0` |
+| `testModeSwap` | transition | ok | `ms=0.847/32 bytes=51268/52300 api=267/272 rows=28/28 bagReads=0/0 builds=2/2 frames=0/0` |
+| `reportDiagnostics` | frame | ok | `ms=3.145/32 bytes=443751/448400 api=182/182 rows=0/0 bagReads=0/0 builds=0/0 chat=2/2 frames=17/17 lines=97/97` |
+| `reportList` | frame | ok | `ms=0.388/32 bytes=50458/51500 api=0/0 rows=0/0 bagReads=0/0 builds=0/0 chat=91/91 frames=0/0 lines=0/0` |
+| `reportZone` | frame | ok | `ms=0.085/32 bytes=5983/6300 api=9/9 rows=0/0 bagReads=0/0 builds=0/0 chat=1/1 frames=0/0 lines=7/7` |
+| `reportMissing` | frame | ok | `ms=5.406/32 bytes=382156/389700 api=14/14 rows=0/0 bagReads=0/0 builds=0/0 chat=1/1 frames=0/0 lines=14/14` |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261226-134104`](20261226-134104/) — **this run's measurement, not its diff.** Max CCN **15** across 6927
+Current as of [`20270101-034127`](20270101-034127/) — **this run's measurement, not its diff.** Max CCN **15** across 7094
 functions, **0** of them warned on; 0 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 

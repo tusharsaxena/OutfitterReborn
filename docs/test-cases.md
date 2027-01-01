@@ -34,7 +34,7 @@ Total.
 - toc: the SavedVariables are the addon's two, derived from the folder name
 - toc: none of the dropped fields is back
 
-### test_loadorder.lua (13)
+### test_loadorder.lua (14)
 
 - load order: the runner loaded exactly the TOC's files, in the TOC's order
 - load order: every derived path exists on disk
@@ -49,6 +49,7 @@ Total.
 - load order: every .lua in the addon's folders is in the TOC (no orphan the client never loads)
 - load order: the domain files load data first, then parameters, families, conditions, registry, binder
 - load order: the domain lines carry their LOAD-BEARING notes
+- load order: a module that reads another at file scope follows it, under a note that names both
 
 ### test_database.lua (15)
 
@@ -271,7 +272,7 @@ Total.
 - schema: a trigger flag written on an outfit with no trigger leaves no trigger table (design §3.3)
 - schema: an outfit batch is all or nothing and forwards through NS.Schema.SetMany
 
-### test_settings.lua (21)
+### test_settings.lua (22)
 
 - settings: the parent category registers eagerly and every page body renders quietly
 - settings: the pages register General first, then Outfit Bar, Outfit Window, and Profiles last
@@ -282,6 +283,7 @@ Total.
 - settings: General's strip draws Behavior's Tooltips before Outfit changes, each heading once
 - settings: the flyout and tooltip rows react through their modules
 - settings: Delete all outfits closes Behavior with no heading and asks through the popup
+- settings: every drawn row's tooltip says its real default, before its fixed endings
 - settings: the Outfit Bar page's tabs and rows, the position and folded rows never drawn
 - settings: the Outfit Bar page's strip puts Worn outfit highlight under Icons > Size and highlight
 - settings: the Outfit Bar page's Reset position writes the Master button's path, bar.position's default
@@ -295,7 +297,7 @@ Total.
 - settings: every Labels font row says it needs Show category labels
 - settings: a composed row's tooltip says its default once
 
-### test_slash.lua (49)
+### test_slash.lua (50)
 
 - slash: the reserved verbs open NS.COMMANDS, in the DpsRace order
 - slash: bare /or opens the settings panel
@@ -346,6 +348,7 @@ Total.
 - slash: library absent, a report verb streams its lines to chat with no pointer
 - slash: `bar show|hide|toggle` writes bar.shown through the CLI; no word toggles
 - slash: `test` flips test mode
+- slash: `test full` and `test empty` hold a state; another word says what the verb takes
 
 ### test_launcher.lua (13)
 
@@ -1425,7 +1428,7 @@ Total.
 - dock: the next frame's sheet check does nothing once the doll is gone or stood down
 - dock: on Chonky the Reputation tab takes the button and window down, the Character tab brings them back
 - dock: on Retail the sheet button is a plain Button with no template
-- dock: the window is built at its own 1.25 scale, and the alone spot centers its scaled size
+- dock: the window is built at its own scale, 1.25 by default, and the alone spot centers its scaled size
 
 ### test_dock_forever.lua (15)
 
@@ -1488,9 +1491,10 @@ Total.
 - window: with no library footer, New outfit and the Slots trio sit on a bare 24 px frame on the bottom edge
 - window: under a side strip the footer's hairline spans the whole window; New outfit stays at the inset (FB-OR-02)
 
-### test_window_render.lua (10)
+### test_window_render.lua (11)
 
 - window render: a scroll step binds the rows from the cached entries and builds nothing
+- window render: a long outfit or item name is cut off on one line, never wrapped over its neighbors
 - window render: a marked list is rebuilt on its next render
 - window render: a select binds the rows again and builds nothing; the row shows it
 - window render: a stack change, the trigger dim and a skin look change rebind without a build
@@ -1717,7 +1721,7 @@ Total.
 - preview bar: the dismissal ends with the General switch; a bar the player had on comes back
 - preview: test mode never draws the player's real name or realm, on the bar or in the window
 
-### test_preview_place.lua (8)
+### test_preview_place.lua (12)
 
 - test place: with the sheet closed, the test window opens alone in the screen center
 - test place: alone, the window drags; the drop holds for the session and nothing is saved
@@ -1727,8 +1731,12 @@ Total.
 - test place: a drag of the test bar saves as usual, and test mode's end keeps it there
 - test place: test mode's end puts a bar the player had on back at its saved place
 - test place: Reset position in test mode moves the bar to its starting place, as it says
+- test place: a swap of the held state leaves a dragged window and a dragged bar where they are
+- test place: the test window takes Outfit window scale and opacity, and the bar starts beside it
+- test place: a new Outfit window scale in the session moves the bar beside the window again
+- test place: a new Outfit window scale leaves the bar alone once either one was dragged
 
-### test_preview_samples.lua (7)
+### test_preview_samples.lua (11)
 
 - preview: the bar draws Test Outfit 1's worn highlight under each bar.worn.style, and none on the other samples
 - preview window: Test Outfit 6 draws the dimmed automation mark and the Disabled name
@@ -1737,12 +1745,20 @@ Total.
 - preview: on Forever's spec shape (no spec icon) Test Outfit 3 draws the default icon on the bar and the window
 - preview menu: a sample's Automation names its own trigger in the client's regrouped picker
 - preview window: a sample's lightning follows the live rule, so auto off dims Test Outfit 2
+- preview full: the window's list overflows its rows, scrolls to its end, and has a name too long for its row
+- preview full: the bar draws every sample of the full set, the seven default ones first in their rows
+- preview empty: the window keeps its headers and the bar its band, both under the strip, with no outfit
+- preview states: a held state swaps in place, writes nothing, and ends with test mode
 
-### test_window_settings.lua (22)
+### test_window_settings.lua (26)
 
 - window settings: the page holds the window's rows on two tabs, each with a tooltip
 - window settings: Character sheet draws Outfit window, then Item flyouts with both flyout switches
 - window settings: the page's Defaults puts every row back
+- window settings: Outfit window scale and opacity start at today's look and keep their bounds
+- window settings: Outfit window scale resizes the window at once and places it again
+- window settings: a scale changed in combat waits for the end of it
+- window settings: Outfit window opacity reaches the window, and its fade-in ends there
 - window settings: Show the button on the character sheet hides and shows the sheet button in place
 - window settings: a profile switch carries the sheet button's row
 - window settings: the window still opens without the button
@@ -1887,7 +1903,7 @@ Total.
 - trigger dialog: Add a buff... lists the helpful auras after a secret one
 - trigger dialog: a failed Done's error lines go once the value they named is fixed
 
-### test_diagnostics.lua (13)
+### test_diagnostics.lua (16)
 
 - diagnostics: ZoneInfo gives the instance line and the active zone outfits
 - diagnostics: ZoneInfo names a map the zone table misses
@@ -1901,7 +1917,50 @@ Total.
 - diagnostics: the rejected section names the core's and the binder's refused events
 - diagnostics: the state section says whether the old Outfitter is loaded
 - diagnostics: the sections read state and never act
+- diagnostics: a long report writes its first line at once and fills in over the next frames
+- diagnostics: Copy takes the whole report while it is still filling
+- diagnostics: disabling the addon stops a report that is still filling
 - diagnostics: the report written to the console carries the zone and STUCK lines
+
+### test_debug_coverage.lua (37)
+
+- debug: a wear and a removal say who asked, and the update what changed
+- debug: a trigger that asks again for the outfit on top writes nothing
+- debug: an item that is not there is named with its slot, once per state
+- debug: a swap held by combat or death says so once, and runs after
+- debug: a wear key names itself, its ignored repeat and a key with no outfit
+- debug: with no Complete outfit left, the one put back on is named once
+- debug: gear changed by hand names the slots and where they went
+- debug: gear changed by hand with an outfit selected names the outfit it was saved into
+- debug: a trigger's line names the outfit, and says why it did nothing
+- debug: a trigger switched off in combat says so
+- debug: the triggers set up are counted, with those off and those unavailable
+- debug: a trigger that faults is named with its error
+- debug: an outfit made, renamed, edited and deleted is one line each, and no edit is none
+- debug: an Equipment Manager sync names what it added and removed, and is silent otherwise
+- debug: a set kept because the game lists none is one line, however often it asks
+- debug: an outfit saved as a set, taken out again, and one that could not be
+- debug: the bar says whether it is up and why not, once per change
+- debug: the outfit window says whether it is up and why not
+- debug: a refusal in combat and a wrong outfit name are in the log
+- debug: what login did is written when logging is turned on
+- debug: a data upgrade, a repair and the old Outfitter are named once logging is on
+- debug: a login in combat says the outfits wait, then what they did
+- debug: every profile event is a line in words, a deletion included
+- debug: a move is one zone line with what it set, and an unreadable aura one line
+- debug: work held for combat is named once, and counted when it is done
+- debug: a bank move says how much, or why it was refused
+- debug: an optimize search says how it ended
+- debug: a pet that waits for combat to end is one line, not one a second
+- debug: an outfit the dialog refuses to make or rename is a line with its reason
+- debug: an item dropped on the bar that can make no outfit is a line with its reason
+- debug: a companion pet that is not there is named with its outfit, once per wear
+- debug: the ammo slot with nothing to list says so
+- debug: the report lists each setting off its default, with its value
+- debug: the report lists the worn outfits, every outfit, the windows and what waits
+- debug: the report stops listing outfits at forty and says how many are left
+- debug: a steady state writes nothing
+- debug: with logging off nothing is written and no text is built
 
 ### test_credits.lua (8)
 
@@ -2174,7 +2233,7 @@ Total.
 |-------|------:|
 | test_skeleton.lua | 15 |
 | test_toc.lua | 5 |
-| test_loadorder.lua | 13 |
+| test_loadorder.lua | 14 |
 | test_database.lua | 15 |
 | test_packaging.lua | 17 |
 | test_vendor_sync.lua | 3 |
@@ -2184,8 +2243,8 @@ Total.
 | test_surface_parity.lua | 31 |
 | test_perf_harness.lua | 19 |
 | test_schema.lua | 25 |
-| test_settings.lua | 21 |
-| test_slash.lua | 49 |
+| test_settings.lua | 22 |
+| test_slash.lua | 50 |
 | test_launcher.lua | 13 |
 | test_keybinds.lua | 22 |
 | test_disabled.lua | 25 |
@@ -2231,7 +2290,7 @@ Total.
 | test_dock_forever.lua | 15 |
 | test_list_model.lua | 8 |
 | test_rows_secure.lua | 29 |
-| test_window_render.lua | 10 |
+| test_window_render.lua | 11 |
 | test_slot_enables.lua | 29 |
 | test_bar.lua | 47 |
 | test_bar_look.lua | 14 |
@@ -2240,15 +2299,16 @@ Total.
 | test_broker.lua | 19 |
 | test_triggers_parity.lua | 13 |
 | test_preview.lua | 37 |
-| test_preview_place.lua | 8 |
-| test_preview_samples.lua | 7 |
-| test_window_settings.lua | 22 |
+| test_preview_place.lua | 12 |
+| test_preview_samples.lua | 11 |
+| test_window_settings.lua | 26 |
 | test_flyout_tint.lua | 12 |
 | test_outfit_menu.lua | 36 |
 | test_dialogs.lua | 28 |
 | test_fade.lua | 22 |
 | test_trigger_dialog.lua | 11 |
-| test_diagnostics.lua | 13 |
+| test_diagnostics.lua | 16 |
+| test_debug_coverage.lua | 37 |
 | test_credits.lua | 8 |
 | test_skin.lua | 18 |
 | test_titlebar.lua | 12 |
@@ -2266,4 +2326,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 1 |
-| **Total** | **1880** |
+| **Total** | **1936** |

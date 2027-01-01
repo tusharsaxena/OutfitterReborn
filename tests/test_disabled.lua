@@ -32,7 +32,7 @@ local RESERVED = {
 -- Pinned here: no library constant carries it (slash-commands-§7, "Which refusal, by hold").
 local PERF_LINE = "Not available during a performance capture."
 
---- The 14 binding buttons, by global name (NS.BINDINGS, core/LauncherSetup.lua).
+--- The 15 binding buttons, by global name (NS.BINDINGS, core/LauncherSetup.lua).
 local function bindingButtons(NS)
     local out = {}
     for _, row in ipairs(NS.BINDINGS) do out[#out + 1] = row.command:match("^CLICK (.-):LeftButton$") end
@@ -565,7 +565,7 @@ test("Disabled 8: launcher clicks and the key binding write nothing and show not
     assertEqual(#M.__svWrites(), 0, "a launcher click wrote SavedVariables")
     assertEqual(#M.__shownFrames(), shownBefore, "a launcher click showed a frame")
 
-    -- The 14 key bindings (CLICK bindings): one refusal line each, no handler, no write, no show.
+    -- The 15 key bindings (CLICK bindings): one refusal line each, no handler, no write, no show.
     -- The two auto presses are among them, and `auto.enabled` stays as it was.
     local refusal = refusalLine(inst)
     local auto = NS.GetSetting("auto.enabled")

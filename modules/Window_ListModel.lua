@@ -188,7 +188,7 @@ end
 -- Test mode's list: the samples under their headers, and nothing else.
 local function sampleEntries(collapsed)
     local out = {}
-    for _, row in ipairs(NS.PreviewOutfits.Rows()) do
+    for _, row in ipairs(NS.PreviewOutfits.Rows(NS.Preview.state)) do
         if header(out, row.categoryID, collapsed) then
             for _, rec in ipairs(row.outfits) do
                 out[#out + 1] = { kind = "outfit", id = rec.id, depth = 1, rec = rec, placeholder = true,

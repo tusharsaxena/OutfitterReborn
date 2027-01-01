@@ -3,12 +3,13 @@ local _, NS = ...
 -- between Outfit Bar and Profiles. Everything configurable about the docked outfit window and the
 -- character-sheet surfaces it brings. Tabs: Character sheet, in two subsections (settings rework
 -- 2026-12-09): Outfit window (the sheet's button, the slot check boxes, the gap between the sheet and
--- the window) and Item flyouts (the flyout's sort and worn-item filter, the flyout arrows' drawer); and List (which
+-- the window, the window's own scale and opacity) and Item flyouts (the flyout's sort and worn-item filter, the flyout arrows' drawer); and List (which
 -- item sections the window lists, which marks an outfit row draws, and the default outfit icon).
 --
 -- NO SECOND SWITCHES (options-ui-§15). Each row is a state no other row holds. The Master controls
--- govern the outfit bar only (the window follows the character sheet, O14), so the window takes no
--- scale, opacity or lock here. The two Item flyouts rows are two states of the character sheet's
+-- govern the outfit bar only (O14). The window's scale and opacity here are its own (settings review
+-- 2026-12-30, D-1): Master scale and Master opacity never multiply them, so neither tooltip carries
+-- that ending; it takes no lock, since it follows the character sheet. The two Item flyouts rows are two states of the character sheet's
 -- flyout: `quickSlots.enabled` is its lists (and the Forever ammo slot's click), `window.drawer` its arrows and where it opens.
 -- Both follow the paper doll whether or not the outfit window is open (Forever smoke S7,
 -- modules/QuickSlots.lua), so neither takes a disabledIf. The list row's literal lives here, not
@@ -21,7 +22,7 @@ local _, NS = ...
 -- read the row themselves, so a profile switch needs no call). The others carry none. The modules read
 -- these paths when they draw, and each surface follows a write (SETTINGS_CHANGED for a `window.*` path)
 -- and a profile switch (PROFILE_CHANGED) itself, so the panel, `/or set` and a reset all reach it the
--- same way: modules/Dock.lua (the sheet button, the drawer; the gap at the follow's next tick),
+-- same way: modules/Dock.lua (the sheet button, the drawer, the scale and opacity; the gap at the follow's next tick),
 -- modules/SlotEnables.lua (the boxes) and modules/Window.lua (the list's sections and marks, redrawn on
 -- the follow tick).
 --
@@ -54,23 +55,30 @@ local FLYOUTS = L["Item flyouts"]
 NS.RegisterSchemaRows({
     { path = "window.sheetButton", page = PAGE, group = SHEET, subgroup = DOCKED, type = "bool",
       label = L["Show the button on the character sheet"], default = D.sheetButton,
-      tooltip = L["Shows the button beside the Equipment Manager tab that opens and closes the outfit window. With it off, open the window from the minimap button, a key binding or /or show."] },
+      tooltip = L["Shows the button beside the Equipment Manager tab that opens and closes the outfit window. With it off, open the window from the minimap button, a key binding or /or show. Default: on."] },
     { path = "window.slotBoxes", page = PAGE, group = SHEET, subgroup = DOCKED, type = "bool",
       label = L["Show slot check boxes"], default = D.slotBoxes,
-      tooltip = L["While an outfit is selected in the window, puts a check box on each character-sheet slot to choose which slots the outfit sets. With it off, use the window's Slots: All and None buttons."] },
+      tooltip = L["While an outfit is selected in the window, puts a check box on each character-sheet slot to choose which slots the outfit sets. With it off, use the window's Slots: All and None buttons. Default: on."] },
     { path = "window.dockGap", page = PAGE, group = SHEET, subgroup = DOCKED, type = "number",
       min = 0, max = 40, step = 1,
-      startsLine = true, label = L["Gap from the character sheet (px)"], default = D.dockGap,
-      tooltip = L["Space between the character sheet's right edge and the outfit window, in pixels."] },
+      startsLine = true, label = L["Window spacing (px)"], default = D.dockGap,
+      tooltip = L["Gap between the character sheet and the outfit window, in pixels. Default: 0 px."] },
+    { path = "window.scale", page = PAGE, group = SHEET, subgroup = DOCKED, type = "number",
+      min = 0.5, max = 2, step = 0.05, label = L["Outfit window scale"], default = D.scale,
+      tooltip = L["Scales the outfit window beside the character sheet. Its dialogs keep their size. Default: 1.25."] },
+    -- Never 0: an invisible window would still catch clicks.
+    { path = "window.opacity", page = PAGE, group = SHEET, subgroup = DOCKED, type = "number", isPercent = true,
+      min = 0.2, max = 1, step = 0.05, label = L["Outfit window opacity"], default = D.opacity,
+      tooltip = L["Opacity of the outfit window. Default: 100%."] },
     { path = "quickSlots.enabled", page = PAGE, group = SHEET, subgroup = FLYOUTS, type = "bool",
-      label = L["Sort the item flyout and leave out what you're wearing"],
+      label = L["Sort the flyout, leave out worn items"],
       default = NS.defaults.profile.quickSlots.enabled,
-      tooltip = L["When you open a character-sheet slot's flyout with its arrow, lists the items that fit it best first and leaves out the ones you already wear. On WoW Forever it also lets a click on the ammo slot open the ammo picker. The slot arrows are the next setting, and they work with this one off."],
+      tooltip = L["When you open a character-sheet slot's flyout with its arrow, lists the items that fit it best first and leaves out the ones you already wear. On WoW Forever it also lets a click on the ammo slot open the ammo picker. The slot arrows are the next setting, and they work with this one off. Default: on."],
       -- The hook bodies read the row themselves, so a profile switch needs no call.
       onChange = function(v) NS.QuickSlots.SetEnabled(v) end },
     { path = "window.drawer", page = PAGE, group = SHEET, subgroup = FLYOUTS, type = "bool",
-      label = L["Show the flyout arrows and open flyouts outward"], default = D.drawer,
-      tooltip = L["Shows the flyout arrow on every character-sheet slot and opens every flyout away from the character: the left column to the left, the right column to the right, the bottom row down. It works with or without the outfit window. With it off, the arrows and flyouts stay as the game draws them."] },
+      label = L["Show flyout arrows and open outward"], default = D.drawer,
+      tooltip = L["Shows the flyout arrow on every character-sheet slot and opens every flyout away from the character: the left column to the left, the right column to the right, the bottom row down. It works with or without the outfit window. With it off, the arrows and flyouts stay as the game draws them. Default: on."] },
 })
 
 -- ── List ───────────────────────────────────────────────────────────────────────────────────────
@@ -82,26 +90,26 @@ local ROWS = L["Outfit rows"]
 NS.RegisterSchemaRows({
     { path = "window.sections.unused", page = PAGE, group = LIST, subgroup = SECTIONS, type = "bool",
       label = L["Show Odds 'n ends"], default = D.sections.unused,
-      tooltip = L["Lists the soulbound items none of your outfits uses, under the outfits."] },
+      tooltip = L["Lists the soulbound items none of your outfits uses, under the outfits. Default: on."] },
     { path = "window.sections.warbound", page = PAGE, group = LIST, subgroup = SECTIONS, type = "bool",
       label = L["Show Warbound until equipped"], default = D.sections.warbound,
-      tooltip = L["Lists the warbound items that become soulbound once equipped, under the outfits."] },
+      tooltip = L["Lists the warbound items that become soulbound once equipped, under the outfits. Default: on."] },
     { path = "window.sections.boe", page = PAGE, group = LIST, subgroup = SECTIONS, type = "bool",
       label = L["Show Unopened"], default = D.sections.boe,
-      tooltip = L["Lists the items still in their original Binds on Equip state, under the outfits."] },
+      tooltip = L["Lists the items still in their original Binds on Equip state, under the outfits. Default: on."] },
     { path = "window.marks.em", page = PAGE, group = LIST, subgroup = ROWS, type = "bool",
       label = L["Show the Equipment Manager mark"], default = D.marks.em,
-      tooltip = L["Shows the Equipment Manager's icon on each outfit row: full when the outfit is stored there, dimmed when it is not."] },
+      tooltip = L["Shows the Equipment Manager's icon on each outfit row: full when the outfit is stored there, dimmed when it is not. Default: on."] },
     { path = "window.marks.trigger", page = PAGE, group = LIST, subgroup = ROWS, type = "bool",
       label = L["Show the automation mark"], default = D.marks.trigger,
-      tooltip = L["Shows a lightning mark on each outfit that has a trigger, dimmed while the trigger or automatic outfit changes are off."] },
+      tooltip = L["Shows a lightning mark on each outfit that has a trigger, dimmed while the trigger or automatic outfit changes are off. Default: on."] },
 })
 
 -- ── The default outfit icon ── (IC-OR) closes the List tab, under the Outfit rows heading.
 NS.RegisterSchemaRows({
     { path = DEFAULT_ICON_PATH, page = PAGE, group = LIST, subgroup = ROWS, type = "number", skipRender = true,
       label = L["Default outfit icon"], default = NS.defaults.profile.outfits.defaultIcon, validate = NS.Glyph.ValidFileId,
-      tooltip = L["The icon an outfit with no icon of its own shows: on its row in the window, on the outfit bar and on the Outfits data broker. The character sheet's button shows it too."] },
+      tooltip = L["The icon an outfit with no icon of its own shows: on its row in the window, on the outfit bar and on the Outfits data broker. The character sheet's button shows it too. Default: a chest armor icon."] },
 })
 
 --- The List tab's closing act: the library's icon chooser row over `outfits.defaultIcon`.
@@ -129,7 +137,7 @@ NS.WINDOW_PAGE = {
     key             = PAGE,
     title           = L["Outfit Window"],
     panelName       = "OutfitterRebornWindowPanel",
-    defaultsTooltip = L["Restore every Outfit Window setting to its default, the item flyout's sorting included."],
+    defaultsTooltip = L["Restore every Outfit Window setting on this profile to its default: the sheet button, slot check boxes, the window's size and opacity, item flyouts, what the list shows and the default outfit icon."],
     afterGroup      = { [LIST] = afterList },
 }
 

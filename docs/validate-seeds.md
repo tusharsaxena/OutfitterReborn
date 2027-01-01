@@ -182,7 +182,8 @@ Nuances:
   re-derive.
 - **The open probes decide the ids.** P17 (which difficulty and map ids a Forever dungeon and
   battleground answer) and P18 (the 20- and 40-player raid ids) are smoke rows F2-3 to F2-5. The
-  Forever build has several rows of each name; none is accepted before the probe reports.
+  Forever build has several rows of each name; none is accepted before the probe reports. The one
+  exception is Hyjal Summit's 242 and 255, which the owner accepted on 2026-12-31.
 - **Shared tables are inert where the client lacks the id.** `Items.lua`'s tables and the zone rows
   both clients share carry Retail ids Forever's tables lack; a `gone` there is a keep, since the id
   never reaches a Forever bag or instance.

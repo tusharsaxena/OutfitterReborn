@@ -129,7 +129,8 @@ reconcile = function()
     if NS.IsStoodDown() or not want then return end
     local ok, why = Companion.CanAct()
     if not ok then
-        debug("%s %s: blocked (%s)", want.act, want.guid, why)
+        -- Every second until it can: once per reason (debug-logging-§9).
+        NS.DebugChanged("pet.blocked", "Pet", "%s %s: blocked (%s)", want.act, want.guid, why)
         return retry(true)
     end
     local summoned = Compat.SummonedPetGUID()
@@ -142,6 +143,7 @@ end
 
 --- Record a wish and reconcile now, or after `delay` seconds.
 local function wish(act, guid, delay)
+    NS.DebugForget("pet.blocked")
     want = { act = act, guid = guid, tries = 0,
              deadline = act == "dismiss" and Compat.GetTime() + DISMISS_WINDOW or nil }
     delay = Secrets.PlainNumber(delay)

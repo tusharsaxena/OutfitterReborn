@@ -1,0 +1,593 @@
+{
+ "build": "12.1.7.71586",
+ "buildCreated": "",
+ "candidates": [
+  {
+   "id": 102547,
+   "key": "AURA_SPELL_STATE:102547",
+   "list": "AURA_SPELL_STATE",
+   "name": "Prowl",
+   "notes": [
+    "twin of 5215",
+    "lines: Druid",
+    "auras: 4, 16, 107"
+   ],
+   "source": "same-name",
+   "target": null
+  },
+  {
+   "id": 18,
+   "key": "DIFFICULTY_GROUPS.NONE:18",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Event",
+   "notes": [
+    "InstanceType 2",
+    "MaxPlayers 40"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 19,
+   "key": "DIFFICULTY_GROUPS.NONE:19",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Event",
+   "notes": [
+    "InstanceType 1",
+    "MaxPlayers 5"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 24,
+   "key": "DIFFICULTY_GROUPS.NONE:24",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Timewalking",
+   "notes": [
+    "InstanceType 1",
+    "MaxPlayers 5"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 33,
+   "key": "DIFFICULTY_GROUPS.NONE:33",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Timewalking",
+   "notes": [
+    "InstanceType 2",
+    "MaxPlayers 30"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 150,
+   "key": "DIFFICULTY_GROUPS.NONE:150",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Normal Scaling (1-5)",
+   "notes": [
+    "InstanceType 1",
+    "MaxPlayers 5"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 151,
+   "key": "DIFFICULTY_GROUPS.NONE:151",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Looking For Raid",
+   "notes": [
+    "InstanceType 2",
+    "MaxPlayers 30"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 205,
+   "key": "DIFFICULTY_GROUPS.NONE:205",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Follower",
+   "notes": [
+    "InstanceType 1",
+    "MaxPlayers 5"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 216,
+   "key": "DIFFICULTY_GROUPS.NONE:216",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Quest",
+   "notes": [
+    "InstanceType 1",
+    "MaxPlayers 5"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 220,
+   "key": "DIFFICULTY_GROUPS.NONE:220",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Story",
+   "notes": [
+    "InstanceType 2",
+    "MaxPlayers 10"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 232,
+   "key": "DIFFICULTY_GROUPS.NONE:232",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Event",
+   "notes": [
+    "InstanceType 1",
+    "MaxPlayers 5"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 233,
+   "key": "DIFFICULTY_GROUPS.NONE:233",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Mythic",
+   "notes": [
+    "InstanceType 2",
+    "MaxPlayers 25"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 234,
+   "key": "DIFFICULTY_GROUPS.NONE:234",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Veteran",
+   "notes": [
+    "InstanceType 2",
+    "MaxPlayers 3"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 236,
+   "key": "DIFFICULTY_GROUPS.NONE:236",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Lorewalking",
+   "notes": [
+    "InstanceType 1",
+    "MaxPlayers 5"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 238,
+   "key": "DIFFICULTY_GROUPS.NONE:238",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Heroic",
+   "notes": [
+    "InstanceType 2",
+    "MaxPlayers 3"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 239,
+   "key": "DIFFICULTY_GROUPS.NONE:239",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Mythic",
+   "notes": [
+    "InstanceType 2",
+    "MaxPlayers 3"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 240,
+   "key": "DIFFICULTY_GROUPS.NONE:240",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Normal",
+   "notes": [
+    "InstanceType 2",
+    "MaxPlayers 3"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 241,
+   "key": "DIFFICULTY_GROUPS.NONE:241",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Lorewalking",
+   "notes": [
+    "InstanceType 2",
+    "MaxPlayers 10"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 250,
+   "key": "DIFFICULTY_GROUPS.NONE:250",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "World",
+   "notes": [
+    "InstanceType 2",
+    "MaxPlayers 40"
+   ],
+   "source": "difficulty",
+   "target": null
+  },
+  {
+   "id": 257,
+   "key": "DIFFICULTY_GROUPS.NONE:257",
+   "list": "DIFFICULTY_GROUPS.NONE",
+   "name": "Timewalking",
+   "notes": [
+    "InstanceType 2",
+    "MaxPlayers 30"
+   ],
+   "source": "difficulty",
+   "target": null
+  }
+ ],
+ "date": "2026-12-30",
+ "flags": [
+  {
+   "comment": "Travel Form",
+   "file": "defaults/TriggerData.lua",
+   "id": 783,
+   "key": "shipped:wrong-kind:FORM_SPELL_STATE:783",
+   "kind": "wrong-kind",
+   "list": "FORM_SPELL_STATE",
+   "name": "Travel Form",
+   "notes": [
+    "auras: 4"
+   ],
+   "why": "no shapeshift aura (36)"
+  },
+  {
+   "comment": "rogue Stealth",
+   "file": "defaults/TriggerData.lua",
+   "id": 1784,
+   "key": "shipped:wrong-kind:FORM_SPELL_STATE:1784",
+   "kind": "wrong-kind",
+   "list": "FORM_SPELL_STATE",
+   "name": "Stealth",
+   "notes": [
+    "auras: 4, 107, 129, 443"
+   ],
+   "why": "no shapeshift aura (36)"
+  },
+  {
+   "comment": "Lockpicking",
+   "file": "defaults/TriggerData.lua",
+   "id": 633,
+   "key": "shipped:gone:SKILL_LINES:633",
+   "kind": "gone",
+   "list": "SKILL_LINES",
+   "name": "",
+   "notes": [],
+   "why": ""
+  },
+  {
+   "comment": "Rogue, Fortune",
+   "file": "defaults/Items.lua",
+   "id": 134552,
+   "key": "shipped:renamed:ITEM.PHANTOM_IDS:134552",
+   "kind": "renamed",
+   "list": "ITEM.PHANTOM_IDS",
+   "name": "The Dreadblades",
+   "notes": [
+    "ClassID 2, SubclassID 7, InventoryType 22"
+   ],
+   "why": ""
+  },
+  {
+   "comment": "Rogue, Akaari's Will",
+   "file": "defaults/Items.lua",
+   "id": 128479,
+   "key": "shipped:renamed:ITEM.PHANTOM_IDS:128479",
+   "kind": "renamed",
+   "list": "ITEM.PHANTOM_IDS",
+   "name": "Fangs of the Devourer",
+   "notes": [
+    "ClassID 2, SubclassID 15, InventoryType 22"
+   ],
+   "why": ""
+  },
+  {
+   "comment": "Warrior, Helya's Wrath",
+   "file": "defaults/Items.lua",
+   "id": 134553,
+   "key": "shipped:renamed:ITEM.PHANTOM_IDS:134553",
+   "kind": "renamed",
+   "list": "ITEM.PHANTOM_IDS",
+   "name": "Warswords of the Valarjar",
+   "notes": [
+    "ClassID 2, SubclassID 8, InventoryType 17"
+   ],
+   "why": ""
+  },
+  {
+   "comment": "Scroll of Protection V",
+   "file": "defaults/Items.lua",
+   "id": 27503,
+   "key": "shipped:renamed:ITEM.CORRECTIONS:27503",
+   "kind": "renamed",
+   "list": "ITEM.CORRECTIONS",
+   "name": "Scroll of Strength V",
+   "notes": [
+    "ClassID 0, SubclassID 8, InventoryType 0"
+   ],
+   "why": ""
+  }
+ ],
+ "flavor": "retail",
+ "handMissing": [],
+ "product": "wow",
+ "shipped": 171,
+ "shippedByKind": {
+  "battlepet": 2,
+  "creature": 23,
+  "difficulty": 15,
+  "icon": 25,
+  "item": 40,
+  "map": 44,
+  "skillline": 8,
+  "spell": 11,
+  "uimap": 3
+ },
+ "sources": [
+  {
+   "rows": 377,
+   "sha256": "cb639ff27e63c2fc3357d90abfd51c541346dae952acd9c47b0ecc4afccf7fdf",
+   "size": 11466288,
+   "table": "SpellName",
+   "url": "https://wago.tools/db2/SpellName/csv?build=12.1.7.71586",
+   "why": "spell names: existence, the comment check, the same-name candidates"
+  },
+  {
+   "rows": 720,
+   "sha256": "6e0aad1254c723b153f78266eb801ebd5a90430b5cd1f89a4f1b325f39b17486",
+   "size": 57843523,
+   "table": "SpellEffect",
+   "url": "https://wago.tools/db2/SpellEffect/csv?build=12.1.7.71586",
+   "why": "Effect / EffectAura on DifficultyID 0: the aura, shapeshift and tracking kind checks"
+  },
+  {
+   "rows": 19,
+   "sha256": "876b8ac13739bc41fb3d4423e2b5c75d75194e5ab9cb5d10758c10fcfe4d71f5",
+   "size": 1022277,
+   "table": "SkillLineAbility",
+   "url": "https://wago.tools/db2/SkillLineAbility/csv?build=12.1.7.71586",
+   "why": "Spell -> SkillLine: a same-name candidate must be learnable on a player line"
+  },
+  {
+   "rows": 398,
+   "sha256": "883c81f20df80caf97c49264b6c80370a2049eaad5ff5f3de744ecaa2c79fb45",
+   "size": 28714,
+   "table": "SkillLine",
+   "url": "https://wago.tools/db2/SkillLine/csv?build=12.1.7.71586",
+   "why": "DisplayName_lang of the profession lines; the line names that fence pet lines out"
+  },
+  {
+   "rows": 64,
+   "sha256": "4122b38f89bb1a106e79c0d2a70f1470afaebc29f208904e7a81591d93c34ce3",
+   "size": 3093,
+   "table": "Difficulty",
+   "url": "https://wago.tools/db2/Difficulty/csv?build=12.1.7.71586",
+   "why": "InstanceType of each difficulty id; the difficulty candidates"
+  },
+  {
+   "rows": 1201,
+   "sha256": "1348e562df6de29c96290bbae17e18d1eaf0f78406dc6bd9327c1efe55cb7f5e",
+   "size": 169320,
+   "table": "Map",
+   "url": "https://wago.tools/db2/Map/csv?build=12.1.7.71586",
+   "why": "InstanceType 3 (battleground) / 4 (arena) of every zone row's map id; the instance candidates"
+  },
+  {
+   "rows": 40,
+   "sha256": "f2179a48dce93662865577e6c51e26cf56c5cefe13408333e662f75d4e4d23cd",
+   "size": 9576882,
+   "table": "Item",
+   "url": "https://wago.tools/db2/Item/csv?build=12.1.7.71586",
+   "why": "ClassID / InventoryType: the phantom and lance kind checks"
+  },
+  {
+   "rows": 40,
+   "sha256": "c69563bbf41369f1bab87b66f5285b412f7b97d89031b7dd97313e070b9a1996",
+   "size": 52329533,
+   "table": "ItemSparse",
+   "url": "https://wago.tools/db2/ItemSparse/csv?build=12.1.7.71586",
+   "why": "Display_lang: item existence and the comment check"
+  },
+  {
+   "rows": 24,
+   "sha256": "f89cf38857fdaf5323a19a8ea061e28633d6cb1222697c7b81c157cf4c932962",
+   "size": 9381661,
+   "table": "ManifestInterfaceData",
+   "url": "https://wago.tools/db2/ManifestInterfaceData/csv?build=12.1.7.71586",
+   "why": "FilePath of each icon file id"
+  },
+  {
+   "rows": 3,
+   "sha256": "cc24aac253a380c9ae2f8dc231527aaed0428f1231666d22893def77bb8c8434",
+   "size": 1576960,
+   "table": "Creature",
+   "url": "https://wago.tools/db2/Creature/csv?build=12.1.7.71586",
+   "why": "Name_lang of the quest NPCs and the cooking pets (Retail-only lists)"
+  },
+  {
+   "rows": 1974,
+   "sha256": "df36149e93842dab794047381b0b7a95e47184f89f85c217b292105b1609d9cd",
+   "size": 99716,
+   "table": "UiMap",
+   "url": "https://wago.tools/db2/UiMap/csv?build=12.1.7.71586",
+   "why": "Name_lang / ParentUiMapID of the Vashj'ir uiMaps (a Retail-only list)"
+  },
+  {
+   "rows": 2,
+   "sha256": "468acc56b6ef4ae2fa4c3512cc5734ca626961120bf91793ee12bd0da683eb1d",
+   "size": 512001,
+   "table": "BattlePetSpecies",
+   "url": "https://wago.tools/db2/BattlePetSpecies/csv?build=12.1.7.71586",
+   "why": "CreatureID of the cooking pets' species (a Retail-only list)"
+  }
+ ],
+ "tool": "tools/seeds/seeds.py derive",
+ "uncheckable": [
+  {
+   "comment": "Stabled Argent Warhorse",
+   "id": 33870,
+   "list": "ARGENT_MOUNTS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Stabled Campaign Warhorse",
+   "id": 34125,
+   "list": "ARGENT_MOUNTS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Stabled Exodar Elekk",
+   "id": 33790,
+   "list": "ARGENT_MOUNTS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Stabled Gnomeregan Mechanostrider",
+   "id": 33793,
+   "list": "ARGENT_MOUNTS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Stabled Darnassian Nightsaber",
+   "id": 33794,
+   "list": "ARGENT_MOUNTS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Stabled Ironforge Ram",
+   "id": 33795,
+   "list": "ARGENT_MOUNTS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Stabled Stormwind Steed",
+   "id": 33800,
+   "list": "ARGENT_MOUNTS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Stabled Quel'dorei Steed",
+   "id": 33843,
+   "list": "ARGENT_MOUNTS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Argent Warhorse",
+   "id": 36557,
+   "list": "ARGENT_MOUNTS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Stabled Silvermoon Hawkstrider",
+   "id": 33791,
+   "list": "ARGENT_MOUNTS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Stabled Thunder Bluff Kodo",
+   "id": 33792,
+   "list": "ARGENT_MOUNTS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Stabled Darkspear Raptor",
+   "id": 33796,
+   "list": "ARGENT_MOUNTS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Stabled Forsaken Warhorse",
+   "id": 33798,
+   "list": "ARGENT_MOUNTS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Stabled Orgrimmar Wolf",
+   "id": 33799,
+   "list": "ARGENT_MOUNTS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Stabled Sunreaver Hawkstrider",
+   "id": 33842,
+   "list": "ARGENT_MOUNTS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Argent Battleworg",
+   "id": 36558,
+   "list": "ARGENT_MOUNTS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Aviana's Guardian",
+   "id": 39710,
+   "list": "VIGILANCE_NPCS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Aviana's Guardian",
+   "id": 40719,
+   "list": "VIGILANCE_NPCS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Aviana's Guardian",
+   "id": 40720,
+   "list": "VIGILANCE_NPCS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Aviana's Guardian",
+   "id": 40723,
+   "list": "VIGILANCE_NPCS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Salvaged Siege Engine",
+   "id": 33060,
+   "list": "LEVIATHAN_NPCS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Salvaged Demolisher",
+   "id": 33109,
+   "list": "LEVIATHAN_NPCS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  },
+  {
+   "comment": "Salvaged Chopper",
+   "id": 33062,
+   "list": "LEVIATHAN_NPCS",
+   "why": "Creature.db2 carries a subset; the server supplies this NPC"
+  }
+ ]
+}

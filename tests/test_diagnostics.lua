@@ -150,7 +150,7 @@ test("diagnostics: the report's sections, in order", function()
         assertEqual(type(sec[2]), "function", sec[1])
     end
     -- red under: Sections() without the zone, equip and bindings entries.
-    assertEqual(table.concat(names, ","), "identity,settings,state,zone,equip,bindings,rejected,timing")
+    assertEqual(table.concat(names, ","), "identity,settings,state,worn,outfits,zone,equip,bindings,rejected,timing")
 end)
 
 test("diagnostics: the timing section says no large data loads, then the session's timed opens", function()
@@ -242,12 +242,74 @@ test("diagnostics: the sections read state and never act", function()
     assertEqual(s.NS.Equip.__state.depth, 2, "the report does not clear the count")
 end)
 
+-- ── a long report fills over the next frames (performance-§13, audit OR-20) ───────────────────
+
+-- A fresh instance whose report is past the library's one-frame limit, whatever its default length.
+local function longReport()
+    local s = scene()
+    local Diag = s.NS.Diagnostics
+    local real = Diag.Sections
+    Diag.Sections = function()
+        local out = {}
+        for i, sec in ipairs(real()) do out[i] = sec end
+        out[#out + 1] = { "padding", function(o)
+            for i = 1, 100 do o:add("Diag", "padding %s", i) end
+        end }
+        return out
+    end
+    s.NS.DebugLog:SetEnabled(true)
+    s.NS.DebugLog:Clear()
+    return s
+end
+
+test("diagnostics: a long report writes its first line at once and fills in over the next frames", function()
+    local s = longReport()
+    local D = s.NS.DebugLog
+    s.M.__fireTimers()
+    local total = D:RunDiagnostics()
+    assertTrue(total > 100, "the report is short: " .. tostring(total))
+    -- red under: `stepReports` dropped from the descriptor in core/DebugLogSetup.lua.
+    assertEqual(#D.buffer, 1, "lines written in the verb's own frame")
+    assertTrue(D:FindLine("padding 100") == nil, "the last line came in the verb's frame")
+    local frames = 0
+    while D:FindLine("padding 100") == nil and frames < 20 do
+        local before = #D.buffer
+        s.M.__fireTimers()
+        assertTrue(#D.buffer - before <= 50, "one frame wrote " .. (#D.buffer - before) .. " lines")
+        frames = frames + 1
+    end
+    s.M.__fireTimers()
+    assertEqual(#D.buffer, total, "the whole report arrived")
+end)
+
+test("diagnostics: Copy takes the whole report while it is still filling", function()
+    local s = longReport()
+    local D = s.NS.DebugLog
+    local total = D:RunDiagnostics()
+    assertTrue(#D.buffer < total, "nothing was left to fill")
+    D:ShowCopy()
+    assertEqual(#D.buffer, total, "Copy left lines unwritten")
+end)
+
+test("diagnostics: disabling the addon stops a report that is still filling", function()
+    local s = longReport()
+    local D = s.NS.DebugLog
+    D:RunDiagnostics()
+    assertTrue(s.NS.SetByPath("enabled", false))
+    -- red under: CancelReport dropped from standDown in core/LifecycleSetup.lua.
+    assertTrue(D:FindLine("not written: stopped") ~= nil, "no line says the report was cut short")
+    for _ = 1, 5 do s.M.__fireTimers() end
+    assertTrue(D:FindLine("padding 100") == nil, "the report went on filling after the stand-down")
+    assertEqual(D:CancelReport(), 0, "nothing is left to cancel")
+end)
+
 test("diagnostics: the report written to the console carries the zone and STUCK lines", function()
     local s = scene()
     enter(s, { name = "Ruins of Lordaeron", type = "arena", instanceID = 572 })
     s.NS.Equip.__state.depth = 2
     s.NS.DebugLog:RunDiagnostics()
     local D = s.NS.DebugLog
+    for _ = 1, 10 do s.M.__fireTimers() end   -- the fill, a step a frame
     assertTrue(D:FindLine("Instance: Ruins of Lordaeron (type arena, map ID 572)") ~= nil, "zone line")
     assertTrue(D:FindLine(STUCK) ~= nil, "STUCK line")
     -- red under: a section that raises (the library writes "section <name> failed: <error>").

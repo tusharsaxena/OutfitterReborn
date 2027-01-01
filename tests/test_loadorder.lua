@@ -255,3 +255,48 @@ test("load order: the domain lines carry their LOAD-BEARING notes", function()
     end
     assertEqual(seen, 3, "the three annotated domain lines are in the TOC")
 end)
+
+-- The modules that read an earlier module at FILE SCOPE (audit OR-19): one note above the first file of
+-- each group, naming what is read, the file it comes from (`from`) and every file in the group.
+local GROUPS = {
+    { reads = { "NS.Inventory" }, from = { "Inventory" }, files = { "Inventory_Lists" } },
+    { reads = { "NS.Outfits" }, from = { "Outfits" }, files = { "Outfits_Seed" } },
+    { reads = { "NS.Stack" }, from = { "OutfitStack" }, files = { "OutfitStack_Watch" } },
+    { reads = { "NS.States" }, from = { "States" }, files = { "States_Zone" } },
+    { reads = { "NS.Dialogs" }, from = { "UIDialogs" },
+      files = { "Dialog_Outfit", "Dialog_Trigger", "Dialog_Rebuild", "Dialog_Progress" } },
+    { reads = { "NS.Bar", "NS.Outfits" }, from = { "Bar", "Outfits" },
+      files = { "Bar_Layout", "Bar_Chrome", "Bar_Buttons" } },
+    { reads = { "NS.QuickSlots" }, from = { "QuickSlots" },
+      files = { "QuickSlots_Sort", "QuickSlots_Ammo", "QuickSlots_Click" } },
+}
+
+local function module(name) return "modules\\" .. name .. ".lua" end
+
+-- The note names what is read, where it comes from and every file that reads it.
+local function assertNote(note, group)
+    local first = module(group.files[1])
+    assertTrue(note:find("^# LOAD%-BEARING:") ~= nil, first .. " has no LOAD-BEARING note above it")
+    local want = { "FILE SCOPE" }
+    for _, name in ipairs(group.reads) do want[#want + 1] = name end
+    for _, name in ipairs(group.from) do want[#want + 1] = module(name) end
+    for _, name in ipairs(group.files) do want[#want + 1] = module(name) end
+    for _, text in ipairs(want) do
+        assertTrue(note:find(text, 1, true) ~= nil, first .. "'s note does not name " .. text)
+    end
+end
+
+test("load order: a module that reads another at file scope follows it, under a note that names both", function()
+    local lines, lineOf = tocLines(), {}
+    for i, line in ipairs(lines) do lineOf[line] = i end
+    for _, group in ipairs(GROUPS) do
+        local first = lineOf[module(group.files[1])]
+        -- red under: a note removed from the TOC, or a group file or provider dropped from its text.
+        assertNote(lines[first - 1], group)
+        for _, from in ipairs(group.from) do
+            for _, file in ipairs(group.files) do
+                assertTrue(lineOf[module(from)] < lineOf[module(file)], from .. ".lua loads before " .. file .. ".lua")
+            end
+        end
+    end
+end)

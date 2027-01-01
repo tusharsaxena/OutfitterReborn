@@ -15,8 +15,12 @@ there is no LoadOnDemand split (H21; the comment is in `settings/OptionsSetup.lu
 |---|---|
 | General | Master controls, item tooltips and how outfits change (automatic changes, equip behavior), the window fade, the skin, and key bindings |
 | Outfit Bar | Whether the bar shows, opacity in combat; its layout (Grouped or Collapsed), the icons (their size, how they mark the worn outfit, their border), category labels, and its window frame (background and border) |
-| Outfit Window | The character sheet's button and slot check boxes and the window's gap from the sheet; the sheet's item flyout (its sort and worn-item filter, and the flyout arrows); which item sections the list shows and which marks an outfit row draws |
+| Outfit Window | The character sheet's button and slot check boxes, and the window's gap from the sheet, scale and opacity; the sheet's item flyout (its sort and worn-item filter, and the flyout arrows); which item sections the list shows and which marks an outfit row draws |
 | Profiles | AceDB profiles: settings only; outfits belong to each character |
+
+Every row's tooltip says its default (options-ui-§32). The library adds the sentence to the rows it
+composes; this addon's own rows carry it in their locale string, before a *Needs ...* or *Multiplied by
+...* ending, and `tests/test_settings.lua` holds each one to the row's real default.
 
 ## Landing page
 
@@ -38,13 +42,13 @@ Composed by `H.MasterControls` from one declaration, the canonical rows in canon
 |---|---|---|
 | Enable Ka0s Outfitter Reborn | `enabled` | `NS.ApplyEnabled`: the stand-down latch's `disabled` hold |
 | General visibility | `visibility` (`always`, `inCombat`, `outOfCombat`, `never`) | `NS.OnVisibilityChanged()`; governs the bar, after `bar.shown`. Out of combat, test mode sets it aside (preview-mode, *Placement outranks a visibility rule out of combat*); in combat it governs again, and the stored value never changes |
-| Master scale | `scale` | `NS.Bar.ApplyScale()`; the bar only (the note says the window follows the sheet), over the bar's 1.25 base (`Bar.BASE_SCALE`), so 1.0 draws as 1.25 did before |
+| Master scale | `scale` | `NS.Bar.ApplyScale()`; the bar only (the note points to *Outfit window scale*), over the bar's 1.25 base (`Bar.BASE_SCALE`), so 1.0 draws as 1.25 did before |
 | Master opacity | `alpha` | `NS.Bar.ApplyAlpha()` |
 | Lock frame | `locked` | `NS.Bar.SetLocked(v)` |
 | Debug console | `state.debugConsole` | `NS.DebugLog:ConsoleCheckbox()` (session; Reset all turns it off) |
 | Minimap button | `global.minimap.shown` | `NS.Launcher:IsShown()`/`SetShown()`; exempt from reset. The launcher's Show window entry has a key binding of its own, **Toggle outfit window** (`CLICK OutfitterRebornToggleWindow:LeftButton`, first in `Bindings.xml`), set on the Keybindings tab below or in Options → Keybindings |
 | Test mode | `state.testMode` | `NS.Preview.Start`/`Stop` (session; Reset all ends it) |
-| Reset position | button | Resets `bar.position` (the Outfit Bar page's Display tab has the same button, writing the same row) |
+| Reset position | button | Resets `bar.position` (the Outfit Bar page's General tab has the same button, writing the same row) |
 | Reset all settings | button | `NS.ShowResetAll("settings")`; an accept after combat starts is refused through `O.RefuseInCombat` (options-ui-§2), and `/or resetall` keeps no combat rule |
 
 The Master reactions are resolved at call time. The host stamps `default = false` on the two session
@@ -57,9 +61,9 @@ rows, so the reset's session sweep reaches them (design §3.6).
 | Tooltips | `tooltip.usedBy` | `true` | Show which outfits use an item |
 | Tooltips | `tooltip.compare` | `true` | Compare items with your outfits |
 | Outfit changes | `auto.enabled` | `true` | Switch outfits automatically |
-| Outfit changes | `equip.muteSounds` | `true` | Mute sound effects while changing outfits |
+| Outfit changes | `equip.muteSounds` | `true` | Mute sounds while changing outfits |
 | Outfit changes | `equip.showErrors` | `true` | Show equip errors |
-| Outfit changes | `equip.announceKeys` | `true` | Announce outfit changes from key bindings |
+| Outfit changes | `equip.announceKeys` | `true` | Announce outfits worn by key binding |
 | *(last, no heading)* | act | button | Delete all outfits… (`NS.Popups.ShowDeleteAll("settings")`; an accept after combat starts is refused through `O.RefuseInCombat`, while `/or deleteall` keeps its own combat line) |
 
 The tooltip reactions are `NS.Tooltips.Refresh()` and `NS.Compare.Refresh()`; the hook bodies read
@@ -110,7 +114,7 @@ the defaults resolve, every reset reaches them and `/or set skin.skin` validates
 | Path | Default |
 |---|---|
 | `skin.source` | `ka0s` |
-| `skin.skin` | `ka0s` |
+| `skin.skin` | `ka0s` on Retail, `forever` on WoW Forever (`NS.DEFAULT_SKIN`, `core/SkinSetup.lua`) |
 | `skin.ignorePanel` | `true` |
 | `skin.ignoreFonts` | `false` |
 | `skin.font` | `""` |
@@ -129,7 +133,7 @@ General Defaults tooltip ends with `H.KEYBINDS_UNCHANGED`: no reset changes a ke
 the skin's title band is its header, with the title *Outfits* on the left and a lock, a minimize mark, a
 settings mark and a close on the right, and the header drags it. Tabs in declaration order:
 
-### Display
+### General
 
 | Path | Default | Label |
 |---|---|---|
@@ -145,9 +149,9 @@ settings mark and a close on the right, and the header drags it. Tabs in declara
 |---|---|---|
 | `bar.layout.mode` | `grouped` (`grouped`, `collapsed`) | Grouping: Grouped is one block per category under its label; Collapsed is every shown outfit in one block with no labels, and every Labels row is hidden (a note stands in) |
 | `bar.vertical` | `false` | Vertical layout |
-| `bar.layout.perLine` | `0` (0 to 20) | Per row or column (0 = one line) |
-| `bar.layout.growH` | `auto` (`auto`, `right`, `left`) | Grow horizontally |
-| `bar.layout.growV` | `auto` (`auto`, `down`, `up`) | Grow vertically |
+| `bar.layout.perLine` | `0` (0 to 20) | Maximum icons per line (0 = no limit) |
+| `bar.layout.growH` | `auto` (`auto`, `right`, `left`) | Horizontal growth direction |
+| `bar.layout.growV` | `auto` (`auto`, `down`, `up`) | Vertical growth direction |
 | `bar.layout.padding` | `8` (0 to 20) | Padding (px) |
 | `bar.layout.spacing` | `4` (0 to 20) | Spacing (px) |
 
@@ -155,7 +159,7 @@ settings mark and a close on the right, and the header drags it. Tabs in declara
 
 Under *Size and highlight*: `bar.icons.size` (`32`, 16 to 64, *Icon size (px)*) and `bar.worn.style`
 (`both`; `both`, `mark`, `border`, `none`; *Worn outfit highlight*: the corner check, the accent
-edge, both or neither on a worn outfit's icon). The highlight row was on Display until the settings
+edge, both or neither on a worn outfit's icon). The highlight row was on the first tab (then *Display*) until the settings
 rework 2026-12-09, which moved it here because it changes each icon's look and merged the one-row
 *Size* subsection. Then, under *Border*, the library's Border block (`H.BorderGroup`,
 prefix `bar.icons.`, on the skin's icon family): show, style, size, color and *Use class color*
@@ -217,9 +221,9 @@ its own get/set are its storage.
 
 `settings/OutfitWindow.lua`, page `window` (smoke round 3 E11): everything configurable about the
 docked outfit window and the sheet surfaces it brings. The Master controls govern the bar only, so
-the window takes no scale, opacity or lock here (it draws at its own fixed 1.25, `NS.Window.SCALE`).
-The Defaults tooltip says it resets every Outfit Window setting, the item flyout's sorting
-included. Tabs in declaration order:
+the window has a scale and an opacity of its own here (settings review 2026-12-30, D-1), which Master
+scale and Master opacity never multiply, and no lock: it follows the sheet.
+The Defaults tooltip lists what it resets, as every page's does (options-ui-§33). Tabs in declaration order:
 
 ### Character sheet
 
@@ -227,9 +231,11 @@ included. Tabs in declaration order:
 |---|---|---|---|
 | Outfit window | `window.sheetButton` | `true` | Show the button on the character sheet: off, the button stays hidden (still anchored); the window opens from the minimap button, a key binding or `/or show` |
 | Outfit window | `window.slotBoxes` | `true` | Show slot check boxes: off, no box shows for any selection |
-| Outfit window | `window.dockGap` | `0` (0 to 40) | Gap from the character sheet (px): sheet units right of the dock's edge; never the alone test window |
-| Item flyouts | `quickSlots.enabled` | `true` | Sort the item flyout and leave out what you're wearing: the flyout's order and worn-item filter, and on WoW Forever the ammo slot's click (the ammo picker). The fork's slot click-to-open went with #4, so the key keeps its old name; the slot click that opens a flyout now (OR-CF, `modules/QuickSlots_Click.lua`) is always on and reads neither row. Reacts with `NS.QuickSlots.SetEnabled(v)`; the hook bodies read the row themselves |
-| Item flyouts | `window.drawer` | `true` | Show the flyout arrows and open flyouts outward, on the character sheet whether or not the window is open (Forever smoke feedback S7): off, the arrows and flyouts stay Blizzard's, and a slot click opens a flyout only where Blizzard shows the slot's arrow (the Equipment Manager pane) |
+| Outfit window | `window.dockGap` | `0` (0 to 40) | Window spacing (px): sheet units right of the dock's edge; never the alone test window |
+| Outfit window | `window.scale` | `1.25` (0.5 to 2, step 0.05) | Outfit window scale: the window's own scale over UIParent's (`NS.Window.Scale`), the alone test window's too; its dialogs keep their size. The window is placed again at once; it holds secure buttons, so a change made in combat lands when combat ends |
+| Outfit window | `window.opacity` | `1.0` (0.2 to 1, step 0.05) | Outfit window opacity (a percent readout): the alpha the window's fade-in ends at (`NS.Window.Opacity`). Never 0, so an invisible window never catches clicks |
+| Item flyouts | `quickSlots.enabled` | `true` | Sort the flyout, leave out worn items: the flyout's order and worn-item filter, and on WoW Forever the ammo slot's click (the ammo picker). The fork's slot click-to-open went with #4, so the key keeps its old name; the slot click that opens a flyout now (OR-CF, `modules/QuickSlots_Click.lua`) is always on and reads neither row. Reacts with `NS.QuickSlots.SetEnabled(v)`; the hook bodies read the row themselves |
+| Item flyouts | `window.drawer` | `true` | Show flyout arrows and open outward, on the character sheet whether or not the window is open (Forever smoke feedback S7): off, the arrows and flyouts stay Blizzard's, and a slot click opens a flyout only where Blizzard shows the slot's arrow (the Equipment Manager pane) |
 
 The two *Item flyouts* rows are two states of the sheet's item flyout, side by side since the settings
 rework 2026-12-09 moved `quickSlots.enabled` here from General > Behavior: the sort row is the
@@ -250,7 +256,7 @@ literal is declared in `settings/OutfitWindow.lua`, since a page's rows sort by 
 
 Only `quickSlots.enabled` has an `onChange`, and the page draws no color, font or border block, so no
 FromSkin companion or composed group is owed. Each other surface follows a `window.*` write (`SETTINGS_CHANGED`) and a profile
-switch (`PROFILE_CHANGED`) itself: modules/Dock.lua (the button, the drawer; the gap through the
+switch (`PROFILE_CHANGED`) itself: modules/Dock.lua (the button, the drawer, the scale and opacity; the gap through the
 follow's corner compare), modules/SlotEnables.lua (the boxes) and modules/Window.lua (the sections and
 marks, redrawn on the follow tick). `outfits.defaultIcon` the same way: the window, the bar, the
 broker and the sheet button's icon each take its write and a profile switch.
@@ -272,3 +278,43 @@ each character. See [profiles.md](profiles.md).
 Per-outfit editing (the trigger, its parameters, the icon, the bar toggle) lives in the outfit window
 and its dialogs, through `NS.OutfitSchema`'s instance rows (H12, [schema.md](schema.md)); no settings
 page shows an outfit.
+
+## Fixed by design
+
+What a player can see, or the addon decides, that stays fixed on purpose (options-ui-§27). A living
+register: a row goes when its element does, and goes back to the owner when its *Re-open when* happens.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| Height and count of the outfit window's rows | `modules/Window_Rows.lua` `Rows.ROW_H`, `Rows.COUNT` | 18 px, 14 rows | The window is docked to the character sheet and sized to it (complex window geometry) | A player asks for denser or larger rows | 2026-12-31, the owner's yes to OR-23 of `docs/audits/2026-12-30/` |
+| The outfit bar's own scale | `modules/Bar.lua` `Bar.BASE_SCALE` | 1.25 | The owner's figure of 2026-11-09, and the base that *Master scale* multiplies | *Master scale* stops reaching the bar | 2026-12-31, the owner's yes to OR-23 of `docs/audits/2026-12-30/` |
+| How often mounting and swimming are checked | `modules/States.lua` `POLL_PERIOD` | 0.5 seconds | It has no meaning to a player, and a faster check costs time every frame | The client gains an event for both | 2026-12-31, the owner's yes to OR-23 of `docs/audits/2026-12-30/` |
+| Wait before the addon starts its first pass over the outfits after login | `modules/Outfits_Seed.lua` `LOAD_DELAY` | 1 second | It keeps that pass out of the login frames, and has no meaning to a player | The pass moves to the library's idle queue | 2026-12-31, the owner's yes to OR-23 of `docs/audits/2026-12-30/` |
+| Outfit window width | `modules/Window.lua` (`Win.WIDTH`) | 260 px | The columns inside a row are laid out for it (complex window geometry) | outfit names are reported as cut off | 2026-12-31, `settings/2026-12-30` D-2 |
+| Outfit window layer | `modules/Dock.lua` (`ApplyLayers`) | one step above the character sheet | It has to stay with the sheet it is docked to; any other layer would put it behind the sheet or over other windows | the window can stand on its own | 2026-12-31, `settings/2026-12-30` D-2 |
+| Order of the outfit list | `modules/Window_ListModel.lua` (`CompareOutfits`) | by name, Complete before Accessories | The list is for finding an outfit, and outfits carry no other order a player can set | outfits gain an order the player can arrange | 2026-12-31, `settings/2026-12-30` D-2 |
+| Order of outfits on the bar | `modules/Bar.lua` (`Bar.LiveSource`) | the order they were made | A button keeps its place when an outfit is renamed or added | a player asks to arrange or sort the bar | 2026-12-31, `settings/2026-12-30` D-2 |
+| Dimmed marks in the list | `modules/Window_Rows.lua` (`DIM_ALPHA`, `EM_DIM_ALPHA`) | 40% and 35% | Dimming means off or not saved. At full strength the mark would say the opposite | a skin gains a token for a dimmed mark | 2026-12-31, `settings/2026-12-30` D-2 |
+| Dialog sizes (new outfit, rebuild, trigger, progress) | `modules/Dialog_*.lua` | 320 to 420 px wide, scale 1 | Forms laid out around their fields (complex window geometry); each can be dragged | a translation does not fit, or a player asks for larger dialogs | 2026-12-31, `settings/2026-12-30` D-2 |
+| Limits in the dialogs | `modules/Dialog_Rebuild.lua`, `modules/Triggers_Params.lua` | 6 stats, 32 entries in a trigger's list | The form has room for six rows; the list limit keeps a trigger's check short | a player reaches either limit | 2026-12-31, `settings/2026-12-30` D-2 |
+| Slot check box size | `modules/SlotEnables.lua` (`BOX_SIZE`) | 14 px, over the slot's corner | It has to fit the slot without covering the item | a sheet addon changes the slot size | 2026-12-31, `settings/2026-12-30` D-2 |
+| Character sheet button's size and place | `modules/Dock.lua`, `modules/Sheet.lua` | as the tabs beside it | It is one of the sheet's own tabs (`DEV-SKIN-SHEET-BUTTON`) | the game or a sheet addon changes its tabs | 2026-12-31, `settings/2026-12-30` D-2 |
+| Flyout and ammo picker geometry | `modules/QuickSlots.lua`, `modules/QuickSlots_Ammo.lua` | the game's own, 5 a row | They line up with the game's flyout and its arrows | the game changes its flyout | 2026-12-31, `settings/2026-12-30` D-2 |
+| Outfit bar minimum width | `modules/Bar_Layout.lua` (`MIN_WIDTH`) | 160 px | Narrower, the title and the four marks overlap | the header loses a mark | 2026-12-31, `settings/2026-12-30` D-2 |
+| Outfit bar header | `modules/Bar_Chrome.lua` | always shown: title and lock, minimize, settings and close marks | It is the handle the bar is dragged by | the bar gains another way to be moved | 2026-12-31, `settings/2026-12-30` D-2 |
+| Outfit bar at full opacity while hovered, and its fade back | `modules/Bar.lua` (`RestingAlpha`, `BAR_FADE`) | on, 0.5 seconds | A faded button has to be readable before it is clicked, and it only happens below full opacity | a player asks for a bar that stays faint | 2026-12-31, `settings/2026-12-30` D-2 |
+| Worn mark and worn border on a bar icon | `modules/Bar_Buttons.lua` | 14 px mark, 2 px border | They fit the smallest icon (16 px) without hiding it | a player using large icons cannot see the mark | 2026-12-31, `settings/2026-12-30` D-2 |
+| Tooltip on a bar button | `modules/Bar_Buttons.lua` (`onEnter`) | always | The buttons have no names, so the tooltip is how two alike icons are told apart | the bar can draw outfit names | 2026-12-31, `settings/2026-12-30` D-2 |
+| Compare tooltips: how many and which | `modules/Tooltips_Compare.lua` (`MAX`, `MIN_QUALITY`) | 5, uncommon or better, highest level first | More would run off the screen, and gray and white items are not outfit upgrades | a player asks for more, or for white items | 2026-12-31, `settings/2026-12-30` D-2 |
+| Where the key binding notice shows | `core/LauncherSetup.lua` (`NS.WearBoundOutfit`) | the game's error text area | It is the game's place for a short answer to a key press | the game removes or moves that text | 2026-12-31, `settings/2026-12-30` D-2 |
+| Chat window for this addon's lines | `core/CoreSetup.lua` (the shared printer) | the default chat window | Every Ka0s addon prints through one shared printer | the shared printer can target another window | 2026-12-31, `settings/2026-12-30` D-2 |
+| Broker hover menu's close delay | `modules/Broker.lua` (`HOVER_GRACE`) | 0.3 seconds | Shorter, the menu closes while the pointer crosses to it | a player reports it closing too soon or staying open | 2026-12-31, `settings/2026-12-30` D-2 |
+| Wait between two equip passes, and after a cast | `modules/Equip.lua` (`MIN_INTERVAL`), `modules/PlayerState.lua` (`CAST_END_DELAY`) | 1.5 and 0.5 seconds | A faster pass would ask for the next swap before the game has finished the last one | the client reports when a swap has settled | 2026-12-31, `settings/2026-12-30` D-2 |
+| Repeat guard on the *Wear outfit* keys | `modules/OutfitStack.lua` (`BINDING_REPEAT`) | 0.75 seconds | Without it a double press takes the outfit straight off again | the keys stop toggling | 2026-12-31, `settings/2026-12-30` D-2 |
+| Number of *Wear outfit* keys | `Bindings.xml`, `modules/Outfits.lua` (`MAX_BINDING`) | 10 | Client limit: bindings are declared in a file the game reads at load | a player runs out of keys | 2026-12-31, `settings/2026-12-30` D-2 |
+| When *Dining* stops | `modules/States.lua` (`FULL`) | 85% health and mana | The trigger's own text promises it. If it changes, it belongs in that trigger's settings | a player asks for another point | 2026-12-31, `settings/2026-12-30` D-2 |
+| Waits set by the game's rules | `modules/States.lua` (`SPIRIT_REENABLE`), `modules/Inventory_Lists.lua` (`SWAP_FLOOR`) | 5 seconds without casting for Spirit; 30 seconds for a swapped-in trinket | They copy the game's rules, so another value would be wrong | the game changes either rule | 2026-12-31, `settings/2026-12-30` D-2 |
+| Background waits and retries | `modules/States.lua`, `States_Zone.lua`, `Inventory.lua`, `EquipmentManager.lua`, `Dock.lua`, `Companion.lua` | 0.01 to 10 seconds; 30 tries for a pet | They let the game settle and have no meaning to a player | a player reports a late change or a missed pet | 2026-12-31, `settings/2026-12-30` D-2 |
+| Blizzard equipment sets become outfits | `modules/EquipmentManager.lua` (`EM.Sync`) | always, both ways | It is the addon's scope (`docs/scope.md`), and turning it off would strand the outfits made from sets | a player asks to keep the two apart | 2026-12-31, `settings/2026-12-30` D-2 |
+| Gear put on with the window open joins the selected outfit | `modules/OutfitStack_Watch.lua` (`recordInto`) | always | That is how an outfit is edited; close the window to try gear on | a player reports an outfit changed by accident | 2026-12-31, `settings/2026-12-30` D-2 |
+| Skin picker at first login | `core/OutfitterReborn.lua` | 2 seconds in | It appears once per profile, before a player could set anything | the picker returns on later logins | 2026-12-31, `settings/2026-12-30` D-2 |

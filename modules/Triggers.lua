@@ -120,14 +120,6 @@ local function resolveCondition(desc)
     end
 end
 
-local function debugEvents(desc)
-    for _, e in ipairs(desc.events) do
-        if not (T.IsPseudo(e) or e:find("^[%u_]+$")) then
-            NS.Debug("Trigger", "%s: event %s is neither a pseudo key nor a game event", desc.id, e)
-        end
-    end
-end
-
 local function build(row)
     local desc = {}
     for k, v in pairs(row) do desc[k] = v end
@@ -135,7 +127,6 @@ local function build(row)
     desc.params = buildParams(row)
     resolveCondition(desc)
     wireEffects(desc)
-    debugEvents(desc)
     return desc
 end
 

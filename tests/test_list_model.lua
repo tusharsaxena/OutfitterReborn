@@ -131,7 +131,7 @@ test("list model: in test mode the list is the sample outfits under their header
     -- Smoke round 2 design G7: an item row arms its secure child with a real bag slot, so none is listed.
     local NS, LM, calls = model({ { id = "o1", name = "Normal" } },
         { { key = "unused", items = { { name = "Ring" } } } })
-    T.fake(NS, "Preview", { IsActive = function() return true end })
+    T.fake(NS, "Preview", { state = false, IsActive = function() return true end })
     local rows = NS.PreviewOutfits.Rows()
     local entries = LM.Build({ Accessory = true }, {})
     -- red under: a Build that ignores test mode (the store's o1 and the Ring are listed)

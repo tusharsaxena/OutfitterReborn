@@ -433,8 +433,9 @@ end)
 
 test("trigger data: DIFFICULTY_GROUPS are design §6.8.1 row 17's, no id in two groups", function()
     -- WoW Forever's four (ruling D7): the open world, normal dungeons, the 20- and 40-player raids.
+    -- 242 and 255 are Hyjal Summit's only two ids there (owner ruling 2026-12-31).
     -- red under: a Retail-only group (heroic, mythic, LFR, delve) left on Forever.
-    local want = FOREVER and { openWorld = "0", dungeonNormal = "1", raid20 = "148", raid40 = "9" } or {
+    local want = FOREVER and { openWorld = "0", dungeonNormal = "1", raid20 = "148,242,255", raid40 = "9" } or {
         openWorld = "0", dungeonNormal = "1", dungeonHeroic = "2", dungeonMythic = "23", mythicPlus = "8",
         raidFinder = "17,7", raidNormal = "14,3,4", raidHeroic = "15,5,6", raidMythic = "16", raid40 = "9",
         delve = "208",

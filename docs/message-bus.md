@@ -30,8 +30,8 @@ reads state when it is drawn (the launcher tooltip, `/or diagnostics`) is not on
 
 | Key | Sender | Payload | Receivers |
 |---|---|---|---|
-| `SETTINGS_CHANGED` | `settings/Schema.lua` (the announce) | `(path, value)`, settings paths only | Trigger binder (`auto.enabled`), Bar (`bar.*` and the master `scale`, `alpha`, `locked`, `visibility`), Window (`auto.enabled`, `window.*`), Dock (`window.*`: the sheet button and the drawer), slot checkboxes (`window.slotBoxes`) |
-| `PROFILE_CHANGED` | `core/Database.lua` | `(key)` | Bar (rebuild and re-anchor from the new profile's `windows.bar`), Trigger binder (`SetActive` from the new profile's `auto.enabled`), Window (redraw: the trigger marks dim on `auto.enabled`, and the `window.*` rows), Dock (the sheet button and the drawer), slot checkboxes |
+| `SETTINGS_CHANGED` | `settings/Schema.lua` (the announce) | `(path, value)`, settings paths only | Trigger binder (`auto.enabled`), Bar (`bar.*`, the master `scale`, `alpha`, `locked`, `visibility`, `outfits.defaultIcon`, and in test mode `window.scale`, which moves its session place), Window (`auto.enabled`, `outfits.defaultIcon`, and `window.*` but its scale and opacity), Dock (`window.*`: the sheet button, the drawer, the window's scale and opacity; `outfits.defaultIcon`: the sheet button's icon), slot checkboxes (`window.slotBoxes`), Broker (`outfits.defaultIcon`) |
+| `PROFILE_CHANGED` | `core/Database.lua` | `(key)` | Bar (rebuild and re-anchor from the new profile's `windows.bar`), Trigger binder (`SetActive` from the new profile's `auto.enabled`), Window (redraw: the trigger marks dim on `auto.enabled`, and the `window.*` rows), Dock (the sheet button and its icon, the drawer, the window's scale and opacity), slot checkboxes, Broker (redraw: the default outfit icon) |
 | `OUTFIT_ADDED` | `modules/Outfits.lua` | `(id)` | Window, Bar, Tooltips (cache wipe), Trigger binder (`Bind(id)`), API v1 |
 | `OUTFIT_DELETED` | `modules/Outfits.lua` | `(id, name)` | Window, Bar, Tooltips (cache wipe), Trigger binder (unbind), Broker, API v1 |
 | `OUTFIT_EDITED` | `modules/Outfits.lua`, also for the instance-row writes the `NS.OutfitSchema` announce makes | `(id, what)` | Window, Bar, Tooltips (cache wipe), slot checkboxes, Trigger binder (coalesced rebind on `what == "trigger"`), Broker, API v1 |
@@ -52,7 +52,7 @@ reads state when it is drawn (the launcher tooltip, `/or diagnostics`) is not on
 | `TOOLTIP_SHOWN` | `modules/States.lua` | none | Trigger binder |
 | `TOOLTIP_HIDDEN` | `modules/States.lua` | none | Trigger binder |
 | `TRIGGERS_REBOUND` | `modules/Triggers_Binder.lua` | `(count)` | Window (row badges) |
-| `PREVIEW_CHANGED` | `modules/Preview.lua` | `(active)` | Bar (the samples and its strip; the test session's dismissal cleared), Window (the sample list), Dock (the window shown alone or docked, the selection cleared), slot checkboxes (none while it is on) |
+| `PREVIEW_CHANGED` | `modules/Preview.lua` | `(active, swapped)`; `swapped` is true when a running session changes its held state | Bar (the samples and its strip; the test session's dismissal cleared), Window (the sample list), Dock (the window shown alone or docked, the selection cleared), slot checkboxes (none while it is on) |
 
 The four outfit-record messages are per kind on purpose: a receiver needs to know whether an outfit
 was added, deleted, edited or renamed, and `NS.Outfits` stays their only sender.

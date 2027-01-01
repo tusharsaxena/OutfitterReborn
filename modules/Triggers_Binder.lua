@@ -101,21 +101,38 @@ end
 
 local function errorHandler(err) return tostring(err) end
 
--- The old cScriptPrefix gate (OutfitterScripting.lua:1836-1840).
+-- The old cScriptPrefix gate (OutfitterScripting.lua:1836-1840), and for the debug line why it holds
+-- (none for a fault, whose own line said it).
 local function Gate(ctx)
     local tr = ctx.outfit.trigger
-    if ctx.faulted or ctx.dead or type(tr) ~= "table" or tr.disabled then return false end
+    if ctx.faulted or ctx.dead or type(tr) ~= "table" then return false end
+    if tr.disabled then return false, "off" end
     local PS = NS.PlayerState
-    if tr.combatDisabled and (PS.InCombat() or PS.MaybeInCombat()) then return false end
+    if tr.combatDisabled and (PS.InCombat() or PS.MaybeInCombat()) then return false, "off in combat" end
     return true
 end
-B.__gate = Gate   -- test seam only
+
+-- What a trigger answered, once per change of the answer per outfit: a condition may answer the same on
+-- every tick or event (debug-logging-§9). An answer that will move the stack always has its line.
+local function traceAnswer(ctx, action)
+    if not NS.State.debug then return end
+    local worn = NS.Stack.IsWorn(ctx.outfitId)
+    if (action == NS.TRIG.EQUIP and not worn) or (action == NS.TRIG.UNEQUIP and worn) then
+        NS.DebugForget(ctx.outfit)
+    end
+    NS.DebugChanged(ctx.outfit, "Trigger", "%s '%s': %s", ctx.desc.id, ctx.outfit.name, action)
+end
+
+local function traceNothing(ctx, why)
+    NS.DebugChanged(ctx.outfit, "Trigger", "%s '%s': nothing (%s)", ctx.desc.id, ctx.outfit.name, why)
+end
 
 local function Fault(ctx, err)
     local key = ctx.outfitId .. ":" .. ctx.desc.id
     ctx.faulted = true
     if not B.faulted[key] then
         B.faulted[key] = tostring(err)
+        NS.Debug("Trigger", "%s '%s' failed: %s", ctx.desc.id, ctx.outfit.name, err)
         NS.Print(L["Trigger %s for outfit %s failed and was switched off for this session: %s"]:format(
             ctx.desc.id, tostring(ctx.outfit.name), NS.SafeToString(err)))
     end
@@ -148,9 +165,14 @@ end
 --- Gate, call and apply one event for one binding (design §6.9). Perf bucket triggerDispatch, one
 --- static key; the trigger id goes to NS.Debug only.
 function B.Dispatch(ctx, event, ...)
-    if not Gate(ctx) then return end
+    local open, held = Gate(ctx)
+    if not open then
+        if held then traceNothing(ctx, held) end
+        return
+    end
     local t0 = Perf.on and debugprofilestop()
     ctx.now = GetTime()
+    ctx.why = nil                                        -- set by a condition whose own option says no
     local n, args = select("#", ...), { ... }            -- 5.1's xpcall forwards no arguments
     local ok, action, delay, layer, interrupt = xpcall(function()
         return ctx.desc.condition(ctx, event, unpack(args, 1, n))
@@ -158,8 +180,10 @@ function B.Dispatch(ctx, event, ...)
     if t0 then Perf.Note("triggerDispatch", debugprofilestop() - t0) end
     if not ok then return Fault(ctx, action) end
     if action then
-        NS.Debug("Trigger", "%s on %s: %s", ctx.desc.id, ctx.outfitId, action)
+        traceAnswer(ctx, action)
         B.Apply(ctx, action, delay, layer, interrupt)
+    elseif ctx.why then
+        traceNothing(ctx, ctx.why)
     end
 end
 
@@ -302,20 +326,22 @@ local function persistFor(rec, desc)
 end
 
 -- The descriptor an outfit's trigger may bind, or nil with nothing bound (and one line for an id the
--- registry does not answer).
+-- registry does not answer), and why not: "off", "unavailable", "set" (a trigger an Equipment Manager
+-- set cannot carry), "failed", or nothing for an outfit with no trigger.
 local function bindable(rec)
     local tr = rec and rec.trigger
-    if type(tr) ~= "table" or not tr.id or tr.id == "" or tr.disabled then return nil end
+    if type(tr) ~= "table" or not tr.id or tr.id == "" then return nil end
+    if tr.disabled then return nil, "off" end
     local desc = NS.Triggers.Get(tr.id)
     if not desc or not desc.condition then
         if not B.unavailable[tr.id] then
             B.unavailable[tr.id] = true
             NS.Print(L["Trigger %s is not available"]:format(tostring(tr.id)))
         end
-        return nil
+        return nil, "unavailable"
     end
-    if desc.refuseEM and rec.kind == "em" then return nil end
-    if B.faulted[rec.id .. ":" .. desc.id] then return nil end
+    if desc.refuseEM and rec.kind == "em" then return nil, "set" end
+    if B.faulted[rec.id .. ":" .. desc.id] then return nil, "failed" end
     return desc
 end
 
@@ -341,12 +367,13 @@ end
 --- stay applied only when the same trigger binds again, else its onSuspend restores them.
 --- @param id string
 --- @return boolean bound
+--- @return string|nil why  why not ("off", "unavailable", "set", "failed")
 function B.Bind(id)
     local rec = NS.Outfits.Get(id)
-    local desc = bindable(rec)
+    local desc, why = bindable(rec)
     local old = bound[id]
     unbind(id, old ~= nil and desc ~= nil and old.desc.id == desc.id)
-    if not desc then return false end
+    if not desc then return false, why end
     local t = targetFor(id)
     local ctx = setmetatable({
         outfitId = id, outfit = rec, desc = desc, target = t, state = {}, demands = {},
@@ -379,6 +406,14 @@ function B.IsActive() return active end
 
 -- ── the module's own receivers ────────────────────────────────────────────────────────────────
 
+-- One outfit added or edited while the triggers are up: its trigger is set up, or one line says why not.
+local function bindOne(id)
+    local ok, why = B.Bind(id)
+    if ok or not why then return end
+    local rec = NS.Outfits.Get(id)
+    NS.Debug("Trigger", "%s '%s': not set up (%s)", rec.trigger.id, rec.name, why)
+end
+
 local function flushDirty()
     rebindTimer = nil
     local ids = {}
@@ -386,7 +421,7 @@ local function flushDirty()
     table.sort(ids)
     for _, id in ipairs(ids) do
         dirty[id] = nil
-        if active then B.Bind(id) else unbind(id, false) end
+        if active then bindOne(id) else unbind(id, false) end
     end
 end
 
@@ -396,7 +431,7 @@ local function onEdited(_, id, what)
     if not rebindTimer then rebindTimer = mod:ScheduleTimer(flushDirty, 0) end
 end
 
-local function onAdded(_, id) if active then B.Bind(id) end end
+local function onAdded(_, id) if active then bindOne(id) end end
 -- Unbound, the target holds no registration and no timer, so the next new id may reuse it (F-009).
 local function onDeleted(_, id)
     B.Unbind(id)
@@ -432,15 +467,25 @@ end
 function B.BindAll()
     if NS.IsStoodDown() then return 0 end
     ensureListeners()
-    if NS.GetSetting("auto.enabled") == false then return 0 end
+    -- The login's own pass runs before logging can be on: its line is held until it is.
+    local say = NS.Outfits.FirstPassDone() and NS.Debug or NS.DebugAtEnable
+    if NS.GetSetting("auto.enabled") == false then
+        say("Trigger", "none set up: automatic changes are off")
+        return 0
+    end
     for id in pairs(bound) do unbind(id, true) end
     active = true
-    local n, O = 0, NS.Outfits
+    local n, off, unavailable, refused, O = 0, 0, 0, 0, NS.Outfits
     for _, category in ipairs(O.Categories()) do
         for id in O.Each(category) do
-            if B.Bind(id) then n = n + 1 end
+            local ok, why = B.Bind(id)
+            if ok then n = n + 1
+            elseif why == "off" then off = off + 1
+            elseif why == "unavailable" then unavailable = unavailable + 1
+            elseif why then refused = refused + 1 end
         end
     end
+    say("Trigger", "%s set up, %s off, %s unavailable, %s refused or failed", n, off, unavailable, refused)
     NS.SendBus(NS.MSG.TRIGGERS_REBOUND, n)
     return n
 end

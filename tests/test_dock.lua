@@ -977,7 +977,7 @@ test("dock: on Retail the sheet button is a plain Button with no template", func
 end)
 
 -- ── Forever smoke feedback 3: the window at 1.25 ─────────────────────────────────────────────────
-test("dock: the window is built at its own 1.25 scale, and the alone spot centers its scaled size", function()
+test("dock: the window is built at its own scale, 1.25 by default, and the alone spot centers its scaled size", function()
     local scale
     local NS, M = scene({ realScale = true, mutate = function(M)
         local create = M.CreateFrame
@@ -987,7 +987,6 @@ test("dock: the window is built at its own 1.25 scale, and the alone spot center
             return f
         end
     end })
-    assertEqual(NS.Window.SCALE, 1.25)
     M.__world:openCharacter()
     NS.Dock.Open()
     -- red under: no SetScale on the window (it drew at UIParent's 1).

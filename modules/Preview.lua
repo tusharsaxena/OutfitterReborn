@@ -11,19 +11,25 @@ local _, NS = ...
 -- equipped and nothing is saved: the samples never reach NS.Outfits or NS.Stack, and the one flag is
 -- the session-only NS.State.testMode.
 --
+-- A HELD STATE (docs/test-sim/2026-12-30). `/or test full` and `/or test empty` (Preview.Hold) draw
+-- another sample set, one that overflows the window's list or one with no outfit, through the same
+-- sources. Asked for while test mode is on, it swaps in place; it ends with the mode, and every other
+-- start draws the default set.
+--
 -- Session-only and on until turned off. It ENDS on its own switch (the General row, the launcher's
 -- entry, `/or test`), on combat (PLAYER_STATE_CHANGED "combat", which PlayerState sends on
 -- PLAYER_REGEN_DISABLED: one line, NS.SayTestModeEnded), on Reset all (the row's default, false) and,
 -- silently, on the stand-down. Re-locking the bar does not end it. A start is refused in combat with
 -- one line, and is silent while stood down.
 
-local Preview = { active = false, openedBar = false }
+-- state: the held state, "full" or "empty"; nil draws the default set.
+local Preview = { active = false, openedBar = false, state = nil }
 NS.Preview = Preview
 
 local L = NS.L
 
 --- The bar's source while test mode is on (Bar.Render's contract: Rows() -> the category rows).
-Preview.Source = { Rows = function() return NS.PreviewOutfits.Rows() end }
+Preview.Source = { Rows = function() return NS.PreviewOutfits.Rows(Preview.state) end }
 
 local bus   -- the module's own bus target, built at the first start or resume
 
@@ -56,6 +62,7 @@ function Preview.Start()
     if NS.IsStoodDown() then return false end
     if Preview.active then return true end
     if NS.Compat.InCombatLockdown() then
+        debug("refused (combat)")
         NS.Print(L["Test mode is not available in combat."])
         return false
     end
@@ -65,7 +72,25 @@ function Preview.Start()
     Preview.openedBar = NS.GetSetting("bar.shown") ~= true
     NS.SendBus(NS.MSG.PREVIEW_CHANGED, true)
     repaintPanel()
-    debug("on (bar opened=%s)", tostring(Preview.openedBar))
+    debug("on (bar opened=%s)", Preview.openedBar)
+    return true
+end
+
+--- Hold test mode in `state`: start it there, with Start's own refusals, or swap a running session to
+--- it. A swap is sent as such, so the bar and the window keep the place the player dragged them to.
+--- @param state string  "full" or "empty"
+--- @return boolean on
+function Preview.Hold(state)
+    if not Preview.active then
+        Preview.state = state
+        local on = Preview.Start()
+        if not on then Preview.state = nil end
+        return on
+    end
+    if Preview.state == state then return true end
+    Preview.state = state
+    NS.SendBus(NS.MSG.PREVIEW_CHANGED, true, true)
+    debug("holding %s", state)
     return true
 end
 
@@ -74,7 +99,7 @@ end
 --- @return boolean stopped
 function Preview.Stop(reason)
     if not Preview.active then return false end
-    Preview.active, NS.State.testMode, Preview.openedBar = false, false, false
+    Preview.active, NS.State.testMode, Preview.openedBar, Preview.state = false, false, false, nil
     if reason == "combat" then NS.SayTestModeEnded() end
     NS.SendBus(NS.MSG.PREVIEW_CHANGED, false)
     repaintPanel()
@@ -96,7 +121,7 @@ end
 --- hides itself in its own Suspend, so nothing is sent.
 function Preview.Suspend()
     local was = Preview.active
-    Preview.active, NS.State.testMode, Preview.openedBar = false, false, false
+    Preview.active, NS.State.testMode, Preview.openedBar, Preview.state = false, false, false, nil
     if was then repaintPanel() end
 end
 

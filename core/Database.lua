@@ -24,6 +24,13 @@ local STEPS = {
 }
 NS.__migrationSteps = STEPS   -- test seam only
 
+-- The `[Set]` line of each profile event, in words (debug-logging-§10). A copy names its source.
+local PROFILE_LINE = {
+    OnProfileChanged = "switched to profile '%s'",
+    OnProfileCopied  = "copied profile '%s'",
+    OnProfileReset   = "reset profile '%s'",
+}
+
 --- A profile switch, copy or reset replaces the whole profile: re-take the hold and re-decide
 --- (slash-commands-§7: these callbacks are SETUP and stay live while disabled). `db.char` is never
 --- touched here (H7): outfits are per character, not per profile.
@@ -31,7 +38,7 @@ NS.__migrationSteps = STEPS   -- test seam only
 --- the trigger binder re-reads auto.enabled, the window redraws its trigger marks.
 function NS.OnProfileChanged(event, _db, key)
     if NS.Debug then
-        NS.Debug("Set", "%s '%s'", event or "profile", key or (NS.db and NS.db:GetCurrentProfile()) or "?")
+        NS.Debug("Set", PROFILE_LINE[event] or "profile '%s'", key or (NS.db and NS.db:GetCurrentProfile()) or "?")
     end
     -- The first-run skin picker goes down first, then the new profile's skin (core/SkinSetup.lua).
     if NS.HideSkinPicker then NS.HideSkinPicker() end
@@ -52,6 +59,8 @@ function NS:InitDB()
         db.RegisterCallback(NS, "OnProfileChanged", function(event, d, key) NS.OnProfileChanged(event, d, key) end)
         db.RegisterCallback(NS, "OnProfileCopied", function(event, d, key) NS.OnProfileChanged(event, d, key) end)
         db.RegisterCallback(NS, "OnProfileReset", function(event, d) NS.OnProfileChanged(event, d) end)
+        -- The profile in use is never the one deleted, so there is nothing to react to but the log.
+        db.RegisterCallback(NS, "OnProfileDeleted", function(_, _, key) NS.Debug("Set", "deleted profile '%s'", key) end)
     end
 end
 
@@ -64,6 +73,7 @@ end
 
 function NS:RunMigrations()
     local g, sv = NS.db.global, _G[addonName .. "DB"]
+    local from = g.schemaVersion or 0
     for _, step in ipairs(STEPS) do
         if (g.schemaVersion or 0) < step.to then
             local targets = stepTargets(step, sv)
@@ -75,6 +85,10 @@ function NS:RunMigrations()
             -- The runner owns the stamp; reached only if the step returned.
             g.schemaVersion = step.to
         end
+    end
+    -- Held until logging is turned on; a new store (0) was not upgraded.
+    if from > 0 and g.schemaVersion ~= from then
+        NS.DebugAtEnable("Init", "data upgraded %s -> %s", from, g.schemaVersion)
     end
 end
 

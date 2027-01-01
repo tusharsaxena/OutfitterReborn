@@ -241,11 +241,10 @@ local function add(rec)
     store().outfits[rec.id] = rec
     place(rec)
     NS.SendBus(NS.MSG.OUTFIT_ADDED, rec.id)
-    return rec.id
 end
 
 --- A new outfit. `opts = { icon?, trigger? (an id or a trigger table), builtin?, kind?, setID?,
---- fields? (further record keys, deep-copied in) }`.
+--- fields? (further record keys, deep-copied in), quiet? (the caller writes its own debug line) }`.
 --- Allocates "o"..nextID, categorizes, appends to the order and sends OUTFIT_ADDED (the binder binds
 --- a triggered outfit off that message).
 --- @param name string
@@ -253,7 +252,14 @@ end
 --- @param opts table|nil
 --- @return string id
 function O.Create(name, items, opts)
-    return add(newRecord(name, items, opts or {}))
+    opts = opts or {}
+    local rec = newRecord(name, items, opts)
+    add(rec)
+    -- The built-in outfits are one line of the pass that seeds them (modules/Outfits_Seed.lua).
+    if not opts.quiet and not opts.builtin then
+        NS.Debug("Outfit", "created '%s' (%s, %s)", rec.name, rec.id, rec.category)
+    end
+    return rec.id
 end
 
 --- The bar's item drop: an outfit named after the item, holding it in its slot. Nil for no item.
@@ -284,6 +290,7 @@ function O.Rename(id, name)
     end
     local old = rec.name
     rec.name = name
+    if old ~= name then NS.Debug("Outfit", "renamed '%s' to '%s'", old, name) end
     NS.SendBus(NS.MSG.OUTFIT_RENAMED, id, old, name)
     return true
 end
@@ -298,8 +305,9 @@ end
 --- Delete one outfit: unwear, drop the selection, unbind its trigger, unlink it from the order and the key bindings,
 --- delete its Blizzard set (em), then OUTFIT_DELETED (id, name).
 --- @param id string
+--- @param quiet boolean|nil  the caller writes its own debug line (modules/EquipmentManager.lua)
 --- @return boolean
-function O.Delete(id)
+function O.Delete(id, quiet)
     local rec = O.Get(id)
     if not rec then return false end
     NS.Stack.Remove(id)
@@ -317,6 +325,7 @@ function O.Delete(id)
         if rec.setID and not setIDHeld(rec.setID, id) then emIcons()[rec.setID] = nil end
     end
     store().outfits[id] = nil
+    if not quiet then NS.Debug("Outfit", "deleted '%s' (%s)", rec.name, id) end
     NS.SendBus(NS.MSG.OUTFIT_DELETED, id, rec.name)
     return true
 end
@@ -342,6 +351,7 @@ function O.DeleteAll()
     c.order = { Complete = {}, Accessory = {} }
     c.emPreserved = nil
     c.seeded = false
+    NS.Debug("Outfit", "deleted all %s", #gone)
     O.LoadPass()
     for _, g in ipairs(gone) do NS.SendBus(NS.MSG.OUTFIT_DELETED, g.id, g.name) end
     NS.Print(L["All outfits deleted. The built-in outfits were re-created."])
@@ -393,11 +403,25 @@ function O.TrimStackSlots(items, keep)
     return items
 end
 
+-- What one slot held before an edit, and the edit's debug line: none when the slot holds the same item
+-- as before. An Equipment Manager outfit's items are its set's, read later, so its edit always has one.
+local function slotHeld(rec, slot)
+    local item = rec.items and rec.items[slot]
+    return item and item.id
+end
+
+local function traceSlot(rec, slot, before, on)
+    if rec.kind ~= "em" and slotHeld(rec, slot) == before then return end
+    NS.Debug("Outfit", "'%s': %s %s", rec.name, slot, on and (before and "changed" or "on") or "off")
+end
+
 --- Store `item` in one slot (kind dispatch), then Changed.
 function O.SetItem(id, slot, item)
     local rec = O.Get(id)
     if not rec then return false end
+    local before = slotHeld(rec, slot)
     kindOf(rec).SetItem(rec, slot, item)
+    traceSlot(rec, slot, before, true)
     O.Changed(id, "items")
     return true
 end
@@ -417,6 +441,7 @@ function O.SetItems(id, items)
     for slot, item in pairs(kept) do
         if rec.items[slot] == nil then rec.items[slot] = item end
     end
+    NS.Debug("Outfit", "'%s': items replaced", rec.name)
     O.Changed(id, "items")
     return true
 end
@@ -425,7 +450,9 @@ end
 function O.ClearSlot(id, slot)
     local rec = O.Get(id)
     if not rec then return false end
+    local before = slotHeld(rec, slot)
     kindOf(rec).ClearSlot(rec, slot)
+    traceSlot(rec, slot, before, false)
     O.Changed(id, "items")
     return true
 end
@@ -450,7 +477,9 @@ end
 function O.SetSlotEnabled(id, slot, on)
     local rec = O.Get(id)
     if not rec then return false end
+    local before = slotHeld(rec, slot)
     setSlot(rec, slot, on)
+    traceSlot(rec, slot, before, on)
     O.Changed(id, "items")
     return true
 end
@@ -460,6 +489,7 @@ function O.SetAllSlotsEnabled(id, on)
     local rec = O.Get(id)
     if not rec then return false end
     for _, slot in ipairs(ID.SLOT_NAMES) do setSlot(rec, slot, on) end
+    NS.Debug("Outfit", "'%s': all slots %s", rec.name, on and "on" or "off")
     O.Changed(id, "items")
     return true
 end
@@ -513,6 +543,7 @@ function O.SetToCurrent(id)
     local slots = {}
     for slot in pairs(O.Items(rec)) do slots[#slots + 1] = slot end
     for _, slot in ipairs(slots) do setSlot(rec, slot, true) end
+    NS.Debug("Outfit", "'%s': updated to the worn gear", rec.name)
     O.Changed(id, "items")
     NS.Stack.Wear(id, { now = true })
     local msg = L["Updated the outfit '%s' to currently equipped items"]:format(tostring(rec.name))
@@ -556,7 +587,9 @@ end
 function O.SetFlag(id, key, value)
     local rec, kind = O.Get(id), FLAGS[key]
     if not rec or not kind then return false end
-    rec[key] = flagValue(kind, value)
+    local new = flagValue(kind, value)
+    if rec[key] ~= new then NS.Debug("Outfit", "'%s': %s = %s", rec.name, key, new) end
+    rec[key] = new
     O.Changed(id, key)
     return true
 end
@@ -568,6 +601,7 @@ function O.SetStat(id, cfg)
     local rec = O.Get(id)
     if not rec or (cfg ~= nil and type(cfg) ~= "table") then return false end
     rec.stat = (cfg and #cfg > 0) and copy(cfg) or nil
+    NS.Debug("Outfit", "'%s': stats to build for %s", rec.name, rec.stat and "saved" or "cleared")
     O.Changed(id, "stat")
     return true
 end
@@ -599,9 +633,15 @@ function O.SetBinding(id, n)
     if not O.Get(id) or (n ~= nil and not validKey(n)) then return false end
     local b = store().bindings
     local previous = n and O.BoundTo(n)
+    if O.BindingOf(id) ~= n then
+        NS.Debug("Outfit", "'%s': %s%s", O.Get(id).name, n and "key " or "no key", n or "")
+    end
     unbindKeys(id)
     if n then b[n] = id end
-    if previous and previous ~= id then O.Changed(previous, "binding") end
+    if previous and previous ~= id then
+        NS.Debug("Outfit", "'%s': no key", O.Get(previous).name)
+        O.Changed(previous, "binding")
+    end
     O.Changed(id, "binding")
     return true
 end
