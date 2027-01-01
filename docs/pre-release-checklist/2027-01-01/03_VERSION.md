@@ -22,6 +22,10 @@ stored setting.
 
 | Commit | Subject | Level | Reason |
 |---|---|---|---|
+| 7a77b54 | Smoke tests: FF-OR-15's result in its own cell | none | touches only paths .pkgmeta ignores |
+| 5d3a856 | Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| da6ba0b | Pre-release: the owner waives the in-game capture for this release, 2027-01-01 | none | touches only paths .pkgmeta ignores |
+| ede8b7c | Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | cef3ca4 | Record automated tests 20270101-034127 for 2.3.0 | none | touches only paths .pkgmeta ignores |
 | e968554 | Test and sim mode re-look, the third of 2026-12-31: nothing to fix | none | touches only paths .pkgmeta ignores |
 | 600f3b9 | Debug coverage: the third 2026-12-31 check, nothing to fix | none | touches only paths .pkgmeta ignores |

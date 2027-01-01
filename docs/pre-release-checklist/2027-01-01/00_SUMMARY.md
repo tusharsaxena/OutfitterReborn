@@ -1,14 +1,13 @@
 # OutfitterReborn: release checklist, 2027-01-01
 
 - Moment: check
-- Standard v2.154.0. HEAD cef3ca4 on feat/2026-12-30-pre-release. Last release 2.2.0-release (2026-12-26), 83 commits since, 75 without merges.
+- Standard v2.154.0. HEAD 7a77b54 on feat/2026-12-30-pre-release. Last release 2.2.0-release (2026-12-26), 87 commits since, 79 without merges.
 
-Verdict: blocked by B7, B8, B11. No question in the attempt file is open.
+Verdict: blocked by B4, whose commit gate was not run at this HEAD. B11 is waived by the owner. No question in the attempt file is open.
 
 Proposed version: 2.3.0 (minor; the owner confirms it)
 
-Next: releasing-§4 step 2, the owner's list. Run or rule the smoke rows and the load check in 02_OWED.md, and take an
-in-game capture or waive it. Then `/dev-copilot:wow-pre-release OutfitterReborn` again. No command has work left before the
-bump.
+Next: run the commit gate of CLAUDE.md at HEAD, then this checklist again, which is all B4 still needs. Then releasing-§4's
+release, `/dev-copilot:wow-release`.
 
-Blockers: 12 passed / 3 blocking / 2 owed / 1 n/a / 0 not evaluated. Warnings raised: 4.
+Blockers: 13 passed / 1 blocking but waived (B11) / 2 owed / 1 n/a / 1 not evaluated (B4, which blocks). Warnings raised: 4.

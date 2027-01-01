@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/OutfitterReborn",
   "addon": "OutfitterReborn",
-  "head": "cef3ca4a2ddf10f3061ca941d8631a19885b056c",
+  "head": "7a77b5486c9bb735723557c5aba78bfb9934f879",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 75,
+  "commits_since_tag": 79,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 136,
@@ -60,13 +60,13 @@
       {
         "id": "TSM-OR-14",
         "line": 1246,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -74,13 +74,13 @@
       {
         "id": "TSM-OR-15",
         "line": 1247,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -88,13 +88,13 @@
       {
         "id": "FX-OR-1",
         "line": 1256,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -102,13 +102,13 @@
       {
         "id": "FX-OR-2",
         "line": 1257,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -116,13 +116,13 @@
       {
         "id": "FX-OR-3",
         "line": 1258,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -130,13 +130,13 @@
       {
         "id": "SET-OR-1",
         "line": 1267,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -144,13 +144,13 @@
       {
         "id": "SET-OR-2",
         "line": 1268,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -158,13 +158,13 @@
       {
         "id": "SET-OR-3",
         "line": 1269,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -172,13 +172,13 @@
       {
         "id": "SET-OR-4",
         "line": 1270,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -186,13 +186,13 @@
       {
         "id": "SET-OR-5",
         "line": 1271,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -200,13 +200,13 @@
       {
         "id": "SET-OR-6",
         "line": 1272,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -214,13 +214,13 @@
       {
         "id": "SET-OR-7",
         "line": 1273,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -228,13 +228,13 @@
       {
         "id": "SEED-OR-1",
         "line": 1283,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -242,13 +242,13 @@
       {
         "id": "DBG-OR-1",
         "line": 1293,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -256,13 +256,13 @@
       {
         "id": "DBG-OR-2",
         "line": 1294,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -270,13 +270,13 @@
       {
         "id": "DBG-OR-3",
         "line": 1295,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -284,13 +284,13 @@
       {
         "id": "DBG-OR-4",
         "line": 1296,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -298,13 +298,13 @@
       {
         "id": "DBG-OR-5",
         "line": 1297,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -312,13 +312,13 @@
       {
         "id": "DBG-OR-6",
         "line": 1298,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -326,13 +326,13 @@
       {
         "id": "DBG-OR-7",
         "line": 1299,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
@@ -340,41 +340,19 @@
       {
         "id": "DBG-OR-8",
         "line": 1300,
-        "state": "blank",
+        "state": "cleared",
         "results": [
           {
             "label": null,
-            "value": "",
-            "state": "blank",
-            "date": null
+            "value": "pass (the owner's word, 2027-01-01)",
+            "state": "cleared",
+            "date": "2027-01-01"
           }
         ],
         "why": "new since tag"
       }
     ],
-    "blocking": [
-      "TSM-OR-14",
-      "TSM-OR-15",
-      "FX-OR-1",
-      "FX-OR-2",
-      "FX-OR-3",
-      "SET-OR-1",
-      "SET-OR-2",
-      "SET-OR-3",
-      "SET-OR-4",
-      "SET-OR-5",
-      "SET-OR-6",
-      "SET-OR-7",
-      "SEED-OR-1",
-      "DBG-OR-1",
-      "DBG-OR-2",
-      "DBG-OR-3",
-      "DBG-OR-4",
-      "DBG-OR-5",
-      "DBG-OR-6",
-      "DBG-OR-7",
-      "DBG-OR-8"
-    ],
+    "blocking": [],
     "older_open": [
       "ISF-OR-1",
       "ISF-OR-2",
@@ -519,6 +497,30 @@
       }
     ],
     "commits": [
+      {
+        "sha": "7a77b5486c",
+        "subject": "Smoke tests: FF-OR-15's result in its own cell",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "5d3a8560aa",
+        "subject": "Smoke tests: the open release checks passed, the owner's word 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "da6ba0b242",
+        "subject": "Pre-release: the owner waives the in-game capture for this release, 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "ede8b7c33c",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "cef3ca4a2d",
         "subject": "Record automated tests 20270101-034127 for 2.3.0",
@@ -1898,7 +1900,14 @@
     "file": "docs/pre-release-checklist/attempt.json",
     "version": null,
     "interface": null,
-    "waivers": [],
+    "waivers": [
+      {
+        "id": "B11",
+        "by": "owner",
+        "date": "2027-01-01",
+        "reason": "Owner, 2027-01-01: \"skip perf\". No further reason given."
+      }
+    ],
     "open_questions": []
   }
 }

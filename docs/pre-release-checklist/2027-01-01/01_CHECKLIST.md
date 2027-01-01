@@ -1,25 +1,25 @@
 # OutfitterReborn: release checklist, 2027-01-01 (check)
 
-Standard v2.154.0. HEAD cef3ca4 on feat/2026-12-30-pre-release. Last release 2.2.0-release (2026-12-26), 83 commits since, 75 without merges.
+Standard v2.154.0. HEAD 7a77b54 on feat/2026-12-30-pre-release. Last release 2.2.0-release (2026-12-26), 87 commits since, 79 without merges.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty (record left out); `git rev-list --count HEAD..origin/master` 0 after `git fetch`; on feat/2026-12-30-pre-release |
 | releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:49 v1.152.0 = newest remote tag v1.152.0; byte identity passed in the commit gate (B4) |
 | releasing-§2.B3 | Standard reference current | pass | TOC X-Standard, README badge and CLAUDE.md section present; both quirks stamps v2.154.0 = current |
-| releasing-§2.B4 | Four-suite battery | pass | Commit gate green at cef3ca4 (figures below). Battery docs/automated-tests/20270101-034127, release 2.3.0: lint, tests, perf and complexity pass; tests failed 0, complexity warnings 0, blindFiles 0, crashedFiles 0; Forever pass in its ANALYSIS.md, 0 failed. `holds --step tests --version 2.3.0` prints `holds` |
+| releasing-§2.B4 | Four-suite battery | not evaluated | The commit gate was not run at 7a77b54: this run was told to run no suite. It was last green at cef3ca4 (figures below); only docs/smoke-tests.md and the checklist record changed since. The battery half holds: docs/automated-tests/20270101-034127, release 2.3.0, four suites pass, tests failed 0, complexity warnings, blindFiles and crashedFiles 0; Forever pass 0 failed in its ANALYSIS.md; `holds --step tests --version 2.3.0` prints `holds` |
 | releasing-§2.B5 | Interface numbers current | pass | OutfitterReborn.toc:1 `120107, 16001`, shape matches Clients Retail · Forever; Retail 120107 = `retail=120107`, worked out by the chain, not confirmed by the owner; Forever 16001 = clients-§1 and `forever=16001`; badges match |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md present, both stamped v2.154.0 |
-| releasing-§2.B7 | Loads clean on each client | block | REL-LOAD-1, docs/smoke-tests.md:1304: "Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)". 2.2.0-release is from 2026-12-26; each date has to be on or after it |
-| releasing-§2.B8 | No smoke debt since the last release | block | 25 checks not cleared: 22 blank, 3 with no Result line (listed below). The helper sees 21 of them |
+| releasing-§2.B7 | Loads clean on each client | pass | REL-LOAD-1, docs/smoke-tests.md:1308: "Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)", both after 2.2.0-release (2026-12-26) |
+| releasing-§2.B8 | No smoke debt since the last release | pass | `smoke.blocking` is empty. All 25 checks that blocked at cef3ca4 now read "pass (the owner's word, 2027-01-01)" (below) |
 | releasing-§2.B9 | No open critical or high bug | pass | `gh issue list --repo tusharsaxena/OutfitterReborn --state open --label bug` with severity:critical and severity:high: both empty |
 | releasing-§2.B10 | Changed schema has an upgrade test | n/a | NS.SCHEMA_VERSION is 3 at the tag and at HEAD (core/Database.lua:6). The diff of core/Database.lua only adds debug lines and a profile-deleted callback; no migration step was added |
-| releasing-§2.B11 | Changed hot paths have a fresh capture | block | The player `UNIT_AURA` scan changed after the newest capture (docs/perf-analysis/20261210-121303, 2026-12-10): `readAuras` modules/States.lua:240 and `S.Set` :147, and the trigger dispatch behind it, modules/Triggers_Binder.lua:167. The changes are small (below). No waiver in the attempt file; the owner may give one |
+| releasing-§2.B11 | Changed hot paths have a fresh capture | block (waived by the owner 2027-01-01: "skip perf", no further reason given) | The player `UNIT_AURA` scan changed after the newest capture (docs/perf-analysis/20261210-121303, 2026-12-10): `readAuras` modules/States.lua:240 and `S.Set` :147, and the trigger dispatch behind it, modules/Triggers_Binder.lua:167 (below). The waiver is in the attempt file |
 | releasing-§2.B12 | Version named everywhere | owed | Read after the bump |
-| releasing-§2.B13 | No doc drift outside the README | pass | sync-docs analysis in report-only form: nothing to change (what was checked is below) |
+| releasing-§2.B13 | No doc drift outside the README | pass | sync-docs analysis in report-only form at cef3ca4: nothing to change (what was checked is below). Since then only result text in docs/smoke-tests.md changed, read in this run: no finding |
 | releasing-§2.B14 | CurseForge page matches the repo | owed | docs/curseforge.json exists; published (X-Curse-Project-ID 1698220). After the bump: `/dev-copilot:wow-update-curseforge-project apply` |
 | releasing-§2.B15 | Test and sim data re-looked at | pass | The battery's ANALYSIS.md, *Preview and simulation data*: Deferred, two P2 rows the owner ruled `leave`. No P1 open (docs/test-sim/2026-12-31-3/03_FIX_LIST.md) |
-| releasing-§2.B16 | README passes the README check | pass | No finding. README.md, 198 lines; Usage 1397 words, largest sub-section 239, configuration line README.md:93 (26 words); counter rows below |
+| releasing-§2.B16 | README passes the README check | pass | No finding at cef3ca4, and README.md is unchanged since. README.md, 198 lines; Usage 1397 words, largest sub-section 239, configuration line README.md:93 (26 words); counter rows below |
 | releasing-§2.B17 | No open MUST deviation at Medium or above | pass | docs/audits/2026-12-31-2 (standard v2.154.0): 2 MUST rows, both Low |
 | releasing-§2.B18 | The log explains a bug, no unsafe debug line | pass | docs/debug-coverage/2026-12-31-3: "Nothing to fix"; `holds --step debug` prints `holds`. Its one library row, L-1, is under W7 |
 | releasing-§2.W1 | Older smoke debt | warn | 39 older checks not cleared by the helper's count, and more it cannot read (below) |
@@ -30,11 +30,11 @@ Standard v2.154.0. HEAD cef3ca4 on feat/2026-12-30-pre-release. Last release 2.2
 | releasing-§2.W6 | Open MUST deviations graded Low | warn | 1: OR-21, the outfit search runs on its own timer instead of the library stepper (modules/Optimize_Genetic.lua:341); the owner ruled `leave` on 2026-12-31 |
 | releasing-§2.W7 | Noisy debug output and small gaps | warn | 2 small gaps and 1 library row, below. Lines: 171 in a normal session, 1 in a steady state of 100 passes, 55 in the report |
 
-Verdict: blocked by B7, B8, B11. No question in the attempt file is open.
+Verdict: blocked by B4, whose commit gate was not run at this HEAD. B11 is waived by the owner. No question in the attempt file is open.
 
 No id in the fetched list is missing from the command or new to it, and none of the command's descriptions is stale.
 
-## B4: the commit gate at cef3ca4
+## B4: the commit gate at cef3ca4, not run again at 7a77b54
 
 | Command | Result |
 |---|---|
@@ -46,47 +46,49 @@ No id in the fetched list is missing from the command or new to it, and none of 
 
 The battery's perf suite ran under the Retail profile, so WoW Forever's two ammo picker budgets are not in it.
 
-## B8: the smoke checks new since 2.2.0-release and not cleared
+## B8: the smoke checks new since 2.2.0-release, all cleared
+
+The 25 below were recorded as passed in 5d3a856 and 7a77b54, on the owner's word of 2027-01-01.
 
 | Check | Where | State | Why it counts | What it checks |
 |---|---|---|---|---|
-| FF-OR-15 | docs/smoke-tests.md:1134 | blank | new id | the Tool window scale tooltip and the five windows it names |
-| TSM-OR-14 | docs/smoke-tests.md:1246 | blank | new id | `/or test full`: the window scrolls to Test Outfit 18, the bar holds eighteen, a long name stays on one line |
-| TSM-OR-15 | docs/smoke-tests.md:1247 | blank | new id | `/or test empty`, a swap to full, then `/or test` |
-| FX-OR-1 | docs/smoke-tests.md:1256 | blank | new id | `/or diagnostics` with Copy at once, and a disable while it writes |
-| FX-OR-2 | docs/smoke-tests.md:1257 | blank | new id | long outfit and item names end in an ellipsis |
-| FX-OR-3 | docs/smoke-tests.md:1258 | blank | new id | the test bar stays beside a rescaled window |
-| SET-OR-1 | docs/smoke-tests.md:1267 | blank | new id | Outfit window scale, in and out of a fight |
-| SET-OR-2 | docs/smoke-tests.md:1268 | blank | new id | Outfit window opacity |
-| SET-OR-3 | docs/smoke-tests.md:1269 | blank | new id | the reworded General > Behavior rows |
-| SET-OR-4 | docs/smoke-tests.md:1270 | blank | new id | the Outfit Bar page's General tab |
-| SET-OR-5 | docs/smoke-tests.md:1271 | blank | new id | the reworded Layout tab |
-| SET-OR-6 | docs/smoke-tests.md:1272 | blank | new id | the Outfit Window page's layout |
-| SET-OR-7 | docs/smoke-tests.md:1273 | blank | new id | defaults in the tooltips |
-| SEED-OR-1 | docs/smoke-tests.md:1283 | blank | new id | Hyjal Summit puts the 20 player raid outfit on (WoW Forever only, once the raid is open to you) |
-| DBG-OR-1 | docs/smoke-tests.md:1293 | blank | new id | log lines for wearing an outfit |
-| DBG-OR-2 | docs/smoke-tests.md:1294 | blank | new id | log lines for a trigger |
-| DBG-OR-3 | docs/smoke-tests.md:1295 | blank | new id | log lines for edits, swaps by hand and equipment sets |
-| DBG-OR-4 | docs/smoke-tests.md:1296 | blank | new id | log lines for the window, the bar, the bank and a search |
-| DBG-OR-5 | docs/smoke-tests.md:1297 | blank | new id | log lines for login and profiles |
-| DBG-OR-6 | docs/smoke-tests.md:1298 | blank | new id | the settings and worn outfits in `/or diagnostics` |
-| DBG-OR-7 | docs/smoke-tests.md:1299 | blank | new id | a quiet log while nothing changes |
-| DBG-OR-8 | docs/smoke-tests.md:1300 | blank | new id | log lines for refusals |
-| D2 | docs/smoke-tests.md:92 | no Result line | its line was reworded since the tag | `/or diagnostics` shows ten sections and no error |
-| RB4 | docs/smoke-tests.md:356 | no Result line | its line was reworded since the tag | the Layout tab: vertical, icons per line, padding, spacing, growth |
-| FS1-9 | docs/smoke-tests.md:543 | no Result line | its line was reworded since the tag | turning off the outward flyouts gives Blizzard's own back |
+| FF-OR-15 | docs/smoke-tests.md:1134 | cleared, 2027-01-01 | new id | the Tool window scale tooltip and the five windows it names |
+| TSM-OR-14 | docs/smoke-tests.md:1246 | cleared, 2027-01-01 | new id | `/or test full`: the window scrolls to Test Outfit 18, the bar holds eighteen, a long name stays on one line |
+| TSM-OR-15 | docs/smoke-tests.md:1247 | cleared, 2027-01-01 | new id | `/or test empty`, a swap to full, then `/or test` |
+| FX-OR-1 | docs/smoke-tests.md:1256 | cleared, 2027-01-01 | new id | `/or diagnostics` with Copy at once, and a disable while it writes |
+| FX-OR-2 | docs/smoke-tests.md:1257 | cleared, 2027-01-01 | new id | long outfit and item names end in an ellipsis |
+| FX-OR-3 | docs/smoke-tests.md:1258 | cleared, 2027-01-01 | new id | the test bar stays beside a rescaled window |
+| SET-OR-1 | docs/smoke-tests.md:1267 | cleared, 2027-01-01 | new id | Outfit window scale, in and out of a fight |
+| SET-OR-2 | docs/smoke-tests.md:1268 | cleared, 2027-01-01 | new id | Outfit window opacity |
+| SET-OR-3 | docs/smoke-tests.md:1269 | cleared, 2027-01-01 | new id | the reworded General > Behavior rows |
+| SET-OR-4 | docs/smoke-tests.md:1270 | cleared, 2027-01-01 | new id | the Outfit Bar page's General tab |
+| SET-OR-5 | docs/smoke-tests.md:1271 | cleared, 2027-01-01 | new id | the reworded Layout tab |
+| SET-OR-6 | docs/smoke-tests.md:1272 | cleared, 2027-01-01 | new id | the Outfit Window page's layout |
+| SET-OR-7 | docs/smoke-tests.md:1273 | cleared, 2027-01-01 | new id | defaults in the tooltips |
+| SEED-OR-1 | docs/smoke-tests.md:1283 | cleared, 2027-01-01 | new id | Hyjal Summit puts the 20 player raid outfit on (WoW Forever only, once the raid is open to you) |
+| DBG-OR-1 | docs/smoke-tests.md:1293 | cleared, 2027-01-01 | new id | log lines for wearing an outfit |
+| DBG-OR-2 | docs/smoke-tests.md:1294 | cleared, 2027-01-01 | new id | log lines for a trigger |
+| DBG-OR-3 | docs/smoke-tests.md:1295 | cleared, 2027-01-01 | new id | log lines for edits, swaps by hand and equipment sets |
+| DBG-OR-4 | docs/smoke-tests.md:1296 | cleared, 2027-01-01 | new id | log lines for the window, the bar, the bank and a search |
+| DBG-OR-5 | docs/smoke-tests.md:1297 | cleared, 2027-01-01 | new id | log lines for login and profiles |
+| DBG-OR-6 | docs/smoke-tests.md:1298 | cleared, 2027-01-01 | new id | the settings and worn outfits in `/or diagnostics` |
+| DBG-OR-7 | docs/smoke-tests.md:1299 | cleared, 2027-01-01 | new id | a quiet log while nothing changes |
+| DBG-OR-8 | docs/smoke-tests.md:1300 | cleared, 2027-01-01 | new id | log lines for refusals |
+| D2 | docs/smoke-tests.md:92 | cleared, 2027-01-01 | its line was reworded since the tag | `/or diagnostics` shows ten sections and no error |
+| RB4 | docs/smoke-tests.md:356 | cleared, 2027-01-01 | its line was reworded since the tag | the Layout tab: vertical, icons per line, padding, spacing, growth |
+| FS1-9 | docs/smoke-tests.md:543 | cleared, 2027-01-01 | its line was reworded since the tag | turning off the outward flyouts gives Blizzard's own back |
 
-`prerelease.py` lists the 21 TSM, FX, SET, SEED and DBG rows. The other four were read from the file and from
-`git diff 2.2.0-release..HEAD -- docs/smoke-tests.md`: FF-OR-15 has words after its id, and the tables of D2, RB4 and
-FS1-9 have no Result column. Those three count only because their opening lines were reworded; SET-OR-5, SET-OR-6 and
-DBG-OR-6 cover much of the same ground.
+The helper reads 21 of them; FF-OR-15, D2, RB4 and FS1-9 were read from the file. Two notes, neither of which blocks:
 
-Cleared: FF-OR-13 and FF-OR-14 (docs/smoke-tests.md:1132, :1133), new, passed 2026-12-29. Reworded, with older passes: S2
-(:68), RB3 (:355), R3S4 (:393) and R3W1 (:437) from 2026-12-10, OR4-3 (:955) and OR4-7 (:959) from 2026-12-16.
+- D2, RB4 and FS1-9 hold their result in a fourth cell under a three-column header, which GitHub does not show.
+- SEED-OR-1 asks for the third value of `GetInstanceInfo()` (242 or 255). Its result does not say which.
+
+Cleared earlier: FF-OR-13 and FF-OR-14 (docs/smoke-tests.md:1132, :1133), S2 (:68), RB3 (:355), R3S4 (:393), R3W1 (:437),
+OR4-3 (:955) and OR4-7 (:959).
 
 ## B11: the hot paths
 
-**Changed, and why the row blocks.** docs/performance.md:20 calls the aura scan the hottest path. All of this code runs
+**Changed, and why the row blocks without the waiver.** docs/performance.md:20 calls the aura scan the hottest path. All of this code runs
 in normal play; only the text of the new lines waits for logging to be on.
 
 - `readAuras` (modules/States.lua:240), run by the `UNIT_AURA` handler `onAura` (:317) through `scanAuras`: one new
@@ -99,7 +101,7 @@ in normal play; only the text of the new lines waits for logging to be on.
 - `set` (modules/PlayerState.lua:48), at the start and end of combat, death and a spec change: one debug call.
 
 The changes are small, and the offline perf suite is green, but releasing-§2.B11 has no exception for a small change and
-says the offline suite does not stand in for a capture. The owner may waive B11 with a reason.
+says the offline suite does not stand in for a capture. The owner waived B11 for this release on 2027-01-01.
 
 **Not a hot path.**
 
@@ -183,6 +185,10 @@ The helper cannot read these:
 
 ## Commits since 2.2.0-release, without merges
 
+- 7a77b54 2027-01-01 Smoke tests: FF-OR-15's result in its own cell
+- 5d3a856 2027-01-01 Smoke tests: the open release checks passed, the owner's word 2027-01-01
+- da6ba0b 2027-01-01 Pre-release: the owner waives the in-game capture for this release, 2027-01-01
+- ede8b7c 2027-01-01 Record release checklist 2027-01-01
 - cef3ca4 2027-01-01 Record automated tests 20270101-034127 for 2.3.0
 - e968554 2027-01-01 Test and sim mode re-look, the third of 2026-12-31: nothing to fix
 - 600f3b9 2027-01-01 Debug coverage: the third 2026-12-31 check, nothing to fix
