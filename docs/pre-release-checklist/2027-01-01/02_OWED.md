@@ -13,14 +13,11 @@ No question in the attempt file is open.
 
 ## A command
 
-- B4, the one row that blocks: run the commit gate of CLAUDE.md at HEAD (`lua tests/run.lua` under both clients, the same two
-  with `--jobs auto`, `ka0s-bounded luacheck .`, `python3 -m pytest -q tools/seeds`), then
-  `/dev-copilot:wow-release-checklist commit`. The battery still holds and needs no new run.
 - `/dev-copilot:wow-screenshot-showcase` refreshes the screenshots (W3). It is not needed for the release.
 
 ## The bump
 
-- B12: `/dev-copilot:bump-version 2.3.0`, once the record reads ready. `/dev-copilot:wow-release` runs it.
+- B12: `/dev-copilot:bump-version 2.3.0`, once the owner confirms the version. `/dev-copilot:wow-release` runs it.
 
 ## After the bump is merged and pushed
 

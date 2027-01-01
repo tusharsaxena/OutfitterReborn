@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/OutfitterReborn",
   "addon": "OutfitterReborn",
-  "head": "7a77b5486c9bb735723557c5aba78bfb9934f879",
+  "head": "43c1ac33e9d23adc6b9e4e48a9713eed0898af81",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 79,
+  "commits_since_tag": 80,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 136,
@@ -497,6 +497,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "43c1ac33e9",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "7a77b5486c",
         "subject": "Smoke tests: FF-OR-15's result in its own cell",

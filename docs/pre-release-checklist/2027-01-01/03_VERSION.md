@@ -22,6 +22,7 @@ stored setting.
 
 | Commit | Subject | Level | Reason |
 |---|---|---|---|
+| 43c1ac3 | Record release checklist 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | 7a77b54 | Smoke tests: FF-OR-15's result in its own cell | none | touches only paths .pkgmeta ignores |
 | 5d3a856 | Smoke tests: the open release checks passed, the owner's word 2027-01-01 | none | touches only paths .pkgmeta ignores |
 | da6ba0b | Pre-release: the owner waives the in-game capture for this release, 2027-01-01 | none | touches only paths .pkgmeta ignores |

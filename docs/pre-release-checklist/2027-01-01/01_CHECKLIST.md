@@ -1,13 +1,13 @@
 # OutfitterReborn: release checklist, 2027-01-01 (check)
 
-Standard v2.154.0. HEAD 7a77b54 on feat/2026-12-30-pre-release. Last release 2.2.0-release (2026-12-26), 87 commits since, 79 without merges.
+Standard v2.154.0. HEAD 43c1ac3 on feat/2026-12-30-pre-release. Last release 2.2.0-release (2026-12-26), 88 commits since, 80 without merges.
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `git status --porcelain` empty (record left out); `git rev-list --count HEAD..origin/master` 0 after `git fetch`; on feat/2026-12-30-pre-release |
 | releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | CLAUDE.md:49 v1.152.0 = newest remote tag v1.152.0; byte identity passed in the commit gate (B4) |
 | releasing-§2.B3 | Standard reference current | pass | TOC X-Standard, README badge and CLAUDE.md section present; both quirks stamps v2.154.0 = current |
-| releasing-§2.B4 | Four-suite battery | not evaluated | The commit gate was not run at 7a77b54: this run was told to run no suite. It was last green at cef3ca4 (figures below); only docs/smoke-tests.md and the checklist record changed since. The battery half holds: docs/automated-tests/20270101-034127, release 2.3.0, four suites pass, tests failed 0, complexity warnings, blindFiles and crashedFiles 0; Forever pass 0 failed in its ANALYSIS.md; `holds --step tests --version 2.3.0` prints `holds` |
+| releasing-§2.B4 | Four-suite battery | pass | Commit gate run at 43c1ac3, green: 1853 passed, 0 failed (Retail); 1881 passed, 0 failed (WoW Forever); the same with `--jobs 4`; luacheck 0 warnings / 0 errors; seed tests 17 passed (table below). Battery: docs/automated-tests/20270101-034127, release 2.3.0, four suites pass, tests failed 0, complexity warnings, blindFiles and crashedFiles 0; Forever pass 0 failed in its ANALYSIS.md; `holds --step tests --version 2.3.0` prints `holds` |
 | releasing-§2.B5 | Interface numbers current | pass | OutfitterReborn.toc:1 `120107, 16001`, shape matches Clients Retail · Forever; Retail 120107 = `retail=120107`, worked out by the chain, not confirmed by the owner; Forever 16001 = clients-§1 and `forever=16001`; badges match |
 | releasing-§2.B6 | Quirks catalogs current | pass | docs/midnight-quirks.md and docs/forever-quirks.md present, both stamped v2.154.0 |
 | releasing-§2.B7 | Loads clean on each client | pass | REL-LOAD-1, docs/smoke-tests.md:1308: "Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)", both after 2.2.0-release (2026-12-26) |
@@ -16,7 +16,7 @@ Standard v2.154.0. HEAD 7a77b54 on feat/2026-12-30-pre-release. Last release 2.2
 | releasing-§2.B10 | Changed schema has an upgrade test | n/a | NS.SCHEMA_VERSION is 3 at the tag and at HEAD (core/Database.lua:6). The diff of core/Database.lua only adds debug lines and a profile-deleted callback; no migration step was added |
 | releasing-§2.B11 | Changed hot paths have a fresh capture | block (waived by the owner 2027-01-01: "skip perf", no further reason given) | The player `UNIT_AURA` scan changed after the newest capture (docs/perf-analysis/20261210-121303, 2026-12-10): `readAuras` modules/States.lua:240 and `S.Set` :147, and the trigger dispatch behind it, modules/Triggers_Binder.lua:167 (below). The waiver is in the attempt file |
 | releasing-§2.B12 | Version named everywhere | owed | Read after the bump |
-| releasing-§2.B13 | No doc drift outside the README | pass | sync-docs analysis in report-only form at cef3ca4: nothing to change (what was checked is below). Since then only result text in docs/smoke-tests.md changed, read in this run: no finding |
+| releasing-§2.B13 | No doc drift outside the README | pass | sync-docs analysis in report-only form at cef3ca4: nothing to change (what was checked is below). Since then only result text in docs/smoke-tests.md changed, read at 7a77b54: no finding |
 | releasing-§2.B14 | CurseForge page matches the repo | owed | docs/curseforge.json exists; published (X-Curse-Project-ID 1698220). After the bump: `/dev-copilot:wow-update-curseforge-project apply` |
 | releasing-§2.B15 | Test and sim data re-looked at | pass | The battery's ANALYSIS.md, *Preview and simulation data*: Deferred, two P2 rows the owner ruled `leave`. No P1 open (docs/test-sim/2026-12-31-3/03_FIX_LIST.md) |
 | releasing-§2.B16 | README passes the README check | pass | No finding at cef3ca4, and README.md is unchanged since. README.md, 198 lines; Usage 1397 words, largest sub-section 239, configuration line README.md:93 (26 words); counter rows below |
@@ -30,17 +30,17 @@ Standard v2.154.0. HEAD 7a77b54 on feat/2026-12-30-pre-release. Last release 2.2
 | releasing-§2.W6 | Open MUST deviations graded Low | warn | 1: OR-21, the outfit search runs on its own timer instead of the library stepper (modules/Optimize_Genetic.lua:341); the owner ruled `leave` on 2026-12-31 |
 | releasing-§2.W7 | Noisy debug output and small gaps | warn | 2 small gaps and 1 library row, below. Lines: 171 in a normal session, 1 in a steady state of 100 passes, 55 in the report |
 
-Verdict: blocked by B4, whose commit gate was not run at this HEAD. B11 is waived by the owner. No question in the attempt file is open.
+Verdict: ready. B11 is waived by the owner. No question in the attempt file is open.
 
 No id in the fetched list is missing from the command or new to it, and none of the command's descriptions is stale.
 
-## B4: the commit gate at cef3ca4, not run again at 7a77b54
+## B4: the commit gate at 43c1ac3
 
 | Command | Result |
 |---|---|
 | `ka0s-bounded lua tests/run.lua` | 1853 passed, 0 failed, 84 skipped, 1937 total |
 | the same with `KA0S_KIT_CLIENT=forever` | 1881 passed, 0 failed, 56 skipped, 1937 total |
-| each with `--jobs 4` (the gate says `auto`; this run was held to 4) | the same figures, 4 shards |
+| each with `--jobs 4` (CLAUDE.md says `auto`; this run was held to 4) | the same figures, 4 shards |
 | `ka0s-bounded luacheck .` | 0 warnings / 0 errors in 218 files |
 | `python3 -m pytest -q tools/seeds` | 17 passed |
 
@@ -185,6 +185,7 @@ The helper cannot read these:
 
 ## Commits since 2.2.0-release, without merges
 
+- 43c1ac3 2027-01-01 Record release checklist 2027-01-01
 - 7a77b54 2027-01-01 Smoke tests: FF-OR-15's result in its own cell
 - 5d3a856 2027-01-01 Smoke tests: the open release checks passed, the owner's word 2027-01-01
 - da6ba0b 2027-01-01 Pre-release: the owner waives the in-game capture for this release, 2027-01-01
