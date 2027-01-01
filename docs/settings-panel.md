@@ -114,7 +114,7 @@ the defaults resolve, every reset reaches them and `/or set skin.skin` validates
 | Path | Default |
 |---|---|
 | `skin.source` | `ka0s` |
-| `skin.skin` | `ka0s` |
+| `skin.skin` | `ka0s` on Retail, `forever` on WoW Forever (`NS.DEFAULT_SKIN`, `core/SkinSetup.lua`) |
 | `skin.ignorePanel` | `true` |
 | `skin.ignoreFonts` | `false` |
 | `skin.font` | `""` |

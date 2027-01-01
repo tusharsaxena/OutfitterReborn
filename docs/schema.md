@@ -46,7 +46,7 @@ profile = {
                  marks = { em = true, trigger = true } },
   outfits    = { defaultIcon = 132724 },                                            -- Outfit Window page (IC-OR)
   windows    = { bar = { point = "TOPLEFT", x = 200, y = -200 }, dialogs = {} },     -- named non-setting state
-  skin       = { source = "ka0s", skin = "ka0s", ignorePanel = true, ignoreFonts = false,
+  skin       = { source = "ka0s", skin = NS.DEFAULT_SKIN, ignorePanel = true, ignoreFonts = false,
                  font = "", texture = "", outline = "hud", pickerSeen = false },
 },
 char = {

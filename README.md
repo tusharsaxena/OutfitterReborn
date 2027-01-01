@@ -66,7 +66,7 @@ The outfit menu's *Automation* entry holds its trigger, picked from a list group
 
 ### The outfit bar
 
-The outfit bar puts your outfits on screen as buttons. Turn it on with *Show outfit bar* on the Outfit Bar page, `/or bar show` or the *Toggle outfit bar* key; `/or bar hide` puts it away and `/or bar toggle` flips it. Left-click a button to wear the outfit (again to take an Accessory off) or right-click it for the outfit menu. Drop an item on a button to build a new outfit around it, or Alt-drop it to make it the button's icon. Drag the bar by its header, which holds lock, minimize, settings and close buttons; minimize folds the bar to its header. `/or lock` and `/or unlock` work too. The bar, the outfit window and the dialogs fade in and out; set the speed, or turn it off, on General → Window.
+The outfit bar puts your outfits on screen as buttons. Turn it on with *Show outfit bar* on the Outfit Bar page, `/or bar show` or the *Toggle outfit bar* key; `/or bar hide` puts it away and `/or bar toggle` flips it. Left-click a button to wear the outfit (again to take an Accessory off) or right-click it for the outfit menu. Drop an item on a button to build a new outfit around it, or Alt-drop it to make it the button's icon. Drag the bar by its header, which holds lock, minimize, settings and close buttons; minimize folds the bar to its header. `/or lock` and `/or unlock` work too. The bar, the outfit window and the dialogs fade in and out; set the speed, or turn it off, on General → Window. *Tool window scale* on the same tab resizes the debug console, the icon browser and the skin picker.
 
 ### Minimap button, broker and keys
 
