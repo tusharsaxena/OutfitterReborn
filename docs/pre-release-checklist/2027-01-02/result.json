@@ -2,9 +2,9 @@
   "schema": 1,
   "addon": "OutfitterReborn",
   "date": "2027-01-02",
-  "moment": "check",
+  "moment": "after-bump",
   "verdict": "ready",
-  "evaluated_head": "ef6f9bcab089599acfc6f84e20c745b1d4570d25",
+  "evaluated_head": "0466483ddc881cc467e18cc99f633ae5c4c22c7e",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -25,9 +25,9 @@
     "B9": "pass",
     "B10": "n/a",
     "B11": "block",
-    "B12": "owed",
+    "B12": "pass",
     "B13": "pass",
-    "B14": "owed",
+    "B14": "pass",
     "B15": "pass",
     "B16": "pass",
     "B17": "pass",
@@ -1501,12 +1501,24 @@
   ],
   "steps": [
     {
-      "id": "docs",
+      "id": "bump",
       "status": "done",
-      "head": "ef6f9bcab089599acfc6f84e20c745b1d4570d25",
+      "head": "562588dd30413580eaeb3bf505cd9322049d91a5",
       "commits": [
-        "ef6f9bcab089599acfc6f84e20c745b1d4570d25"
+        "562588dd30413580eaeb3bf505cd9322049d91a5"
       ]
+    },
+    {
+      "id": "publish",
+      "status": "done",
+      "head": "0466483ddc881cc467e18cc99f633ae5c4c22c7e",
+      "commits": []
+    },
+    {
+      "id": "curseforge",
+      "status": "done",
+      "head": "0466483ddc881cc467e18cc99f633ae5c4c22c7e",
+      "commits": []
     }
   ]
 }

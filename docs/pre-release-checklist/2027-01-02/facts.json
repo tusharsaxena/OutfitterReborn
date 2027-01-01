@@ -1,20 +1,20 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/OutfitterReborn",
   "addon": "OutfitterReborn",
-  "head": "ef6f9bcab089599acfc6f84e20c745b1d4570d25",
+  "head": "0466483ddc881cc467e18cc99f633ae5c4c22c7e",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
     "slug": "tusharsaxena/OutfitterReborn"
   },
   "branch": {
-    "current": "feat/2026-12-30-pre-release",
+    "current": "master",
     "default": "master",
     "dirty": [],
     "record": [],
-    "upstream": null,
-    "ahead": null,
-    "behind": null,
+    "upstream": "origin/master",
+    "ahead": 0,
+    "behind": 0,
     "note": "ahead/behind are as of the last fetch; the command fetches first"
   },
   "tag": {
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 82,
+  "commits_since_tag": 84,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 136,
@@ -455,10 +455,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.2.0",
+    "toc": "2.3.0",
     "at_tag": "2.2.0",
-    "readme_top": "2.2.0",
-    "readme_top_date": "2026-12-26"
+    "readme_top": "2.3.0",
+    "readme_top_date": "2027-01-02"
   },
   "proposal": {
     "base": "2.2.0",
@@ -497,6 +497,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "562588dd30",
+        "subject": "Release 2.3.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "05c08601c7",
+        "subject": "Record release checklist 2027-01-02",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "ef6f9bcab0",
         "subject": "Docs: last sync before 2.3.0 (README named no Tool window scale; the skin default on WoW Forever)",
@@ -1029,6 +1041,13 @@
       },
       {
         "path": "core/LifecycleSetup.lua",
+        "vendored": false,
+        "debug_named": false,
+        "markers_in_diff": [],
+        "markers_in_file": []
+      },
+      {
+        "path": "core/Namespace.lua",
         "vendored": false,
         "debug_named": false,
         "markers_in_diff": [],
@@ -1608,6 +1627,11 @@
     "last_commit_date": "2026-12-27",
     "visual_candidates": [
       {
+        "sha": "562588dd30",
+        "date": "2027-01-02",
+        "subject": "Release 2.3.0"
+      },
+      {
         "sha": "ef6f9bcab0",
         "date": "2027-01-02",
         "subject": "Docs: last sync before 2.3.0 (README named no Tool window scale; the skin default on WoW Forever)"
@@ -1815,6 +1839,7 @@
       "core/Database.lua",
       "core/DebugLogSetup.lua",
       "core/LifecycleSetup.lua",
+      "core/Namespace.lua",
       "core/OutfitterReborn.lua",
       "core/SecureQueue.lua",
       "core/WidgetsSetup.lua",
